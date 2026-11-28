@@ -374,3 +374,23 @@ dialog#modal::backdrop { background: rgba(13,17,16,.72); }
 .ams-direct{display:flex;flex-wrap:wrap;gap:6px 8px;margin:0 0 12px}
 .ams-fente{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:34px}
 .ams-fente .bobine{border-radius:50%}
+/* v1.18.0 : commandes en cartes empilées au cellulaire (moins de 700 px) */
+@media (max-width: 700px) {
+  table.cartes-mobile, table.cartes-mobile tbody { display: block; width: 100%; }
+  table.cartes-mobile thead { display: none; }
+  table.cartes-mobile tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 12px 6px; border-bottom: 1px solid var(--bordure); }
+  table.cartes-mobile td { display: block; padding: 0; border: 0; min-width: 0; text-align: left; }
+  table.cartes-mobile td.vide { grid-column: 1 / -1; }
+  table.cartes-mobile .c-num { grid-column: 1; grid-row: 1; }
+  table.cartes-mobile .c-statut { grid-column: 2; grid-row: 1; text-align: right; }
+  table.cartes-mobile .c-client { grid-column: 1 / -1; grid-row: 2; }
+  table.cartes-mobile .c-seg, table.cartes-mobile .c-resp, table.cartes-mobile .c-recue { display: none; }
+  table.cartes-mobile .c-format { grid-column: 1; grid-row: 3; }
+  table.cartes-mobile .c-total { grid-column: 2; grid-row: 3; text-align: right; }
+  table.cartes-mobile .c-promise { grid-column: 1 / -1; grid-row: 4; }
+  table.cartes-mobile .c-promise:not(:empty)::before { content: 'Promise : '; color: var(--texte-doux); }
+  table.cartes-mobile .c-promise:empty { display: none; }
+}
+.btn-long { white-space: normal; max-width: 100%; text-align: center; line-height: 1.3; padding-top: 8px; padding-bottom: 8px; }
+.compte-rebours { display: flex; gap: 12px; flex-wrap: wrap; }
+.compte-rebours .chiffre { font-size: 34px; font-weight: 700; line-height: 1; }

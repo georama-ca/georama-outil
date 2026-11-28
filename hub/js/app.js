@@ -19,8 +19,9 @@ import marketing from './vues/marketing.js';
 import finances from './vues/finances.js';
 import parametres from './vues/parametres.js';
 import taches, { colonneDe, COLONNES } from './vues/taches.js';
+import vueAujourdhui from './vues/aujourdhui.js';
 
-const VUES = { '': tableau, taches, commandes, production, marketing, finances, parametres };
+const VUES = { '': tableau, taches, aujourdhui: vueAujourdhui, commandes, production, marketing, finances, parametres };
 const MENU = [
   { id: '', nom: 'Tableau de bord', court: 'Accueil', ico: 'accueil' },
   { id: 'commandes', nom: 'Commandes et clients', court: 'Commandes', ico: 'commandes' },
@@ -65,7 +66,7 @@ function etatSync() {
 function coquille(corps) {
   const r = ctx.route;
   // Les tâches font partie du tableau de bord (onglets Aperçu · Tâches), sur ordi comme au cellulaire.
-  const nav = MENU.map(i => `<a class="nav" href="#/${i.id}" title="${esc(i.nom)}"${r.vue === i.id || (i.id === '' && r.vue === 'taches') ? ' aria-current="page"' : ''}>${ico(i.ico)}<span>${esc(i.nom)}</span></a>`).join('');
+  const nav = MENU.map(i => `<a class="nav" href="#/${i.id}" title="${esc(i.nom)}"${r.vue === i.id || (i.id === '' && (r.vue === 'taches' || r.vue === 'aujourdhui')) ? ' aria-current="page"' : ''}>${ico(i.ico)}<span>${esc(i.nom)}</span></a>`).join('');
   const choixMoi = ctx.mode === 'demo'
     ? `<label class="tres-petit doux" for="moi-demo">Je suis</label>
        <select id="moi-demo" data-chg="moi-demo">${ctx.membres.map(n => `<option${n === ctx.moi ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>`
@@ -93,7 +94,7 @@ function coquille(corps) {
     </nav>
     <main class="contenu" id="contenu">${corps}</main>
     <nav class="onglets-bas" aria-label="Menu principal">
-      ${MENU.filter(i => !i.pasEnBas).map(i => `<a href="#/${i.id}"${r.vue === i.id || (i.id === '' && r.vue === 'taches') ? ' aria-current="page"' : ''}>${ico(i.ico)}<span>${esc(i.court)}</span></a>`).join('')}
+      ${MENU.filter(i => !i.pasEnBas).map(i => `<a href="#/${i.id}"${r.vue === i.id || (i.id === '' && (r.vue === 'taches' || r.vue === 'aujourdhui')) ? ' aria-current="page"' : ''}>${ico(i.ico)}<span>${esc(i.court)}</span></a>`).join('')}
     </nav>
   </div>`;
 }
@@ -247,7 +248,7 @@ function arreterChrono() {
 /* ---------- Recherche rapide (Ctrl+K) ---------- */
 function ouvrirRecherche() {
   const pages = [
-    { t: 'Tableau de bord', s: 'Page', h: '#/' }, { t: 'Tâches', s: 'Page', h: '#/taches' }, { t: 'Commandes', s: 'Page', h: '#/commandes' }, { t: 'Clients', s: 'Page', h: '#/commandes/clients' },
+    { t: 'Tableau de bord', s: 'Page', h: '#/' }, { t: 'Aujourd\u2019hui', s: 'Page', h: '#/aujourdhui' }, { t: 'Tâches', s: 'Page', h: '#/taches' }, { t: 'Commandes', s: 'Page', h: '#/commandes' }, { t: 'Clients', s: 'Page', h: '#/commandes/clients' },
     { t: 'File d\u2019impression', s: 'Production', h: '#/production' }, { t: 'Fiche de production', s: 'Production', h: '#/production/fiche' },
     { t: 'Planification', s: 'Production', h: '#/production/planification' }, { t: 'Filament et AMS', s: 'Production', h: '#/production/filament' },
     { t: 'Prospection', s: 'Marketing', h: '#/marketing' }, { t: 'Campagnes', s: 'Marketing', h: '#/marketing/campagnes' },

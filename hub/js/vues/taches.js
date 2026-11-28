@@ -265,6 +265,7 @@ function brancherGlisser(ctx) {
 // Au cellulaire, Tâches est dans Accueil : deux onglets en haut (pas de 6e bouton en bas).
 export function ongletsAccueil(actif) {
   return `<nav class="onglets onglets-accueil" aria-label="Tableau de bord">
+      <a href="#/aujourdhui"${actif === 'aujourdhui' ? ' aria-current="page"' : ''}>Aujourd’hui</a>
       <a href="#/"${actif === '' ? ' aria-current="page"' : ''}>Aperçu</a>
       <a href="#/taches"${actif === 'taches' ? ' aria-current="page"' : ''}>Tâches</a>
     </nav>`;

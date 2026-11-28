@@ -35,7 +35,7 @@ import urllib.error
 import urllib.request
 from urllib.parse import urlparse, parse_qs
 
-VERSION = '1.7.5'
+VERSION = '1.8.0'
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ICI)
 
@@ -260,6 +260,77 @@ def date_depuis(cfg):
     return v if re.match(r'^\d{4}-\d{2}-\d{2}$', v) else '2026-11-01'
 
 
+def _montant(prix):
+    """Montant d'un objet Price de Wix ({'amount': '187.50', 'formattedAmount': ...}) en nombre (0 si absent)."""
+    try:
+        return round(float((prix or {}).get('amount') or 0), 2)
+    except (TypeError, ValueError, AttributeError):
+        return 0.0
+
+
+def _adresse_de(bloc):
+    """Adresse propre d'un AddressWithContact de Wix (address + contactDetails), ou None si vide."""
+    if not isinstance(bloc, dict):
+        return None
+    a = bloc.get('address') or {}
+    k = bloc.get('contactDetails') or {}
+    rue = a.get('streetAddress') or {}
+    ligne1 = (a.get('addressLine') or a.get('addressLine1') or '').strip()
+    if not ligne1 and (rue.get('number') or rue.get('name')):
+        ligne1 = ' '.join(x for x in (str(rue.get('number') or '').strip(), str(rue.get('name') or '').strip()) if x)
+    ligne2 = (a.get('addressLine2') or '').strip()
+    if not ligne2 and rue.get('apt'):
+        ligne2 = 'App. %s' % rue.get('apt')
+    province = str(a.get('subdivision') or '').strip()
+    if '-' in province:                       # ISO 3166-2 : « CA-QC » -> « QC »
+        province = province.split('-', 1)[1]
+    adr = {
+        'nom': ' '.join(x for x in (k.get('firstName'), k.get('lastName')) if x).strip(),
+        'entreprise': (k.get('company') or '').strip(),
+        'ligne1': ligne1, 'ligne2': ligne2,
+        'ville': (a.get('city') or '').strip(), 'province': province,
+        'codePostal': (a.get('postalCode') or '').strip().upper(), 'pays': (a.get('country') or 'CA').strip().upper(),
+        'telephone': (k.get('phone') or '').strip(),
+    }
+    return adr if adr['ligne1'] and (adr['ville'] or adr['codePostal']) else None
+
+
+def adresse_wix(o):
+    """1.8 : adresse d'expédition d'une commande Wix (eCommerce Orders v1).
+    shippingInfo.logistics.shippingDestination (sauf cueillette : c'est alors l'adresse du point de cueillette),
+    puis recipientInfo, puis billingInfo. Le nom ou le téléphone manquants sont repris des autres blocs."""
+    log_ = ((o.get('shippingInfo') or {}).get('logistics') or {})
+    blocs = []
+    if not log_.get('pickupDetails'):
+        blocs.append(log_.get('shippingDestination'))
+    blocs += [o.get('recipientInfo'), o.get('billingInfo')]
+    adr = None
+    for b in blocs:
+        adr = _adresse_de(b)
+        if adr:
+            break
+    if not adr:
+        return None
+    for b in blocs:
+        k = (b or {}).get('contactDetails') or {} if isinstance(b, dict) else {}
+        if not adr['nom']:
+            adr['nom'] = ' '.join(x for x in (k.get('firstName'), k.get('lastName')) if x).strip()
+        if not adr['telephone']:
+            adr['telephone'] = (k.get('phone') or '').strip()
+    return adr
+
+
+def total_wix(o):
+    """1.8 : ce que le client a vraiment payé (priceSummary) : total, livraison, rabais (ex. promo -25 %), taxes."""
+    p = o.get('priceSummary') or {}
+    if not p:
+        return {}
+    cout = ((o.get('shippingInfo') or {}).get('cost') or {})
+    livraison = _montant(cout.get('totalPriceBeforeTax')) if cout.get('totalPriceBeforeTax') else max(0.0, _montant(p.get('shipping')) - _montant(cout.get('discount')))
+    return {'totalPaye': _montant(p.get('total')), 'sousTotal': _montant(p.get('subtotal')), 'livraisonPayee': round(livraison, 2),
+            'rabais': _montant(p.get('discount')), 'taxesPayees': _montant(p.get('tax'))}
+
+
 def commandes_wix(cfg):
     corps = json.dumps({'search': {'cursorPaging': {'limit': 50}, 'sort': [{'fieldName': 'createdDate', 'order': 'DESC'}]}}).encode()
     cle = ''.join(ch for ch in str(cfg['wix_cle_api']) if ch.isprintable()).strip()
@@ -289,7 +360,11 @@ def commandes_wix(cfg):
         contact = (o.get('billingInfo') or {}).get('contactDetails') or {}
         nom = ' '.join(x for x in (contact.get('firstName'), contact.get('lastName')) if x) or (o.get('buyerInfo') or {}).get('email', 'Client Wix')
         livraison = ((o.get('shippingInfo') or {}).get('title') or '').lower()
-        recup = any(m in livraison for m in ('cueillette', 'récup', 'recup', 'saint-félicien', 'saint-felicien', 'pickup'))
+        recup = any(m in livraison for m in ('cueillette', 'récup', 'recup', 'saint-félicien', 'saint-felicien', 'pickup')) \
+            or bool(((o.get('shippingInfo') or {}).get('logistics') or {}).get('pickupDetails'))
+        adresse = None if recup else adresse_wix(o)
+        totaux = total_wix(o)
+        n_articles = len(o.get('lineItems', []))
         for i, li in enumerate(o.get('lineItems', [])):
             champs = ((li.get('catalogReference') or {}).get('options') or {}).get('customTextFields') or {}
             lien = next((str(x) for x in champs.values() if 'georama.ca/zone' in str(x)), '')
@@ -312,6 +387,9 @@ def commandes_wix(cfg):
                 'livraison': 'recuperation' if recup else 'postes', 'payee': o.get('paymentStatus') == 'PAID',
                 'article': (nom_produit + (' · ' + options.strip() if options.strip() else ''))[:200],
                 'carteCadeau': bool(carte),
+                # 1.8 : adresse d'expédition et total réellement payé de TOUTE la commande Wix (répété sur chaque article ;
+                # le hub compte la livraison une seule fois et compare le paiement Wix à ce total).
+                'adresse': adresse, 'articles': n_articles, **totaux,
             })
     return sortie
 

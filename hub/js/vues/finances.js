@@ -1,6 +1,6 @@
 // Module Finances : ventes, dépenses, taxes, objectif.
 import { esc, argent, pct, dateCourte, options, ouvrirFenetre, aujourdhui, uid, toast, telecharger, csv, ilYa } from '../ui.js';
-import { ventesTaxables, reglages, resume, ventes, depenses, CATEGORIES_DEPENSE, nomSegment, taxesDe, moisCourant, TPS, TVQ, journaliser, abonnements } from '../donnees.js';
+import { ventesTaxables, reglages, resume, ventes, depenses, CATEGORIES_DEPENSE, nomSegment, taxesDe, moisCourant, TPS, TVQ, journaliser, abonnements, soumissionsEnAttente } from '../donnees.js';
 import { ouvrirCommande } from './commandes.js';
 import { ouvrirRapportComptable } from '../rapport-comptable.js';
 import { lireRecusAuto, etatRecus, dossierRecus, DOSSIER_RECUS } from '../recus-auto.js';
@@ -172,6 +172,11 @@ function vueResume(ctx) {
       <div class="carte kpi"><p class="surtitre">Bénéfice</p><p class="valeur${r.benefice < 0 ? ' retard' : ''}">${argent(r.benefice, 2)}</p><p class="detail">Ventes moins dépenses</p></div>
       <div class="carte kpi"><p class="surtitre">À encaisser</p><p class="valeur">${argent(r.aEncaisser, 2)}</p><p class="detail">Commandes non payées, taxes incluses</p></div>
     </section>
+    ${(() => { const so = soumissionsEnAttente(m); return so.n ? `<section class="carte">
+      <div class="carte-tete"><h2>Soumissions en attente</h2><span class="petit doux">${so.n} · ${argent(so.total, 2)} avant taxes</span></div>
+      <p class="tres-petit doux" style="margin:0 0 6px">Pas encore approuvées par le client : elles ne comptent ni dans les ventes, ni dans le bénéfice, ni dans « À encaisser ». Elles y entrent dès qu’elles passent en production.</p>
+      ${so.liste.map(c => `<div class="ligne"><button type="button" class="btn-lien" data-act="ouvrir-cmd" data-id="${esc(c.id)}">${esc(c.numero)}</button><span class="grow">${esc(c.client)}</span><span class="num">${argent(c.prix, 2)}</span></div>`).join('')}
+    </section>` : ''; })()}
     <div class="g3">
       <section class="carte">
         <h2>Objectif ${esc(annee)}</h2>
@@ -191,13 +196,16 @@ function vueResume(ctx) {
         <div class="ligne"><strong class="grow">TVQ à remettre</strong><strong class="num">${argent(netTvq, 2)}</strong></div>` : (() => {
           const vt = ventesTaxables(m);
           const pctSeuil = Math.max(0, Math.min(100, vt.quatreTrimestres / vt.seuil * 100));
-          const alerte = vt.quatreTrimestres >= vt.avertir || vt.trimestre >= vt.avertir;
+          const alerte = vt.alerte;
           return `<p class="petit" style="margin:0 0 8px">Georama n’est pas inscrite à la TPS ni à la TVQ : aucune taxe sur les ventes.</p>
         <div class="ligne"><span class="grow">Taxes payées sur les dépenses</span><span class="num">${argent(r.tpsPayee + r.tvqPayee, 2)}</span></div>
         <p class="tres-petit doux" style="margin:2px 0 10px">Non récupérables : comptées dans les dépenses.</p>
         <div class="ligne"><span class="grow">Ventes des 4 derniers trimestres</span><span class="num">${argent(vt.quatreTrimestres, 2)} / ${argent(vt.seuil)}</span></div>
         <div class="barre"><span style="width:${pctSeuil}%"></span></div>
-        ${alerte ? `<p class="petit retard" style="margin:8px 0 0"><strong>Plus de ${argent(vt.avertir)} : préparer l’inscription à la TPS et à la TVQ avant de dépasser ${argent(vt.seuil)}.</strong></p>` : ''}`;
+        <div class="ligne"><span class="grow">Trimestre en cours</span><span class="num">${argent(vt.trimestre, 2)} / ${argent(vt.seuil)}</span></div>
+        ${vt.depasseTrimestre ? `<p class="petit retard" style="margin:8px 0 0"><strong>Plus de ${argent(vt.seuil)} en un seul trimestre (celui du ${esc(dateCourte(vt.depasseTrimestre.debut + '-01'))}) : Georama n’est plus un petit fournisseur dès la vente qui a fait dépasser. Cette vente et les suivantes sont taxables : s’inscrire à la TPS et à la TVQ tout de suite (voir le comptable).</strong></p>`
+          : vt.depasseQuatre ? `<p class="petit retard" style="margin:8px 0 0"><strong>Plus de ${argent(vt.seuil)} sur 4 trimestres : inscription à la TPS et à la TVQ obligatoire (taxes à percevoir au plus tard dès le 1er jour du 2e mois qui suit le trimestre du dépassement).</strong></p>` : ''}
+        ${alerte && !vt.depasseTrimestre && !vt.depasseQuatre ? `<p class="petit retard" style="margin:8px 0 0"><strong>Plus de ${argent(vt.avertir)} : préparer l’inscription à la TPS et à la TVQ avant de dépasser ${argent(vt.seuil)}.</strong></p>` : ''}`;
         })()}
         <p class="tres-petit doux" style="margin:8px 0 0">Estimation pour préparer la déclaration. La comptabilité officielle reste dans QuickBooks.</p>
       </section>

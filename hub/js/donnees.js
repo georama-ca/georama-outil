@@ -84,7 +84,13 @@ export const STATUTS = [
 export const statut = id => STATUTS.find(s => s.id === id) || STATUTS[0];
 export const ACTIVES = ['nouvelle', 'approbation', 'production', 'finition'];
 export const estActive = c => ACTIVES.includes(c.statut);
-export const estVendue = c => c.statut !== 'annulee';
+// v1.18.0 : une soumission pas encore approuvée (statut « À approuver ») n'est pas une vente : elle est montrée à part.
+export const estVendue = c => c.statut !== 'annulee' && c.statut !== 'approbation';
+export const estSoumissionEnAttente = c => !!c && c.statut === 'approbation';
+export function soumissionsEnAttente(m) {
+  const l = m.liste('commandes').filter(estSoumissionEnAttente);
+  return { liste: l, n: l.length, total: l.reduce((t, c) => t + totalHT(c), 0) };
+}
 export const demandeApprobation = c => c.segment === 'entreprise' || c.produit === 'mesure';
 
 export const STATUTS_PLAQUE = {
@@ -117,7 +123,9 @@ export function noteEtape(id, c) {
     case 'mentions': return 'Filigrane, sources des données, « représentation artistique ».';
     case 'qualite': return (c.segment === 'peche' ? 'Lac creusé d’au moins 25 mm. ' : '') + 'Couleurs, relief et surface sans défaut.' + (nbPlaques(c) > 1 ? ' Jonctions des plaques alignées.' : '');
     case 'photo': return 'Lumière naturelle, sur bois pâle, légère plongée.';
-    case 'envoi': return c.livraison === 'recuperation' ? 'Récupération gratuite à Saint-Félicien : aviser le client.' : 'Postes Canada : ajouter le numéro de suivi dans la commande.';
+    case 'envoi': return c.livraison === 'recuperation' ? 'Récupération gratuite à Saint-Félicien : aviser le client.'
+      : adresseRemplie(c.adresse) ? 'Postes Canada : copier l’adresse ci-dessous pour l’étiquette, puis ajouter le numéro de suivi.'
+        : 'Postes Canada : l’adresse d’expédition manque (à entrer dans la commande), puis ajouter le numéro de suivi.';
     default: return '';
   }
 }
@@ -321,8 +329,96 @@ export function planifier(m, opts = {}) {
 }
 
 export function joursAvantNoel(m) { return joursEntre(aujourdhui(), reglages(m).dateLimiteNoel); }
-export function datePromise(m, recue) { return ajouterJours(recue || aujourdhui(), reglages(m).delaiJours); }
+export function joursAvantDernierEnvoi(m) { return joursEntre(aujourdhui(), reglages(m).dernierEnvoi); }
+// v1.18.0 : commande de Noël = reçue au plus tard à la date limite (1er déc., incluse), la même saison.
+export function estCommandeNoel(m, c) {
+  const R = reglages(m);
+  const recue = String((c && c.recue) || aujourdhui());
+  const lim = String(R.dateLimiteNoel || '');
+  return !!lim && recue <= lim && recue.slice(0, 4) === lim.slice(0, 4);
+}
+// Date promise par défaut : délai réglé (21 j), mais jamais après le dernier envoi pour une commande de Noël.
+export function datePromise(m, recue) {
+  const R = reglages(m);
+  const d = ajouterJours(recue || aujourdhui(), R.delaiJours);
+  return estCommandeNoel(m, { recue: recue || aujourdhui() }) && R.dernierEnvoi && d > R.dernierEnvoi ? R.dernierEnvoi : d;
+}
+export const NOEL_JOUR = d => String(d || '').slice(0, 4) + '-12-24';
+export const JOURS_FINITION = 2;   // contrôle, photo, emballage après la dernière plaque
 
+/* v1.18.0 : date annoncée au client, calculée à partir de la file (fin planifiée des plaques de la commande).
+   - commande de Noël (reçue au plus tard le 1er déc.) : envoi (ou récupération) au plus tard le dernier envoi (18 déc.) ;
+   - après : date honnête (après Noël) = fin planifiée + finition + transit.
+   Garde-fou : bloque l'envoi automatique de la confirmation et crée une carte « à décider ». */
+export function promesseClient(m, c, plan) {
+  const R = reglages(m);
+  const auj = aujourdhui();
+  let p = plan;
+  if (!p) { try { p = planifier(m); } catch (e) { p = null; } }
+  let finH = null, debutH = null;
+  ((p && p.blocs) || []).forEach(b => { if (b.c && b.c.id === c.id) { finH = finH === null ? b.fin : Math.max(finH, b.fin); debutH = debutH === null ? b.debut : Math.min(debutH, b.debut); } });
+  const pl = plaquesDe(m, c.id);
+  const toutesFinies = pl.length > 0 && pl.every(x => x.statut === 'fini');
+  const finPlanifiee = finH !== null ? isoJour(new Date(Date.now() + finH * 3600000)) : (toutesFinies ? auj : '');
+  const sourceFile = finPlanifiee !== '';
+  // Envoi (ou « prête ») : fin planifiée + finition ; sans plan : la date promise du hub.
+  let envoi = sourceFile ? ajouterJours(finPlanifiee, JOURS_FINITION) : (c.promise || datePromise(m, c.recue));
+  if (envoi < auj) envoi = auj;
+  const marge = Number.isFinite(Number(R.margeLivraisonJours)) ? Number(R.margeLivraisonJours) : 7;
+  const recup = c.livraison === 'recuperation';
+  const noel = estCommandeNoel(m, c);
+  const dernier = R.dernierEnvoi || '';
+  let annonce, texte;
+  if (noel && dernier) {
+    // Promesse de Noël (décision de la propriétaire) : toujours au plus tard le dernier envoi. Si la file ne le permet
+    // pas, le garde-fou retient la confirmation (carte « à décider ») : on change l'ordre de la file plutôt que la promesse.
+    annonce = dernier;
+    texte = recup ? 'prête à récupérer au plus tard le ' + jourMois(annonce) + ', à temps pour Noël'
+      : 'expédiée au plus tard le ' + jourMois(annonce) + ', vous la recevrez pour Noël';
+  } else {
+    annonce = recup ? envoi : ajouterJours(envoi, marge);
+    texte = (recup ? 'prête à récupérer vers le ' : 'livraison prévue vers le ') + jourMois(annonce);
+  }
+  const noelJour = NOEL_JOUR(c.recue || auj);
+  const apresNoel = (c.recue || auj) <= noelJour && annonce > noelJour;
+  const raisons = [];
+  if (noel && dernier && envoi > dernier) raisons.push('la fin planifiée (' + jourMois(finPlanifiee || envoi) + ', envoi vers le ' + jourMois(envoi) + ') dépasse le dernier envoi du ' + jourMois(dernier));
+  if (apresNoel) raisons.push('la date annoncée (' + jourMois(annonce) + ') est après le 24 décembre');
+  return {
+    noel, recup, finPlanifiee, sourceFile, envoi, annonce, texte, apresNoel, dernierEnvoi: dernier,
+    debutJours: debutH === null ? null : Math.ceil(debutH / 24),
+    aDecider: raisons.length > 0, raisons,
+  };
+}
+function jourMois(iso) {
+  if (!iso) return '';
+  const d = versDate(iso);
+  return d.toLocaleDateString('fr-CA', { day: 'numeric', month: 'long' }).replace(/^1 /, '1er ');
+}
+// Cartes « à décider » du garde-fou de Noël : commandes en cours dont la promesse ne tient pas.
+// - commande de Noël dont la fin planifiée dépasse le dernier envoi (même si la confirmation est partie) ;
+// - confirmation pas encore envoyée et date annoncée après le 24 déc.
+export function aDeciderNoel(m) {
+  let plan = null;
+  try { plan = planifier(m); } catch (e) { plan = null; }
+  return m.liste('commandes').filter(c => estActive(c) && c.carteCadeau !== true).map(c => {
+    const pr = promesseClient(m, c, plan);
+    const confirmee = (c.courriels || []).some(e => e.modele === 'confirmation' || e.modele === 'recue');
+    const risqueNoel = pr.noel && pr.dernierEnvoi && pr.envoi > pr.dernierEnvoi;
+    if (!risqueNoel && !(pr.apresNoel && !confirmee)) return null;
+    return { c, pr, confirmee, risqueNoel };
+  }).filter(Boolean).sort((a, b) => String(a.c.recue).localeCompare(String(b.c.recue)));
+}
+
+// Valeur d'une commande Wix (toutes ses fiches) : total réellement payé lu par l'agent 1.8 (priceSummary, taxes
+// retirées), sinon prix des articles + une seule livraison.
+export function valeurCommandeWix(liste, R) {
+  const avecTotal = liste.find(c => Number.isFinite(Number(c.wixTotal)) && c.wixTotal !== null && c.wixTotal !== '');
+  if (avecTotal) return Math.max(0, Number(avecTotal.wixTotal) - (Number(avecTotal.wixTaxes) || 0));
+  const prix = liste.reduce((t, c) => t + (Number(c.prix) || 0), 0);
+  const liv = liste.some(c => c.livraison === 'postes') ? Math.max(...liste.map(c => (c.livraison === 'postes' ? Number(c.fraisLivraison ?? (R && R.livraison) ?? 25) : 0))) : 0;
+  return prix + liv;
+}
 export function moisDe(iso) { return (iso || '').slice(0, 7); }
 export function dansPeriode(iso, periode) {
   if (!iso) return false;
@@ -344,9 +440,28 @@ export function ventes(m, periode) {
   // la partie payée par Wix vient des paiements, seul le reste (ex. virement Interac, comptant) vient de la commande.
   const recuWix = c => wix.filter(p => (c.wixId && p.commandeWix === c.wixId) || (Array.isArray(c.paiementsWix) && c.paiementsWix.includes(p.id)))
     .reduce((t, p) => t + Math.max(0, Number(p.montant) - (Number(p.rembourse) || 0)), 0);
-  const cmds = m.liste('commandes').filter(c => estVendue(c) && dansPeriode(c.recue, periode)).map(c => {
-    const dejaWix = recuWix(c);
-    const ht = Math.round((totalHT(c) - dejaWix) * 100) / 100;
+  // v1.18.0 : une commande Wix à plusieurs articles = plusieurs fiches du hub (une par article). Le paiement Wix
+  // couvre toute la commande : il est comparé au total de la commande Wix (livraison comptée une seule fois),
+  // puis le reste éventuel (ex. virement Interac) est réparti entre les articles au prorata.
+  const toutes = m.liste('commandes').filter(estVendue);
+  const groupes = new Map();
+  toutes.filter(c => c.wixId).forEach(c => { if (!groupes.has(c.wixId)) groupes.set(c.wixId, []); groupes.get(c.wixId).push(c); });
+  const resteWix = new Map();   // id de fiche -> montant hors Wix (avant taxes)
+  groupes.forEach((liste, wixId) => {
+    const recu = wix.filter(p => p.commandeWix === wixId).reduce((t, p) => t + Math.max(0, Number(p.montant) - (Number(p.rembourse) || 0)), 0);
+    const parts = liste.map(c => Number(c.prix) || 0);
+    const somme = parts.reduce((a, b) => a + b, 0);
+    const attendu = valeurCommandeWix(liste, R);
+    let reste;
+    if (!recu) reste = attendu;                        // paiements pas encore lus : la commande fait foi
+    else if (liste.every(c => c.payee)) reste = 0;     // payée dans Wix : un écart (promo, rabais) n'est pas une vente hors Wix
+    else reste = Math.max(0, attendu - recu);
+    liste.forEach((c, i) => resteWix.set(c.id, { reste: somme ? reste * parts[i] / somme : reste / liste.length, recu }));
+  });
+  const cmds = toutes.filter(c => dansPeriode(c.recue, periode)).map(c => {
+    const g = resteWix.get(c.id);
+    const dejaWix = g ? g.recu : recuWix(c);
+    const ht = Math.round((g ? g.reste : totalHT(c) - dejaWix) * 100) / 100;
     return ht > 0.5 ? Object.assign({ ht }, taxesDe(ht, R.taxes), { c: dejaWix ? Object.assign({}, c, { horsWix: true }) : c }) : null;
   }).filter(Boolean);
   const recus = wix.filter(p => dansPeriode(jourPaiement(p), periode)).map(p => {
@@ -455,7 +570,16 @@ export function ventesTaxables(m, jour) {
   const mois = [];
   for (let k = 11; k >= 0; k--) { const t = new Date(y, q * 3 + 2 - k, 1); mois.push(t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0')); }
   const parMois = mois.map(id => ventes(m, id).reduce((t, x) => t + x.ht, 0));
-  return { quatreTrimestres: parMois.reduce((a, b) => a + b, 0), trimestre: parMois.slice(9).reduce((a, b) => a + b, 0), depuis: mois[0], seuil: SEUIL_TAXES, avertir: AVERTIR_TAXES };
+  // v1.18.0 : aussi chaque trimestre seul. Plus de 30 000 $ en UN trimestre : on cesse d'être petit fournisseur tout de suite
+  // (la vente qui fait dépasser est déjà taxable) ; sur 4 trimestres : inscription à la fin du mois qui suit.
+  const trimestres = [0, 1, 2, 3].map(k => ({ debut: mois[k * 3], total: parMois.slice(k * 3, k * 3 + 3).reduce((a, b) => a + b, 0) }));
+  const quatre = parMois.reduce((a, b) => a + b, 0);
+  const unSeul = trimestres.find(t => t.total > SEUIL_TAXES) || null;
+  return {
+    quatreTrimestres: quatre, trimestre: trimestres[3].total, trimestres, depuis: mois[0], seuil: SEUIL_TAXES, avertir: AVERTIR_TAXES,
+    depasseTrimestre: unSeul, depasseQuatre: quatre > SEUIL_TAXES,
+    alerte: quatre >= AVERTIR_TAXES || trimestres.some(t => t.total >= AVERTIR_TAXES),
+  };
 }
 
 export function commandeTexte(c) { return (c.numero || '') + ' · ' + (c.lieu || c.client || ''); }
@@ -574,10 +698,13 @@ export function importerWix(m) {
     const c = {
       id, wixId: w.wixId, wixNumero: w.wixNumero, client: w.client || 'Client du site', courriel: w.courriel, telephone: w.telephone,
       lien: w.lien, lieu: w.article || '', segment: w.segment || 'terre', produit: w.produit || 'signature', gamme: w.gamme || 'Boréal',
-      prix: Number(w.prix) || 0, livraison: w.livraison || 'postes', fraisLivraison: R.livraison, payee: !!w.payee,
-      recue, promise: ajouterJours(recue, R.delaiJours), responsable: (R.membres || [])[0] || m.qui, etapes: {}, tempsMin: 0,
+      prix: Number(w.prix) || 0, livraison: w.livraison || 'postes', fraisLivraison: fraisLivraisonWix(m, w, R), payee: !!w.payee,
+      recue, promise: datePromise(m, recue), responsable: (R.membres || [])[0] || m.qui, etapes: {}, tempsMin: 0,
       notes: 'Commande du site Wix n° ' + (w.wixNumero || '?') + (w.article ? ' · ' + w.article : ''),
     };
+    Object.assign(c, champsTotalWix(w));
+    const adr = adresseDepuisWix(w.adresse);
+    if (adr) c.adresse = adr;
     c.statut = demandeApprobation(c) ? 'approbation' : 'nouvelle';
     c.numero = prochainNumero(m, c);
     const sauvee = m.mettre('commandes', c, true);
@@ -590,8 +717,69 @@ export function importerWix(m) {
     journaliser(m, 'Commande du site ' + sauvee.numero + ' ajoutée automatiquement (' + sauvee.client + ')' + (sauvee.lien ? ' ; Georama Production lancé (aperçu, .3mf, PDF)' : ''), '#/production/fiche/' + sauvee.id, 'wix');
     ajoutees.push(sauvee);
   });
-  if (ajoutees.length) m.avertir('local');
+  const completees = completerWix(m);
+  if (ajoutees.length || completees) m.avertir('local');
   return ajoutees;
+}
+
+/* v1.18.0 : total payé de la commande Wix (agent 1.8 : priceSummary) et adresse d'expédition. */
+function champsTotalWix(w) {
+  const o = {};
+  if (w && w.totalPaye !== undefined && w.totalPaye !== null && w.totalPaye !== '') {
+    o.wixTotal = Number(w.totalPaye) || 0;
+    o.wixTaxes = Number(w.taxesPayees) || 0;
+    o.wixRabais = Number(w.rabais) || 0;
+    o.wixLivraison = Number(w.livraisonPayee) || 0;
+  }
+  return o;
+}
+// Livraison comptée une seule fois par commande Wix : sur le premier article, au montant facturé par Wix s'il est connu.
+function fraisLivraisonWix(m, w, R) {
+  if ((w.livraison || 'postes') !== 'postes') return 0;
+  const rang = Number(String(w.id || '').split('-').pop());
+  const premier = Number.isFinite(rang) ? rang === 1 : !(m.externes.wix || []).some(x => x.wixId === w.wixId && String(x.id) < String(w.id));
+  if (!premier) return 0;
+  return w.livraisonPayee !== undefined && w.livraisonPayee !== null && w.livraisonPayee !== '' ? Number(w.livraisonPayee) || 0 : Number(R.livraison) || 0;
+}
+// Adresse propre : { nom, entreprise, ligne1, ligne2, ville, province, codePostal, pays, telephone }
+export function adresseDepuisWix(a) {
+  if (!a || typeof a !== 'object') return null;
+  const t = k => String(a[k] || '').trim();
+  const adr = { nom: t('nom'), entreprise: t('entreprise'), ligne1: t('ligne1'), ligne2: t('ligne2'), ville: t('ville'), province: t('province'), codePostal: t('codePostal').toUpperCase(), pays: t('pays') || 'CA', telephone: t('telephone'), source: 'wix' };
+  return adresseRemplie(adr) ? adr : null;
+}
+export function adresseRemplie(a) { return !!a && !!(String(a.ligne1 || '').trim() && (String(a.ville || '').trim() || String(a.codePostal || '').trim())); }
+// Adresse en lignes, comme sur une étiquette Postes Canada.
+export function adresseTexte(a) {
+  if (!a) return '';
+  const cp = String(a.codePostal || '').toUpperCase().replace(/^([A-Z]\d[A-Z])\s*(\d[A-Z]\d)$/, '$1 $2');
+  const l = [a.nom, a.entreprise, a.ligne1, a.ligne2, [a.ville, a.province].filter(Boolean).join(' ') + (cp ? '  ' + cp : ''),
+    a.pays && !/^(ca|canada)$/i.test(a.pays) ? a.pays : ''];
+  return l.map(x => String(x || '').trim()).filter(Boolean).join('\n');
+}
+// Complète les commandes Wix déjà importées : adresse (jamais par-dessus une adresse entrée à la main)
+// et total payé de la commande (livraison une seule fois). Renvoie le nombre de fiches changées.
+export function completerWix(m) {
+  const R = reglages(m);
+  let n = 0;
+  (m.externes.wix || []).forEach(w => {
+    const c = m.get('commandes', 'wix-' + w.id);
+    if (!c || c.carteCadeau) return;
+    const patch = {};
+    const adr = adresseDepuisWix(w.adresse);
+    if (adr && !adresseRemplie(c.adresse)) patch.adresse = adr;
+    const tot = champsTotalWix(w);
+    if (tot.wixTotal !== undefined && c.wixTotal === undefined) {
+      Object.assign(patch, tot);
+      // frais de livraison encore à la valeur automatique : corrigés (une seule livraison par commande Wix)
+      if (c.livraison === 'postes' && Number(c.fraisLivraison) === Number(R.livraison)) {
+        const f = fraisLivraisonWix(m, w, R);
+        if (f !== Number(c.fraisLivraison)) patch.fraisLivraison = f;
+      }
+    }
+    if (Object.keys(patch).length) { m.modifier('commandes', c.id, patch, true); n += 1; }
+  });
+  return n;
 }
 
 /* ---------- Icônes de segments (trait, style Georama) ---------- */

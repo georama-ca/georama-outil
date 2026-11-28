@@ -18,6 +18,15 @@ OneDrive du hub. Rien n'est ouvert sur Internet.
   - 1.7 (10 nov. 2026) : lit aussi les 9 fentes de l'AMS (couleur, type, reste) et relaie au hub
     les couleurs du dernier .3mf de chaque commande : le hub dit « AMS prêt » ou quelle bobine charger.
   - Optionnel : les commandes du site Wix arrivent toutes seules dans le hub.
+  - 1.8 (28 nov. 2026) : avec chaque commande Wix, l'adresse d'expédition du client
+    (nom, adresse, ville, province, code postal, téléphone) et le total réellement payé
+    (livraison, rabais ou code promo, taxes). Le hub complète aussi les commandes déjà importées.
+
+METTRE À JOUR (une fois par nouvelle version)
+  1. Double-cliquer sur « Arreter agent.bat » (sinon l'ancienne version continue de tourner).
+  2. Hub > Paramètres > « Télécharger l'agent (Windows) », décompresser, double-cliquer sur
+     Installer.bat (répondre N à « Brancher maintenant Wix »). Il remplace les fichiers dans
+     %LOCALAPPDATA%\Agent-Georama et relance l'agent. Les réglages (config.json, clé Wix) sont gardés. Le hub affiche « agent v1.8.0 » dans Paramètres.
 
 INSTALLER (5 minutes, une seule fois)
   1. Le hub doit déjà être créé avec Microsoft 365 (le dossier Hub-Georama

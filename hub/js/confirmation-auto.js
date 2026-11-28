@@ -3,7 +3,7 @@
 // du site (G-…) reçoit un courriel de confirmation avec le PDF client de Georama Production :
 // ce qui sera imprimé, le délai avant l'entrée en production et la durée d'impression.
 // Le courriel part dès que le PDF client (« Maquette_Georama_<numéro>.pdf ») est dans le dossier de la commande.
-import { reglages, dossierCommande, journaliser } from './donnees.js';
+import { reglages, dossierCommande, journaliser, promesseClient } from './donnees.js';
 import { modeles, remplir, envoyerGraph, estCommandeSite } from './courriels.js';
 
 const MAX_PDF = 2.9 * 1024 * 1024;   // Graph : envoi simple d'environ 3 Mo de pièces jointes au plus
@@ -33,6 +33,20 @@ function verrou(id) {
   } catch (e) { return true; }
 }
 
+// Confirmation retenue par le garde-fou : état dans la fiche + carte « J'ai besoin de toi » (une seule par commande).
+export function bloquer(m, c, pr) {
+  const raison = pr.raisons.join(' ; ');
+  const deja = c.confirmationAuto || {};
+  if (deja.bloquee !== raison) m.modifier('commandes', c.id, { confirmationAuto: Object.assign({}, deja, { bloquee: raison, le: new Date().toISOString() }) }, true);
+  const id = 'noel-' + c.id;
+  if (!m.get('taches', id)) {
+    m.mettre('taches', { id, titre: 'Noël : décider pour ' + (c.numero || '') + ' (' + (c.client || '') + ')', colonne: 'decisions', qui: 'Les deux', echeance: '',
+      desc: 'La confirmation n’est pas partie toute seule : ' + raison + '. Changer l’ordre de la file ou écrire au client, puis envoyer « Confirmation (site) » depuis la fiche.', lien: '#/production/fiche/' + c.id, fait: false }, true);
+    journaliser(m, 'Confirmation de ' + (c.numero || '') + ' retenue (Noël) : ' + raison, '#/production/fiche/' + c.id, 'courriel');
+  }
+  m.avertir('local');
+}
+
 export async function confirmationsAuto(ctx) {
   const m = ctx.m;
   // v1.14.10 (18 nov.) : la confirmation n'est plus envoyée toute seule ; elle part après validation, à la main
@@ -57,6 +71,14 @@ export async function confirmationsAuto(ctx) {
       if (pdf.taille > MAX_PDF) {
         m.modifier('commandes', c.id, { confirmationAuto: { erreur: 'le PDF dépasse 3 Mo ; envoie-la à la main sans le PDF ou avec une version plus légère', essais: 3, le: new Date().toISOString() } }, true);
         m.avertir('local');
+        continue;
+      }
+      // v1.18.0 : garde-fou de Noël. Fin planifiée après le dernier envoi (commande de Noël) ou date annoncée
+      // après le 24 déc. : rien ne part tout seul, une carte « à décider » attend dans les tâches et le tableau de bord.
+      const pr = promesseClient(m, actuel);
+      if (pr.aDecider) {
+        bloquer(m, actuel, pr);
+        try { localStorage.removeItem(VERROU + c.id); } catch (x) { /* rien */ }
         continue;
       }
       const mod = modeles(m).find(x => x.id === 'confirmation');

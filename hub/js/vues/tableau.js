@@ -2,7 +2,7 @@
 import { esc, argent, pct, dateLongue, dateCourte, aujourdhui, ajouterJours, joursEntre, initiales, prenom, uid, options, heures, nombre, ilYa, versDate, ico } from '../ui.js';
 import {
   reglages, estActive, resume, planifier, nomSegment, formatTexte, fileImpression, joursAvantNoel, moisCourant,
-  activiteRecente, minutesSemaine, debutSemaine, agent, icoSegment, statutProspect,
+  activiteRecente, minutesSemaine, debutSemaine, agent, icoSegment, statutProspect, aDeciderNoel, soumissionsEnAttente,
 } from '../donnees.js';
 import { badgeStatut, promiseTexte, ouvrirCommande } from './commandes.js';
 import { suggestion, nomModele } from '../courriels.js';
@@ -129,7 +129,7 @@ export default {
     const noel = jNoel >= 0 ? `<div class="bandeau${plan.tard ? '' : ' vert'}">
         <strong class="o">Noël</strong>
         <span>Dernières commandes le ${esc(dateCourte(R.dateLimiteNoel))} : il reste ${jNoel} jour${jNoel > 1 ? 's' : ''}. ${file.length} plaque${file.length > 1 ? 's' : ''} en file, environ ${nombre(Math.ceil(plan.finH / 24))} jour${plan.finH > 24 ? 's' : ''} d'impression.
-        ${plan.tard ? `<strong class="o">${plan.tard} plaque${plan.tard > 1 ? 's' : ''} finirai${plan.tard > 1 ? 'ent' : 't'} après le ${esc(dateCourte(R.dernierEnvoi))}.</strong>` : 'Tout part à temps.'}</span>
+        ${plan.tard ? `<strong class="o">${plan.tard} plaque${plan.tard > 1 ? 's' : ''} finirai${plan.tard > 1 ? 'ent' : 't'} après le ${esc(dateCourte(R.dernierEnvoi).replace(/\.$/, ''))}.</strong>` : 'Tout part à temps.'}</span>
         <a href="#/production/planification" class="btn-lien">Voir la planification</a>
       </div>` : '';
 
@@ -182,11 +182,12 @@ export default {
       </header>
       ${demo ? `<div class="bandeau info"><span><strong>Mode démo.</strong> Tout reste dans ce navigateur et l'ordi de la maison est simulé. Pour travailler à deux avec les comptes Georama, active Microsoft 365 dans <a href="#/parametres">Paramètres</a>. Astuce : <kbd>Ctrl K</kbd> pour tout chercher, <kbd>?</kbd> pour les raccourcis.</span></div>` : ''}
       ${noel}
+      ${(() => { const l = aDeciderNoel(m); return l.length ? `<div class="bandeau"><strong class="o">À décider · Noël</strong><span>${l.length} commande${l.length > 1 ? 's' : ''} dont la promesse ne tient pas : ${l.slice(0, 3).map(x => `<a href="#/production/fiche/${esc(x.c.id)}">${esc(x.c.numero)}</a> (${esc(x.pr.raisons[0] || '')})`).join(', ')}${l.length > 3 ? '…' : ''}. La confirmation ne part pas toute seule.</span><a href="#/aujourdhui" class="btn-lien">Voir Aujourd’hui</a></div>` : ''; })()}
       ${premiersPas(ctx)}
       <section class="g4" aria-label="Indicateurs">
         <a class="carte kpi" href="#/commandes" style="text-decoration:none;color:inherit"><p class="surtitre">Commandes en cours</p><p class="valeur">${actives.length}</p><p class="detail">${aApprouver} à approuver · ${enProd} en production</p></a>
         <a class="carte kpi" href="#/production" style="text-decoration:none;color:inherit"><p class="surtitre">Plaques en file</p><p class="valeur">${file.length}</p><p class="detail">Environ ${heures(plan.heuresTotal)} d'impression</p></a>
-        <a class="carte kpi" href="#/finances" style="text-decoration:none;color:inherit"><p class="surtitre">Ventes du mois</p><p class="valeur">${argent(mois.ventesHT)}</p><p class="detail">${mois.nbVentes} commande${mois.nbVentes > 1 ? 's' : ''} · avant taxes</p></a>
+        <a class="carte kpi" href="#/finances" style="text-decoration:none;color:inherit"><p class="surtitre">Ventes du mois</p><p class="valeur">${argent(mois.ventesHT)}</p><p class="detail">${mois.nbVentes} vente${mois.nbVentes > 1 ? 's' : ''} · avant taxes</p></a>
         <a class="carte kpi" href="#/finances" style="text-decoration:none;color:inherit"><p class="surtitre">Objectif annuel</p><p class="valeur">${pct(progression)}</p>
           <div class="barre" style="margin-top:10px"><span style="width:${progression}%"></span></div>
           <p class="detail">Bénéfice ${argent(annee.benefice)} sur ${argent(R.objectif)}</p></a>
@@ -219,7 +220,7 @@ export default {
         <a href="#/marketing" style="text-decoration:none;color:inherit"><p class="surtitre">Prospects actifs</p><p style="margin:8px 0 0;font-size:26px;font-weight:700" class="num">${prospects.length}</p><p class="petit doux" style="margin:4px 0 0">${soum} en soumission${aRelancer ? ` · <span class="retard">${aRelancer} à relancer</span>` : ''}</p></a>
         <a href="#/marketing/suivi" style="text-decoration:none;color:inherit"><p class="surtitre">${wix30 && wix30.achalandage ? 'Visites du site' : 'Visites des pubs'}</p><p style="margin:8px 0 0;font-size:26px;font-weight:700" class="num">${nombre(visites)}</p><p class="petit doux" style="margin:4px 0 0">${wix30 && wix30.achalandage ? '30 derniers jours (Wix)' : 'Toutes campagnes'}</p></a>
         <a href="#/marketing/suivi" style="text-decoration:none;color:inherit"><p class="surtitre">Dépensé en pubs</p><p style="margin:8px 0 0;font-size:26px;font-weight:700" class="num">${argent(pubs, 2)}</p><p class="petit doux" style="margin:4px 0 0">${meta30 ? '30 derniers jours (Meta)' : 'Toutes campagnes'}</p></a>
-        <a href="#/finances" style="text-decoration:none;color:inherit"><p class="surtitre">À encaisser</p><p style="margin:8px 0 0;font-size:26px;font-weight:700" class="num">${argent(annee.aEncaisser, 2)}</p><p class="petit doux" style="margin:4px 0 0">Commandes non payées</p></a>
+        <a href="#/finances" style="text-decoration:none;color:inherit"><p class="surtitre">À encaisser</p><p style="margin:8px 0 0;font-size:26px;font-weight:700" class="num">${argent(annee.aEncaisser, 2)}</p><p class="petit doux" style="margin:4px 0 0">Commandes non payées${(() => { const so = soumissionsEnAttente(m); return so.n ? ` · ${so.n} soumission${so.n > 1 ? 's' : ''} en attente (${argent(so.total)})` : ''; })()}</p></a>
       </section>`;
   },
   actions: {

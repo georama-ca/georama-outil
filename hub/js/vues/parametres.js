@@ -122,7 +122,7 @@ export default {
           <section class="carte">
             <h2>Ventes et finances</h2>
             <div class="champs">
-              <div class="champ"><label for="r-obj">Objectif annuel de bénéfice ($)</label><input id="r-obj" name="objectif" type="number" min="0" step="100" value="${esc(R.objectif)}"></div>
+              <div class="champ"><label for="r-obj">Objectif annuel de bénéfice ($)</label><input id="r-obj" name="objectif" type="number" min="0" step="1" value="${esc(R.objectif)}"></div>
               <div class="champ"><label for="r-liv">Livraison Postes Canada ($)</label><input id="r-liv" name="livraison" type="number" min="0" step="0.01" value="${esc(R.livraison)}"></div>
               <div class="champ"><label for="r-noel">Date limite des commandes de Noël</label><input id="r-noel" name="dateLimiteNoel" type="date" value="${esc(R.dateLimiteNoel)}"></div>
               <div class="champ"><label for="r-envoi">Dernier envoi avant Noël</label><input id="r-envoi" name="dernierEnvoi" type="date" value="${esc(R.dernierEnvoi)}"></div>
@@ -149,7 +149,7 @@ export default {
             <div class="champ"><label for="conf-marge">Jours ajoutés à la date de livraison annoncée</label><input id="conf-marge" name="margeLivraisonJours" type="number" min="0" max="60" value="${esc(reglages(ctx.m).margeLivraisonJours ?? 7)}"><span class="aide">Marge de sécurité dans la confirmation (la date promise du hub ne change pas).</span></div>
             <div class="champ"><label for="conf-depuis">Pour les commandes reçues depuis le</label><input id="conf-depuis" name="confirmationAutoDepuis" type="date" value="${esc(reglages(ctx.m).confirmationAutoDepuis || '2026-11-13')}"></div>
           </div>
-          <div class="actions"><button type="button" class="btn-2" data-act="autoriser-envoi">Donner l’autorisation d’envoyer (une fois par compte)</button></div>
+          <div class="actions"><button type="button" class="btn-2 btn-long" data-act="autoriser-envoi">Donner l’autorisation d’envoyer (une fois par compte)</button></div>
         </div>
         <div class="champ" style="margin-bottom:14px"><label for="sig">Signature ({prenom_moi} = prénom de la personne connectée)</label><textarea id="sig" name="signature" rows="3">${esc(reglages(ctx.m).signatureCourriel || SIGNATURE_DEFAUT)}</textarea></div>
         ${modeles(ctx.m).map(x => `<details style="border-top:1px solid var(--bordure);padding:10px 0">

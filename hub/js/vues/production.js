@@ -4,9 +4,9 @@ import {
   reglages, fileImpression, plaquesDe, avancement, heuresRestantes, planifier, nomSegment, formatTexte,
   STATUTS_PLAQUE, ETAPES, noteEtape, GAMMES, COULEURS, NOMS_GAMMES, estActive, ACTIVES, demandeApprobation,
   journaliser, agent, etatImprimanteDirect, travauxDe, dossierCommande, icoSegment,
-  COULEURS_BASIC, amsDirect, controleAms,
+  COULEURS_BASIC, amsDirect, controleAms, promesseClient,
 } from '../donnees.js';
-import { ouvrirCommande, badgeStatut, promiseTexte, celebrer } from './commandes.js';
+import { ouvrirCommande, badgeStatut, promiseTexte, celebrer, blocAdresse, copierAdresse } from './commandes.js';
 import { carteCourriels, ouvrirCourriel, lieuPropre } from '../courriels.js';
 import { vueRegles, chargerRegles } from '../regles-impression.js';
 
@@ -65,7 +65,7 @@ function apresChangementPlaques(ctx, idCommande) {
   }
   if (pl.some(p => p.statut === 'imp' || p.statut === 'fini') && c.statut === 'nouvelle') m.modifier('commandes', c.id, { statut: 'production' }, true);
 }
-function lancer(ctx, idPlaque, idImp) {
+export function lancer(ctx, idPlaque, idImp) {
   const m = ctx.m;
   const R = reglages(m);
   const p = m.get('plaques', idPlaque);
@@ -80,7 +80,7 @@ function lancer(ctx, idPlaque, idImp) {
   m.avertir('local');
   toast('Plaque ' + p.n + '/' + p.total + ' lancée sur la ' + (R.imprimantes.find(i => i.id === imp) || {}).nom.replace('Bambu Lab ', '') + '.');
 }
-function terminer(ctx, idPlaque) {
+export function terminer(ctx, idPlaque) {
   const m = ctx.m;
   const p = m.get('plaques', idPlaque);
   const h = p.debut ? Math.max(0.5, (Date.now() - new Date(p.debut).getTime()) / 3600000) : null;
@@ -224,7 +224,7 @@ function vueFile(ctx) {
     <section class="g4" aria-label="Indicateurs">
       <div class="carte kpi"><p class="surtitre">Plaques à faire</p><p class="valeur">${aFaire.length}</p><p class="detail">${aFaire.filter(p => p.statut === 'prete').length} prêtes à lancer</p></div>
       <div class="carte kpi"><p class="surtitre">Heures restantes</p><p class="valeur">${nombre(Math.round(plan.heuresTotal))}&nbsp;h</p><p class="detail">${R.heuresParJour} h d'impression par jour</p></div>
-      <div class="carte kpi"><p class="surtitre">Fin estimée</p><p class="valeur" style="font-size:22px">${aFaire.length ? esc(plan.fin.toLocaleDateString('fr-CA', { weekday: 'short', day: 'numeric', month: 'short' })) : '—'}</p><p class="detail">${plan.tard ? `<span class="retard">${plan.tard} après le ${esc(dateCourte(R.dernierEnvoi))}</span>` : 'Avant le dernier envoi de Noël'}</p></div>
+      <div class="carte kpi"><p class="surtitre">Fin estimée</p><p class="valeur" style="font-size:22px">${aFaire.length ? esc(plan.fin.toLocaleDateString('fr-CA', { weekday: 'short', day: 'numeric', month: 'short' })) : '—'}</p><p class="detail">${plan.tard ? `<span class="retard">${plan.tard} après le ${esc(dateCourte(R.dernierEnvoi).replace(/\.$/, ''))}</span>` : 'Avant le dernier envoi de Noël'}</p></div>
       <div class="carte kpi"><p class="surtitre">.3mf à produire</p><p class="valeur">${nb3mf}</p><p class="detail">Dans Georama Production</p></div>
     </section>
     ${carteAgent(ctx)}
@@ -317,7 +317,9 @@ function vueFiche(ctx) {
           <p class="surtitre">Commande</p>
           <span><strong>${esc(c.client)}</strong>${c.courriel ? ` · <a href="mailto:${esc(c.courriel)}">${esc(c.courriel)}</a>` : ''}</span>
           <span>${esc(nomSegment(c.segment))} · promise ${promiseTexte(c)}</span>
+          ${estActive(c) && !c.carteCadeau ? (() => { const pr = promesseClient(m, c); return `<span>Annoncé au client : <strong>${esc(pr.texte)}</strong>${pr.noel ? ' <span class="etiquette vert">Noël</span>' : ''}${pr.aDecider ? '<br><span class="retard tres-petit">À décider : ' + esc(pr.raisons.join(' ; ')) + '</span>' : ''}</span>`; })() : ''}
           <span>${c.livraison === 'recuperation' ? 'Récupération à Saint-Félicien' : 'Postes Canada'}</span>
+          ${c.livraison !== 'recuperation' ? blocAdresse(c) : ''}
           ${c.notes ? `<span class="doux">${esc(c.notes)}</span>` : ''}
           <span>Responsable : ${esc(c.responsable)}</span>
           <button type="button" class="btn-2" data-act="modifier" data-id="${esc(c.id)}" style="margin-top:6px">Modifier la commande</button>
@@ -441,7 +443,7 @@ function vuePlanif(ctx) {
   const ok = plan.tard === 0;
   return `
     <div class="bandeau${ok ? ' vert' : ''}" style="font-size:16px">
-      <strong class="o">${ok ? 'Tout part à temps.' : plan.tard + ' plaque' + (plan.tard > 1 ? 's' : '') + ' après le ' + esc(dateCourte(R.dernierEnvoi)) + '.'}</strong>
+      <strong class="o">${ok ? 'Tout part à temps.' : plan.tard + ' plaque' + (plan.tard > 1 ? 's' : '') + ' après le ' + esc(dateCourte(R.dernierEnvoi).replace(/\.$/, '')) + '.'}</strong>
       <span>${ok ? (plan.margeJours >= 0 ? 'Il reste ' + plan.margeJours + ' jour' + (plan.margeJours > 1 ? 's' : '') + ' de marge avant le dernier envoi pour Noël.' : '') : 'Ajoute une imprimante, imprime plus d’heures par jour ou ferme les commandes plus tôt.'}</span>
     </div>
     <section class="carte g3" style="display:grid" aria-label="Réglages de la simulation">
@@ -617,7 +619,7 @@ function blocSuivi(ctx, c) {
   const etat = !t ? '' : !r || r.statut === 'en_cours' ? '<span class="etiquette">Envoi à Wix en cours…</span>'
     : r.statut === 'fait' ? `<span class="etiquette vert">Suivi envoyé à Wix</span>${r.lienSuivi ? ` <a href="${esc(r.lienSuivi)}" target="_blank" rel="noopener" class="tres-petit">Suivre le colis</a>` : ''}`
       : `<span class="etiquette retard" title="${esc(r.message || '')}">Wix : ${esc((r.message || 'erreur').slice(0, 90))}</span>`;
-  return `<div class="actions" style="margin-top:6px;align-items:center;gap:8px">
+  return `${blocAdresse(c)}<div class="actions" style="margin-top:6px;align-items:center;gap:8px">
     <input type="text" id="suivi-colis" value="${esc(c.suivi || '')}" placeholder="N° de suivi Postes Canada" data-chg="suivi" style="max-width:220px">
     ${c.wixId ? `<button type="button" class="btn-2" data-act="suivi-wix"${c.suivi ? '' : ' disabled title="Entre d’abord le numéro de suivi"'}>Envoyer le suivi à Wix</button>` : '<span class="tres-petit doux">Commande hors site : suivi à envoyer par courriel.</span>'}
     ${etat}
@@ -849,6 +851,7 @@ export default {
       const a = agent(ctx.m);
       toast(a.enLigne ? 'Demande envoyée à l\u2019ordi de la maison.' : 'Demande enregistrée. L\u2019ordi de la maison s\u2019en occupera dès qu\u2019il sera en ligne.', !a.enLigne);
     },
+    'copier-adresse': (ctx, el) => { const c = ctx.m.get('commandes', el.getAttribute('data-id')); if (c) copierAdresse(c.adresse); },
     'suivi-wix': (ctx) => { const c = ficheCourante(ctx); if (c) { demanderSuiviWix(ctx, c); ctx.rendre(); } },
     'rafraichir-fichiers': ctx => { const c = ficheCourante(ctx); if (c) chargerFichiers(ctx, c, true); },
     'voir-image': (ctx, el) => ouvrirFenetre({ titre: el.getAttribute('data-nom'), pied: false, large: true, corps: `<div class="visionneuse"><img src="${esc(el.getAttribute('data-url'))}" alt="Rendu 3D"></div><p class="tres-petit doux" style="margin:10px 0 0">Rendu d'aperçu fait par l'ordi de la maison à partir du .3mf. Les couleurs suivent les filaments du fichier.</p>` }),

@@ -9,9 +9,21 @@ Commandes et clients, production (file d'impression, fiche de production, planif
 - **Le hub** est une page web hébergée sur GitHub Pages. Il ne contient aucune donnée.
 - **Les données** sont des fichiers JSON dans le OneDrive Georama (`01_Direction_et_Administration/Hub-Georama`). Chaque personne se connecte avec son compte Microsoft 365 Georama. Si vous travaillez en même temps, le hub relit OneDrive avant d'écrire et n'applique que les champs que vous avez changés : deux personnes qui changent deux champs différents de la même fiche (ou des réglages) gardent les deux changements. Un même champ changé des deux côtés : le changement le plus récent gagne.
 - **L'ordi de la maison** (optionnel) : un PC toujours allumé qui fait le travail lourd (rendus 3D des .3mf, Georama Production, état de l'imprimante, commandes du site Wix). Il ne parle au hub que par le dossier OneDrive. Voir `agent/LISEZMOI.txt`.
-- **Mode démo** : tant que Microsoft 365 n'est pas activé, le hub fonctionne avec des données d'exemple gardées dans le navigateur. Rien n'est partagé.
+- **Microsoft 365 est actif** (depuis la v1.1) : chaque personne se connecte avec son compte Georama. Le hub demande aussi, une seule fois par compte, `Mail.Send` (envoyer les courriels aux clients depuis le hub) et `Mail.ReadBasic` (lire seulement les en-têtes des courriels de prospection, jamais le contenu).
+- **Mode démo** : bouton « Essayer en mode démo » de l'écran de connexion (ou Paramètres). Données d'exemple gardées dans ce navigateur seulement, ordi de la maison simulé. Rien n'est partagé.
 
-## Activer Microsoft 365 (10 minutes, une seule fois)
+## Au quotidien
+
+- **Aujourd'hui** (Tableau de bord › onglet « Aujourd'hui ») : pour chaque personne, ce qui compte aujourd'hui : décisions de Noël, plaques à lancer ou à retirer de l'imprimante, colis à expédier (avec l'adresse et « Copier l'adresse »), courriels à envoyer, tâches du jour, compte à rebours jusqu'au dernier envoi de Noël. Le menu « Pour » choisit la personne (ou « Les deux »).
+- **Noël** : réglages Paramètres › Ventes et finances : date limite des commandes (1er déc., incluse) et dernier envoi (18 déc.). Promesse : commandée au plus tard le 1er décembre = reçue pour Noël. La date annoncée au client est calculée à partir de la file d'impression (fin planifiée des plaques de la commande + 2 jours de finition) :
+  - commande de Noël : « expédiée au plus tard le 18 décembre, vous la recevrez pour Noël » (récupération : « prête au plus tard le 18 décembre ») ;
+  - commande reçue après le 1er déc. : date honnête « (après Noël) » et proposition d'une carte-cadeau à glisser sous le sapin ;
+  - **garde-fou** : si la fin planifiée d'une commande de Noël dépasse le dernier envoi, ou si la date annoncée tombe après le 24 décembre, la confirmation ne part pas toute seule : carte « Noël : décider pour … » dans « J'ai besoin de toi », bandeau « À décider · Noël » au tableau de bord et dans Aujourd'hui. On change l'ordre de la file (ou on écrit au client), puis on envoie la confirmation à la main.
+  - La date annoncée est affichée dans la fiche de commande et dans la fiche de production.
+- **Adresse d'expédition** : les commandes du site arrivent avec l'adresse du client (agent 1.8). Elle est modifiable dans la commande (une adresse changée à la main n'est jamais remplacée par celle de Wix), visible à l'étape « Emballer et expédier » avec « Copier l'adresse » (format étiquette Postes Canada), et à entrer à la main pour une commande hors site.
+- **Ventes Wix** : le hub compare le paiement Wix au total réellement payé de la commande (livraison une seule fois, rabais et codes promo compris). Un écart de promo n'est plus compté comme une vente « hors Wix ». Les soumissions pas encore approuvées (« À approuver ») ne comptent ni dans les ventes, ni dans le bénéfice, ni dans « À encaisser » : elles sont listées à part (Finances › « Soumissions en attente »).
+
+## Activer Microsoft 365 (10 minutes, une seule fois ; déjà fait pour Georama)
 
 Avec le compte administrateur de Georama :
 
@@ -24,7 +36,7 @@ Avec le compte administrateur de Georama :
 3. Sur la page **Vue d'ensemble**, copier :
    - **ID d'application (client)**
    - **ID de l'annuaire (locataire)**
-4. **Autorisations d'API › Ajouter une autorisation › Microsoft Graph › Autorisations déléguées** : cocher `Files.ReadWrite.All`, puis **Ajouter**. (User.Read y est déjà.) Si le bouton est offert : **Accorder un consentement d'administrateur pour Georama**.
+4. **Autorisations d'API › Ajouter une autorisation › Microsoft Graph › Autorisations déléguées** : cocher `Files.ReadWrite.All`, `Mail.Send` et `Mail.ReadBasic`, puis **Ajouter**. (User.Read y est déjà.) Mail.Send et Mail.ReadBasic sont aussi demandées par le hub la première fois qu'on envoie un courriel ou qu'on active le suivi de la prospection. Si le bouton est offert : **Accorder un consentement d'administrateur pour Georama**.
 5. Optionnel, pour limiter l'accès à vous deux : **Applications d'entreprise › Hub Georama › Propriétés › Affectation requise = Oui**, puis **Utilisateurs et groupes › Ajouter** les deux comptes.
 6. Envoyer les deux identifiants à Claude (il les met dans `config.js` : ils marcheront sur tous les appareils). En attendant, ils peuvent être collés dans **Paramètres** du hub, sur chaque appareil.
 
@@ -47,6 +59,19 @@ Les identifiants ne sont pas des secrets. Aucun mot de passe ne passe par le hub
 | `?` | Aide |
 
 ## Journal des versions
+
+### v1.18.0 (28 novembre 2026), agent 1.8.0
+- **Courriel de confirmation et Noël** : la date annoncée n'est plus « reçue + 21 j + 7 j ». Elle vient de la file (fin planifiée de la commande). Commande reçue au plus tard le 1er déc. : « expédiée au plus tard le 18 décembre, vous la recevrez pour Noël ». Après le 1er déc. : date honnête « (après Noël) » et suggestion d'une carte-cadeau. Nouvelle variable {paragraphe_noel}. Date promise par défaut d'une commande de Noël : au plus tard le dernier envoi.
+- **Garde-fou de Noël** : fin planifiée après le dernier envoi (commande de Noël) ou date annoncée après le 24 déc. : la confirmation automatique est retenue, carte « à décider » (tâches, tableau de bord, Aujourd'hui), bandeau dans la fiche et dans la fenêtre du courriel. Date annoncée affichée dans la fiche de commande et la fiche de production.
+- **Nouvel écran « Aujourd'hui »** (onglet du tableau de bord, #/aujourdhui) : par personne, imprimante (lancer, retirer), colis à expédier avec l'adresse, courriels, décisions de Noël, tâches du jour, compte à rebours jusqu'au 18 déc.
+- **Adresse d'expédition** : lue dans Wix par l'agent 1.8 (shippingDestination, sinon destinataire ou facturation), enregistrée dans la commande, et ajoutée aux commandes Wix déjà importées qui n'en ont pas (jamais par-dessus une adresse entrée à la main). Champs d'adresse dans la commande (aussi pour une commande manuelle), bouton « Copier l'adresse », adresse à l'étape « Emballer et expédier ».
+- **Ventes Wix** : total réellement payé de la commande (priceSummary : total, livraison, rabais, taxes) transmis par l'agent ; livraison comptée une seule fois par commande Wix ; paiement comparé à la commande entière (plus soustrait de chaque article) ; un écart de promo n'est plus une vente « hors Wix ».
+- **Soumissions** : une soumission « À approuver » n'est plus une vente (ventes, bénéfice, À encaisser) ; carte « Soumissions en attente » dans Finances, mention au tableau de bord.
+- « Prête à récupérer » proposé dès Finition pour une commande en récupération.
+- Taxes : alerte aussi quand un seul trimestre dépasse 30 000 $ (fin du statut de petit fournisseur dès cette vente), ligne « Trimestre en cours ».
+- Cellulaire : la liste des commandes devient des cartes sous 700 px (statut, total et date promise visibles) ; bouton « Donner l'autorisation d'envoyer » sur plusieurs lignes.
+- Correctifs : objectif annuel au dollar près (step 1) ; « après le 18 déc.. » ; lieuPropre coupe « · Signature 10 × 12 po » ; « 9 commandes » devient « 9 ventes » (paiements Wix compris). Démo : AMS et stock en couleurs PETG Basic actuelles, liens georama.ca/zone et adresses sur les commandes d'exemple, paiement Wix avec promo.
+- **Agent 1.8.0 à installer sur l'ordi de la maison** : « Arreter agent.bat », puis télécharger l'agent (Paramètres), décompresser, Installer.bat. Sans cette mise à jour, le hub marche comme avant (pas d'adresse ni de total payé ; la livraison reste comptée une seule fois).
 
 ### v1.17.3 (25 novembre 2026)
 - Règles d'impression › Encadrement : deux diagrammes du cadre. Vue de dessus de la plaque (264 × 314,8 mm, bordure de 5 mm lue en direct, maquette 254 × 304,8 mm) et coupe du montage agrandie avec 7 repères numérotés (cadre, lèvre, feuillure, bordure, base et relief, languette tournante, mur).

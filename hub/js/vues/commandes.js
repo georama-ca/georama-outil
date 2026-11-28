@@ -3,6 +3,7 @@ import { esc, argent, dateCourte, options, ouvrirFenetre, aujourdhui, ajouterJou
 import {
   SEGMENTS, PRODUITS, NOMS_GAMMES, STATUTS, ACTIVES, nomSegment, produit, statut, formatTexte, totalHT,
   prochainNumero, synchroniserPlaques, demandeApprobation, estActive, taxesDe, reglages, plaquesDe, ETAPES, journaliser, icoSegment,
+  datePromise, promesseClient, adresseTexte, adresseRemplie,
 } from '../donnees.js';
 import { ouvrirCourriel, suggestion, nomModele } from '../courriels.js';
 
@@ -37,13 +38,14 @@ export function ouvrirCommande(ctx, id, prerempli = {}) {
   const recue = aujourdhui();
   const c = existante || Object.assign({
     segment: 'terre', produit: 'signature', gamme: 'Boréal', prix: 250, livraison: 'postes', fraisLivraison: R.livraison,
-    recue, promise: ajouterJours(recue, R.delaiJours), responsable: ctx.moi, payee: true, plaques: 1,
+    recue, promise: datePromise(m, recue), responsable: ctx.moi, payee: true, plaques: 1,
   }, prerempli);
   const plaques = existante ? plaquesDe(m, existante.id) : [];
   const impr = plaques.filter(p => p.statut === 'fini').length;
   const histo = existante ? m.liste('activite').filter(a => (a.lien || '').includes(existante.id)).sort((a, b) => String(b.quand).localeCompare(String(a.quand))).slice(0, 6) : [];
   const corps = `
     ${existante ? `<p class="petit doux" style="margin:0 0 14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">${icoSegment(c.segment)} ${esc(c.numero)} · ${impr}/${plaques.length || '—'} plaque${plaques.length > 1 ? 's' : ''} imprimée${impr > 1 ? 's' : ''}${c.wixNumero ? ' · <span class="etiquette bleu">Site Wix n° ' + esc(c.wixNumero) + '</span>' : ''}${c.tempsMin ? ' · ' + Math.round(c.tempsMin) + ' min de travail' : ''}</p>` : ''}
+    ${existante && estActive(existante) && !existante.carteCadeau ? blocPromesse(m, existante) : ''}
     <div class="champs">
       <div class="champ"><label for="f-client">Client</label><input id="f-client" name="client" type="text" required value="${esc(c.client)}" autocomplete="off"></div>
       <div class="champ"><label for="f-courriel">Courriel</label><input id="f-courriel" name="courriel" type="email" value="${esc(c.courriel)}"></div>
@@ -56,8 +58,9 @@ export function ouvrirCommande(ctx, id, prerempli = {}) {
       <div class="champ"><label for="f-gamme">Gamme de couleurs</label><select id="f-gamme" name="gamme">${options(NOMS_GAMMES, c.gamme)}</select></div>
       <div class="champ"><label for="f-prix">Prix avant taxes ($)</label><input id="f-prix" name="prix" type="number" min="0" step="0.01" value="${esc(c.prix)}"><span class="aide">Cadre de bois : ajouter 30 $.</span></div>
       <div class="champ"><label for="f-livraison">Livraison</label><select id="f-livraison" name="livraison">${options([{ id: 'postes', nom: 'Postes Canada (' + (c.fraisLivraison ?? R.livraison) + ' $)' }, { id: 'recuperation', nom: 'Récupération à Saint-Félicien' }], c.livraison)}</select></div>
+      ${champsAdresse(c)}
       <div class="champ"><label for="f-recue">Reçue le</label><input id="f-recue" name="recue" type="date" required value="${esc(c.recue)}"></div>
-      <div class="champ"><label for="f-promise">Promise le</label><input id="f-promise" name="promise" type="date" value="${esc(c.promise)}"><span class="aide">Par défaut : ${R.delaiJours} jours après la réception.</span></div>
+      <div class="champ"><label for="f-promise">Promise le</label><input id="f-promise" name="promise" type="date" value="${esc(c.promise)}"><span class="aide">Par défaut : ${R.delaiJours} jours après la réception, au plus tard le ${esc(dateCourte(R.dernierEnvoi).replace(/\.$/, ''))} pour une commande reçue d’ici le ${esc(dateCourte(R.dateLimiteNoel).replace(/\.$/, ''))} (Noël).</span></div>
       <div class="champ"><label for="f-statut">Statut</label><select id="f-statut" name="statut">${options(STATUTS, c.statut || (demandeApprobation(c) ? 'approbation' : 'nouvelle'))}</select></div>
       <div class="champ"><label for="f-resp">Responsable</label><select id="f-resp" name="responsable">${options(ctx.membres, c.responsable)}</select></div>
       <div class="champ"><label for="f-suivi">Numéro de suivi</label><input id="f-suivi" name="suivi" type="text" value="${esc(c.suivi)}"></div>
@@ -82,6 +85,7 @@ export function ouvrirCommande(ctx, id, prerempli = {}) {
         return 'fermer';
       }
       if (act === 'fiche') return 'fermer';
+      if (act === 'copier-adresse') { copierAdresse(lireAdresse(form) || (existante && existante.adresse)); return null; }
       if (act === 'courriel') { setTimeout(() => ouvrirCourriel(ctx, existante.id), 60); return 'fermer'; }
       return null;
     },
@@ -93,6 +97,11 @@ export function ouvrirCommande(ctx, id, prerempli = {}) {
         promise: d.promise || ajouterJours(d.recue, R.delaiJours), statut: d.statut, responsable: d.responsable,
         suivi: d.suivi, payee: !!d.payee, notes: d.notes,
       });
+      // v1.18.0 : adresse d'expédition (venue de Wix ou entrée à la main ; une adresse modifiée ici devient « main »)
+      const adr = lireAdresse(form);
+      const avant = existante && existante.adresse;
+      if (adr) fiche.adresse = avant && adresseTexte(avant) === adresseTexte(adr) ? avant : Object.assign(adr, { source: 'main' });
+      else if (avant && !adresseRemplie(adr)) fiche.adresse = null;
       if (!existante) fiche.numero = prochainNumero(m, fiche);
       if (fiche.statut === 'expediee' || fiche.statut === 'livree') {
         if (!fiche.expedieeLe) fiche.expedieeLe = aujourdhui();
@@ -125,8 +134,49 @@ export function ouvrirCommande(ctx, id, prerempli = {}) {
   };
   form.querySelector('#f-segment').addEventListener('change', majStatutDefaut);
   form.querySelector('#f-recue').addEventListener('change', e => {
-    if (!existante && e.target.value) form.querySelector('#f-promise').value = ajouterJours(e.target.value, R.delaiJours);
+    if (!existante && e.target.value) form.querySelector('#f-promise').value = datePromise(m, e.target.value);
   });
+  const blocAdr = form.querySelector('#bloc-adresse');
+  form.querySelector('#f-livraison').addEventListener('change', e => { if (blocAdr) blocAdr.hidden = e.target.value !== 'postes'; });
+}
+
+/* v1.18.0 : date annoncée au client (calculée à partir de la file) et adresse d'expédition */
+function blocPromesse(m, c) {
+  const pr = promesseClient(m, c);
+  const fin = pr.finPlanifiee ? 'fin d’impression planifiée le ' + dateCourte(pr.finPlanifiee).replace(/\.$/, '') + ', envoi prévu le ' + dateCourte(pr.envoi).replace(/\.$/, '') : 'pas encore dans la file : date promise du hub';
+  return `<div class="bandeau${pr.aDecider ? '' : ' info'}" style="margin:0 0 14px"><span><strong>Date annoncée au client :</strong> ${esc(pr.texte)}${pr.noel ? ' <span class="etiquette vert">Noël</span>' : ''}<br>
+    <span class="tres-petit">${esc(fin)}.${pr.aDecider ? ' <strong>À décider :</strong> ' + esc(pr.raisons.join(' ; ')) + '.' : ''}</span></span></div>`;
+}
+function champsAdresse(c) {
+  const a = c.adresse || {};
+  const ch = (k, lbl, plein, extra = '') => `<div class="champ${plein ? ' plein' : ''}"><label for="adr-${k}">${lbl}</label><input id="adr-${k}" name="adr-${k}" type="text" value="${esc(a[k] || '')}" autocomplete="off"${extra}></div>`;
+  return `<fieldset class="champ plein" id="bloc-adresse"${c.livraison === 'recuperation' ? ' hidden' : ''} style="border:1px solid var(--bordure);border-radius:var(--rayon-sm);padding:10px 12px;margin:0">
+    <legend class="petit" style="padding:0 6px"><strong>Adresse d’expédition</strong>${a.source === 'wix' ? ' <span class="etiquette bleu">Wix</span>' : ''}</legend>
+    <div class="champs">
+      ${ch('nom', 'Destinataire', false)}${ch('telephone', 'Téléphone du destinataire', false)}
+      ${ch('ligne1', 'Adresse', true, ' placeholder="Ex. : 123, rue Principale"')}${ch('ligne2', 'App., bureau (optionnel)', true)}
+      ${ch('ville', 'Ville', false)}${ch('province', 'Province', false, ' placeholder="QC"')}${ch('codePostal', 'Code postal', false, ' placeholder="G8K 1A1"')}
+    </div>
+    <div class="actions" style="margin-top:8px"><button type="button" class="btn-2" data-modal-act="copier-adresse">Copier l’adresse</button><span class="tres-petit doux">Pour l’étiquette Postes Canada.</span></div>
+  </fieldset>`;
+}
+function lireAdresse(form) {
+  if (!form || !form.querySelector('#adr-ligne1')) return null;
+  const v = k => String((form.querySelector('#adr-' + k) || {}).value || '').trim();
+  const a = { nom: v('nom'), ligne1: v('ligne1'), ligne2: v('ligne2'), ville: v('ville'), province: v('province').toUpperCase(), codePostal: v('codePostal').toUpperCase(), pays: 'CA', telephone: v('telephone') };
+  return Object.values(a).some(x => x && x !== 'CA') ? a : null;
+}
+export function copierAdresse(a) {
+  const t = adresseTexte(a);
+  if (!t) { toast('Pas d’adresse à copier.', true); return; }
+  navigator.clipboard.writeText(t).then(() => toast('Adresse copiée. Colle-la dans l’étiquette Postes Canada.'), () => toast('Copie refusée par le navigateur. Sélectionne l’adresse à la main.', true));
+}
+export function blocAdresse(c, act = 'copier-adresse') {
+  if (!c || c.livraison === 'recuperation') return '';
+  if (!adresseRemplie(c.adresse)) return `<p class="tres-petit retard" style="margin:6px 0 0">Adresse d’expédition manquante : <button type="button" class="btn-lien tres-petit" data-act="modifier" data-id="${esc(c.id)}" style="min-height:28px">l’entrer dans la commande</button></p>`;
+  return `<div class="adresse-bloc" style="margin-top:6px;display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap">
+    <pre class="petit" style="margin:0;font-family:inherit;white-space:pre-wrap;flex:1 1 180px">${esc(adresseTexte(c.adresse))}</pre>
+    <button type="button" class="btn-2" data-act="${act}" data-id="${esc(c.id)}" style="min-height:36px">Copier l’adresse</button></div>`;
 }
 
 function filtrer(ctx) {
@@ -149,15 +199,15 @@ function vueCommandes(ctx) {
     const ht = totalHT(c);
     const t = taxesDe(ht, R.taxes);
     return `<tr class="cliquable" data-act="ouvrir" data-id="${esc(c.id)}" tabindex="0">
-      <td><span style="display:inline-flex;align-items:center;gap:8px">${icoSegment(c.segment)}<strong>${esc(c.numero)}</strong></span>${c.wixNumero ? '<br><span class="tres-petit doux">Site n° ' + esc(c.wixNumero) + '</span>' : ''}</td>
-      <td>${esc(c.client)}<br><span class="petit doux">${esc(c.lieu)}</span></td>
-      <td>${esc(nomSegment(c.segment))}</td>
-      <td class="petit">${esc(formatTexte(c))}<br><span class="doux">${esc(c.gamme)}</span></td>
-      <td>${badgeStatut(c.statut)}${suggestion(c) ? `<br><button type="button" class="btn-lien tres-petit" data-act="courriel" data-id="${esc(c.id)}" style="min-height:28px;font-size:12px">Courriel : ${esc(nomModele(suggestion(c)))}</button>` : ''}</td>
-      <td class="petit num">${esc(dateCourte(c.recue))}</td>
-      <td class="petit num">${promiseTexte(c)}</td>
-      <td class="droite num">${argent(ht + t.tps + t.tvq, 2)}${c.payee ? '' : '<br><span class="etiquette orange">À encaisser</span>'}</td>
-      <td><span class="initiales" title="${esc(c.responsable)}">${esc(initiales(c.responsable))}</span></td>
+      <td class="c-num" data-label="Numéro"><span style="display:inline-flex;align-items:center;gap:8px">${icoSegment(c.segment)}<strong>${esc(c.numero)}</strong></span>${c.wixNumero ? '<br><span class="tres-petit doux">Site n° ' + esc(c.wixNumero) + '</span>' : ''}</td>
+      <td class="c-client" data-label="Client">${esc(c.client)}<br><span class="petit doux">${esc(c.lieu)}</span></td>
+      <td class="c-seg" data-label="Segment">${esc(nomSegment(c.segment))}</td>
+      <td class="petit c-format" data-label="Format">${esc(formatTexte(c))}<br><span class="doux">${esc(c.gamme)}</span></td>
+      <td class="c-statut" data-label="Statut">${badgeStatut(c.statut)}${suggestion(c) ? `<br><button type="button" class="btn-lien tres-petit" data-act="courriel" data-id="${esc(c.id)}" style="min-height:28px;font-size:12px">Courriel : ${esc(nomModele(suggestion(c)))}</button>` : ''}</td>
+      <td class="petit num c-recue" data-label="Reçue">${esc(dateCourte(c.recue))}</td>
+      <td class="petit num c-promise" data-label="Promise">${promiseTexte(c)}</td>
+      <td class="droite num c-total" data-label="Total TTC">${argent(ht + t.tps + t.tvq, 2)}${c.statut === 'approbation' ? '<br><span class="etiquette">Soumission</span>' : c.payee ? '' : '<br><span class="etiquette orange">À encaisser</span>'}</td>
+      <td class="c-resp" data-label="Responsable"><span class="initiales" title="${esc(c.responsable)}">${esc(initiales(c.responsable))}</span></td>
     </tr>`;
   }).join('');
   return `
@@ -171,7 +221,7 @@ function vueCommandes(ctx) {
       <span class="petit doux">${liste.length} commande${liste.length > 1 ? 's' : ''}</span>
     </div>
     <div class="carte table-boite" style="padding:6px 8px">
-      <table class="liste"><thead><tr><th>Numéro</th><th>Client</th><th>Segment</th><th>Format</th><th>Statut</th><th>Reçue</th><th>Promise</th><th class="droite">Total TTC</th><th><span class="sr">Responsable</span></th></tr></thead>
+      <table class="liste cartes-mobile"><thead><tr><th>Numéro</th><th>Client</th><th>Segment</th><th>Format</th><th>Statut</th><th>Reçue</th><th>Promise</th><th class="droite">Total TTC</th><th><span class="sr">Responsable</span></th></tr></thead>
       <tbody>${lignes || `<tr><td colspan="9" class="vide">Aucune commande ici. <button type="button" class="btn-lien" data-act="nouvelle">Ajouter une commande</button></td></tr>`}</tbody></table>
     </div>`;
 }

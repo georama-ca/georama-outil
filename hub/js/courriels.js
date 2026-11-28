@@ -1,6 +1,6 @@
 // Courriels aux clients : modèles, suggestion du bon courriel au bon moment, ouverture dans Outlook.
 import { esc, ouvrirFenetre, fermerFenetre, toast, prenom, dateLongue, aujourdhui, joursEntre, ilYa, argent, ajouterJours } from './ui.js';
-import { reglages, formatTexte, nomSegment, totalHT, taxesDe, journaliser, demandeApprobation, dossierCommande, planifier, plaquesDe, nbPlaques } from './donnees.js';
+import { reglages, formatTexte, nomSegment, totalHT, taxesDe, journaliser, demandeApprobation, dossierCommande, planifier, plaquesDe, nbPlaques, promesseClient } from './donnees.js';
 import { jetonEnvoi, autoriserEnvoi } from './auth.js';
 
 const LIMITE_PJ = 3 * 1024 * 1024; // Graph : envoi simple jusqu'à environ 3 Mo de pièces jointes
@@ -54,7 +54,7 @@ En bref :
 - Entrée en production : {entree_production}
 - Durée d'impression de votre maquette : {duree_impression}
 - {ligne_livraison}
-
+{paragraphe_noel}
 Le document joint montre ce qui sera imprimé : la vue 3D de votre maquette, son format, ses couleurs et ses mesures.
 
 Nous vous écrirons quand elle sera prête à partir.
@@ -160,27 +160,35 @@ function signature(ctx) {
 export const SIGNATURE_DEFAUT = '{prenom_moi}\nGeorama · Changez de perspective\ninfo@georama.ca · georama.ca';
 
 // Entrée en production et durée d'impression, d'après la file d'impression du hub.
+// v1.18.0 : la date annoncée vient de la file (fin planifiée de la commande), voir promesseClient() dans donnees.js.
+// Commande de Noël (reçue au plus tard le 1er déc.) : au plus tard le dernier envoi (18 déc.), « reçue pour Noël ».
+// Après : date honnête (après Noël) et suggestion d'une carte-cadeau à offrir pour Noël.
 export function planConfirmation(m, c) {
   const R = reglages(m);
   const pl = plaquesDe(m, c.id);
   const heures = pl.length ? pl.reduce((s, p) => s + (Number(p.heures) || R.heuresParPlaque || 37), 0) : nbPlaques(c) * (R.heuresParPlaque || 37);
-  let debutH = null;
-  try { (planifier(m).blocs || []).forEach(b => { if (b.c && b.c.id === c.id) debutH = debutH === null ? b.debut : Math.min(debutH, b.debut); }); } catch (e) { debutH = null; }
-  const jours = debutH === null ? null : Math.ceil(debutH / 24);
+  let plan = null;
+  try { plan = planifier(m); } catch (e) { plan = null; }
+  const pr = promesseClient(m, c, plan);
+  const jours = pr.debutJours;
   const dateProd = jours === null ? '' : ajouterJours(aujourdhui(), jours);
   const sansJour = iso => dateLongue(iso).replace(/^\S+\s/, '');
   const h = Math.round(heures);
   const n = pl.length || nbPlaques(c);
-  // Date annoncée au client : date promise + marge (7 jours par défaut, réglage margeLivraisonJours)
-  const marge = Number.isFinite(Number(R.margeLivraisonJours)) ? Number(R.margeLivraisonJours) : 7;
-  const livraison = c.promise ? ajouterJours(c.promise, marge) : '';
+  const majuscule = t => t.charAt(0).toUpperCase() + t.slice(1);
+  const noelTxt = pr.noel ? (pr.recup ? 'Récupération : ' : 'Livraison : ') + pr.texte
+    : pr.apresNoel ? (pr.recup ? 'Récupération : ' : '') + majuscule(pr.texte) + ' (après Noël)'
+      : (pr.recup ? 'Récupération : ' : '') + majuscule(pr.texte);
   return {
-    jours, heures: h, plaques: n,
+    jours, heures: h, plaques: n, promesse: pr,
     entree_production: jours === null ? 'dans les prochains jours' : (jours <= 1 ? 'd\u2019ici 24 heures' : 'dans environ ' + jours + ' jours (vers le ' + sansJour(dateProd) + ')'),
     duree_impression: 'environ ' + h + ' heures' + (h >= 48 ? ' (un peu plus de ' + Math.floor(h / 24) + ' jours)' : '') + (n > 1 ? ' pour vos ' + n + ' plaques' : ''),
-    ligne_livraison: c.livraison === 'recuperation'
-      ? 'Récupération : prête vers le ' + (livraison ? sansJour(livraison) : 'bientôt')
-      : 'Livraison prévue : vers le ' + (livraison ? sansJour(livraison) : 'bientôt'),
+    ligne_livraison: noelTxt,
+    paragraphe_noel: pr.noel && !pr.aDecider
+      ? '\nCommandée avant le ' + (R.dateLimiteNoel ? sansJour(R.dateLimiteNoel) : '1er décembre') + ', votre maquette sera ' + (pr.recup ? 'prête' : 'chez vous') + ' pour Noël.\n'
+      : !pr.noel && pr.apresNoel
+        ? '\nVotre commande est arrivée après notre date limite de Noël : la maquette sera prête seulement après les Fêtes. Si c\u2019est un cadeau, nous pouvons vous envoyer dès maintenant une carte-cadeau Georama à imprimer et à glisser sous le sapin, pour annoncer la maquette. Répondez simplement à ce courriel pour la recevoir.\n'
+        : '',
   };
 }
 
@@ -190,7 +198,7 @@ export function planConfirmation(m, c) {
 export function lieuPropre(c) {
   let t = String((c && c.lieu) || '').replace(/https?:\/\/\S+/g, ' ');
   t = t.replace(/^\s*maquette\s+georama\s*[·:\-–]?\s*/i, '');
-  t = t.split(/\s{2,}|\n|\s[·|]\s(?=(Boréal|Sapinière|Arctique|Terre|Monochrome|Sans cadre|Cadre|\d))/)[0] || '';
+  t = t.split(/\s{2,}|\n|\s[·|]\s(?=(Boréal|Sapinière|Arctique|Terre|Monochrome|Sans cadre|Cadre|Essentiel|Signature|Grand format|Sur mesure|\d))/)[0] || '';
   // v1.16.2 : aussi avec de simples espaces (« … et chalet Boréal (vert forêt, …) Sans cadre 10 × 12 po »)
   t = t.split(/\s(?=[A-ZÀ-Ý][a-zà-ÿ]+\s\([^)]*,)|\s(?=Sans cadre\b|Cadre\s)/)[0] || t;
   t = t.replace(/^\s*maquette\s+georama\s*[·:\-–]?\s*/i, '');
@@ -217,7 +225,7 @@ export function remplir(texte, c, ctx) {
     total: argent(ht + t.tps + t.tvq, 2),
     signature: signature(ctx),
   };
-  if (/\{(entree_production|duree_impression|ligne_livraison)\}/.test(texte)) Object.assign(v, planConfirmation(ctx.m, c));
+  if (/\{(entree_production|duree_impression|ligne_livraison|paragraphe_noel)\}/.test(texte)) { const pc = planConfirmation(ctx.m, c); delete pc.promesse; Object.assign(v, pc); }
   return String(texte).replace(/\{(\w+)\}/g, (tout, k) => (k in v ? v[k] : tout));
 }
 
@@ -231,6 +239,8 @@ export function suggestion(c) {
     if (estCommandeSite(c)) return envoyes.has('confirmation') || envoyes.has('recue') ? null : 'confirmation';
     return envoyes.has('recue') ? null : 'recue';
   }
+  // v1.18.0 : commande à récupérer, impression finie (Finition) : « Prête à récupérer » sans attendre le statut Livrée.
+  if (s === 'finition' && c.livraison === 'recuperation' && !envoyes.has('prete') && !envoyes.has('merci')) return 'prete';
   if (s === 'production' || s === 'finition') {
     if (!envoyes.has('recue') && !envoyes.has('production')) return 'production';
     return envoyes.has('production') ? null : 'production';
@@ -319,6 +329,7 @@ export function ouvrirCourriel(ctx, idCommande, idModele) {
         ${joignables().map((f, i) => `<label class="ligne petit" style="gap:8px;cursor:pointer"><input type="checkbox" name="pj-${i}"${pjParDefaut(choix, f, joignables()) ? ' checked' : ''}> <span class="grow">${esc(f.nom)}</span><span class="doux tres-petit">${Math.max(1, Math.round((f.taille || 0) / 1024))} Ko</span></label>`).join('')}
       </fieldset>` : ''}
       ${choix === 'approbation' && !direct ? `<div class="bandeau info" style="margin-top:12px"><span><strong>N'oublie pas la pièce jointe.</strong> ${rendus.length ? 'Télécharge le rendu, puis glisse-le dans le courriel : ' + rendus.map(f => `<a href="${esc(f.url)}" download="${esc(c.numero + '-' + f.nom)}">${esc(f.nom)}</a>`).join(', ') : 'Pas encore de rendu 3D pour cette commande : demande-le dans la fiche de production.'}</span></div>` : ''}
+      ${choix === 'confirmation' ? (() => { const pr = promesseClient(m, c); return pr.aDecider ? `<div class="bandeau" style="margin-top:12px"><span><strong>À décider avant d’envoyer.</strong> ${esc(pr.raisons.join(' ; '))}. Vérifie la date annoncée dans le texte (ou change l’ordre de la file), puis envoie.</span></div>` : ''; })() : ''}
       ${choix === 'expediee' && !c.suivi ? '<div class="bandeau" style="margin-top:12px"><span>Le numéro de suivi manque : ajoute-le dans la commande pour qu’il apparaisse ici.</span></div>' : ''}
       ${envoyes.length ? `<p class="tres-petit doux" style="margin:12px 0 0">Déjà préparés : ${envoyes.map(e => esc(nomModele(e.modele)) + ' (' + esc(prenom(e.par)) + ', ' + esc(ilYa(e.le)) + ')').join(' · ')}</p>` : ''}`;
   };
@@ -433,8 +444,10 @@ export function carteCourriels(ctx, c) {
     <button type="button" class="btn-lien" data-act="courriel" data-id="${esc(c.id)}" style="margin-top:6px">Écrire un autre courriel</button>
   </section>`;
   }
+  const prom = estCommandeSite(c) && !dejaConf ? promesseClient(ctx.m, c) : null;
+  const decider = prom && prom.aDecider ? '<div class="bandeau" style="margin:8px 0"><span><strong>Noël : à décider.</strong> ' + esc(prom.raisons.join(' ; ')) + '. La confirmation ne partira pas toute seule.</span></div>' : '';
   return `<section class="carte">
-    <p class="surtitre">Courriels au client</p>${autoTxt}
+    <p class="surtitre">Courriels au client</p>${decider}${autoTxt}
     ${sugg ? `<p class="petit" style="margin:8px 0 10px">À envoyer maintenant : <strong>${esc(nomModele(sugg))}</strong></p>
       <button type="button" class="btn" data-act="courriel" data-id="${esc(c.id)}" data-modele="${sugg}" style="width:100%">Préparer « ${esc(nomModele(sugg))} »</button>`
     : `<p class="petit doux" style="margin:8px 0 10px">${c.courriel ? 'Rien à envoyer pour l’instant.' : 'Pas de courriel pour ce client.'}</p>`}

@@ -87,7 +87,14 @@ export function demarrerAgentDemo(m) {
       id: 'demo-10031-1', wixId: 'demo-10031', wixNumero: '10031', date: new Date().toISOString(), client: 'Gabriel Roy', courriel: 'gabriel@exemple.ca',
       lien: 'https://www.georama.ca/zone?p=peche&g=sapiniere', segment: 'peche', gamme: 'Sapinière', produit: 'signature', prix: 250, livraison: 'postes', payee: true,
       article: 'Lac Kénogami · Signature 10 × 12 po',
+      // agent 1.8 : adresse d'expédition et total réellement payé (promo -25 % : 250 - 62,50 + 25 de livraison)
+      adresse: { nom: 'Gabriel Roy', entreprise: '', ligne1: '2450, chemin du Lac-Kénogami', ligne2: 'Chalet 3', ville: 'Saguenay', province: 'QC', codePostal: 'G7H 5B4', pays: 'CA', telephone: '418-555-0101' },
+      articles: 1, totalPaye: 212.5, sousTotal: 250, livraisonPayee: 25, rabais: 62.5, taxesPayees: 0,
     }]);
+    // Paiement Wix correspondant (lu par stats.py sur l'ordi de la maison) : 212,50 $, pas 275 $.
+    ecrire('stats-wix', [{ id: 'wix', lu: new Date().toISOString(), paiements: [{ id: 'demo-pay-10031', date: new Date().toISOString(), statut: 'APPROVED', type: 'SALE',
+      montant: 212.5, devise: 'CAD', taxes: 0, livraison: 25, rembourse: 0, source: 'boutique', libelle: 'Maquette Georama', client: 'Gabriel Roy',
+      courriel: 'gabriel@exemple.ca', methode: 'Carte', commandeWix: 'demo-10031', lienWix: '' }] }]);
     try { localStorage.setItem(P + 'fichiers-init', '"1"'); } catch (e) { /* rien */ }
   }
   const tour = async () => { signal(m); travailler(m); await m.rafraichir(); };
