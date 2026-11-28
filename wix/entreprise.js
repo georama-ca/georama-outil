@@ -23,7 +23,7 @@ const CONFIG = {
     ],
     [
       "Le numéro est sur votre compte de taxes",
-      "Gratuit, sans inscription : explorez votre site, puis demandez votre soumission. Projets dès 900 $."
+      "Gratuit, sans inscription : explorez votre site, puis demandez votre soumission. Projets dès 549 $."
     ],
     [
       "Votre terre en relief, en 30 secondes",
@@ -63,7 +63,7 @@ const CONFIG = {
     ],
     [
       "Tous mes choix sont déjà remplis",
-      "Je reçois une soumission détaillée et un aperçu 3D à approuver. Projets dès 900 $."
+      "Je reçois une soumission détaillée et un aperçu 3D à approuver. Projets dès 549 $."
     ],
     [
       "Mon lot en vedette",

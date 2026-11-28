@@ -23,7 +23,7 @@ const CONFIG = {
     ],
     [
       "Le numéro est sur votre compte de taxes",
-      "Gratuit, sans inscription : l'outil indique si la carte du fond existe pour votre lac. Places limitées pour Noël : commandez avant le 1er décembre."
+      "Gratuit, sans inscription : l'outil indique si la carte du fond existe pour votre lac. Commandée d'ici le 1er décembre : reçue pour Noël."
     ],
     [
       "Votre terre en relief, en 30 secondes",

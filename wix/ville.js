@@ -23,7 +23,7 @@ const CONFIG = {
     ],
     [
       "Le numéro est sur votre compte de taxes",
-      "Gratuit, sans inscription : entrez votre adresse, votre quartier s'encadre tout seul. Places limitées pour Noël : commandez avant le 1er décembre."
+      "Gratuit, sans inscription : entrez votre adresse, votre quartier s'encadre tout seul. Commandée d'ici le 1er décembre : reçue pour Noël."
     ],
     [
       "Votre terre en relief, en 30 secondes",

@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Georama — Votre maquette</title>
-<!-- v2.1 (27 nov. 2026) : version cellulaire compacte (carte 84 px à gauche, deux boutons côte à côte). v2.0 : la maquette de la personne reste visible au panier : carte du lieu avec le cadre, type, largeur,
+<!-- v2.2 (28 nov. 2026) : gamme « unie » (Monochrome) reconnue comme l'envoie l'outil (mono gardé), format affiché (fm= : 10 × 12 po, 20 × 24 po, 24 × 30 po, sur mesure),
+     « Aucune taxe · livraison 25 $ en sus (ou récupération gratuite) », carte cachée sans lat/lon, formes carré et hexagone, encadré moins haut sur cellulaire.
+     v2.1 (27 nov. 2026) : version cellulaire compacte (carte 84 px à gauche, deux boutons côte à côte). v2.0 : la maquette de la personne reste visible au panier : carte du lieu avec le cadre, type, largeur,
      gamme et cadre, bouton « Modifier ma maquette », rappel prix final / 3 semaines / satisfait ou remboursé.
      v1 (20 oct. 2026) : lien de visualisation 3D seulement. Protocole inchangé : la page panier envoie { type: "georama-liens", liens: [{ nom, lien }] }. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,14 +32,17 @@
   a.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border-radius: 10px; background: #9AA85C; color: #111311; font-weight: 700; font-size: 14px; text-decoration: none; white-space: nowrap; }
   a.btn:hover { background: #AFBD70; }
   a.sec { background: transparent; color: #F2F1EA; border: 1.5px solid rgba(242, 241, 234, .45); font-weight: 600; }
+  #note .court { display: none; }
   @media (max-width: 600px) {
-    .boite { padding: 12px; gap: 10px 12px; }
-    .carte { width: 84px; height: 84px; }
+    #note .long { display: none; }
+    #note .court { display: inline; }
+    .boite { padding: 10px; gap: 8px 10px; }
+    .carte { width: 72px; height: 72px; }
     .txt { flex: 1 1 180px; }
-    h2 { font-size: 14.5px; }
-    p { font-size: 12.5px; }
+    h2 { font-size: 14px; margin-bottom: 1px; }
+    p { font-size: 12px; line-height: 1.35; }
     .liens { width: 100%; flex-wrap: nowrap; }
-    a.btn { flex: 1 1 0; min-height: 42px; padding: 0 8px; font-size: 13px; white-space: normal; text-align: center; line-height: 1.15; }
+    a.btn { flex: 1 1 0; min-height: 40px; padding: 0 8px; font-size: 13px; white-space: normal; text-align: center; line-height: 1.15; }
   }
 </style>
 </head>
@@ -47,7 +52,7 @@
   <div class="txt">
     <h2 id="titre">Votre maquette</h2>
     <p class="details" id="details"></p>
-    <p id="note">Prix final, aucune taxe. Fabriquée au Lac-Saint-Jean en environ 3 semaines. Satisfait ou remboursé 30 jours.</p>
+    <p id="note">Aucune taxe · livraison 25 $ en sus (ou récupération gratuite).<span class="long"> Fabriquée au Lac-Saint-Jean, chez vous en environ 3 semaines. Satisfait ou remboursé 30 jours.</span><span class="court"> Chez vous en environ 3 semaines.</span></p>
   </div>
   <div class="liens" id="liens"></div>
 </div>
@@ -56,7 +61,18 @@
 (function () {
   const boite = document.getElementById("boite"), liens = document.getElementById("liens"), details = document.getElementById("details"), titre = document.getElementById("titre");
   const TYPES = { proprio: "Terre à bois", chasse: "Territoire de chasse", peche: "Lac de pêche", pleinair: "Plein air", ville: "Ville", entreprise: "Site d'entreprise", ferme: "Ferme" };
-  const GAMMES = { boreal: "Boréal", sapiniere: "Sapinière", terre: "Terre", arctique: "Arctique", mono: "Monochrome" };
+  const GAMMES = { boreal: "Boréal", sapiniere: "Sapinière", terre: "Terre", arctique: "Arctique", unie: "Monochrome", mono: "Monochrome" };
+  // fm= : largeur x hauteur en mm (outil) ou code du hub (gf4, gf6) ; absent = format de base 10 × 12 po
+  function formatNom(fm) {
+    if (!fm) return "10 × 12 po";
+    if (fm === "gf4") return "20 × 24 po";
+    if (fm === "gf6") return "24 × 30 po";
+    const m = /^(\d+(?:\.\d+)?)x(\d+(?:\.\d+)?)$/.exec(fm);
+    if (!m) return "";
+    const w = +m[1], h = +m[2], connus = [[254, 304.8, "10 × 12 po"], [508, 609.6, "20 × 24 po"], [609.6, 762, "24 × 30 po"]];
+    const k = connus.find(([a, b]) => Math.abs(a - w) < 2 && Math.abs(b - h) < 2);
+    return k ? k[2] : "sur mesure " + Math.round(w / 10) + " × " + Math.round(h / 10) + " cm";
+  }
   const CADRES = { sans: "sans cadre", bois: "cadre bois pâle", blanc: "cadre blanc", noir: "cadre noir" };
   const sur = (u) => { try { const x = new URL(u); return /(^|\.)georama\.ca$/.test(x.hostname) ? x : null; } catch (e) { return null; } };
   let carte = null, cadre = null;
@@ -64,12 +80,15 @@
   function rect(lat, lon, l, f, r) {
     const kLat = 110.574, kLon = 111.32 * Math.cos(lat * Math.PI / 180), a = l / 2, b = f === "rect" ? a * 1.2 : a;
     const t = (r || 0) * Math.PI / 180, c = Math.cos(t), s = Math.sin(t);
-    const pts = f === "round" ? [...Array(36)].map((_, i) => [a * Math.cos(i * Math.PI / 18), a * Math.sin(i * Math.PI / 18)]) : [[-a, -b], [a, -b], [a, b], [-a, b]];
+    const pts = f === "round" ? [...Array(36)].map((_, i) => [a * Math.cos(i * Math.PI / 18), a * Math.sin(i * Math.PI / 18)])
+      : f === "hex" ? [...Array(6)].map((_, i) => [a * Math.cos(i * Math.PI / 3), a * Math.sin(i * Math.PI / 3)])
+      : [[-a, -b], [a, -b], [a, b], [-a, b]];
     return pts.map(([x, y]) => { const X = x * c + y * s, Y = -x * s + y * c; return [lat + Y / kLat, lon + X / kLon]; });
   }
   function dessiner(u) {
-    const q = u.searchParams, lat = +q.get("lat"), lon = +q.get("lon"), l = +q.get("l") || 1;
-    if (!isFinite(lat) || !isFinite(lon) || !window.L) { document.getElementById("carte").hidden = true; return; }
+    const q = u.searchParams, la = q.get("lat"), lo = q.get("lon"), lat = +la, lon = +lo, l = +q.get("l") || 1;
+    // sans lat/lon, la carte se centrerait sur 0,0 : on la cache
+    if (!la || !lo || !isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180 || !window.L) { document.getElementById("carte").hidden = true; return; }
     document.getElementById("carte").hidden = false;
     if (!carte) {
       carte = L.map("carte", { zoomControl: false, attributionControl: true, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, touchZoom: false, boxZoom: false, keyboard: false });
@@ -82,6 +101,7 @@
   function decrire(u) {
     const q = u.searchParams, out = [];
     const t = TYPES[q.get("p")]; if (t) out.push(t);
+    const fm = formatNom(q.get("fm")); if (fm) out.push(fm);
     const l = +q.get("l"); if (l) out.push(km(l) + " de large");
     const g = GAMMES[q.get("g")]; if (g) out.push("gamme " + g);
     const c = CADRES[q.get("cd")]; if (c) out.push(c);

@@ -20,7 +20,7 @@
 
   /* Ordinateur : tableau */
   .grille { display: flex; flex-direction: column; }
-  .rang { display: grid; grid-template-columns: 250px repeat(6, minmax(0, 1fr)); gap: 10px; align-items: center; }
+  .rang { display: grid; grid-template-columns: 230px repeat(7, minmax(0, 1fr)); gap: 10px; align-items: center; }
   .rang.tetes { align-items: stretch; }
   .legende { display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; padding-bottom: 16px; font-size: 13px; line-height: 1.5; color: var(--doux); }
   .legende div { display: flex; align-items: center; gap: 8px; }
@@ -129,50 +129,55 @@
       ico: '<path d="M2 20.5 9 7l4 6.5 3-4.5 6 11.5z"></path><path d="M9 7V2.5l4 1.5-4 1.5"></path>' },
     { cle: 'peche', court: 'Pêche', nom: 'Pêche et fond de lac', sous: 'Fosses, hauts-fonds et profondeurs', prix: '175 $', lien: 'https://www.georama.ca/terre-%C3%A9rabli%C3%A8re-chalet-2',
       ico: '<path d="M2.5 11c3-4 8-5 12-2.5L19 5v12l-4.5-3.5C10.5 16 5.5 15 2.5 11z"></path><path d="M7 10.5v.01"></path><path d="M2 20c2 1.2 4 1.2 6 0s4-1.2 6 0 4 1.2 6 0"></path>' },
-    { cle: 'entreprise', court: 'Entreprises', nom: 'Entreprises et institutions', sous: 'Grand format sur mesure ou format multiple', prix: 'Sur soumission', soum: true, lien: 'https://www.georama.ca/terre-%C3%A9rabli%C3%A8re-chalet-3', bouton: 'Nous écrire',
+    // 7e type (outil v4.1) : pas encore de page Wix, le bouton mène à l'outil (type « Ferme et terres agricoles »)
+    { cle: 'ferme', court: 'Ferme', nom: 'Ferme et terres agricoles', sous: 'Champs, drainage et bâtiments de ferme', prix: '175 $', lien: 'https://www.georama.ca/zone',
+      ico: '<path d="M3 21V10l9-6 9 6v11"></path><path d="M3 10h18"></path><path d="M9 21v-6h6v6"></path><path d="M12 4v6"></path>' },
+    { cle: 'entreprise', court: 'Entreprises', nom: 'Entreprises et institutions', sous: 'Grand format sur mesure ou format multiple', prix: '549 $', soum: true, lien: 'https://www.georama.ca/terre-%C3%A9rabli%C3%A8re-chalet-3', bouton: 'Nous écrire',
       ico: '<path d="M3 21h18"></path><path d="M5 21V5l8-2v18"></path><path d="M13 9h6v12"></path><path d="M8 8h2M8 11.5h2M8 15h2"></path>' }
   ];
 
   const Y = OUI, O = OPT, N = NON, T = (t) => '<span>' + t + '</span>';
   const groupes = [
     { titre: 'Prix', ico: '<path d="M20.5 13.5 13.5 20.5a2 2 0 0 1-2.8 0L3 12.8V3h9.8l7.7 7.7a2 2 0 0 1 0 2.8zM7.5 7.5h.01"></path>', lignes: [
-      ['Petit 10 × 12 po, 1 couleur', [T('175 $'), T('175 $'), T('175 $'), T('175 $'), T('175 $'), T('Sur mesure')]],
-      ['Petit 10 × 12 po, palette de couleurs', [T('250 $'), T('250 $'), T('250 $'), T('250 $'), T('250 $'), T('Sur mesure')]],
-      ['Cadre en petit format', [T('+ 30 $'), T('+ 30 $'), T('+ 30 $'), T('+ 30 $'), T('+ 30 $'), T('Sur mesure')]],
-      ['Moyen 20 × 24 po, cadre inclus', [T('995 $'), T('995 $'), T('995 $'), T('995 $'), T('995 $'), T('Sur mesure')]],
-      ['Grand 24 × 30 po, cadre inclus', [T('1 450 $'), T('1 450 $'), T('1 450 $'), T('1 450 $'), T('1 450 $'), T('Plusieurs plaques')]] ] },
+      ['Petit 10 × 12 po, 1 couleur', [T('175 $'), T('175 $'), T('175 $'), T('175 $'), T('175 $'), T('175 $'), T('Sur mesure')]],
+      ['Petit 10 × 12 po, palette de couleurs', [T('250 $'), T('250 $'), T('250 $'), T('250 $'), T('250 $'), T('250 $'), T('Sur mesure')]],
+      ['Cadre en petit format', [T('+ 30 $'), T('+ 30 $'), T('+ 30 $'), T('+ 30 $'), T('+ 30 $'), T('+ 30 $'), T('Sur mesure')]],
+      ['Moyen 20 × 24 po, cadre inclus', [T('995 $'), T('995 $'), T('995 $'), T('995 $'), T('995 $'), T('995 $'), T('Sur mesure')]],
+      ['Grand 24 × 30 po, cadre inclus', [T('1 450 $'), T('1 450 $'), T('1 450 $'), T('1 450 $'), T('1 450 $'), T('1 450 $'), T('Plusieurs plaques')]] ] },
     { titre: 'Terrain et eau', ico: '<path d="M2 20 9 7l4 6.5 3-4.5 6 11z"></path>', lignes: [
-      ['Relief (LiDAR du Québec)', [Y, Y, Y, Y, Y, Y]],
-      ['Limites de lots (cadastre du Québec)', [Y, O, N, O, O, O]],
-      ['Lacs et rivières', [Y, Y, T('Plans d’eau'), Y, Y, Y]],
-      ['Routes, chemins et sentiers', [Y, Y, T('Rues'), Y, O, Y]],
-      ['Noms des lacs gravés', [N, Y, N, N, Y, Y]] ] },
+      ['Relief (LiDAR du Québec)', [Y, Y, Y, Y, Y, Y, Y]],
+      ['Limites de lots (cadastre du Québec)', [Y, O, N, O, O, O, O]],
+      ['Lacs et rivières', [Y, Y, T('Plans d’eau'), Y, Y, Y, Y]],
+      ['Routes, chemins et sentiers', [Y, Y, T('Rues'), Y, O, Y, Y]],
+      ['Noms des lacs gravés', [N, Y, N, N, Y, N, Y]],
+      ['Champs agricoles en relief', [Y, N, Y, N, N, Y, Y]],
+      ['Champs drainés (drains souterrains)', [N, N, N, N, N, Y, N]] ] },
     { titre: 'Forêt et faune', ico: '<path d="M12 2 5 12h3l-4 6h16l-4-6h3zM12 18v4"></path>', lignes: [
-      ['Texture d’arbres (hauteur de la forêt en relief)', [Y, Y, O, O, O, Y]],
-      ['Érablières', [Y, N, N, N, N, O]],
-      ['Peuplements forestiers (essences)', [N, Y, N, N, N, O]],
-      ['Densité forestière (volume de bois)', [N, Y, N, N, N, O]],
-      ['Habitat de l’orignal', [N, Y, N, N, N, O]],
-      ['Milieux humides', [N, O, N, N, N, O]] ] },
+      ['Texture d’arbres (hauteur de la forêt en relief)', [Y, Y, O, O, O, Y, Y]],
+      ['Érablières', [Y, N, N, N, N, O, O]],
+      ['Peuplements forestiers (essences)', [N, Y, N, N, N, N, O]],
+      ['Densité forestière (volume de bois)', [N, Y, N, N, N, O, O]],
+      ['Habitat de l’orignal', [N, Y, N, N, N, N, O]],
+      ['Milieux humides', [N, O, N, N, N, N, O]] ] },
     { titre: 'Fond de lac (bathymétrie)', ico: '<path d="M2 6c2 1.2 4 1.2 6 0s4-1.2 6 0 4 1.2 6 0M4 10l4 8 4-5 3 3 5-6"></path>', lignes: [
-      ['Profondeurs en couleurs', [N, N, N, N, Y, O]],
-      ['Fosses gravées (point le plus profond)', [N, N, N, N, Y, O]],
-      ['Descentes de bateau et quais', [N, N, N, N, Y, O]] ] },
+      ['Profondeurs en couleurs', [N, N, N, N, Y, N, O]],
+      ['Fosses gravées (point le plus profond)', [N, N, N, N, Y, N, O]],
+      ['Descentes de bateau et quais', [N, N, N, N, Y, N, O]] ] },
     { titre: 'Bâtiments et infrastructures', ico: '<path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"></path>', lignes: [
-      ['Bâtiments en 3D', [N, N, Y, N, N, Y]],
-      ['Rues et parcs', [N, N, Y, N, N, Y]],
-      ['Pistes de ski, golf, zones industrielles, voies ferrées', [N, N, N, N, N, Y]] ] },
+      ['Bâtiments en 3D', [N, N, Y, N, N, T('Bâtiments de ferme'), Y]],
+      ['Rues et parcs', [N, N, Y, N, N, N, Y]],
+      ['Pistes de ski, golf, zones industrielles, voies ferrées', [N, N, N, N, N, N, Y]] ] },
     { titre: 'À votre image', ico: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zM12 7v5M9.5 9.5h5"></path>', lignes: [
-      ['Repères imprimés en 3D', [T('Cabane, chalet'), T('Postes de chasse'), T('Votre bâtiment'), T('Refuge, belvédère'), T('Coins de pêche, quai'), T('Pavillon, usine')]],
-      ['Tracé GPS (fichier GPX)', [T('Sentiers'), T('Pistes, VTT, trappe'), N, T('En vedette'), T('Points du sondeur'), Y]],
-      ['Légende sur la maquette', [O, Y, N, N, Y, O]] ] }
+      ['Repères imprimés en 3D', [T('Cabane, chalet'), T('Postes de chasse'), T('Votre bâtiment'), T('Refuge, belvédère'), T('Coins de pêche, quai'), T('Grange, silo'), T('Pavillon, usine')]],
+      ['Tracé GPS (fichier GPX)', [T('Sentiers'), T('Pistes, VTT, trappe'), N, T('En vedette'), T('Points du sondeur'), T('Chemins, clôtures'), Y]],
+      ['Légende sur la maquette', [O, Y, N, N, Y, O, O]] ] }
   ];
 
   const legende = '<div>' + OUI + 'Inclus d’office</div><div>' + OPT + 'Au choix, sans frais</div><div><span class="non" style="width:22px;text-align:center">—</span>Non offert</div>';
   const carte = (t, cls) => '<div class="carte ' + (t.soum ? 'ent ' : '') + (cls || '') + '" role="columnheader">' +
     '<span style="color:#4A5A24;display:inline-flex">' + svg(t.ico, 1.6, 'ico') + '</span>' +
     '<div class="txt"><div class="nom">' + t.nom + '</div><div class="sous">' + t.sous + '</div></div>' +
-    '<div class="px"><div class="apartir">' + (t.soum ? 'Prix' : 'À partir de') + '</div><div class="prix' + (t.soum ? ' soum' : '') + '">' + t.prix + '</div></div>' +
+    '<div class="px"><div class="apartir">' + (t.soum ? 'Sur soumission, dès' : 'À partir de') + '</div><div class="prix' + (t.soum ? ' soum' : '') + '">' + t.prix + '</div></div>' +
     '<a class="btn' + (t.soum ? ' ligne' : '') + '" href="' + t.lien + '" target="_top">' + (t.bouton || 'Voir en 3D') + '</a></div>';
 
   // Ordinateur
@@ -198,7 +203,7 @@
     document.getElementById('m-lignes').innerHTML = l;
   }
   choix.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) montrer(+b.dataset.i); });
-  const depart = { terre: 0, chasse: 1, ville: 2, sommet: 3, peche: 4, entreprise: 5 }[new URLSearchParams(location.search).get('p')];
+  const depart = { terre: 0, chasse: 1, ville: 2, sommet: 3, peche: 4, ferme: 5, entreprise: 6 }[new URLSearchParams(location.search).get('p')];
   montrer(depart ?? 0);
 })();
 </script>

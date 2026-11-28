@@ -136,10 +136,18 @@
       url: 'https://www.georama.ca/villeetquartier', lien: 'Ville',
       img: media('7477d2_e3930cd8d5fb44209f6544787c97ab48~mv2.jpg', 'maquette-3d-vieux-quebec-batiments-georama.jpg', 1100, 620), alt: 'Maquette 3D du Vieux-Québec et de ses bâtiments',
       icon: 'M3 21h18 M5 21V9l5-3v15 M10 21V4h9v17 M13 8h3 M13 12h3 M13 16h3' },
+    // 7e segment (outil v4.1) : pas encore de page Wix ni de photo de ferme ; le lien mène à l'outil (type « Ferme » à choisir)
+    { id: 'ferme', nom: 'Ferme', court: 'Champs, drainage, bâtiments', etiquette: 'FERME · CHAMPS · BÂTIMENTS',
+      promesse: 'Votre ferme en relief, champ par champ.',
+      couches: ['Champs en relief', 'Champs drainés', 'Bâtiments de ferme en 3D', 'Lignes de lot'],
+      champ: 'le numéro de lot (sur votre compte de taxes) ou l’adresse de la ferme', prix: 'Dès 175 $', prixNote: '10 × 12 po, une couleur',
+      url: 'https://www.georama.ca/zone', lien: 'Ferme',
+      img: media('7477d2_d6dd4848d4a145ae998b0f55ab7eecab~mv2.jpg', 'maquette-3d-erabliere-chalet-terrain-georama.jpg', 1100, 620), alt: "Maquette 3D d'une terre en relief",
+      icon: 'M3 21V10l9-6 9 6v11 M3 10h18 M9 21v-6h6v6 M12 4v6' },
     { id: 'entreprise', nom: 'Entreprises', court: 'Municipalités, institutions', etiquette: 'ENTREPRISES · MUNICIPALITÉS',
       promesse: "Votre site en grand format, compris en un coup d'œil.",
       couches: ['Grand format', 'Bâtiments en 3D', 'Couches sur mesure', 'Cadre inclus'],
-      champ: "l'adresse ou le nom de votre site", prix: 'Dès 900 $', prixNote: 'sur soumission',
+      champ: "l'adresse ou le nom de votre site", prix: 'Dès 549 $', prixNote: 'sur soumission',
       url: 'https://www.georama.ca/terre-%C3%A9rabli%C3%A8re-chalet-3', lien: 'Entreprises',
       img: media('7477d2_3c73d063db3d420d987185fced2e13d7~mv2.jpg', 'maquette-3d-chantier-maritime-entreprise-georama.jpg', 1100, 620), alt: "Maquette 3D grand format d'un chantier maritime",
       icon: 'M3 21h18 M4 21V10h6v11 M10 21V5h10v16 M6 13h2 M6 17h2 M13 9h4 M13 13h4 M13 17h4' }
@@ -166,8 +174,8 @@
     $('promesse').textContent = s.promesse;
     $('couches').innerHTML = s.couches.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('');
     $('champ').textContent = s.champ;
-    // Promo de Noël −25 % (jusqu'au 1er déc. inclus, heure locale ; rabais appliqué par Wix au panier)
-    const promo = s.prix === 'Dès 175 $' && new Date() < new Date(2026, 11, 2);
+    // Promo de Noël −25 % (jusqu'au 1er déc. inclus, heure de Toronto comme la bande promo Wix ; rabais appliqué par Wix au panier)
+    const promo = s.prix === 'Dès 175 $' && Date.now() < Date.parse('2026-12-02T05:00:00Z');
     if (promo) {
       $('prix').innerHTML = 'Dès 131,25 $ <s style="font-weight:500;font-size:14px;color:var(--doux)">175 $</s>';
       $('prixNote').textContent = '−25 % jusqu\u2019au 1er décembre · ' + s.prixNote;

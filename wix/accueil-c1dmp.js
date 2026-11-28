@@ -11,14 +11,14 @@ const CONFIG = {
   textes: [
     ["Transformez votre territoire", "Votre territoire, en relief."],
     ["Georama transforme des données", "Une terre à bois, un lac, un quartier ou un sommet : Georama transforme les données géographiques du Québec en maquette 3D à accrocher au mur ou à poser sur la table."],
-    ["CE QUE L'OUTIL AJOUTE", "SIX FAÇONS DE VOIR VOTRE COIN DE PAYS"],
+    ["CE QUE L'OUTIL AJOUTE", "SEPT FAÇONS DE VOIR VOTRE COIN DE PAYS"],
     ["Une carte, c'est plate", "Que voulez-vous mettre en relief ?"],
     ["Tout se choisit dans l'outil", "Choisissez votre type de maquette : exemples, options et aperçu 3D gratuit avant de commander."]
   ],
   boutons: [
     ["Prévisualisation gratuite →", "Voir en 3D, gratuitement →"]
   ],
-  // les six types de maquettes (section sous l'image d'accueil)
+  // les sept types de maquettes (section sous l'image d'accueil)
   segments: [
     { titre: "Terre à bois, érablière et chalet", texte: "Votre lot, vos coteaux, vos ruisseaux et la cabane à sucre.", couches: "Lignes de lot · ruisseaux · érablières · cabane", prix: "Dès 175 $", url: "/terre-érablière-chalet",
       image: "wix:image://v1/7477d2_d6dd4848d4a145ae998b0f55ab7eecab~mv2.jpg/maquette-3d-erabliere-chalet-terrain-georama.jpg#originWidth=2000&originHeight=1500", alt: "Maquette 3D d'une érablière et d'un terrain de chalet" },
@@ -30,7 +30,10 @@ const CONFIG = {
       image: "wix:image://v1/7477d2_45b9104911d14541ad2374ebdc4dae1b~mv2.jpg/maquette-3d-mont-sentier-randonnee-georama.jpg#originWidth=2000&originHeight=1500", alt: "Maquette 3D d'un mont et de son sentier de randonnée" },
     { titre: "Ville et quartier", texte: "Vos rues, vos parcs et les bâtiments en 3D.", couches: "Bâtiments en 3D · rues et parcs · relief de la ville", prix: "Dès 175 $", url: "/villeetquartier",
       image: "wix:image://v1/7477d2_e3930cd8d5fb44209f6544787c97ab48~mv2.jpg/maquette-3d-vieux-quebec-batiments-georama.jpg#originWidth=2000&originHeight=1500", alt: "Maquette 3D du Vieux-Québec et de ses bâtiments" },
-    { titre: "Entreprises et institutions", texte: "Grand format sur mesure, cadre inclus, sur soumission.", couches: "Grand format · bâtiments en 3D · couches sur mesure", prix: "Dès 900 $", url: "/terre-érablière-chalet-3",
+    // 7e type (outil v4.1) : pas encore de page ni de photo de ferme ; le lien mène à l'outil, où l'on choisit « Ferme et terres agricoles »
+    { titre: "Ferme et terres agricoles", texte: "Vos champs, le drainage et les bâtiments de la ferme, en relief.", couches: "Champs en relief · champs drainés · bâtiments de ferme en 3D", prix: "Dès 175 $", url: "/zone",
+      image: "wix:image://v1/7477d2_d6dd4848d4a145ae998b0f55ab7eecab~mv2.jpg/maquette-3d-erabliere-chalet-terrain-georama.jpg#originWidth=2000&originHeight=1500", alt: "Maquette 3D d'une terre en relief" },
+    { titre: "Entreprises et institutions", texte: "Grand format sur mesure, cadre inclus, sur soumission.", couches: "Grand format · bâtiments en 3D · couches sur mesure", prix: "Dès 549 $", url: "/terre-érablière-chalet-3",
       image: "wix:image://v1/7477d2_3c73d063db3d420d987185fced2e13d7~mv2.jpg/maquette-3d-chantier-maritime-entreprise-georama.jpg#originWidth=2000&originHeight=1500", alt: "Maquette 3D grand format d'un chantier maritime" }
   ]
 };

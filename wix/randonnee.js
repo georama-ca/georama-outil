@@ -23,7 +23,7 @@ const CONFIG = {
     ],
     [
       "Le numéro est sur votre compte de taxes",
-      "Gratuit, sans inscription : cherchez votre sommet ou importez votre tracé GPS. Places limitées pour Noël : commandez avant le 1er décembre."
+      "Gratuit, sans inscription : cherchez votre sommet ou importez votre tracé GPS. Commandée d'ici le 1er décembre : reçue pour Noël."
     ],
     [
       "Votre terre en relief, en 30 secondes",
