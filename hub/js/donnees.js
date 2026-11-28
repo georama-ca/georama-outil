@@ -383,7 +383,8 @@ export function promesseClient(m, c, plan) {
   const apresNoel = (c.recue || auj) <= noelJour && annonce > noelJour;
   const raisons = [];
   if (noel && dernier && envoi > dernier) raisons.push('la fin planifiée (' + jourMois(finPlanifiee || envoi) + ', envoi vers le ' + jourMois(envoi) + ') dépasse le dernier envoi du ' + jourMois(dernier));
-  if (apresNoel) raisons.push('la date annoncée (' + jourMois(annonce) + ') est après le 24 décembre');
+  // Commande hors Noël (après le 1er déc.) : le courriel annonce honnêtement « après Noël » et part tout seul.
+  if (apresNoel && noel) raisons.push('la date annoncée (' + jourMois(annonce) + ') est après le 24 décembre');
   return {
     noel, recup, finPlanifiee, sourceFile, envoi, annonce, texte, apresNoel, dernierEnvoi: dernier,
     debutJours: debutH === null ? null : Math.ceil(debutH / 24),

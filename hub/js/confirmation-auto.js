@@ -73,8 +73,8 @@ export async function confirmationsAuto(ctx) {
         m.avertir('local');
         continue;
       }
-      // v1.18.0 : garde-fou de Noël. Fin planifiée après le dernier envoi (commande de Noël) ou date annoncée
-      // après le 24 déc. : rien ne part tout seul, une carte « à décider » attend dans les tâches et le tableau de bord.
+      // v1.18.0 : garde-fou de Noël. Fin planifiée après le dernier envoi pour une commande de Noël
+      // (reçue au plus tard le 1er déc.) : rien ne part tout seul, une carte « à décider » attend dans les tâches et le tableau de bord.
       const pr = promesseClient(m, actuel);
       if (pr.aDecider) {
         bloquer(m, actuel, pr);

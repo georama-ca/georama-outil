@@ -57,7 +57,7 @@ function etatSync() {
   // v1.17.4 : session vraiment expirée (bouton pour se reconnecter, rien n'est perdu) ou simple coupure réseau
   if (m.etat === 'expiree') { const n = m.nbEnAttente(); return `<span class="pastille-etat erreur"></span><span class="tres-petit" style="color:var(--balise)">Session expirée${n ? ' · ' + n + ' changement' + (n > 1 ? 's' : '') + ' pas encore enregistré' + (n > 1 ? 's' : '') + ', gardé' + (n > 1 ? 's' : '') + ' ici' : ''}.</span> <button type="button" class="btn-lien tres-petit" data-act="reconnexion">Se reconnecter</button>`; }
   if (m.etat === 'erreur' && m.genreErreur === 'hors_ligne') return `<span class="pastille-etat erreur"></span><span class="tres-petit" style="color:var(--balise)">Hors ligne, nouvel essai…</span>`;
-  if (m.etat === 'erreur') return `<span class="pastille-etat erreur"></span><span class="tres-petit" style="color:var(--balise)">Pas enregistré : ${esc(m.erreur)}. Nouvel essai sous peu.</span>`;
+  if (m.etat === 'erreur') return `<span class="pastille-etat erreur"></span><span class="tres-petit" style="color:var(--balise)">Pas enregistré : ${esc(String(m.erreur || '').replace(/[.\s]+$/, ''))}. Nouvel essai sous peu.</span>`;
   if (m.etat === 'attente' || m.enAttente()) return `<span class="pastille-etat attente"></span><span class="tres-petit doux">Enregistrement dans OneDrive…</span>`;
   const h = m.derniere ? m.derniere.toLocaleTimeString('fr-CA', { hour: '2-digit', minute: '2-digit' }) : '';
   return `<span class="pastille-etat"></span><span class="tres-petit doux">OneDrive Georama · à jour ${esc(h)}</span>`;
