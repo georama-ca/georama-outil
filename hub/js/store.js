@@ -2,7 +2,8 @@
 // - Mode démo : dans ce navigateur (localStorage).
 // - Mode Microsoft 365 : un fichier JSON par collection dans un dossier OneDrive Georama,
 //   partagé entre les membres. Deux personnes peuvent travailler en même temps :
-//   chaque fiche garde sa date de mise à jour et la plus récente gagne.
+//   avant d'écrire, le hub relit OneDrive et n'applique que les champs changés ici (fusion champ par champ) ;
+//   un même champ changé des deux côtés : le changement le plus récent gagne.
 import { jeton } from './auth.js';
 import { CONFIG } from '../config.js';
 
@@ -230,6 +231,7 @@ export class AdaptateurOneDrive {
 
 /* ---------- Magasin ---------- */
 // Fusionne deux listes de fiches par identifiant : la fiche la plus récente (champ maj) gagne.
+// (Pour l'import d'une sauvegarde. L'envoi et la relecture fusionnent champ par champ : voir fusionCollection.)
 export function fusionner(a, b) {
   const m = new Map();
   (a || []).forEach(x => m.set(x.id, x));
@@ -240,6 +242,24 @@ export function fusionner(a, b) {
   return Array.from(m.values());
 }
 
+// Égalité profonde (l'ordre des clés d'un objet ne compte pas).
+export function egal(a, b) {
+  if (a === b) return true;
+  if (a === null || b === null || typeof a !== 'object' || typeof b !== 'object') return false;
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  if (Array.isArray(a)) return a.length === b.length && a.every((x, i) => egal(x, b[i]));
+  const ka = Object.keys(a).filter(k => a[k] !== undefined), kb = Object.keys(b).filter(k => b[k] !== undefined);
+  return ka.length === kb.length && ka.every(k => egal(a[k], b[k]));
+}
+const HORS_CHAMPS = new Set(['id', 'maj', 'par']);
+const CLE_EN_ATTENTE = 'georama-hub-en-attente';
+// Genre d'erreur à afficher : session vraiment expirée, coupure réseau (nouvel essai) ou autre.
+function genreErreur(e) {
+  if (e && e.code === 'non_connecte') return 'expiree';
+  if (e && (e.code === 'hors_ligne' || e instanceof TypeError)) return 'hors_ligne';
+  return 'erreur';
+}
+
 export class Magasin {
   constructor(adaptateur, utilisateur) {
     this.a = adaptateur;
@@ -247,13 +267,26 @@ export class Magasin {
     this.donnees = {};
     this.etags = {};
     this.sales = {};
+    // v1.17.4 : fusion champ par champ.
+    // base[c] : les fiches telles qu'elles sont dans OneDrive à la dernière lecture ou écriture.
+    // champs[c] : id -> Map(champ -> { t: date du changement, n: numéro }) des champs changés ici depuis ;
+    //   le champ « * » veut dire la fiche entière (nouvelle fiche, suppression, import).
+    this.base = {};
+    this.champs = {};
+    this.envoiEnCours = {};
+    this.seq = 0;
+    // Valeurs par défaut d'une collection (ex. REGLAGES_DEFAUT) : passer d'« absent » à la valeur par défaut n'est pas un changement.
+    this.defauts = {};
+    // Réparations après une fusion avec OneDrive (ex. numéros de commande en double), par collection.
+    this.apresFusion = {};
     this.minuteries = {};
     this.ecouteurs = new Set();
     this.etat = 'pret';
     this.erreur = '';
+    this.genreErreur = '';
     this.derniere = null;
     this.externes = { agent: [], resultats: [], wix: [] };
-    COLLECTIONS.forEach(c => { this.donnees[c] = []; this.sales[c] = new Set(); });
+    COLLECTIONS.forEach(c => { this.donnees[c] = []; this.sales[c] = new Set(); this.base[c] = new Map(); this.champs[c] = new Map(); });
   }
 
   // Lit les fichiers de l'agent (aucune erreur bloquante : l'agent est optionnel).
@@ -272,44 +305,121 @@ export class Magasin {
   }
   abonner(fn) { this.ecouteurs.add(fn); return () => this.ecouteurs.delete(fn); }
   avertir(source) { this.ecouteurs.forEach(fn => { try { fn(source); } catch (e) { console.error(e); } }); }
-  changerEtat(etat, erreur = '') { this.etat = etat; this.erreur = erreur; if (etat === 'pret') this.derniere = new Date(); this.avertir('etat'); }
+  changerEtat(etat, erreur = '', genre = '') { this.etat = etat; this.erreur = erreur; this.genreErreur = genre; if (etat === 'pret') this.derniere = new Date(); this.avertir('etat'); }
+  signalerErreur(e) {
+    const g = genreErreur(e);
+    if (g === 'expiree') this.changerEtat('expiree', 'Session expirée', g);
+    else if (g === 'hors_ligne') this.changerEtat('erreur', 'Hors ligne, nouvel essai…', g);
+    else this.changerEtat('erreur', e.message, g);
+  }
 
   async charger() {
+    this.enChargement = true;
     this.changerEtat('attente');
-    await this.a.preparer();
-    const vides = [];
-    await Promise.all(COLLECTIONS.map(async c => {
-      const { items, etag } = await this.a.lire(c);
-      if (items === null) vides.push(c);
-      this.donnees[c] = items || [];
+    try {
+      await this.a.preparer();
+      const vides = [];
+      await Promise.all(COLLECTIONS.map(async c => {
+        const { items, etag } = await this.a.lire(c);
+        if (items === null) vides.push(c);
+        this.donnees[c] = items || [];
+        this.base[c] = new Map(this.donnees[c].map(x => [x.id, x]));
+        this.etags[c] = etag;
+      }));
+      await this.lireExternes();
+      this.changerEtat('pret');
+      return { vides };
+    } finally { this.enChargement = false; }
+  }
+
+  /* ----- Fusion champ par champ ----- */
+  // Note les champs changés ici entre « avant » et « apres » (même fiche).
+  marquer(c, id, avant, apres) {
+    const t = apres.maj || new Date().toISOString();
+    const ch = this.champs[c].get(id) || new Map();
+    if (!avant || avant.supprime || apres.supprime || ch.has('*')) ch.set('*', { t, n: ++this.seq });
+    else {
+      const def = this.defauts[c] || {};
+      new Set(Object.keys(avant).concat(Object.keys(apres))).forEach(k => {
+        if (HORS_CHAMPS.has(k) || egal(avant[k], apres[k])) return;
+        if (avant[k] === undefined && k in def && egal(def[k], apres[k])) return;   // valeur par défaut recopiée : pas un changement
+        ch.set(k, { t, n: ++this.seq });
+      });
+    }
+    if (ch.size) { this.champs[c].set(id, ch); this.sales[c].add(id); }
+  }
+  oublier(c, id) { this.champs[c].delete(id); this.sales[c].delete(id); }
+  // Fusionne une fiche locale avec sa version dans OneDrive. Rend la fiche fusionnée.
+  fusionFiche(c, loc, dist) {
+    if (!dist) return loc;
+    if (!loc) return dist;
+    const ch = this.champs[c].get(loc.id);
+    if (!ch || !ch.size) return dist;   // rien de changé ici : OneDrive fait foi
+    const base = this.base[c].get(loc.id);
+    const majD = String(dist.maj || '');
+    if (ch.has('*') || !base || loc.supprime || dist.supprime) {
+      // Fiche entière : la plus récente gagne (la nôtre en cas d'égalité)
+      if (String(loc.maj || '') >= majD) return loc;
+      this.oublier(c, loc.id);
+      return dist;
+    }
+    const r = Object.assign({}, dist);
+    let gagne = false;
+    Array.from(ch.keys()).forEach(k => {
+      const changeAilleurs = !egal(dist[k], base[k]);
+      if (!changeAilleurs || String(ch.get(k).t) >= majD) {
+        if (loc[k] === undefined) delete r[k]; else r[k] = loc[k];
+        gagne = true;
+      } else ch.delete(k);   // changé des deux côtés, l'autre changement est plus récent : il gagne
+    });
+    if (!ch.size) this.oublier(c, loc.id);
+    if (gagne && String(loc.maj || '') > majD) { r.maj = loc.maj; r.par = loc.par; }
+    return r;
+  }
+  // Fusionne toute une collection avec la liste lue dans OneDrive ; la base devient cette liste.
+  fusionCollection(c, distants) {
+    const loc = new Map(this.donnees[c].map(x => [x.id, x]));
+    const vus = new Set();
+    const sortie = [];
+    (distants || []).forEach(d => { vus.add(d.id); sortie.push(this.fusionFiche(c, loc.get(d.id), d)); });
+    this.donnees[c].forEach(x => { if (!vus.has(x.id)) sortie.push(x); });
+    this.donnees[c] = sortie;
+    this.base[c] = new Map((distants || []).map(x => [x.id, x]));
+    if (this.apresFusion[c]) { try { this.apresFusion[c](this, c); } catch (e) { console.error(e); } }
+  }
+
+  // Relit des collections dans OneDrive et les fusionne, sans perdre ce qui n'est pas encore envoyé.
+  async relire(colls = COLLECTIONS) {
+    if (this.a.type === 'demo' || this.enChargement) return false;
+    let change = false;
+    for (const c of colls) {
+      if (this.envoiEnCours[c]) continue;
+      const { items, etag, inchange } = await this.a.lire(c, this.etags[c]);
+      if (inchange || this.envoiEnCours[c]) continue;
+      const avant = JSON.stringify(this.donnees[c]);
+      this.fusionCollection(c, items || []);
       this.etags[c] = etag;
-    }));
-    await this.lireExternes();
-    this.changerEtat('pret');
-    return { vides };
+      if (JSON.stringify(this.donnees[c]) !== avant) change = true;
+    }
+    return change;
   }
 
   // Relit le stockage (changements de l'autre personne) sans écraser ce qui n'est pas encore envoyé.
   async rafraichir() {
-    if (this.etat === 'attente') return false;
-    let change = await this.lireExternes();
-    if (this.a.type === 'demo') { if (change) this.avertir('distant'); return change; }
-    if (COLLECTIONS.some(c => this.sales[c].size)) { if (change) this.avertir('distant'); return change; }
+    if (this.enChargement || this.enRafraichissement) return false;
+    this.enRafraichissement = true;
     try {
-      for (const c of COLLECTIONS) {
-        const { items, etag, inchange } = await this.a.lire(c, this.etags[c]);
-        if (inchange) continue;
-        const avant = JSON.stringify(this.donnees[c]);
-        this.donnees[c] = fusionner(this.donnees[c], items || []);
-        this.etags[c] = etag;
-        if (JSON.stringify(this.donnees[c]) !== avant) change = true;
+      let change = await this.lireExternes();
+      if (this.a.type === 'demo') { if (change) this.avertir('distant'); return change; }
+      try {
+        if (await this.relire()) change = true;
+        if (this.etat !== 'attente' && !this.enAttente()) this.changerEtat('pret');
+      } catch (e) {
+        this.signalerErreur(e);
       }
-      this.changerEtat('pret');
-    } catch (e) {
-      this.changerEtat('erreur', e.message);
-    }
-    if (change) this.avertir('distant');
-    return change;
+      if (change) this.avertir('distant');
+      return change;
+    } finally { this.enRafraichissement = false; }
   }
 
   liste(c, avecSupprimes = false) { return this.donnees[c].filter(x => avecSupprimes || !x.supprime); }
@@ -318,9 +428,10 @@ export class Magasin {
   mettre(c, item, silencieux = false) {
     const fiche = Object.assign({}, item, { maj: new Date().toISOString(), par: this.qui });
     const i = this.donnees[c].findIndex(x => x.id === fiche.id);
+    const avant = i >= 0 ? this.donnees[c][i] : null;
     if (i >= 0) this.donnees[c][i] = Object.assign({}, this.donnees[c][i], fiche);
-    else this.donnees[c].push(fiche);
-    this.sales[c].add(fiche.id);
+    else { if (c === 'commandes' && !fiche.creeLe) fiche.creeLe = fiche.maj; this.donnees[c].push(fiche); }
+    this.marquer(c, fiche.id, avant, i >= 0 ? this.donnees[c][i] : fiche);
     this.planifier(c);
     if (!silencieux) this.avertir('local');
     return this.get(c, fiche.id);
@@ -334,13 +445,13 @@ export class Magasin {
     const i = this.donnees[c].findIndex(x => x.id === id);
     if (i < 0) return;
     this.donnees[c][i] = { id, supprime: true, maj: new Date().toISOString(), par: this.qui };
-    this.sales[c].add(id);
+    this.marquer(c, id, null, this.donnees[c][i]);
     this.planifier(c);
     this.avertir('local');
   }
   remplacerTout(c, items) {
     this.donnees[c] = items.map(x => Object.assign({}, x, { maj: x.maj || new Date().toISOString() }));
-    this.donnees[c].forEach(x => this.sales[c].add(x.id));
+    this.donnees[c].forEach(x => this.marquer(c, x.id, null, x));
     this.planifier(c);
   }
 
@@ -351,19 +462,19 @@ export class Magasin {
 
   async envoyer(c, essai = 0) {
     if (!this.sales[c].size) return;
-    const envoyes = new Set(this.sales[c]);
+    if (this.envoiEnCours[c]) { this.planifier(c); return; }
+    this.envoiEnCours[c] = true;
     this.changerEtat('attente');
+    let reessayer = false;
     try {
-      let liste = this.donnees[c];
       let etag = this.etags[c];
       if (this.a.type !== 'demo') {
-        // Relire juste avant d'écrire pour garder les changements de l'autre personne.
-        // Fiche par fiche, la plus récente gagne (la nôtre en cas d'égalité).
+        // Relire juste avant d'écrire : seuls les champs changés ici sont appliqués sur la version de OneDrive.
         const distant = await this.a.lire(c);
         etag = distant.etag;
-        this.donnees[c] = fusionner(distant.items || [], this.donnees[c]);
-        liste = this.donnees[c];
+        this.fusionCollection(c, distant.items || []);
       }
+      let liste = this.donnees[c];
       // Les fiches supprimées depuis plus de 60 jours sont oubliées.
       const limite = new Date(Date.now() - 60 * 86400000).toISOString();
       liste = liste.filter(x => !(x.supprime && String(x.maj) < limite));
@@ -372,20 +483,84 @@ export class Magasin {
         liste = liste.slice().sort((a, b) => String(b.quand || b.maj).localeCompare(String(a.quand || a.maj))).slice(0, 400);
         this.donnees[c] = liste.slice();
       }
+      // Ce qui part dans cet envoi. Un champ changé de nouveau pendant l'écriture reste à envoyer.
+      const envoyes = new Map();
+      this.champs[c].forEach((ch, id) => envoyes.set(id, new Map(Array.from(ch, ([k, v]) => [k, v.n]))));
       const r = await this.a.ecrire(c, liste, etag);
       this.etags[c] = r.etag;
-      envoyes.forEach(id => this.sales[c].delete(id));
+      this.base[c] = new Map(liste.map(x => [x.id, x]));
+      envoyes.forEach((ns, id) => {
+        const ch = this.champs[c].get(id);
+        if (!ch) return;
+        ns.forEach((n, k) => { if (ch.get(k) && ch.get(k).n === n) ch.delete(k); });
+        if (!ch.size) this.oublier(c, id);
+      });
       this.changerEtat(COLLECTIONS.some(k => this.sales[k].size) ? 'attente' : 'pret');
     } catch (e) {
-      if (e.conflit && essai < 3) return this.envoyer(c, essai + 1);
-      console.error(e);
-      this.changerEtat('erreur', e.message);
-      clearTimeout(this.minuteries[c]);
-      this.minuteries[c] = setTimeout(() => this.envoyer(c), 15000);
-    }
+      if (e.conflit && essai < 3) reessayer = true;
+      else {
+        if (genreErreur(e) === 'erreur') console.error(e);
+        this.signalerErreur(e);
+        clearTimeout(this.minuteries[c]);
+        this.minuteries[c] = setTimeout(() => this.envoyer(c), 15000);
+      }
+    } finally { this.envoiEnCours[c] = false; }
+    if (reessayer) return this.envoyer(c, essai + 1);
+    if (this.sales[c].size && this.etat !== 'erreur' && this.etat !== 'expiree') this.planifier(c);
   }
 
   enAttente() { return COLLECTIONS.some(c => this.sales[c].size); }
+  nbEnAttente() { return COLLECTIONS.reduce((s, c) => s + this.sales[c].size, 0); }
+
+  // v1.17.4 : ce qui n'est pas encore enregistré est gardé dans ce navigateur (avant une reconnexion,
+  // ou quand l'onglet se ferme), puis réappliqué au démarrage suivant et envoyé.
+  sauverEnAttente() {
+    if (this.a.type === 'demo') return 0;
+    const colls = {};
+    let n = 0;
+    COLLECTIONS.forEach(c => {
+      const l = [];
+      this.champs[c].forEach((ch, id) => {
+        const fiche = this.donnees[c].find(x => x.id === id);
+        if (!fiche) return;
+        const t = {};
+        ch.forEach((v, k) => { t[k] = v.t; });
+        l.push({ fiche, champs: t, base: this.base[c].get(id) || null });
+      });
+      if (l.length) { colls[c] = l; n += l.length; }
+    });
+    try {
+      if (n) localStorage.setItem(CLE_EN_ATTENTE, JSON.stringify({ lieu: (this.a.lieu || {}).itemId || '', qui: this.qui, quand: new Date().toISOString(), colls }));
+      else localStorage.removeItem(CLE_EN_ATTENTE);
+    } catch (e) { return 0; }
+    return n;
+  }
+  reappliquerEnAttente() {
+    if (this.a.type === 'demo') return 0;
+    let s = null;
+    try { s = JSON.parse(localStorage.getItem(CLE_EN_ATTENTE) || 'null'); } catch (e) { s = null; }
+    if (!s || !s.colls) return 0;
+    try { localStorage.removeItem(CLE_EN_ATTENTE); } catch (e) { /* rien */ }
+    if (s.lieu && this.a.lieu && s.lieu !== this.a.lieu.itemId) return 0;
+    let n = 0;
+    Object.entries(s.colls).forEach(([c, l]) => {
+      if (!this.donnees[c] || !Array.isArray(l)) return;
+      l.forEach(({ fiche, champs, base }) => {
+        if (!fiche || !fiche.id || !champs || !Object.keys(champs).length) return;
+        const i = this.donnees[c].findIndex(x => x.id === fiche.id);
+        if (i >= 0) this.donnees[c][i] = fiche; else this.donnees[c].push(fiche);
+        // La base d'alors : un champ changé ailleurs depuis, et plus récemment, garde la valeur de OneDrive.
+        if (base) this.base[c].set(fiche.id, base); else this.base[c].delete(fiche.id);
+        const ch = this.champs[c].get(fiche.id) || new Map();
+        Object.entries(champs).forEach(([k, t]) => ch.set(k, { t, n: ++this.seq }));
+        this.champs[c].set(fiche.id, ch);
+        this.sales[c].add(fiche.id);
+        n++;
+      });
+      this.planifier(c);
+    });
+    return n;
+  }
 
   exporter() {
     const o = { hub: 'Georama', version: CONFIG.version, exporte: new Date().toISOString(), donnees: {} };
@@ -398,7 +573,7 @@ export class Magasin {
       const items = obj.donnees[c];
       if (!Array.isArray(items)) return;
       this.donnees[c] = fusionner(this.donnees[c], items);
-      items.forEach(x => this.sales[c].add(x.id));
+      items.forEach(x => this.marquer(c, x.id, null, x));
       this.planifier(c);
     });
     this.avertir('local');

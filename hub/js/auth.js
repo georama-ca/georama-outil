@@ -82,15 +82,24 @@ export function seDeconnecter() {
 
 async function demanderJetons(params) {
   const corps = new URLSearchParams(Object.assign({ client_id: lireIds().clientId, scope: SCOPES }, params));
-  const r = await fetch(autorite() + '/token', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: corps.toString(),
-  });
+  let r;
+  try {
+    r = await fetch(autorite() + '/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: corps.toString(),
+    });
+  } catch (e) {
+    // v1.17.4 : coupure réseau, pas une session expirée
+    throw Object.assign(new Error('Hors ligne, nouvel essai…'), { code: 'hors_ligne' });
+  }
   const j = await r.json().catch(() => ({}));
   if (!r.ok) {
     const err = new Error(j.error_description || j.error || ('Erreur ' + r.status));
     err.code = j.error;
+    err.status = r.status;
+    // Vraie erreur d'autorisation : l'émetteur refuse le jeton (invalid_grant, 400 ou 401). Le reste (500, 503, 429…) est passager.
+    err.autorisation = r.status === 400 || r.status === 401 || j.error === 'invalid_grant';
     throw err;
   }
   const actuel = lireJetons() || {};
@@ -138,7 +147,15 @@ export async function jeton() {
     const n = await enCours;
     return n.access_token;
   } catch (e) {
-    localStorage.removeItem(CLE);
+    if (!e.autorisation) {
+      // Réseau coupé ou Microsoft indisponible : on garde le jeton de renouvellement et on réessaiera.
+      throw Object.assign(new Error('Hors ligne, nouvel essai…'), { code: 'hors_ligne' });
+    }
+    // Un autre onglet a peut-être renouvelé la session entre-temps : on prend ses jetons.
+    const actuel = lireJetons() || {};
+    if (actuel.refresh_token && actuel.refresh_token !== j.refresh_token && actuel.access_token && actuel.expire > Date.now()) return actuel.access_token;
+    // Vraie expiration : on oublie les jetons (le nom du compte reste pour l'affichage).
+    ecrireJetons({ id_token: actuel.id_token, expiree: true });
     throw Object.assign(new Error('Session expirée. Reconnecte-toi.'), { code: 'non_connecte' });
   }
 }

@@ -196,6 +196,36 @@ export function prochainNumero(m, c) {
   return pref + '-' + annee + '-' + String(max + 1).padStart(3, '0');
 }
 
+// v1.17.4 : deux sessions peuvent prendre le même numéro (calculé dans chaque navigateur). Appelé après chaque
+// fusion avec OneDrive (juste avant d'écrire une nouvelle commande, et à chaque relecture) : la commande la plus
+// récente d'un doublon reçoit le prochain numéro libre, et c'est noté dans le fil d'activité.
+export function dedoublonnerNumeros(m) {
+  const cmds = m.liste('commandes').filter(x => x.numero);
+  const groupes = new Map();
+  cmds.forEach(x => { if (!groupes.has(x.numero)) groupes.set(x.numero, []); groupes.get(x.numero).push(x); });
+  const surOneDrive = id => m.base && m.base.commandes && m.base.commandes.has(id) && m.base.commandes.get(id).numero;
+  let n = 0;
+  groupes.forEach((l, numero) => {
+    if (l.length < 2) return;
+    const forme = /^([A-Z])-(\d{4})-(\d+)$/.exec(numero);
+    if (!forme) return;
+    // On garde la première : déjà dans OneDrive avec ce numéro, puis la plus ancienne.
+    l.sort((a, b) => (surOneDrive(b.id) === numero) - (surOneDrive(a.id) === numero)
+      || String(a.creeLe || a.importeeLe || a.maj || '').localeCompare(String(b.creeLe || b.importeeLe || b.maj || '')) || String(a.id).localeCompare(String(b.id)));
+    // Seulement les commandes créées depuis la v1.17.4 (creeLe) : un vieux doublon déjà classé n'est pas touché.
+    l.slice(1).filter(x => x.creeLe).forEach(x => {
+      const r = new RegExp('^' + forme[1] + '-' + forme[2] + '-(\\d+)$');
+      const max = m.liste('commandes').reduce((s, y) => { const k = r.exec(y.numero || ''); return k ? Math.max(s, Number(k[1])) : s; }, 0);
+      const nouveau = forme[1] + '-' + forme[2] + '-' + String(max + 1).padStart(3, '0');
+      m.modifier('commandes', x.id, { numero: nouveau, numeroAvant: numero }, true);
+      m.liste('travaux').filter(t => t.commande === x.id && t.numero === numero).forEach(t => m.modifier('travaux', t.id, { numero: nouveau }, true));
+      journaliser(m, 'Numéro en double : la commande ' + numero + ' de ' + (x.client || '?') + ' devient ' + nouveau + ' (' + numero + ' était déjà pris par ' + (l[0].client || 'une autre commande') + ')', '#/production/fiche/' + x.id, 'commande');
+      n++;
+    });
+  });
+  return n;
+}
+
 // Crée ou ajuste les plaques d'une commande dans la file d'impression.
 export function synchroniserPlaques(m, c) {
   const R = reglages(m);

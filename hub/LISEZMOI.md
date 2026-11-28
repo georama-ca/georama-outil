@@ -7,7 +7,7 @@ Commandes et clients, production (file d'impression, fiche de production, planif
 ## Comment ça marche
 
 - **Le hub** est une page web hébergée sur GitHub Pages. Il ne contient aucune donnée.
-- **Les données** sont des fichiers JSON dans le OneDrive Georama (`01_Direction_et_Administration/Hub-Georama`). Chaque personne se connecte avec son compte Microsoft 365 Georama. Si vous modifiez la même chose en même temps, la modification la plus récente gagne, fiche par fiche.
+- **Les données** sont des fichiers JSON dans le OneDrive Georama (`01_Direction_et_Administration/Hub-Georama`). Chaque personne se connecte avec son compte Microsoft 365 Georama. Si vous travaillez en même temps, le hub relit OneDrive avant d'écrire et n'applique que les champs que vous avez changés : deux personnes qui changent deux champs différents de la même fiche (ou des réglages) gardent les deux changements. Un même champ changé des deux côtés : le changement le plus récent gagne.
 - **L'ordi de la maison** (optionnel) : un PC toujours allumé qui fait le travail lourd (rendus 3D des .3mf, Georama Production, état de l'imprimante, commandes du site Wix). Il ne parle au hub que par le dossier OneDrive. Voir `agent/LISEZMOI.txt`.
 - **Mode démo** : tant que Microsoft 365 n'est pas activé, le hub fonctionne avec des données d'exemple gardées dans le navigateur. Rien n'est partagé.
 

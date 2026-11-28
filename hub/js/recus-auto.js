@@ -12,6 +12,11 @@ const EXT = /\.(pdf|jpe?g|png|webp|heic)$/i;
 let enCours = false;
 export const etatRecus = { dernier: '', erreur: '', sansAcces: false, ajoutes: 0, relies: 0, doublons: 0, fichiers: 0, enCours: false };
 
+// Change seulement ces champs des réglages (pas toute la fiche « general »).
+function majReglages(m, patch) {
+  if (m.get('reglages', 'general')) m.modifier('reglages', 'general', patch, true);
+  else m.mettre('reglages', Object.assign({ id: 'general' }, patch), true);
+}
 export function dossierRecus(m) { return String(reglages(m).dossierRecus || DOSSIER_RECUS).replace(/\\/g, '/').replace(/^\/+|\/+$/g, ''); }
 function lireVus() { try { return JSON.parse(localStorage.getItem(CLE_VUS) || '{}') || {}; } catch (e) { return {}; } }
 function ecrireVus(v) { try { localStorage.setItem(CLE_VUS, JSON.stringify(v)); } catch (e) { /* rien */ } }
@@ -97,13 +102,15 @@ export async function lireRecusAuto(ctx, { force = false, manuel = false } = {})
   try {
     // v1.16.1 : d'abord par l'identifiant du dossier noté dans reglages (marche pour un compte à qui le dossier est partagé),
     // sinon par son chemin dans le OneDrive (compte propriétaire : info@).
+    // v1.17.4 : relire les réglages et les dépenses dans OneDrive avant de décider quoi écrire (onglet caché, autre session).
+    if (m.relire) { try { await m.relire(['reglages', 'depenses']); } catch (e) { /* hors ligne : on lit le dossier quand même */ } }
     const R0 = reglages(m);
     const refNotee = R0.recusRef && R0.recusRef.dossier === dossierRecus(m) ? R0.recusRef : null;
     let fichiers;
     try { fichiers = await m.a.listerDrive(dossierRecus(m), 2, refNotee); }
     catch (e) { if (!refNotee) throw e; fichiers = await m.a.listerDrive(dossierRecus(m), 2, null); }
     if (fichiers.ref && (!refNotee || refNotee.itemId !== fichiers.ref.itemId)) {
-      m.mettre('reglages', Object.assign({}, reglages(m), { id: 'general', recusRef: { dossier: dossierRecus(m), driveId: fichiers.ref.driveId, itemId: fichiers.ref.itemId } }), true);
+      majReglages(m, { recusRef: { dossier: dossierRecus(m), driveId: fichiers.ref.driveId, itemId: fichiers.ref.itemId } });
     }
     const vus = force ? {} : lireVus();
     const bilan = await traiterRecus(m, fichiers, async f => {
@@ -114,10 +121,11 @@ export async function lireRecusAuto(ctx, { force = false, manuel = false } = {})
     }, { force, vus });
     ecrireVus(vus);
     Object.assign(etatRecus, { dernier: new Date().toISOString(), erreur: '', sansAcces: false, fichiers: fichiers.length, ajoutes: bilan.ajoutes, relies: bilan.relies, doublons: bilan.doublons });
-    // État partagé (vu par les autres comptes) : à chaque ajout, sinon au plus une fois l'heure
+    // État partagé (vu par les autres comptes) : seulement quand quelque chose a changé (v1.17.4 : plus de réécriture à l'heure).
     const E = reglages(m).recusEtat || {};
-    if (bilan.ajoutes || bilan.relies || !E.le || Date.now() - new Date(E.le) > 3600000) {
-      m.mettre('reglages', Object.assign({}, reglages(m), { id: 'general', recusEtat: { le: etatRecus.dernier, par: ctx.courriel || ctx.moi || '', fichiers: fichiers.length } }), true);
+    const par = ctx.courriel || ctx.moi || '';
+    if (bilan.ajoutes || bilan.relies || !E.le || E.fichiers !== fichiers.length || E.par !== par) {
+      majReglages(m, { recusEtat: { le: etatRecus.dernier, par, fichiers: fichiers.length } });
     }
     if (bilan.ajoutes || bilan.relies) {
       m.avertir('local');

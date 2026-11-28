@@ -6,7 +6,7 @@ import { cartesCadeauxAuto, envoyerCarteMaintenant } from './carte-cadeau-auto.j
 import { CONFIG } from '../config.js';
 import * as auth from './auth.js';
 import { Magasin, AdaptateurLocal, AdaptateurOneDrive, lireLieu, ecrireLieu } from './store.js';
-import { reglages, nomDuCompte, REGLAGES_DEFAUT, importerWix, reparerPlaques, journaliser, CATEGORIES_TEMPS, minutesSemaine, nomSegment, statut as statutCmd, icoSegment } from './donnees.js';
+import { reglages, nomDuCompte, REGLAGES_DEFAUT, dedoublonnerNumeros, importerWix, reparerPlaques, journaliser, CATEGORIES_TEMPS, minutesSemaine, nomSegment, statut as statutCmd, icoSegment } from './donnees.js';
 import { donneesDemo, amsVides } from './demo.js';
 import { demarrerAgentDemo } from './demo-agent.js';
 import { synchroniserCourriels } from './suivi-courriels.js';
@@ -53,6 +53,9 @@ function lireRoute() {
 function etatSync() {
   const m = ctx.m;
   if (ctx.mode === 'demo') return `<span class="pastille-etat attente"></span><span class="tres-petit doux">Mode démo · ce navigateur seulement</span>`;
+  // v1.17.4 : session vraiment expirée (bouton pour se reconnecter, rien n'est perdu) ou simple coupure réseau
+  if (m.etat === 'expiree') { const n = m.nbEnAttente(); return `<span class="pastille-etat erreur"></span><span class="tres-petit" style="color:var(--balise)">Session expirée${n ? ' · ' + n + ' changement' + (n > 1 ? 's' : '') + ' pas encore enregistré' + (n > 1 ? 's' : '') + ', gardé' + (n > 1 ? 's' : '') + ' ici' : ''}.</span> <button type="button" class="btn-lien tres-petit" data-act="reconnexion">Se reconnecter</button>`; }
+  if (m.etat === 'erreur' && m.genreErreur === 'hors_ligne') return `<span class="pastille-etat erreur"></span><span class="tres-petit" style="color:var(--balise)">Hors ligne, nouvel essai…</span>`;
   if (m.etat === 'erreur') return `<span class="pastille-etat erreur"></span><span class="tres-petit" style="color:var(--balise)">Pas enregistré : ${esc(m.erreur)}. Nouvel essai sous peu.</span>`;
   if (m.etat === 'attente' || m.enAttente()) return `<span class="pastille-etat attente"></span><span class="tres-petit doux">Enregistrement dans OneDrive…</span>`;
   const h = m.derniere ? m.derniere.toLocaleTimeString('fr-CA', { hour: '2-digit', minute: '2-digit' }) : '';
@@ -403,6 +406,8 @@ const GLOBAL = {
   'moi-demo': el => { ctx.moi = el.value; try { localStorage.setItem(CLE_MOI_DEMO, el.value); } catch (e) { /* rien */ } ctx.m.qui = el.value; rendre(); },
   deconnexion: () => { if (confirm('Te déconnecter du hub ?')) auth.seDeconnecter(); },
   connexion: () => auth.seConnecter(),
+  // Ce qui n'est pas encore enregistré est gardé dans ce navigateur, puis réappliqué et envoyé après la reconnexion.
+  reconnexion: () => { if (ctx.m) ctx.m.sauverEnAttente(); ctx.redirection = true; auth.seConnecter(false); },
   'mode-demo': () => { try { localStorage.setItem(CLE_MODE, 'demo'); } catch (e) { /* rien */ } location.reload(); },
 };
 ctx.global = GLOBAL;
@@ -474,6 +479,8 @@ async function demarrer() {
     const a = new AdaptateurOneDrive();
     if (!lireLieu()) { ecranDossier(a); return; }
     ctx.m = new Magasin(a, ctx.moi);
+    ctx.m.defauts.reglages = REGLAGES_DEFAUT;
+    ctx.m.apresFusion.commandes = dedoublonnerNumeros;
     racine.innerHTML = '<p style="padding:40px" class="doux">Lecture des données dans OneDrive…</p>';
     try {
       const { vides } = await ctx.m.charger();
@@ -484,6 +491,9 @@ async function demarrer() {
       if (vides.includes('filament')) amsVides().forEach(x => ctx.m.mettre('filament', x, true));
       const nom = nomDuCompte(reglages(ctx.m), ctx.courriel, ctx.moi);
       if (nom !== ctx.moi) { ctx.moi = nom; ctx.m.qui = nom; }
+      // v1.17.4 : changements pas encore enregistrés avant la reconnexion (ou la fermeture de l'onglet)
+      const repris = ctx.m.reappliquerEnAttente();
+      if (repris) setTimeout(() => toast(repris + ' changement' + (repris > 1 ? 's' : '') + ' pas encore enregistré' + (repris > 1 ? 's' : '') + ' repris et envoyé' + (repris > 1 ? 's' : '') + ' dans OneDrive.'), 1500);
     } catch (e) {
       if (e.code === 'non_connecte') { ecranConnexion(e.message); return; }
       if (/\(40[34]\)/.test(e.message)) { ecrireLieu(null); ecranDossier(a, 'Le dossier n’est plus accessible. Choisis-le de nouveau.'); return; }
@@ -496,6 +506,8 @@ async function demarrer() {
     try { moi = localStorage.getItem(CLE_MOI_DEMO) || ''; } catch (e) { moi = ''; }
     ctx.moi = moi || REGLAGES_DEFAUT.membres[0];
     ctx.m = new Magasin(a, ctx.moi);
+    ctx.m.defauts.reglages = REGLAGES_DEFAUT;
+    ctx.m.apresFusion.commandes = dedoublonnerNumeros;
     const { vides } = await ctx.m.charger();
     if (vides.includes('commandes') && vides.includes('reglages')) {
       const d = donneesDemo();
@@ -528,21 +540,25 @@ async function demarrer() {
   if (ctx.mode !== 'demo') {
     setInterval(() => { if (document.visibilityState === 'visible') ctx.m.rafraichir(); }, 30000);
     window.addEventListener('focus', () => ctx.m.rafraichir());
+    // v1.17.4 : un onglet caché ne relit pas toutes les 30 s ; il relit OneDrive avant chaque travail automatique qui écrit.
+    const apresRelecture = f => async () => { if (document.visibilityState !== 'visible') { try { await ctx.m.rafraichir(); } catch (e) { /* rien */ } } return f(ctx); };
     // Suivi des courriels de prospection (en-têtes seulement), au plus toutes les 15 minutes
     setTimeout(() => synchroniserCourriels(ctx), 4000);
     // Confirmation automatique des commandes du site (session du compte d'envoi seulement, info@ par défaut)
-    setTimeout(() => confirmationsAuto(ctx), 9000);
-    setInterval(() => confirmationsAuto(ctx), 3 * 60000);
+    setTimeout(apresRelecture(confirmationsAuto), 9000);
+    setInterval(apresRelecture(confirmationsAuto), 3 * 60000);
     // Carte-cadeau en PDF envoyée à l'acheteur (même compte d'envoi)
-    setTimeout(() => cartesCadeauxAuto(ctx), 14000);
-    setInterval(() => cartesCadeauxAuto(ctx), 3 * 60000);
+    setTimeout(apresRelecture(cartesCadeauxAuto), 14000);
+    setInterval(apresRelecture(cartesCadeauxAuto), 3 * 60000);
     setInterval(() => { if (document.visibilityState === 'visible') synchroniserCourriels(ctx); }, 5 * 60000);
     // v1.16.0 : reçus du dossier OneDrive ajoutés tout seuls aux dépenses (toutes les 10 minutes)
-    setTimeout(() => lireRecusAuto(ctx), 20000);
-    setInterval(() => lireRecusAuto(ctx), 10 * 60000);
+    setTimeout(apresRelecture(lireRecusAuto), 20000);
+    setInterval(apresRelecture(lireRecusAuto), 10 * 60000);
+    // Onglet fermé avant l'envoi : ce qui reste est gardé ici et repris au prochain démarrage.
+    window.addEventListener('pagehide', () => { if (ctx.m.enAttente()) ctx.m.sauverEnAttente(); });
   }
   if (ctx.mode === 'demo') window.__hubDemo = ctx;   // pour les essais automatiques (démo seulement)
-  window.addEventListener('beforeunload', ev => { if (ctx.m.enAttente() && ctx.mode !== 'demo') { ev.preventDefault(); ev.returnValue = ''; } });
+  window.addEventListener('beforeunload', ev => { if (ctx.m.enAttente() && ctx.mode !== 'demo' && !ctx.redirection) { ev.preventDefault(); ev.returnValue = ''; } });
   ctx.prenom = prenom(ctx.moi);
   rendre();
 }
