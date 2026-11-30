@@ -68,6 +68,9 @@ Les identifiants ne sont pas des secrets. Aucun mot de passe ne passe par le hub
 
 ## Journal des versions
 
+### v1.19.1 (30 novembre 2026)
+- Lien d'avis Google de Georama réglé par défaut (https://g.page/r/CecIJPL2lHnrECE/review) : il part dans « Merci et avis ». Google est la plateforme d'avis prioritaire.
+
 ### v1.19.0 (30 novembre 2026), agent 1.8.1
 - **Nouvel onglet Marketing › Fidélité** : courriels après la vente (merci et avis, sondage d'amélioration, code ami), réponses notées dans la commande, carte des clients, avis et témoignages vers le calendrier de contenu, amélioration continue (NPS, sujets, tâches), programme de référence (codes AMI-…), rachats et anniversaires.
 - Nouveaux modèles de courriel « Sondage (amélioration) » et « Référence (code ami) » ; « Merci et avis » utilise le lien d'avis s'il est réglé. Variables : {lien_avis}, {lien_sondage}, {code_reference}, {paragraphe_avis}, {paragraphe_sondage}, {paragraphe_reference}.

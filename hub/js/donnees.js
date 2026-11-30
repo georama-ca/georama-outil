@@ -148,6 +148,8 @@ export const TVQ = 0.09975;
 
 export const REGLAGES_DEFAUT = {
   id: 'general',
+  // v1.19.1 : fiche Google de Georama (avis demandés dans « Merci et avis »)
+  lienAvis: 'https://g.page/r/CecIJPL2lHnrECE/review',
   objectif: 90000,
   heuresParPlaque: 37,
   heuresParJour: 20,
