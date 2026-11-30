@@ -45,9 +45,8 @@ export const CHAMPS = [
   ['hGauche', 'Hauteur à gauche'], ['hDroite', 'Hauteur à droite'],
 ];
 
-// Tous les calculs, en mm. Les mesures du cadre sont prises vue de face :
-//  - « ouverture » : ce qu'on voit de face, entre les lèvres du cadre (la feuillure est cachée derrière) ;
-//  - « feuillure » : au fond de l'encavure, là où la plaque se pose.
+// Tous les calculs, en mm. v1.20.2 : les mesures sont TOUJOURS prises vue de face, à l'ouverture (ce qu'on voit
+// entre les lèvres du cadre, à la règle) ; le hub ajoute la largeur de la feuillure tout le tour (2 × feuillure).
 export function calculer(c) {
   const e = c.encadrement || {};
   const ori = e.orientation === 'paysage' ? 'paysage' : 'portrait';
@@ -55,7 +54,7 @@ export function calculer(c) {
   if ((ori === 'paysage') !== (mL > mH)) [mL, mH] = [mH, mL];
   const f = lireNb(e.feuillure) ?? 5, prof = lireNb(e.profondeur) ?? 5, jeu = lireNb(e.jeu) ?? 1;
   const v = Object.fromEntries(CHAMPS.map(([k]) => [k, lireNb(e[k])]));
-  const r = { ori, mL, mH, f, prof, jeu, mesures: e.mesures === 'feuillure' ? 'feuillure' : 'ouverture', v, complet: CHAMPS.every(([k]) => v[k]) };
+  const r = { ori, mL, mH, f, prof, jeu, mesures: 'ouverture', v, complet: CHAMPS.every(([k]) => v[k]) };
   if (!r.complet) return r;
   const ajout = r.mesures === 'ouverture' ? 2 * f : 0;
   r.ouvL = Math.min(v.lBas, v.lHaut) - (r.mesures === 'feuillure' ? 2 * f : 0);
@@ -151,16 +150,15 @@ export function carteEncadrement(c) {
       <div class="actions" style="margin-top:10px"><button type="button" class="btn-2" data-act="cadre-copier">Copier le résumé</button></div>`;
   return `<section class="carte" id="encadrement">
     <div class="carte-tete"><h2>Encadrement</h2><span class="petit doux">${esc(cadre.nom)}${e.pret ? ' · <span class="etiquette vert">cadre prêt</span>' : ''}</span></div>
-    <p class="petit doux" style="margin:0 0 10px">Le cadre se fait avant : mesure-le, puis produis le .3mf avec la bordure calculée ici. Mesures en mm, vue de face.</p>
+    <p class="petit doux" style="margin:0 0 10px">Le cadre se fait avant : mesure-le, puis produis le .3mf avec la bordure calculée ici. Mesures en mm, cadre vu de face (le devant), d’un bord de l’ouverture à l’autre : le hub ajoute la feuillure tout le tour.</p>
     <div class="g2" style="align-items:start">
       <div>
         <div class="champs">
           <div class="champ"><label for="cad-orientation">Orientation</label>${sel('orientation', [['portrait', 'Portrait'], ['paysage', 'Paysage']], r.ori)}</div>
-          <div class="champ"><label for="cad-mesures">Mesures prises</label>${sel('mesures', [['ouverture', 'À l’ouverture (ce qu’on voit)'], ['feuillure', 'Au fond de la feuillure']], r.mesures)}</div>
         </div>
         <div class="champs">${CHAMPS.map(([k, t]) => champNb('cad-' + k, k, t, e[k])).join('')}</div>
         <div class="champs">
-          ${champNb('cad-feuillure', 'feuillure', 'Feuillure, largeur', e.feuillure ?? 5, 'Encavure sous la lèvre')}
+          ${champNb('cad-feuillure', 'feuillure', 'Feuillure, largeur', e.feuillure ?? 5, 'Ajoutée tout le tour à l’ouverture (5 mm par défaut)')}
           ${champNb('cad-profondeur', 'profondeur', 'Feuillure, profondeur', e.profondeur ?? 5)}
           ${champNb('cad-jeu', 'jeu', 'Jeu total', e.jeu ?? 1, 'Pour que la plaque entre sans forcer')}
         </div>
@@ -178,7 +176,7 @@ export function resumeTexte(c) {
   if (!r.complet) return '';
   return [
     `Encadrement ${c.numero || ''} · ${cadre ? cadre.nom : ''} · ${r.ori}`,
-    `Mesures (${r.mesures === 'ouverture' ? 'ouverture vue de face' : 'fond de la feuillure'}) : largeur bas ${nb(r.v.lBas)}, haut ${nb(r.v.lHaut)} ; hauteur gauche ${nb(r.v.hGauche)}, droite ${nb(r.v.hDroite)} mm`,
+    `Mesures (ouverture vue de face) : largeur bas ${nb(r.v.lBas)}, haut ${nb(r.v.lHaut)} ; hauteur gauche ${nb(r.v.hGauche)}, droite ${nb(r.v.hDroite)} mm`,
     `Feuillure ${nb(r.f)} × ${nb(r.prof)} mm, jeu ${nb(r.jeu)} mm`,
     `Fond de la feuillure : ${nb(r.feuL)} × ${nb(r.feuH)} mm`,
     `Bordure de cadre : ${nb(r.bordL)} mm à gauche et à droite, ${nb(r.bordH)} mm en haut et en bas → plaque ${nb(r.finalL)} × ${nb(r.finalH)} mm`,

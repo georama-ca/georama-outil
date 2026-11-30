@@ -68,6 +68,9 @@ Les identifiants ne sont pas des secrets. Aucun mot de passe ne passe par le hub
 
 ## Journal des versions
 
+### v1.20.2 (30 novembre 2026)
+- Encadrement : une seule façon de mesurer, le cadre vu de face (l'ouverture, à la règle). Option « Au fond de la feuillure » retirée ; le hub ajoute la largeur de la feuillure (5 mm par défaut) tout le tour.
+
 ### v1.20.1 (30 novembre 2026)
 - Encadrement dans la liste des étapes de la fiche (« Encadrement : cadre bois pâle », entre 1 et 2, case = cadre fait et mesuré ; le compte des 9 étapes ne change pas).
 - Cadre reconnu aussi quand il est écrit dans la commande Wix (article ou notes : « Cadre de bois », « Cadre blanc », « Cadre noir » ; « Sans cadre » ignoré), pas seulement par cd= dans le lien. « Retirer l'encadrement » possible si c'est une erreur.
