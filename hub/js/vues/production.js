@@ -9,6 +9,7 @@ import {
 import { ouvrirCommande, badgeStatut, promiseTexte, celebrer, blocAdresse, copierAdresse } from './commandes.js';
 import { carteCourriels, ouvrirCourriel, lieuPropre } from '../courriels.js';
 import { vueRegles, chargerRegles } from '../regles-impression.js';
+import { carteEncadrement, cadreDe, calculer as calculerCadre, resumeTexte as resumeCadre, valeurChamp as valeurCadre } from '../encadrement.js';
 
 const UNITES = { A: 'AMS 2 Pro · A', B: 'AMS 2 Pro · B', HT: 'AMS HT' };
 
@@ -270,7 +271,7 @@ function vueFiche(ctx) {
     const auto = s.id === 'impression';
     const extra = s.id === 'filament' ? `<div style="margin-top:4px">${pastilles(c.gamme, 18)}</div>`
       : auto ? `<div class="actions" style="margin-top:6px"><span class="etiquette ${impr === pl.length && pl.length ? 'vert' : ''}">${impr}/${pl.length} plaque${pl.length > 1 ? 's' : ''} imprimée${impr > 1 ? 's' : ''}</span>${pl.filter(p => p.statut !== 'fini').map(p => `<span class="etiquette ${STATUTS_PLAQUE[p.statut].classe}">${p.n} · ${esc(STATUTS_PLAQUE[p.statut].nom)}</span>`).join('')}<a href="#/production" class="btn-lien">File d'impression</a></div>`
-        : s.id === '3mf' && c.lien ? `<div style="margin-top:4px"><a href="${esc(c.lien)}" target="_blank" rel="noopener">Ouvrir la zone du client</a></div>`
+        : s.id === '3mf' && c.lien ? `<div style="margin-top:4px"><a href="${esc(c.lien)}" target="_blank" rel="noopener">Ouvrir la zone du client</a></div>${noteCadre3mf(c)}`
           : s.id === 'envoi' ? blocSuivi(ctx, c) : '';
     return `<div class="etape${f ? ' faite' : ''}">
       <input type="checkbox" id="et-${s.id}" data-chg="etape" data-etape="${s.id}"${f ? ' checked' : ''}${auto ? ' disabled' : ''} style="width:24px;height:24px;margin-top:2px">
@@ -290,6 +291,7 @@ function vueFiche(ctx) {
       <div class="principal" style="display:flex;flex-direction:column;gap:16px">
       ${blocPdfClient(ctx, c)}
       ${carteFichiers(ctx, c)}
+      ${carteEncadrement(c)}
       <section class="carte">
         <div class="carte-tete"><h2 style="display:flex;align-items:center;gap:10px">${icoSegment(c.segment, 22)}${esc(c.numero)} · ${esc(c.lieu || c.client)}</h2><span class="petit doux">${esc(formatTexte(c))} · gamme ${esc(c.gamme)}</span></div>
         ${demandeApprobation(c) && c.statut === 'approbation' ? '<div class="bandeau" style="margin-bottom:8px"><span>Cette commande attend l’approbation écrite du client (info@georama.ca) avant l’impression.</span></div>' : ''}
@@ -326,6 +328,21 @@ function vueFiche(ctx) {
         </section>
       </aside>
     </div>`;
+}
+// v1.20.0 : rappel de l'encadrement à l'étape « Produire le .3mf »
+function noteCadre3mf(c) {
+  if (!cadreDe(c)) return '';
+  const r = calculerCadre(c);
+  return r.complet
+    ? `<div class="tres-petit${r.alertes.length ? ' retard' : ' vert-t'}" style="margin-top:4px">Cadre mesuré : bordure ${esc(String(r.bordL).replace('.', ','))} mm côtés, ${esc(String(r.bordH).replace('.', ','))} mm haut-bas, plaque ${esc(String(Math.round(r.finalL * 10) / 10).replace('.', ','))} × ${esc(String(Math.round(r.finalH * 10) / 10).replace('.', ','))} mm (section Encadrement).</div>`
+    : '<div class="tres-petit retard" style="margin-top:4px">Commande avec cadre : faire et mesurer le cadre d’abord (section Encadrement).</div>';
+}
+function majEncadrement(ctx, patch) {
+  const c = ficheCourante(ctx);
+  if (!c) return;
+  ctx.m.modifier('commandes', c.id, { encadrement: Object.assign({}, c.encadrement, patch) }, true);
+  ctx.m.avertir('local');
+  ctx.rendre();
 }
 // v1.14.8 : PDF client de la commande (le plus récent) bien en vue dans la fiche
 const MOTIF_PDF_CLIENT = /^(Maquette|Confirmation|Previsualisation|Soumission)_Georama_.*\.pdf$/i;
@@ -851,6 +868,13 @@ export default {
       const a = agent(ctx.m);
       toast(a.enLigne ? 'Demande envoyée à l\u2019ordi de la maison.' : 'Demande enregistrée. L\u2019ordi de la maison s\u2019en occupera dès qu\u2019il sera en ligne.', !a.enLigne);
     },
+    'cadre-ajouter': ctx => majEncadrement(ctx, { actif: true }),
+    'cadre-retirer': ctx => majEncadrement(ctx, { actif: false }),
+    'cadre-copier': ctx => {
+      const c = ficheCourante(ctx), t = c ? resumeCadre(c) : '';
+      if (!t) return;
+      navigator.clipboard.writeText(t).then(() => toast('Résumé de l’encadrement copié.'), () => toast('Copie refusée par le navigateur.', true));
+    },
     'copier-adresse': (ctx, el) => { const c = ctx.m.get('commandes', el.getAttribute('data-id')); if (c) copierAdresse(c.adresse); },
     'suivi-wix': (ctx) => { const c = ficheCourante(ctx); if (c) { demanderSuiviWix(ctx, c); ctx.rendre(); } },
     'rafraichir-fichiers': ctx => { const c = ficheCourante(ctx); if (c) chargerFichiers(ctx, c, true); },
@@ -872,6 +896,7 @@ export default {
   changes: {
     'gp-commande': (ctx, el) => { location.hash = '#/production/georama' + (el.value ? '/' + el.value : ''); },
     suivi: (ctx, el) => { const c = ficheCourante(ctx); if (c) { ctx.m.modifier('commandes', c.id, { suivi: el.value.trim() }, true); ctx.m.avertir('local'); ctx.rendre(); } },
+    'cadre-mesure': (ctx, el) => { const [k, v] = valeurCadre(el); majEncadrement(ctx, { [k]: v }); },
     'choix-prod': (ctx, el) => {
       const c = ficheCourante(ctx);
       if (!c) return;
