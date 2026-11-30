@@ -68,6 +68,10 @@ Les identifiants ne sont pas des secrets. Aucun mot de passe ne passe par le hub
 
 ## Journal des versions
 
+### v1.20.1 (30 novembre 2026)
+- Encadrement dans la liste des étapes de la fiche (« Encadrement : cadre bois pâle », entre 1 et 2, case = cadre fait et mesuré ; le compte des 9 étapes ne change pas).
+- Cadre reconnu aussi quand il est écrit dans la commande Wix (article ou notes : « Cadre de bois », « Cadre blanc », « Cadre noir » ; « Sans cadre » ignoré), pas seulement par cd= dans le lien. « Retirer l'encadrement » possible si c'est une erreur.
+
 ### v1.20.0 (30 novembre 2026)
 - Fiche de production : nouvelle section **Encadrement** pour les commandes avec cadre (cd = bois, blanc ou noir dans le lien, ou grand format ; « Ajouter un encadrement » pour les autres). Le cadre se fait avant : on entre ses 4 mesures vue de face (largeur en bas et en haut, hauteur à gauche et à droite), la feuillure (5 × 5 mm par défaut) et le jeu (1 mm). Le hub calcule la bordure à mettre dans Georama Production (côtés et haut-bas séparément, ou une seule valeur), la taille de la plaque, l'appui sous la lèvre, le relief caché et l'écart d'équerre, et avertit si la bordure par défaut de 5 mm n'entre pas. Mesures gardées dans la commande ; rappel à l'étape « Produire le .3mf » ; bouton « Copier le résumé ».
 

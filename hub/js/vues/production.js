@@ -273,7 +273,8 @@ function vueFiche(ctx) {
       : auto ? `<div class="actions" style="margin-top:6px"><span class="etiquette ${impr === pl.length && pl.length ? 'vert' : ''}">${impr}/${pl.length} plaque${pl.length > 1 ? 's' : ''} imprimée${impr > 1 ? 's' : ''}</span>${pl.filter(p => p.statut !== 'fini').map(p => `<span class="etiquette ${STATUTS_PLAQUE[p.statut].classe}">${p.n} · ${esc(STATUTS_PLAQUE[p.statut].nom)}</span>`).join('')}<a href="#/production" class="btn-lien">File d'impression</a></div>`
         : s.id === '3mf' && c.lien ? `<div style="margin-top:4px"><a href="${esc(c.lien)}" target="_blank" rel="noopener">Ouvrir la zone du client</a></div>${noteCadre3mf(c)}`
           : s.id === 'envoi' ? blocSuivi(ctx, c) : '';
-    return `<div class="etape${f ? ' faite' : ''}">
+    const avant = s.id === '3mf' ? etapeCadre(c) : '';
+    return `${avant}<div class="etape${f ? ' faite' : ''}">
       <input type="checkbox" id="et-${s.id}" data-chg="etape" data-etape="${s.id}"${f ? ' checked' : ''}${auto ? ' disabled' : ''} style="width:24px;height:24px;margin-top:2px">
       <div style="flex:1 1 auto;min-width:0">
         <label for="et-${s.id}" class="etape-titre">${i + 1}. ${esc(s.id === 'filament' ? 'Charger la gamme ' + (c.gamme || '') : s.titre)}</label>
@@ -336,6 +337,23 @@ function noteCadre3mf(c) {
   return r.complet
     ? `<div class="tres-petit${r.alertes.length ? ' retard' : ' vert-t'}" style="margin-top:4px">Cadre mesuré : bordure ${esc(String(r.bordL).replace('.', ','))} mm côtés, ${esc(String(r.bordH).replace('.', ','))} mm haut-bas, plaque ${esc(String(Math.round(r.finalL * 10) / 10).replace('.', ','))} × ${esc(String(Math.round(r.finalH * 10) / 10).replace('.', ','))} mm (section Encadrement).</div>`
     : '<div class="tres-petit retard" style="margin-top:4px">Commande avec cadre : faire et mesurer le cadre d’abord (section Encadrement).</div>';
+}
+// v1.20.1 : le cadre dans la liste des étapes (il se fait avant le .3mf)
+function etapeCadre(c) {
+  const cadre = cadreDe(c);
+  if (!cadre) return '';
+  const e = c.encadrement || {}, r = calculerCadre(c);
+  const note = r.complet
+    ? 'Mesuré : bordure ' + String(r.bordL).replace('.', ',') + ' mm côtés, ' + String(r.bordH).replace('.', ',') + ' mm haut-bas.'
+    : 'Faire le cadre, puis entrer ses 4 mesures vue de face avant de produire le .3mf.';
+  return `<div class="etape${e.pret ? ' faite' : ''}">
+    <input type="checkbox" id="et-cadre" data-chg="cadre-mesure" data-cle="pret"${e.pret ? ' checked' : ''} style="width:24px;height:24px;margin-top:2px">
+    <div style="flex:1 1 auto;min-width:0">
+      <label for="et-cadre" class="etape-titre">Encadrement : ${esc(cadre.nom.toLowerCase())}</label>
+      <div class="petit doux">${esc(note)}</div>
+      <div style="margin-top:4px"><button type="button" class="btn-lien" data-act="cadre-voir">Mesures du cadre</button></div>
+    </div>
+  </div>`;
 }
 function majEncadrement(ctx, patch) {
   const c = ficheCourante(ctx);
@@ -868,6 +886,7 @@ export default {
       const a = agent(ctx.m);
       toast(a.enLigne ? 'Demande envoyée à l\u2019ordi de la maison.' : 'Demande enregistrée. L\u2019ordi de la maison s\u2019en occupera dès qu\u2019il sera en ligne.', !a.enLigne);
     },
+    'cadre-voir': (ctx, el, ev) => { if (ev) ev.preventDefault(); const z = document.getElementById('encadrement'); if (z) z.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
     'cadre-ajouter': ctx => majEncadrement(ctx, { actif: true }),
     'cadre-retirer': ctx => majEncadrement(ctx, { actif: false }),
     'cadre-copier': ctx => {

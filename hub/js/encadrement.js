@@ -10,10 +10,22 @@ const lireNb = v => { const n = parseFloat(String(v ?? '').replace(',', '.')); r
 function params(c) {
   try { return new URL(c.lien).searchParams; } catch (e) { return new URLSearchParams(); }
 }
-// Cadre de la commande : celui du lien (cd = bois, blanc, noir), inclus en grand format, ou ajouté à la main.
+// Cadre écrit dans la commande (article Wix « … · Cadre de bois », notes, lieu) ; « sans cadre » ne compte pas.
+function cadreTexte(c) {
+  const t = [c.article, c.notes, c.lieu, c.options].filter(Boolean).join(' ').toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/(sans|pas de|aucun)\s+cadre/g, '');
+  if (/cadre[^.,;·]{0,20}blanc/.test(t)) return 'blanc';
+  if (/cadre[^.,;·]{0,20}noir/.test(t)) return 'noir';
+  if (/\bcadre\b/.test(t)) return 'bois';
+  return '';
+}
+// Cadre de la commande : celui du lien (cd = bois, blanc, noir), celui écrit dans la commande Wix,
+// inclus en grand format, ou ajouté à la main. « Retirer » (actif = false) l'emporte sur le texte.
 export function cadreDe(c) {
   const cd = params(c).get('cd');
   if (CADRES[cd]) return { cle: cd, nom: 'Cadre ' + CADRES[cd].toLowerCase(), source: 'lien' };
+  const ct = cadreTexte(c);
+  if (ct && !(c.encadrement && c.encadrement.actif === false)) return { cle: ct, nom: 'Cadre ' + CADRES[ct].toLowerCase(), source: 'commande' };
   if (c.produit === 'gf4' || c.produit === 'gf6' || /^gf[46]$|^\d/.test(params(c).get('fm') || '')) return { cle: 'inclus', nom: 'Cadre inclus (grand format)', source: 'format' };
   if (c.encadrement && c.encadrement.actif) return { cle: 'main', nom: 'Cadre ajouté à la main', source: 'main' };
   return null;
@@ -137,7 +149,7 @@ export function carteEncadrement(c) {
       ${ligne('Écart d’équerre', 'largeur ' + nb(r.ecartL) + ' · hauteur ' + nb(r.ecartH) + ' mm')}
       <p class="tres-petit ${r.defautEntre ? 'doux' : 'retard'}" style="margin:8px 0 0">Avec la bordure par défaut de 5 mm, la plaque ferait ${nb(r.defaut.L)} × ${nb(r.defaut.H)} mm : ${r.defautEntre ? 'elle entre aussi.' : 'elle n’entre pas dans ce cadre. Changer la bordure avant de produire le .3mf.'}</p>
       <div class="actions" style="margin-top:10px"><button type="button" class="btn-2" data-act="cadre-copier">Copier le résumé</button></div>`;
-  return `<section class="carte">
+  return `<section class="carte" id="encadrement">
     <div class="carte-tete"><h2>Encadrement</h2><span class="petit doux">${esc(cadre.nom)}${e.pret ? ' · <span class="etiquette vert">cadre prêt</span>' : ''}</span></div>
     <p class="petit doux" style="margin:0 0 10px">Le cadre se fait avant : mesure-le, puis produis le .3mf avec la bordure calculée ici. Mesures en mm, vue de face.</p>
     <div class="g2" style="align-items:start">
@@ -154,7 +166,7 @@ export function carteEncadrement(c) {
         </div>
         <div class="champ"><label for="cad-note">Note</label><input id="cad-note" type="text" data-chg="cadre-mesure" data-cle="note" value="${esc(e.note || '')}" placeholder="Ex. coin haut droit un peu ouvert"></div>
         <label class="petit" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" data-chg="cadre-mesure" data-cle="pret"${e.pret ? ' checked' : ''} style="width:20px;height:20px"> Cadre fait et mesuré</label>
-        ${cadre.source === 'main' ? '<button type="button" class="btn-lien" data-act="cadre-retirer" style="margin-top:6px">Retirer l’encadrement</button>' : ''}
+        ${cadre.source === 'main' || cadre.source === 'commande' ? '<button type="button" class="btn-lien" data-act="cadre-retirer" style="margin-top:6px">Retirer l’encadrement</button>' : ''}
       </div>
       <div>${croquis(r)}<div style="margin-top:10px">${resultat}</div></div>
     </div>
