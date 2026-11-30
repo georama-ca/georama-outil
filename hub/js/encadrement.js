@@ -83,11 +83,17 @@ export function calculer(c) {
   r.cacheH = Math.max(0, (mH - r.ouvH) / 2);
   r.defaut = { L: mL + 10, H: mH + 10 };      // plaque avec la bordure par défaut de 5 mm
   r.defautEntre = r.defaut.L <= r.feuL - 0.2 && r.defaut.H <= r.feuH - 0.2;
+  // v1.20.3 : le cadre idéal pour cette maquette (bordure de 5 mm tout le tour, même jeu) : ouverture visée de face
+  r.cibleL = mL + 10 + jeu - 2 * f;
+  r.cibleH = mH + 10 + jeu - 2 * f;
+  r.manqueL = Math.round((r.cibleL - r.ouvL) * 10) / 10;   // > 0 : ouverture trop petite (côtés à rallonger)
+  r.manqueH = Math.round((r.cibleH - r.ouvH) * 10) / 10;
   // Alertes
   r.alertes = [];
   if (Math.min(r.bordL, r.bordH) < 0) r.alertes.push('La maquette (' + nb(mL) + ' × ' + nb(mH) + ' mm) est plus grande que la feuillure : elle n’entre pas dans ce cadre.');
   else if (Math.min(r.bordL, r.bordH) < 2) r.alertes.push('Bordure de ' + nb(Math.min(r.bordL, r.bordH)) + ' mm seulement : la 1re couche risque de décoller (remettre un brim de 2,5 mm ?).');
   if (Math.min(r.lèvreL, r.lèvreH) < 2) r.alertes.push('La lèvre ne recouvre que ' + nb(Math.min(r.lèvreL, r.lèvreH)) + ' mm de la plaque : la maquette risque de passer à travers par devant.');
+  if (Math.max(r.cacheL, r.cacheH) >= 1) r.alertes.push('L’ouverture est plus petite que la maquette : la lèvre cache ' + (r.cacheH >= 1 ? nb(r.cacheH) + ' mm du relief en haut et en bas' : '') + (r.cacheH >= 1 && r.cacheL >= 1 ? ' et ' : '') + (r.cacheL >= 1 ? nb(r.cacheL) + ' mm à gauche et à droite' : '') + '. Le cadre est trop ' + (r.cacheH >= 1 ? 'court en hauteur' : 'étroit') + ' : voir « Pour refaire le cadre ».');
   if (Math.max(r.ecartL, r.ecartH) > 1.5) r.alertes.push('Cadre pas d’équerre (écart de ' + nb(Math.max(r.ecartL, r.ecartH)) + ' mm) : calcul fait sur la plus petite mesure.');
   if (prof < 5) r.alertes.push('Feuillure de ' + nb(prof) + ' mm de profond : la base de 5 mm dépassera à l’arrière.');
   return r;
@@ -145,6 +151,7 @@ export function carteEncadrement(c) {
       ${ligne('Bordure possible par côté', 'gauche-droite ' + nb(r.bordL) + ' · haut-bas ' + nb(r.bordH) + ' mm')}
       ${ligne('Appui sous la lèvre', nb(Math.min(r.lèvreL, r.lèvreH)) + ' mm de chaque côté')}
       ${ligne('Relief caché sous la lèvre', r.cacheL || r.cacheH ? 'côtés ' + nb(r.cacheL) + ' · haut-bas ' + nb(r.cacheH) + ' mm' : 'aucun')}
+      ${Math.abs(r.manqueL) >= 1 || Math.abs(r.manqueH) >= 1 ? ('<p class="petit" style="margin:6px 0"><strong>Pour refaire le cadre :</strong> ' + 'ouverture visée ' + nb(r.cibleL) + ' × ' + nb(r.cibleH) + ' mm (± 0,5)' + (Math.abs(r.manqueH) >= 1 ? ' · montants gauche et droit ' + nb(Math.abs(r.manqueH)) + ' mm plus ' + (r.manqueH > 0 ? 'longs' : 'courts') : '') + (Math.abs(r.manqueL) >= 1 ? ' · traverses haut et bas ' + nb(Math.abs(r.manqueL)) + ' mm plus ' + (r.manqueL > 0 ? 'longues' : 'courtes') : '') + '.</p>') : ligne('Taille du cadre', 'bonne (ouverture visée ' + nb(r.cibleL) + ' × ' + nb(r.cibleH) + ' mm)')}
       ${ligne('Écart d’équerre', 'largeur ' + nb(r.ecartL) + ' · hauteur ' + nb(r.ecartH) + ' mm')}
       <p class="tres-petit ${r.defautEntre ? 'doux' : 'retard'}" style="margin:8px 0 0">Avec la bordure par défaut de 5 mm, la plaque ferait ${nb(r.defaut.L)} × ${nb(r.defaut.H)} mm : ${r.defautEntre ? 'elle entre aussi.' : 'elle n’entre pas dans ce cadre. Changer la bordure avant de produire le .3mf.'}</p>
       <div class="actions" style="margin-top:10px"><button type="button" class="btn-2" data-act="cadre-copier">Copier le résumé</button></div>`;

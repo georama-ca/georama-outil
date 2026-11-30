@@ -68,6 +68,9 @@ Les identifiants ne sont pas des secrets. Aucun mot de passe ne passe par le hub
 
 ## Journal des versions
 
+### v1.20.3 (30 novembre 2026)
+- Encadrement : alerte quand l'ouverture est plus petite que la maquette (relief caché sous la lèvre) et ligne « Pour refaire le cadre » : ouverture visée pour une bordure de 5 mm (maquette + 1 mm de jeu, ex. 255 × 305,8 mm pour un 10 × 12 po) et de combien rallonger ou raccourcir les montants ou les traverses.
+
 ### v1.20.2 (30 novembre 2026)
 - Encadrement : une seule façon de mesurer, le cadre vu de face (l'ouverture, à la règle). Option « Au fond de la feuillure » retirée ; le hub ajoute la largeur de la feuillure (5 mm par défaut) tout le tour.
 
