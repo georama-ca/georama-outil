@@ -68,6 +68,9 @@ Les identifiants ne sont pas des secrets. Aucun mot de passe ne passe par le hub
 
 ## Journal des versions
 
+### v1.20.4 (30 novembre 2026)
+- Encadrement : tolérance. Un cadre jusqu'à 4 mm plus petit que l'ouverture visée est correct (bordure d'au moins 3 mm, au plus 1,5 mm de relief caché sous la lèvre). Au-delà : alerte et « Pour refaire le cadre ».
+
 ### v1.20.3 (30 novembre 2026)
 - Encadrement : alerte quand l'ouverture est plus petite que la maquette (relief caché sous la lèvre) et ligne « Pour refaire le cadre » : ouverture visée pour une bordure de 5 mm (maquette + 1 mm de jeu, ex. 255 × 305,8 mm pour un 10 × 12 po) et de combien rallonger ou raccourcir les montants ou les traverses.
 
