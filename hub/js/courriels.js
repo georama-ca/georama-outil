@@ -1,6 +1,6 @@
 // Courriels aux clients : modèles, suggestion du bon courriel au bon moment, ouverture dans Outlook.
 import { esc, ouvrirFenetre, fermerFenetre, toast, prenom, dateLongue, aujourdhui, joursEntre, ilYa, argent, ajouterJours } from './ui.js';
-import { reglages, formatTexte, nomSegment, totalHT, taxesDe, journaliser, demandeApprobation, dossierCommande, planifier, plaquesDe, nbPlaques, promesseClient } from './donnees.js';
+import { reglages, formatTexte, nomSegment, totalHT, taxesDe, journaliser, demandeApprobation, dossierCommande, planifier, plaquesDe, nbPlaques, promesseClient, codeReference } from './donnees.js';
 import { jetonEnvoi, autoriserEnvoi } from './auth.js';
 
 const LIMITE_PJ = 3 * 1024 * 1024; // Graph : envoi simple jusqu'à environ 3 Mo de pièces jointes
@@ -131,9 +131,35 @@ Elle devrait arriver d'ici quelques jours. Au plaisir de savoir ce que vous en p
 
 Votre maquette de {lieu} est maintenant chez vous. Nous espérons qu'elle vous fait voir votre territoire autrement.
 
-Une photo de la maquette dans son nouveau décor nous ferait très plaisir. Et si vous avez deux minutes, un avis sur notre page Facebook aide beaucoup une jeune entreprise d'ici.
-
+Une photo de la maquette dans son nouveau décor nous ferait très plaisir : répondez simplement à ce courriel.
+{paragraphe_avis}
 Merci de votre confiance.
+
+{signature}`,
+  },
+  {
+    // v1.19.0 : amélioration continue (onglet Marketing › Fidélité)
+    id: 'sondage', nom: 'Sondage (amélioration)',
+    objet: 'Deux minutes pour nous aider à faire mieux ?',
+    corps: `Bonjour {prenom},
+
+Vous avez reçu votre maquette de {lieu} il y a quelques semaines. Nous sommes une petite équipe d'ici et chaque commentaire nous aide à améliorer Georama : l'outil en ligne, la fabrication, l'emballage, les délais.
+
+{paragraphe_sondage}
+
+Merci beaucoup.
+
+{signature}`,
+  },
+  {
+    // v1.19.0 : programme de référence (onglet Marketing › Fidélité)
+    id: 'reference', nom: 'Référence (code ami)',
+    objet: 'Un cadeau pour vos proches',
+    corps: `Bonjour {prenom},
+
+Merci encore d'avoir choisi Georama pour {lieu}. Si quelqu'un autour de vous a lui aussi un coin de pays qui lui tient à cœur (chalet, terre à bois, territoire de chasse, lac), vous pouvez lui transmettre votre code personnel : {code_reference}
+{paragraphe_reference}
+Il suffit de l'inscrire au moment de payer sur georama.ca.
 
 {signature}`,
   },
@@ -224,6 +250,17 @@ export function remplir(texte, c, ctx) {
     lien_zone: c.lien || '',
     total: argent(ht + t.tps + t.tvq, 2),
     signature: signature(ctx),
+    // v1.19.0 : fidélité (avis, sondage, référence)
+    lien_avis: R.lienAvis || '',
+    lien_sondage: R.lienSondage || '',
+    code_reference: codeReference(c),
+    paragraphe_avis: R.lienAvis
+      ? "\nEt si vous avez deux minutes, un avis aide beaucoup une jeune entreprise d'ici :\n" + R.lienAvis + '\n'
+      : "\nEt si vous avez deux minutes, un avis sur notre page Facebook aide beaucoup une jeune entreprise d'ici.\n",
+    paragraphe_sondage: R.lienSondage
+      ? 'Quelques questions, deux minutes : ' + R.lienSondage
+      : "Pouvez-vous simplement répondre à ce courriel ?\n1. Sur 10, recommanderiez-vous Georama à un proche ?\n2. Qu'est-ce qui vous a le plus plu ?\n3. Qu'est-ce qu'on devrait améliorer ?",
+    paragraphe_reference: R.avantageReference ? '\n' + R.avantageReference + '\n' : '',
   };
   if (/\{(entree_production|duree_impression|ligne_livraison|paragraphe_noel)\}/.test(texte)) { const pc = planConfirmation(ctx.m, c); delete pc.promesse; Object.assign(v, pc); }
   return String(texte).replace(/\{(\w+)\}/g, (tout, k) => (k in v ? v[k] : tout));

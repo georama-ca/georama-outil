@@ -57,8 +57,21 @@ Les identifiants ne sont pas des secrets. Aucun mot de passe ne passe par le hub
 | `T` | Démarrer ou arrêter mon chrono Georama |
 | `1` à `5` | Tableau de bord, Commandes, Production, Marketing, Finances |
 | `?` | Aide |
+- **Fidélité** (Marketing › onglet « Fidélité ») : l'après-vente.
+  - **À faire après la vente** : chaque commande livrée suit trois courriels, proposés au bon moment : « Merci et avis » (photo + avis, 7 jours après la livraison, 3 jours pour une récupération), « Sondage (amélioration) » (14 jours plus tard), « Référence (code ami) » (une fois l'avantage choisi ; plus tôt pour un client qui a donné 9-10 ou 4-5 étoiles). « Noter une réponse » garde l'avis (note, texte, source, accord de publier, photo reçue), la réponse au sondage (recommandation sur 10, ce qui a plu, à améliorer, sujets) et « Ne plus écrire ».
+  - **Carte des clients** : les ventes avec un lien de zone, par segment (toutes, livrées, avec un avis, ambassadeurs).
+  - **Avis et témoignages** : un avis publiable devient une publication du calendrier de contenu en un clic.
+  - **Amélioration continue** : score de recommandation (NPS = % de 9-10 moins % de 0-6), sujets qui reviennent, commentaires ; « Créer une tâche » met l'amélioration dans « Prochainement ».
+  - **Programme de référence** : chaque client a un code personnel stable AMI-PRÉNOM + 2 chiffres. Si ce code est créé comme coupon dans Wix (Marketing › Coupons), l'agent 1.8.1 le lit à l'achat et la référence est attribuée toute seule ; sinon « Noter une référence ». L'avantage (texte du courriel) est à décider à deux.
+  - **Rachats et idées** : clients qui ont racheté, livraisons d'il y a un an (bon moment pour proposer une 2e maquette).
+  - Réglages en bas de l'onglet : lien pour laisser un avis (Google ou Facebook), lien du sondage Microsoft Forms, texte de l'avantage.
 
 ## Journal des versions
+
+### v1.19.0 (30 novembre 2026), agent 1.8.1
+- **Nouvel onglet Marketing › Fidélité** : courriels après la vente (merci et avis, sondage d'amélioration, code ami), réponses notées dans la commande, carte des clients, avis et témoignages vers le calendrier de contenu, amélioration continue (NPS, sujets, tâches), programme de référence (codes AMI-…), rachats et anniversaires.
+- Nouveaux modèles de courriel « Sondage (amélioration) » et « Référence (code ami) » ; « Merci et avis » utilise le lien d'avis s'il est réglé. Variables : {lien_avis}, {lien_sondage}, {code_reference}, {paragraphe_avis}, {paragraphe_sondage}, {paragraphe_reference}.
+- Agent 1.8.1 : transmet le code promo utilisé dans Wix (appliedDiscounts › coupon.code), gardé dans la commande (coupon).
 
 ### v1.18.0 (28 novembre 2026), agent 1.8.0
 - **Courriel de confirmation et Noël** : la date annoncée n'est plus « reçue + 21 j + 7 j ». Elle vient de la file (fin planifiée de la commande). Commande reçue au plus tard le 1er déc. : « expédiée au plus tard le 18 décembre, vous la recevrez pour Noël ». Après le 1er déc. : date honnête « (après Noël) » et suggestion d'une carte-cadeau. Nouvelle variable {paragraphe_noel}. Date promise par défaut d'une commande de Noël : au plus tard le dernier envoi.

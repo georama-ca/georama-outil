@@ -10,7 +10,7 @@ const SEG = {
   ville: ['Ville', '#F2C14E'], entreprise: ['Entreprise', '#E8E8E0'], ferme: ['Agricole', '#C98B4E'], agricole: ['Agricole', '#C98B4E'],
 };
 export const nomSeg = s => (SEG[s] || [s || '—'])[0];
-const couleurSeg = s => (SEG[s] || [0, '#B9BDB4'])[1];
+export const couleurSeg = s => (SEG[s] || [0, '#B9BDB4'])[1];
 const ETAPES = {
   zone: 'Zone choisie', '3d': 'Vue 3D', mur: 'Au mur', table: 'Sur la table', ajouts: 'Ajouts', etape3: 'Ajouts',
   couleurs: 'Couleurs', etape4: 'Couleurs', 'etape5-commande': 'Étape 5', lien: 'Lien copié', commander: '« Commander »',
@@ -186,7 +186,7 @@ export function vueSuivi(ctx) {
 
 // Carte des zones (Leaflet chargé à la demande).
 let leafletPromesse = null;
-function chargerLeaflet() {
+export function chargerLeaflet() {
   if (window.L) return Promise.resolve();
   if (leafletPromesse) return leafletPromesse;
   leafletPromesse = new Promise((ok, ko) => {

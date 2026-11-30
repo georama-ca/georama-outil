@@ -251,7 +251,7 @@ function ouvrirRecherche() {
     { t: 'Tableau de bord', s: 'Page', h: '#/' }, { t: 'Aujourd\u2019hui', s: 'Page', h: '#/aujourdhui' }, { t: 'Tâches', s: 'Page', h: '#/taches' }, { t: 'Commandes', s: 'Page', h: '#/commandes' }, { t: 'Clients', s: 'Page', h: '#/commandes/clients' },
     { t: 'File d\u2019impression', s: 'Production', h: '#/production' }, { t: 'Fiche de production', s: 'Production', h: '#/production/fiche' },
     { t: 'Planification', s: 'Production', h: '#/production/planification' }, { t: 'Filament et AMS', s: 'Production', h: '#/production/filament' },
-    { t: 'Prospection', s: 'Marketing', h: '#/marketing' }, { t: 'Campagnes', s: 'Marketing', h: '#/marketing/campagnes' },
+    { t: 'Prospection', s: 'Marketing', h: '#/marketing' }, { t: 'Campagnes', s: 'Marketing', h: '#/marketing/campagnes' }, { t: 'Fidélité (avis, sondage, références)', s: 'Marketing', h: '#/marketing/fidelite' },
     { t: 'Finances', s: 'Page', h: '#/finances' }, { t: 'Dépenses', s: 'Finances', h: '#/finances/depenses' }, { t: 'Paramètres', s: 'Page', h: '#/parametres' },
   ];
   const actions = [

@@ -5,6 +5,7 @@ import { ouvrirCommande } from './commandes.js';
 import { vueSuivi, monterCarte, etatSuivi, totauxMeta, statsWix, tableauMeta } from './suivi.js';
 import { blocCorrelation } from './correlation.js';
 import { vueContenu, actionsContenu, changesContenu } from './contenu.js';
+import { vueFidelite, actionsFidelite, changesFidelite, monterCarteClients } from './fidelite.js';
 import { etatCourriel, activerCourriel, synchroniserCourriels, relireTout, echanges, dernierEchange, aRelancer, modeleCourriel, lienOutlook, lienMailto } from '../suivi-courriels.js';
 
 function etatVue(ctx) {
@@ -244,19 +245,21 @@ export default {
   render(ctx) {
     const sous = ctx.route.sous;
     return `<header class="entete">
-        <div><p class="surtitre">Marketing et prospection</p><h1 class="titre-1">${sous === 'campagnes' ? 'Campagnes' : sous === 'suivi' ? 'Site et pubs' : sous === 'contenu' ? 'Calendrier de contenu' : 'Prospection Entreprise'}</h1></div>
-        <div class="actions">${sous === 'campagnes' ? '<button type="button" class="btn" data-act="nouvelle-k">+ Nouvelle campagne</button>' : sous === 'suivi' || sous === 'contenu' ? '' : '<button type="button" class="btn" data-act="nouveau">+ Nouveau prospect</button>'}</div>
+        <div><p class="surtitre">Marketing et prospection</p><h1 class="titre-1">${sous === 'campagnes' ? 'Campagnes' : sous === 'suivi' ? 'Site et pubs' : sous === 'contenu' ? 'Calendrier de contenu' : sous === 'fidelite' ? 'Fidélité des clients' : 'Prospection Entreprise'}</h1></div>
+        <div class="actions">${sous === 'campagnes' ? '<button type="button" class="btn" data-act="nouvelle-k">+ Nouvelle campagne</button>' : sous === 'suivi' || sous === 'contenu' || sous === 'fidelite' ? '' : '<button type="button" class="btn" data-act="nouveau">+ Nouveau prospect</button>'}</div>
       </header>
       <nav class="onglets" aria-label="Sections">
         <a href="#/marketing/suivi"${sous === 'suivi' ? ' aria-current="page"' : ''}>Site et pubs</a>
         <a href="#/marketing"${!sous ? ' aria-current="page"' : ''}>Prospection</a>
         <a href="#/marketing/campagnes"${sous === 'campagnes' ? ' aria-current="page"' : ''}>Campagnes</a>
         <a href="#/marketing/contenu"${sous === 'contenu' ? ' aria-current="page"' : ''}>Contenu</a>
+        <a href="#/marketing/fidelite"${sous === 'fidelite' ? ' aria-current="page"' : ''}>Fidélité</a>
       </nav>
-      ${sous === 'campagnes' ? vueCampagnes(ctx) : sous === 'suivi' ? vueSuivi(ctx) : sous === 'contenu' ? vueContenu(ctx) : vueProspects(ctx)}`;
+      ${sous === 'campagnes' ? vueCampagnes(ctx) : sous === 'suivi' ? vueSuivi(ctx) : sous === 'contenu' ? vueContenu(ctx) : sous === 'fidelite' ? vueFidelite(ctx) : vueProspects(ctx)}`;
   },
   actions: {
     ...actionsContenu,
+    ...actionsFidelite,
     nouveau: ctx => ouvrirProspect(ctx, null),
     ouvrir: (ctx, el) => ouvrirProspect(ctx, el.getAttribute('data-id')),
     'nouvelle-k': ctx => ouvrirCampagne(ctx, null),
@@ -287,6 +290,7 @@ export default {
   },
   changes: {
     ...changesContenu,
+    ...changesFidelite,
     cherche: (ctx, el) => { etatVue(ctx).q = el.value; ctx.rendre(); },
     statut: (ctx, el) => { etatVue(ctx).statut = el.value; ctx.rendre(); },
     suivi: (ctx, el) => { const e = etatSuivi(ctx); e[el.getAttribute('data-cle')] = el.value; e.vue = null; ctx.rendre(); },
@@ -294,5 +298,6 @@ export default {
   apres(ctx, racine) {
     racine.querySelectorAll('tr.cliquable').forEach(tr => tr.addEventListener('keydown', ev => { if (ev.key === 'Enter') tr.click(); }));
     if (ctx.route.sous === 'suivi') monterCarte(ctx, racine);
+    if (ctx.route.sous === 'fidelite') monterCarteClients(ctx, racine);
   },
 };

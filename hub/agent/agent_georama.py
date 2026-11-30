@@ -35,7 +35,7 @@ import urllib.error
 import urllib.request
 from urllib.parse import urlparse, parse_qs
 
-VERSION = '1.8.0'
+VERSION = '1.8.1'
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ICI)
 
@@ -327,8 +327,15 @@ def total_wix(o):
         return {}
     cout = ((o.get('shippingInfo') or {}).get('cost') or {})
     livraison = _montant(cout.get('totalPriceBeforeTax')) if cout.get('totalPriceBeforeTax') else max(0.0, _montant(p.get('shipping')) - _montant(cout.get('discount')))
+    # 1.8.1 : code promo utilisé (programme de référence AMI-…, promo), lu dans appliedDiscounts
+    coupon = ''
+    for d in (o.get('appliedDiscounts') or []):
+        code = ((d.get('coupon') or {}).get('code') or '').strip()
+        if code:
+            coupon = code
+            break
     return {'totalPaye': _montant(p.get('total')), 'sousTotal': _montant(p.get('subtotal')), 'livraisonPayee': round(livraison, 2),
-            'rabais': _montant(p.get('discount')), 'taxesPayees': _montant(p.get('tax'))}
+            'rabais': _montant(p.get('discount')), 'taxesPayees': _montant(p.get('tax')), 'coupon': coupon}
 
 
 def commandes_wix(cfg):

@@ -732,6 +732,8 @@ function champsTotalWix(w) {
     o.wixRabais = Number(w.rabais) || 0;
     o.wixLivraison = Number(w.livraisonPayee) || 0;
   }
+  // v1.19.0 (agent 1.8.1) : code promo utilisé (ex. AMI-JULIE35 du programme de référence)
+  if (w && w.coupon) o.coupon = String(w.coupon).toUpperCase();
   return o;
 }
 // Livraison comptée une seule fois par commande Wix : sur le premier article, au montant facturé par Wix s'il est connu.
@@ -778,6 +780,7 @@ export function completerWix(m) {
         if (f !== Number(c.fraisLivraison)) patch.fraisLivraison = f;
       }
     }
+    if (tot.coupon && !c.coupon) patch.coupon = tot.coupon;
     if (Object.keys(patch).length) { m.modifier('commandes', c.id, patch, true); n += 1; }
   });
   return n;
@@ -795,4 +798,30 @@ const ICONES_SEG = {
 };
 export function icoSegment(id, taille = 18) {
   return `<svg width="${taille}" height="${taille}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;color:var(--accent-texte)">${ICONES_SEG[id] || ICONES_SEG.terre}</svg>`;
+}
+
+// ---------- v1.19.0 : fidélité (Marketing › Fidélité) ----------
+// Clé d'un client : son courriel, sinon son nom.
+export const cleClient = c => String((c && (c.courriel || c.client)) || '').trim().toLowerCase();
+// Code de référence personnel, stable : AMI-PRENOM + 2 chiffres tirés du courriel (ex. AMI-JULIE35).
+export function codeReference(c) {
+  const p = String((c && c.client) || '').trim().split(/\s+/)[0] || 'AMI';
+  const nom = p.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 10) || 'GEORAMA';
+  let h = 0;
+  for (const ch of cleClient(c)) h = (h * 31 + ch.charCodeAt(0)) % 997;
+  return 'AMI-' + nom + String(h % 100).padStart(2, '0');
+}
+// Date de livraison (ou de remise) d'une commande, pour le suivi après-vente.
+export function dateLivraison(c) {
+  const l = c.courriels || [];
+  const prete = (l.find(x => x.modele === 'prete') || {}).le;
+  const exp = (l.find(x => x.modele === 'expediee') || {}).le;
+  return String(c.expedieeLe || exp || prete || c.promise || c.recue || '').slice(0, 10);
+}
+// Score de recommandation (NPS) : % de 9-10 moins % de 0-6.
+export function scoreNPS(notes) {
+  const n = notes.filter(x => Number.isFinite(x));
+  if (!n.length) return null;
+  const pro = n.filter(x => x >= 9).length, det = n.filter(x => x <= 6).length;
+  return { score: Math.round((pro - det) / n.length * 100), n: n.length, pro, pas: n.length - pro - det, det };
 }
