@@ -74,7 +74,7 @@ Les identifiants ne sont pas des secrets. Aucun mot de passe ne passe par le hub
 - Le bouton ne s'ouvre que sur l'ordi noté « DESKTOP » (lien « Cet ordi est le DESKTOP », gardé par navigateur) ; ailleurs : « À ouvrir sur le DESKTOP ». « Ouvrir Georama Production » reste à côté.
 - Case **« Vérifié, prêt à imprimer »** : date, heure, nom et fichier(s) gardés dans la commande ; elle se décoche d'elle-même si un .gcode.3mf change ensuite.
 - Tranchage estimé à environ 15 min par plaque ; message de Production affiché pendant le tranchage.
-- Agent 1.13 : ne copie plus rien dans Georama Production (ni à l'installation, ni à la mise à jour automatique) ; envoie --cadre-json seulement si le produire_hub.py de Production le connaît.
+- Agent 1.13 : ne copie plus rien dans Georama Production (ni à l'installation, ni à la mise à jour automatique) ; produire_hub.py et les deux fichiers du bouton de Production ne sont plus dans le zip (la copie de hub/agent/produire_hub.py reste dans le dépôt pour mémoire, non publiée) ; envoie --cadre-json seulement si le produire_hub.py de Production le connaît.
 
 ### v1.26.2 (1er décembre 2026), agent 1.12.0
 - **L'agent se met à jour tout seul** (à partir de la 1.12 ; la 1.12 elle-même s'installe une dernière fois à la main). Toutes les 30 minutes, quand il ne travaille pas et qu'aucun travail n'attend, il lit hub/agent/version.json sur outil.georama.ca ; si la version est plus récente, il télécharge le zip, vérifie le SHA-256 et le code Python, remplace ses fichiers (config.json gardé, ancienne version dans version-precedente), copie le pont dans Georama Production, ajoute les modules Python de version.json et redémarre. Désactiver : « mise_a_jour_auto »: false dans config.json.

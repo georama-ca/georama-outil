@@ -14,6 +14,8 @@ import zipfile
 ICI = os.path.dirname(os.path.abspath(__file__))
 ZIP = os.path.join(ICI, 'agent-georama.zip')
 MODULES = ['numpy', 'paho-mqtt', 'pypdf', 'pillow']
+# 1.13 : fichiers de Georama Production retirés du zip (Production gère son propre produire_hub.py)
+EXCLUS = {'produire_hub.py', 'Lancer depuis le hub.vbs', 'Installer le bouton du hub.cmd'}
 
 
 def main():
@@ -28,6 +30,8 @@ def main():
                 out.writestr(i, b'')
                 continue
             nom = i.filename.split('/', 1)[1]
+            if nom in EXCLUS:
+                continue
             ni = zipfile.ZipInfo(i.filename, date_time=i.date_time)
             ni.compress_type = zipfile.ZIP_DEFLATED
             ni.external_attr = i.external_attr
