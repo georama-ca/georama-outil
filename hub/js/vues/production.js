@@ -403,6 +403,50 @@ function blocPdfClient(ctx, c) {
   </div>`;
 }
 
+// v1.25.0 : avancement estimé d'un travail en cours (durée typique des derniers travaux du même type) et du tranchage.
+const DUREES_DEFAUT = { '3mf': 45, apercu: 5, pdf: 2, rendu: 2, tranchage: 25 };   // minutes
+function mediane(l) { const t = l.filter(x => x > 0 && isFinite(x)).sort((a, b) => a - b); return t.length ? t[Math.floor(t.length / 2)] : 0; }
+function dureeTypique(m, type) {
+  const l = (m.externes.resultats || []).filter(r => r.type === type && r.statut === 'fait' && r.debut && r.fin)
+    .sort((a, b) => String(b.fin).localeCompare(String(a.fin))).slice(0, 7)
+    .map(r => (new Date(r.fin) - new Date(r.debut)) / 60000);
+  return mediane(l) || DUREES_DEFAUT[type] || 10;
+}
+// Tranchage : après le dernier .3mf fait, tant qu'aucun .gcode.3mf plus récent n'est signalé par l'agent (1.10).
+function tranchageDe(m, c, a) {
+  const res = new Map((m.externes.resultats || []).map(r => [r.id, r]));
+  const dernier = m.liste('travaux').filter(t => t.commande === c.id && t.type === '3mf').map(t => res.get(t.id))
+    .filter(r => r && r.statut === 'fait' && r.fin).sort((x, y) => String(y.fin).localeCompare(String(x.fin)))[0];
+  if (!dernier) return null;
+  const tr = ((a && a.tranches) || []).filter(t => t.num === c.numero);
+  const fini = tr.find(t => String(t.le) >= String(dernier.fin).slice(0, 19));
+  // durée typique : écart entre la fin d'un .3mf et son .gcode.3mf, sur les commandes déjà tranchées
+  const ecarts = [];
+  m.liste('travaux').filter(t => t.type === '3mf').forEach(t => { const r = res.get(t.id); const cm = m.get('commandes', t.commande);
+    const g = r && r.fin && cm && ((a && a.tranches) || []).find(x => x.num === cm.numero && String(x.le) >= String(r.fin).slice(0, 19));
+    if (g) ecarts.push((new Date(g.le) - new Date(r.fin)) / 60000); });
+  return { debut: dernier.fin, fini: fini || null, duree: mediane(ecarts) || DUREES_DEFAUT.tranchage, suivi: !!(a && a.tranches) };
+}
+function barreAvancement(debut, dureeMin, libelle) {
+  return `<div class="prog-estime" data-debut="${esc(debut)}" data-duree="${dureeMin}" style="margin-top:6px">
+    <div class="barre" style="height:10px"><span style="width:0%"></span></div>
+    <div class="tres-petit doux" style="margin-top:3px"><span class="prog-texte">${esc(libelle)}</span></div></div>`;
+}
+// Met à jour les barres chaque 5 s sans redessiner la page (estimation plafonnée à 95 % tant que ce n'est pas fini).
+function majBarres() {
+  document.querySelectorAll('.prog-estime').forEach(el => {
+    const debut = new Date(el.getAttribute('data-debut')).getTime(), duree = Number(el.getAttribute('data-duree')) || 10;
+    if (!isFinite(debut)) return;
+    const ecoule = Math.max(0, (Date.now() - debut) / 60000);
+    const pct = Math.min(95, Math.round(ecoule / duree * 100));
+    const reste = Math.max(0, Math.round(duree - ecoule));
+    const b = el.querySelector('.barre > span'); if (b) b.style.width = pct + '%';
+    const t = el.querySelector('.prog-texte');
+    if (t) t.textContent = '≈ ' + pct + ' % · ' + Math.round(ecoule) + ' min écoulées' + (pct >= 95 ? ' · presque fini (plus long que d’habitude)' : ' · environ ' + reste + ' min restantes') + ' (estimé d’après les dernières fois : ' + Math.round(duree) + ' min)';
+  });
+}
+setInterval(majBarres, 5000);
+
 function carteFichiers(ctx, c) {
   const m = ctx.m;
   const a = agent(m);
@@ -441,8 +485,12 @@ function carteFichiers(ctx, c) {
       ${etatAgent}
     </div>
     ${c.lien ? '' : '<p class="tres-petit doux" style="margin:6px 0 0">Pour produire le .3mf ici, ajoute le lien de la zone dans la commande.</p>'}
-    ${tr.length ? `<div style="margin-top:12px">${tr.map(t => `<div class="ligne"><span class="grow petit"><strong>${esc(NOMS_TRAVAUX[t.type] || t.type)}</strong>${t.options && (t.options.gamme || t.options.format) ? ' <span class="tres-petit doux">(' + esc([t.options.format && FORMATS_PROD[t.options.format], t.options.gamme && GAMMES_PROD[t.options.gamme]].filter(Boolean).join(', ')) + ')</span>' : ''} · demandé par ${esc(prenom(t.demandePar))} ${esc(ilYa(t.demandeLe))}${t.resultat && t.resultat.message ? '<br><span class="doux">' + esc(t.resultat.message) + '</span>' : ''}</span>${etiquette(t)}</div>`).join('')}</div>` : ''}
-    ${enCours ? '<p class="tres-petit doux" style="margin:8px 0 0">La page se met à jour toute seule.</p>' : ''}
+    ${tr.length ? `<div style="margin-top:12px">${tr.map(t => `<div class="ligne"><span class="grow petit"><strong>${esc(NOMS_TRAVAUX[t.type] || t.type)}</strong>${t.options && (t.options.gamme || t.options.format) ? ' <span class="tres-petit doux">(' + esc([t.options.format && FORMATS_PROD[t.options.format], t.options.gamme && GAMMES_PROD[t.options.gamme]].filter(Boolean).join(', ')) + ')</span>' : ''} · demandé par ${esc(prenom(t.demandePar))} ${esc(ilYa(t.demandeLe))}${t.resultat && t.resultat.message ? '<br><span class="doux">' + esc(t.resultat.message) + '</span>' : ''}${t.resultat && t.resultat.statut === 'en_cours' && t.resultat.debut ? barreAvancement(t.resultat.debut, dureeTypique(m, t.type), 'Calcul de l’avancement…') : ''}</span>${!t.resultat ? `<button type="button" class="btn-lien tres-petit" data-act="travail-annuler" data-id="${esc(t.id)}">Annuler</button>` : ''}${etiquette(t)}</div>`).join('')}</div>` : ''}
+    ${(() => { const g = tranchageDe(m, c, a); if (!g || !g.suivi) return '';
+      if (g.fini) return `<div class="ligne"><span class="grow petit"><strong>Tranchage</strong> · ${esc(g.fini.fichier)} prêt ${esc(ilYa(g.fini.le))}</span><span class="etiquette plein">Fait</span></div>`;
+      if ((Date.now() - new Date(g.debut).getTime()) / 60000 > g.duree * 4) return '';
+      return `<div class="ligne"><span class="grow petit"><strong>Tranchage</strong> (Georama Production, en arrière-plan)${barreAvancement(g.debut, g.duree, 'Calcul de l’avancement…')}</span><span class="etiquette vert">En cours…</span></div>`; })()}
+    ${enCours ? '<p class="tres-petit doux" style="margin:8px 0 0">La page se met à jour toute seule. Avancement estimé d’après la durée des derniers travaux ; « Fait » arrive quand le fichier est prêt.</p>' : ''}
   </section>`;
 }
 async function chargerFichiers(ctx, c, force = false) {
@@ -913,6 +961,14 @@ export default {
     'alertes-activer': ctx => activerAlertes().then(() => ctx.rendre()),
     'alertes-couper': ctx => { couperSonnerie(); ctx.rendre(); },
     'alertes-tester': () => import('../alertes-tranchage.js').then(x => x.sonner()),
+    'travail-annuler': (ctx, el) => {
+      const id = el.getAttribute('data-id'); const t = ctx.m.get('travaux', id);
+      if (!t || !confirm('Annuler ce travail en attente (' + (NOMS_TRAVAUX[t.type] || t.type) + ') ?')) return;
+      ctx.m.supprimer('travaux', id);
+      journaliser(ctx.m, (NOMS_TRAVAUX[t.type] || t.type) + ' annulé pour ' + (t.numero || ''), '#/production/fiche/' + t.commande, 'travail');
+      ctx.m.avertir('local');
+      toast('Travail annulé : l’ordi de la maison ne le fera pas.');
+    },
     'cadre-ajouter': ctx => majEncadrement(ctx, { actif: true }),
     'cadre-retirer': ctx => majEncadrement(ctx, { actif: false }),
     'cadre-copier': ctx => {
@@ -974,6 +1030,7 @@ export default {
     'sim-extra': (ctx, el) => { etatVue(ctx).extra = Number(el.value); ctx.rendre(); },
   },
   apres(ctx) {
+    majBarres();
     if (ctx.route.sous === 'fiche') { const c = ficheCourante(ctx); if (c) chargerFichiers(ctx, c); }
     if (ctx.route.sous === 'georama') monterGeorama(ctx);
     if (ctx.route.sous === 'regles') chargerRegles(ctx);

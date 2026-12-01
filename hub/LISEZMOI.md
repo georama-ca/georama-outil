@@ -68,6 +68,10 @@ Les identifiants ne sont pas des secrets. Aucun mot de passe ne passe par le hub
 
 ## Journal des versions
 
+### v1.25.0 (1er décembre 2026)
+- Fiche de production : **barre d'avancement** pour un travail en cours (production du .3mf, aperçu, PDF, rendu) et pour le **tranchage** qui suit le .3mf. Estimation d'après la durée des derniers travaux du même type (et, pour le tranchage, l'écart entre la fin du .3mf et le .gcode.3mf ; 25 min par défaut), mise à jour toutes les 5 s, plafonnée à 95 % tant que le fichier n'est pas prêt. Le tranchage passe à « Fait » quand l'agent 1.10 signale le .gcode.3mf.
+- **Annuler** un travail en attente (ex. un .3mf demandé deux fois) : l'ordi de la maison ne le fera pas.
+
 ### v1.24.0 (1er décembre 2026), agent 1.10.0
 - **Le hub sonne quand un tranchage finit.** L'agent 1.10 signale les fichiers tranchés (.gcode.3mf) des dossiers des commandes. Chaque hub ouvert joue trois notes, affiche « Tranchage fini : G-2026-0XX (client) est prêt à imprimer » et, si c'est permis, une notification Windows ; un clic ouvre la fiche. Un onglet caché vérifie chaque minute.
 - Production › carte « Ordi de la maison » : « Me prévenir quand un tranchage finit » (débloque le son et demande la permission des notifications), « Tester le son », « Couper le son ». Réglage gardé par navigateur.
