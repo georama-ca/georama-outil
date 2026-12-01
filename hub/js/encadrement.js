@@ -174,6 +174,19 @@ export function carteEncadrement(c) {
   return `<section class="carte" id="encadrement">
     <div class="carte-tete"><h2>Encadrement</h2><span class="petit doux">${esc(cadre.nom)}${e.pret ? ' · <span class="etiquette vert">cadre prêt</span>' : ''}</span></div>
     <p class="petit doux" style="margin:0 0 10px">Le cadre se fait avant : mesure-le, puis produis le .3mf avec la bordure calculée ici. Mesures en mm, cadre vu de face (le devant), d’un bord de l’ouverture à l’autre : le hub ajoute la feuillure tout le tour.</p>
+    <details${r.complet ? '' : ' open'} style="margin:0 0 12px;border:1px solid var(--bordure);border-radius:8px;padding:8px 12px">
+      <summary style="cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center">Comment mesurer le cadre</summary>
+      <ol class="petit" style="margin:8px 0 4px;padding-left:20px;line-height:1.5">
+        <li><strong>Cadre à l’endroit</strong>, le devant vers toi. Une règle ou un ruban en millimètres suffit (pas besoin du pied à coulisse).</li>
+        <li>Mesure <strong>l’ouverture</strong>, d’un bord intérieur du bois à l’autre (ce qu’on voit de face, pas la feuillure derrière) : largeur en bas, largeur en haut, hauteur à gauche, hauteur à droite.</li>
+        <li>Prends chaque mesure <strong>à environ 5 cm des coins</strong>, pas dans le coin même. Mesure deux fois et entre la <strong>moyenne</strong>.</li>
+        <li>Les coins sont d’équerre : en haut et en bas devraient donner presque la même chose, comme à gauche et à droite. Un petit écart (moins de 1,5 mm) vient de la mesure : le hub prend la plus petite valeur, la plaque entre à coup sûr. Plus de 1,5 mm : vérifie les coins avec l’équerre.</li>
+        <li>Feuillure : laisse <strong>5 × 5 mm</strong>, sauf si le cadre a été fait autrement. Jeu : laisse <strong>1 mm</strong>.</li>
+        <li>Coche <strong>« Cadre fait et mesuré »</strong> : le .3mf se refait tout seul, avec la carte ajustée au cadre (même échelle, bande de 5 mm partout).</li>
+        <li>Au montage : <strong>centre la plaque</strong> dans le cadre avant de serrer les 4 languettes au dos.</li>
+        <li>Si le client remarque que sa carte est un peu plus petite ou plus grande que 10 × 12 po : elle est ajustée à son cadre inclus.</li>
+      </ol>
+    </details>
     <div class="g2" style="align-items:start">
       <div>
         <div class="champs">

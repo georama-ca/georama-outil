@@ -68,6 +68,9 @@ Les identifiants ne sont pas des secrets. Aucun mot de passe ne passe par le hub
 
 ## Journal des versions
 
+### v1.23.1 (1er décembre 2026)
+- Encadrement : encadré « Comment mesurer le cadre » dans la fiche (ouvert tant que les mesures manquent) : ouverture vue de face à la règle, à 5 cm des coins, moyenne de deux mesures, coins d'équerre (écart de plus de 1,5 mm : vérifier), feuillure 5 × 5 et jeu 1 mm par défaut, cocher « Cadre fait et mesuré », centrer la plaque au montage, réponse au client.
+
 ### v1.23.0 (1er décembre 2026)
 - Encadrement : la carte s'ajuste au cadre dans les deux sens, à la même échelle. Cadre court : moins de terrain (jusqu'à 12 mm, alerte au-delà). Cadre un peu large : jusqu'à 4 mm de terrain de plus. La bande de 5 mm remplit alors la feuillure partout et, de face, on ne voit qu'environ la moitié du jeu (0,5 mm). Écart de moins de 0,3 mm : taille normale.
 
