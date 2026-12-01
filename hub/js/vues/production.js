@@ -1,4 +1,5 @@
 // Module Production : file d'impression, fiche de production, planification, filament.
+import { activerAlertes, couperSonnerie, sonnerieActive, notificationsPermises } from '../alertes-tranchage.js';
 import { esc, dateCourte, dateHeure, heures, nombre, aujourdhui, initiales, prenom, toast, ico, versDate, isoJour, ilYa, uid, ouvrirFenetre } from '../ui.js';
 import {
   reglages, fileImpression, plaquesDe, avancement, heuresRestantes, planifier, nomSegment, formatTexte,
@@ -122,6 +123,10 @@ export function carteAgent(ctx) {
     <div style="flex:1 1 300px"><strong>${esc(a.nom || 'Ordi de la maison')}</strong> ${a.enLigne ? '<span class="etiquette vert">En ligne</span>' : '<span class="etiquette orange">Hors ligne</span>'}
       <p class="petit doux" style="margin:4px 0 0">${esc(a.machine || '')} · vu ${esc(ilYa(a.vu))}${a.travail ? ' · <span class="vert-t">' + esc(a.travail) + '</span>' : ' · en attente de travail'}</p></div>
     <div class="actions">${puce(cap.rendu, 'Rendus 3D')}${puce(cap['3mf'], 'Georama Production')}${puce(cap.imprimantes, 'Imprimante en direct')}${puce(cap.wix, 'Commandes du site')}</div>
+    <div class="actions" style="flex-basis:100%;margin-top:8px;align-items:center">
+      <span class="petit doux">Fin d’un tranchage : ${sonnerieActive() ? 'son' : 'son coupé'}${notificationsPermises() ? ' + notification Windows' : ''} + message.${(String(a.version || '0').split('.').map(Number)[0] === 1 && (String(a.version || '0').split('.').map(Number)[1] || 0) < 10) ? ' (demande l’agent 1.10 : à mettre à jour)' : ''}</span>
+      ${sonnerieActive() && notificationsPermises() ? '<button type="button" class="btn-lien" data-act="alertes-tester">Tester le son</button><button type="button" class="btn-lien" data-act="alertes-couper">Couper le son</button>' : '<button type="button" class="btn-2" data-act="alertes-activer">Me prévenir quand un tranchage finit</button>'}
+    </div>
   </section>`;
 }
 
@@ -905,6 +910,9 @@ export default {
       toast(a.enLigne ? 'Demande envoyée à l\u2019ordi de la maison.' : 'Demande enregistrée. L\u2019ordi de la maison s\u2019en occupera dès qu\u2019il sera en ligne.', !a.enLigne);
     },
     'cadre-voir': (ctx, el, ev) => { if (ev) ev.preventDefault(); const z = document.getElementById('encadrement'); if (z) z.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
+    'alertes-activer': ctx => activerAlertes().then(() => ctx.rendre()),
+    'alertes-couper': ctx => { couperSonnerie(); ctx.rendre(); },
+    'alertes-tester': () => import('../alertes-tranchage.js').then(x => x.sonner()),
     'cadre-ajouter': ctx => majEncadrement(ctx, { actif: true }),
     'cadre-retirer': ctx => majEncadrement(ctx, { actif: false }),
     'cadre-copier': ctx => {

@@ -68,6 +68,11 @@ Les identifiants ne sont pas des secrets. Aucun mot de passe ne passe par le hub
 
 ## Journal des versions
 
+### v1.24.0 (1er décembre 2026), agent 1.10.0
+- **Le hub sonne quand un tranchage finit.** L'agent 1.10 signale les fichiers tranchés (.gcode.3mf) des dossiers des commandes. Chaque hub ouvert joue trois notes, affiche « Tranchage fini : G-2026-0XX (client) est prêt à imprimer » et, si c'est permis, une notification Windows ; un clic ouvre la fiche. Un onglet caché vérifie chaque minute.
+- Production › carte « Ordi de la maison » : « Me prévenir quand un tranchage finit » (débloque le son et demande la permission des notifications), « Tester le son », « Couper le son ». Réglage gardé par navigateur.
+- Au premier passage, les fichiers déjà tranchés sont notés sans sonner.
+
 ### v1.23.2 (1er décembre 2026)
 - « Comment mesurer le cadre » : au pied à coulisse (plus précis) ; règle ou ruban seulement s'il ne va pas assez loin.
 

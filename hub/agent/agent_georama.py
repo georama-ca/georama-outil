@@ -35,7 +35,7 @@ import urllib.error
 import urllib.request
 from urllib.parse import urlparse, parse_qs
 
-VERSION = '1.9.1'
+VERSION = '1.10.0'
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ICI)
 
@@ -502,10 +502,28 @@ class Agent:
                 'version': VERSION, 'vu': maintenant(), 'demarre': self.demarre, 'capacites': capacites,
                 'travail': self.travail_en_cours, 'imprimantes': [t.instantane() for t in self.imprimantes],
                 'messages': self.messages[-5:], 'wix_diag': dict(DIAG_WIX),
-                'besoins': {k: {kk: vv for kk, vv in v.items() if kk != 't'} for k, v in self.besoins.items()}}
+                'besoins': {k: {kk: vv for kk, vv in v.items() if kk != 't'} for k, v in self.besoins.items()},
+                'tranches': self.tranches()}
         # v1.7.3 : signal dans agent-maison.json (seul l'ordi de la maison l'écrit). agent.json n'est plus écrit :
         # un vieil agent resté sur un autre ordi peut y écrire sans se battre avec celui-ci (copies de conflit).
         ecrire_json(self.chemin('agent-maison.json'), [item])
+
+    def tranches(self):
+        """1.10 : fichiers tranchés (.gcode.3mf) des 14 derniers jours dans les dossiers des commandes, pour que le hub
+        sonne quand un tranchage finit. Un fichier modifié il y a moins de 30 s est peut-être encore en écriture : ignoré."""
+        out = []
+        maintenant_s = time.time()
+        for f in glob.glob(self.chemin('commandes', '*', '*.gcode.3mf')):
+            try:
+                t = os.path.getmtime(f)
+            except OSError:
+                continue
+            if maintenant_s - t < 30 or maintenant_s - t > 14 * 86400:
+                continue
+            out.append({'num': os.path.basename(os.path.dirname(f)), 'fichier': os.path.basename(f),
+                        'le': dt.datetime.fromtimestamp(t, dt.timezone.utc).isoformat(timespec='seconds')})
+        out.sort(key=lambda x: x['le'], reverse=True)
+        return out[:30]
 
     def commandes(self):
         d = lire_json(self.chemin('commandes.json'), {'items': []}) or {'items': []}

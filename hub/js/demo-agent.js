@@ -1,5 +1,6 @@
 // Agent de démonstration : imite l'ordi de la maison en mode démo
 // (signal « en ligne », état de l'imprimante, travaux .3mf et rendu, une commande du site).
+const DEBUT_DEMO = Date.now();
 import { avancement, heuresRestantes, fileImpression } from './donnees.js';
 
 const P = 'georama-hub-demo:';
@@ -21,7 +22,7 @@ function signal(m) {
   const resultats = (lire('travaux-resultats') || {}).items || [];
   const enCours = resultats.find(r => r.statut === 'en_cours');
   // N'écrire que si quelque chose change, ou une fois par minute (évite de tout redessiner sans cesse)
-  const sig = JSON.stringify([imp && imp.id, imp && Math.round(avancement(imp) * 100), enCours && enCours.id]);
+  const sig = JSON.stringify([imp && imp.id, imp && Math.round(avancement(imp) * 100), enCours && enCours.id, Date.now() - DEBUT_DEMO > 25000]);
   if (sig === derniereSignature && Date.now() - derniereEcriture < 60000) return;
   derniereSignature = sig;
   derniereEcriture = Date.now();
@@ -35,6 +36,8 @@ function signal(m) {
       couche: Math.round(avancement(imp) * 312), couches: 312, fichier: 'plaque-' + imp.n + '.3mf', buse: 250, plateau: 70, vu: new Date().toISOString(),
     } : { id: 'h2c', connecte: true, etat: 'IDLE', pct: 0, vu: new Date().toISOString() }].map(x => Object.assign(x, { ams: AMS_DEMO })),
     // 1.13 : couleurs du .3mf de chaque commande (agent 1.7) ; la démo ajoute du jaune (champs) pour montrer l'avis
+    // 1.24 : démo du tranchage fini (sonne une fois, environ 25 s après l'ouverture du hub)
+    tranches: Date.now() - DEBUT_DEMO > 25000 ? m.liste('commandes').filter(c => c.numero && c.statut === 'production').slice(0, 1).map(c => ({ num: c.numero, fichier: 'georama_' + c.numero + '.gcode.3mf', le: new Date().toISOString().slice(0, 10) + 'T08:00:00Z' })) : [],
     besoins: Object.fromEntries(m.liste('commandes').filter(c => c.numero).map((c, i) => [c.numero, {
       couleurs: ['#000000', '#DBC8B6', '#009639', '#688197', '#FF671F'].concat(i % 2 ? ['#FCE300'] : []),
       pieces: { '#FCE300': ['Cereales'], '#688197': ['Eau', 'Peu profond'] }, fait: new Date().toISOString(),

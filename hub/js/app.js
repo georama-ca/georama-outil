@@ -1,4 +1,5 @@
 // Hub Georama — démarrage, coquille (menu Cockpit), navigation et connexion.
+import { verifierTranchages } from './alertes-tranchage.js';
 import { appliquerTaille } from './vues/parametres.js';
 import { confirmationsAuto } from './confirmation-auto.js';
 import { lireRecusAuto } from './recus-auto.js';
@@ -525,12 +526,16 @@ async function demarrer() {
   ctx.journal = (texte, lien, type) => journaliser(ctx.m, texte, lien, type);
   ctx.m.abonner(source => {
     if (source === 'etat') { const s = document.getElementById('sync'); if (s) s.innerHTML = etatSync(); return; }
-    if (source === 'distant') verifierWix();
+    if (source === 'distant') { verifierWix(); verifierTranchages(ctx); }
     rendre();
   });
   verifierWix();
   if (ctx.mode === 'demo') demarrerAgentDemo(ctx.m);
   setInterval(majChrono, 20000);
+  // v1.24.0 : sonner quand un tranchage finit (agent 1.10) ; un onglet caché relit l'état de l'agent chaque minute.
+  setTimeout(() => verifierTranchages(ctx), 3000);
+  setInterval(() => verifierTranchages(ctx), 20000);
+  if (ctx.mode !== 'demo') setInterval(() => { if (document.visibilityState !== 'visible') ctx.m.lireExternes().then(() => verifierTranchages(ctx)).catch(() => {}); }, 60000);
   if (activiteAvant) verifierInactivite(activiteAvant);
   // Pas de noterActivite() ici : l'ouverture (ou un rechargement automatique) n'est pas une activité.
   // Le premier clic, la souris, le clavier ou le toucher démarrent le chrono.
