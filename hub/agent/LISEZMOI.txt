@@ -24,12 +24,14 @@ OneDrive du hub. Rien n'est ouvert sur Internet.
   - 1.8.1 (30 nov. 2026) : le code promo utilisé (ex. code ami AMI-… du programme de référence).
   - 1.9.0 (1er déc. 2026) : les mesures du cadre faites dans le hub partent avec la demande de .3mf ;
     produire_hub.py (v3) les applique à Georama Production pour ce calcul seulement (bordure, brim).
+  - 1.9.1 (1er déc. 2026) : cadre plus petit que la norme : la maquette est raccourcie pour entrer
+    (fm= dans le lien, même échelle) et la bande reste de 5 mm (produire_hub.py v4).
 
 METTRE À JOUR (une fois par nouvelle version)
   1. Double-cliquer sur « Arreter agent.bat » (sinon l'ancienne version continue de tourner).
   2. Hub > Paramètres > « Télécharger l'agent (Windows) », décompresser, double-cliquer sur
      Installer.bat (répondre N à « Brancher maintenant Wix »). Il remplace les fichiers dans
-     %LOCALAPPDATA%\Agent-Georama et relance l'agent. Les réglages (config.json, clé Wix) sont gardés. Le hub affiche « agent v1.9.0 » dans Paramètres.
+     %LOCALAPPDATA%\Agent-Georama et relance l'agent. Les réglages (config.json, clé Wix) sont gardés. Le hub affiche « agent v1.9.1 » dans Paramètres.
 
 INSTALLER (5 minutes, une seule fois)
   1. Le hub doit déjà être créé avec Microsoft 365 (le dossier Hub-Georama

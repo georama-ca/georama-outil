@@ -1,4 +1,4 @@
-"""Pont entre l'agent du Hub Georama et Georama Production (v3, 1er déc. 2026).
+"""Pont entre l'agent du Hub Georama et Georama Production (v4, 1er déc. 2026).
 
 Lancé par l'agent quand on clique un bouton Georama Production dans la fiche d'une commande du hub.
 
@@ -11,6 +11,8 @@ Lancé par l'agent quand on clique un bouton Georama Production dans la fiche d'
   les réglages de cadre de Georama Production sont remplacés (CADRE_BORDURE_MM, et si Production les connaît
   CADRE_BORDURE_COTES_MM / CADRE_BORDURE_HAUT_BAS_MM ; CADRE_SANS_BRIM et BORDURE_MM pour le brim).
   config.py n'est pas modifié. Ce qui a été appliqué est écrit dans parametres.json et dans le message.
+  v4 : "formatMm": "254x296.7" (cadre plus petit que la norme) : la maquette est raccourcie à cette taille (fm= dans
+  le lien, même échelle) ; la bande de 5 mm reste la même partout.
 
   apercu : calcul rapide (comme « Aperçu rapide ») -> apercu-rapide.png, coupe.png, plan-plaques.png
   3mf    : production complète (comme Produire.bat) -> georama_<numéro>_<AAAAMMJJ-HHMM>.3mf (+ images)
@@ -144,7 +146,10 @@ def message_cadre(cadre, dossier):
     except (OSError, ValueError):
         fait = {}
     nb = lambda x: ("%.1f" % float(x)).replace(".", ",")
-    if "CADRE_BORDURE_COTES_MM" in fait and "CADRE_BORDURE_HAUT_BAS_MM" in fait:
+    ajuste = f"maquette ajustée au cadre {str(cadre.get('formatMm')).replace('x', ' × ').replace('.', ',')} mm, " if cadre.get("formatMm") else ""
+    if "CADRE_BORDURE_MM" in fait and abs(float(cadre.get("bordureCotes", 0)) - float(cadre.get("bordureHautBas", 0))) < 0.05:
+        t = f"Cadre mesuré appliqué : {ajuste}bande {nb(fait['CADRE_BORDURE_MM'])} mm tout le tour"
+    elif "CADRE_BORDURE_COTES_MM" in fait and "CADRE_BORDURE_HAUT_BAS_MM" in fait:
         t = f"Cadre mesuré appliqué : bordure {nb(fait['CADRE_BORDURE_COTES_MM'])} mm côtés, {nb(fait['CADRE_BORDURE_HAUT_BAS_MM'])} mm haut-bas"
     elif "CADRE_BORDURE_MM" in fait:
         t = f"Cadre mesuré appliqué : bordure {nb(fait['CADRE_BORDURE_MM'])} mm tout le tour"
@@ -216,6 +221,11 @@ def main(argv):
 
     from georama_prod import config
     lien = ajuster_lien(a.lien, a.gamme, a.format)
+    if cadre and re.match(r"^\d+(\.\d+)?x\d+(\.\d+)?$", str(cadre.get("formatMm") or "")):
+        u = urlparse(lien)
+        q = [(k, v) for k, v in parse_qsl(u.query, keep_blank_values=True) if k != "fm"] + [("fm", cadre["formatMm"])]
+        lien = urlunparse(u._replace(query=urlencode(q, safe=",;!:")))
+        print(f"  Maquette ajustée au cadre : {cadre['formatMm'].replace('x', ' × ').replace('.', ',')} mm (même échelle)")
     numero = a.numero.strip()
     dossier = os.path.join(ICI, "commandes", f"georama_{ident(numero, lien)}")
     os.makedirs(a.sortie, exist_ok=True)

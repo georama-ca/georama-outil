@@ -68,6 +68,11 @@ Les identifiants ne sont pas des secrets. Aucun mot de passe ne passe par le hub
 
 ## Journal des versions
 
+### v1.22.0 (1er décembre 2026), agent 1.9.1
+- **Cadre plus petit que la norme : la maquette s'ajuste au cadre.** Seulement pour une commande avec cadre. La bande plate reste de 5 mm partout (un seul réglage dans Georama Production) et la maquette est raccourcie à la même échelle, le terrain rogné également des deux côtés (ex. cadre G-2026-006 : 254 × 296,6 mm au lieu de 254 × 304,8, soit 4,1 mm en moins en haut et en bas). Si le client pose la question : la maquette est ajustée à son cadre inclus. Cadre à la norme ou sans cadre : rien ne change.
+- Plus de 12 mm en moins : alerte et « Pour refaire le cadre ». Cadre plus grand : la bande s'élargit (plaque limitée à 320 mm, plateau de la H2C) ; plus de 3 mm de vide : alerte.
+- produire_hub.py v4 : met fm=LxH (mm) dans le lien pour ce calcul ; le message du travail dit « maquette ajustée au cadre … ». Plaques d'une seule pièce seulement (pas les grands formats).
+
 ### v1.21.0 (1er décembre 2026), agent 1.9.0
 - **Le .3mf suit les mesures du cadre, tout seul.** Les mesures de la section Encadrement partent avec la demande de .3mf (et d'aperçu) : bordure côtés, bordure haut-bas, brim de 2,5 mm si la bordure est sous 2 mm. L'agent 1.9.0 les passe à produire_hub.py (v3), qui les applique à Georama Production pour ce calcul seulement (CADRE_BORDURE_MM, CADRE_SANS_BRIM, BORDURE_MM ; CADRE_BORDURE_COTES_MM et CADRE_BORDURE_HAUT_BAS_MM si Production les connaît). Le message du travail dit ce qui a été appliqué.
 - Cocher « Cadre fait et mesuré » relance le .3mf avec ces mesures (une seule fois par jeu de mesures).

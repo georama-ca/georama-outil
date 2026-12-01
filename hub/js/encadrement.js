@@ -66,21 +66,31 @@ export function calculer(c) {
   // Plaque la plus grande qui entre dans la feuillure, avec le jeu (total, réparti sur les deux côtés)
   r.plaqueL = r.feuL - jeu;
   r.plaqueH = r.feuH - jeu;
-  // Bordure de cadre par côté pour que la plaque remplisse la feuillure (arrondie au 0,1 mm inférieur)
   const bas = x => Math.floor(x * 10 + 1e-6) / 10;
-  r.bordL = bas((r.plaqueL - mL) / 2);   // à gauche et à droite
-  r.bordH = bas((r.plaqueH - mH) / 2);   // en haut et en bas
-  r.finalL = mL + 2 * r.bordL;
-  r.finalH = mH + 2 * r.bordH;
-  // Si une seule valeur est possible : la plus petite des deux ; la plaque a alors du jeu sur l'autre axe
+  // v1.22.0 : on garde la bande plate standard de 5 mm partout (un seul réglage dans Production) et, si le cadre est
+  // trop petit, on RACCOURCIT la maquette (même échelle, terrain rogné également des deux côtés). Plaque d'une seule pièce seulement.
+  const B = 5;
+  const unePiece = Math.max(mL, mH) <= 320;
+  r.relL = unePiece ? Math.min(mL, bas(r.plaqueL - 2 * B)) : mL;
+  r.relH = unePiece ? Math.min(mH, bas(r.plaqueH - 2 * B)) : mH;
+  r.rogneL = Math.round((mL - r.relL) * 10) / 10;   // mm de terrain en moins (au total) sur la largeur
+  r.rogneH = Math.round((mH - r.relH) * 10) / 10;
+  r.ajuste = r.rogneL > 0.05 || r.rogneH > 0.05;
+  // Une seule bande, la même partout (la plus petite des deux possibles) ; la plaque a du jeu sur l'autre axe si le cadre est plus grand.
+  r.bordL = bas((r.plaqueL - r.relL) / 2);
+  r.bordH = bas((r.plaqueH - r.relH) / 2);
   r.bord = Math.min(r.bordL, r.bordH);
-  r.uniL = mL + 2 * r.bord; r.uniH = mH + 2 * r.bord;
-  r.flotte = Math.max(r.feuL - r.uniL, r.feuH - r.uniH) / 2;
+  // Plateau de la H2C : 330 × 320 mm ; une plaque d'une seule pièce reste sous 320 mm des deux côtés.
+  if (unePiece) r.bord = Math.max(0, Math.min(r.bord, bas((320 - Math.max(r.relL, r.relH)) / 2)));
+  r.finalL = r.relL + 2 * r.bord;
+  r.finalH = r.relH + 2 * r.bord;
+  r.uniL = r.finalL; r.uniH = r.finalH;
+  r.flotte = Math.max(r.plaqueL - r.finalL, r.plaqueH - r.finalH) / 2;
   // Ce que la lèvre cache ou laisse voir
   r.lèvreL = (r.finalL - r.ouvL) / 2;   // appui de la plaque sous la lèvre, de chaque côté
   r.lèvreH = (r.finalH - r.ouvH) / 2;
-  r.cacheL = Math.max(0, (mL - r.ouvL) / 2);  // relief caché sous la lèvre, de chaque côté
-  r.cacheH = Math.max(0, (mH - r.ouvH) / 2);
+  r.cacheL = Math.max(0, (r.relL - r.ouvL) / 2);  // relief caché sous la lèvre, de chaque côté
+  r.cacheH = Math.max(0, (r.relH - r.ouvH) / 2);
   r.defaut = { L: mL + 10, H: mH + 10 };      // plaque avec la bordure par défaut de 5 mm
   r.defautEntre = r.defaut.L <= r.feuL - 0.2 && r.defaut.H <= r.feuH - 0.2;
   // v1.20.3 : le cadre idéal pour cette maquette (bordure de 5 mm tout le tour, même jeu) : ouverture visée de face
@@ -90,6 +100,8 @@ export function calculer(c) {
   r.manqueH = Math.round((r.cibleH - r.ouvH) * 10) / 10;
   // Alertes
   r.alertes = [];
+  if (Math.max(r.rogneL, r.rogneH) > 12) r.alertes.push('Le cadre est petit : la maquette perd ' + nb(Math.max(r.rogneL, r.rogneH)) + ' mm ' + (r.rogneH >= r.rogneL ? 'en hauteur' : 'en largeur') + ' (plus de 12 mm). Mieux vaut recouper le cadre : voir « Pour refaire le cadre ».');
+  if (r.flotte > 3) r.alertes.push('Le cadre est plus grand que la plaque : ' + nb(r.flotte) + ' mm de vide de chaque côté ' + (r.plaqueL - r.finalL > r.plaqueH - r.finalH ? 'à gauche et à droite' : 'en haut et en bas') + ' (à caler).');
   if (Math.min(r.bordL, r.bordH) < 0) r.alertes.push('La maquette (' + nb(mL) + ' × ' + nb(mH) + ' mm) est plus grande que la feuillure : elle n’entre pas dans ce cadre.');
   else if (Math.min(r.bordL, r.bordH) < 2) r.alertes.push('Bordure de ' + nb(Math.min(r.bordL, r.bordH)) + ' mm seulement : la 1re couche risque de décoller (remettre un brim de 2,5 mm ?).');
   if (Math.min(r.lèvreL, r.lèvreH) < 2) r.alertes.push('La lèvre ne recouvre que ' + nb(Math.min(r.lèvreL, r.lèvreH)) + ' mm de la plaque : la maquette risque de passer à travers par devant.');
@@ -134,26 +146,24 @@ export function carteEncadrement(c) {
   const e = c.encadrement || {};
   const r = calculer(c);
   const sel = (cle, opts, val) => `<select id="cad-${cle}" data-chg="cadre-mesure" data-cle="${cle}">${opts.map(([k, t]) => `<option value="${k}"${k === val ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
-  const ligne = (t, val, fort) => `<div class="ligne"><span class="petit">${esc(t)}</span><span class="petit${fort ? ' vert-t' : ''}" style="${fort ? 'font-weight:700;' : ''}white-space:nowrap">${val}</span></div>`;
+  const ligne = (t, val, fort) => `<div class="ligne"><span class="petit">${esc(t)}</span><span class="petit${fort ? ' vert-t' : ''}" style="${fort ? 'font-weight:700;' : ''}text-align:right">${val}</span></div>`;
   const resultat = !r.complet
     ? '<p class="petit doux" style="margin:0">Entre les 4 mesures du cadre pour voir la plaque et la bordure à mettre dans le .3mf.</p>'
     : `${r.alertes.map(a => `<div class="bandeau" style="margin:0 0 8px"><span class="petit">${esc(a)}</span></div>`).join('')}
-      <p class="surtitre" style="margin:0 0 4px">À mettre dans Georama Production</p>
-      ${ligne('Bordure à gauche et à droite', nb(r.bordL) + ' mm', true)}
-      ${ligne('Bordure en haut et en bas', nb(r.bordH) + ' mm', true)}
+      <p class="surtitre" style="margin:0 0 4px">Ce que le .3mf utilisera (tout seul)</p>
+      ${ligne('Maquette (relief)', nb(r.relL) + ' × ' + nb(r.relH) + ' mm', true)}
+      ${r.ajuste ? `<p class="tres-petit doux" style="margin:0 0 6px">Ajustée au cadre : ${r.rogneH > 0.05 ? nb(r.rogneH / 2) + ' mm de terrain en moins en haut et en bas' : ''}${r.rogneH > 0.05 && r.rogneL > 0.05 ? ', ' : ''}${r.rogneL > 0.05 ? nb(r.rogneL / 2) + ' mm à gauche et à droite' : ''}, même échelle (taille normale ${nb(r.mL)} × ${nb(r.mH)} mm). Si le client pose la question : la maquette est ajustée à son cadre inclus.</p>` : ''}
+      ${ligne('Bande plate autour', nb(r.bord) + ' mm tout le tour', true)}
       ${ligne('Plaque imprimée', nb(r.finalL) + ' × ' + nb(r.finalH) + ' mm', true)}
-      ${ligne('Brim', Math.min(r.bordL, r.bordH) >= 2 ? 'aucun' : '2,5 mm (bordure trop mince)', false)}
-      ${Math.abs(r.bordL - r.bordH) >= 0.5 ? `<p class="tres-petit doux" style="margin:6px 0 0">Si Production n’accepte qu’une seule bordure (CADRE_BORDURE_MM) : ${nb(r.bord)} mm, plaque ${nb(r.uniL)} × ${nb(r.uniH)} mm, mais elle aura ${nb(r.flotte)} mm de jeu de chaque côté dans la feuillure (à caler).</p>` : ''}
+      ${ligne('Brim', r.bord >= 2 ? 'aucun' : '2,5 mm (bande trop mince)', false)}
       <p class="surtitre" style="margin:12px 0 4px">Le cadre</p>
       ${ligne('Ouverture vue de face', nb(r.ouvL) + ' × ' + nb(r.ouvH) + ' mm')}
       ${ligne('Fond de la feuillure', nb(r.feuL) + ' × ' + nb(r.feuH) + ' mm')}
       ${ligne('Plaque max (jeu de ' + nb(r.jeu) + ' mm)', nb(r.plaqueL) + ' × ' + nb(r.plaqueH) + ' mm')}
-      ${ligne('Bordure possible par côté', 'gauche-droite ' + nb(r.bordL) + ' · haut-bas ' + nb(r.bordH) + ' mm')}
       ${ligne('Appui sous la lèvre', nb(Math.min(r.lèvreL, r.lèvreH)) + ' mm de chaque côté')}
       ${ligne('Relief caché sous la lèvre', r.cacheL || r.cacheH ? 'côtés ' + nb(r.cacheL) + ' · haut-bas ' + nb(r.cacheH) + ' mm' : 'aucun')}
-      ${r.manqueL > 4 || r.manqueH > 4 ? ('<p class="petit" style="margin:6px 0"><strong>Pour refaire le cadre :</strong> ' + 'ouverture visée ' + nb(r.cibleL) + ' × ' + nb(r.cibleH) + ' mm (± 0,5)' + (r.manqueH > 4 ? ' · montants gauche et droit ' + nb(Math.abs(r.manqueH)) + ' mm plus ' + (r.manqueH > 0 ? 'longs' : 'courts') : '') + (r.manqueL > 4 ? ' · traverses haut et bas ' + nb(Math.abs(r.manqueL)) + ' mm plus ' + (r.manqueL > 0 ? 'longues' : 'courtes') : '') + '.</p>') : ligne('Taille du cadre', (r.manqueL > 0.5 || r.manqueH > 0.5 ? 'correcte, un peu petit' : 'correcte') + ' (visée ' + nb(r.cibleL) + ' × ' + nb(r.cibleH) + ' mm, jusqu’à 4 mm de moins)')}
+      ${Math.max(r.rogneL, r.rogneH) > 12 || r.flotte > 3 ? ('<p class="petit" style="margin:6px 0"><strong>Pour refaire le cadre :</strong> ' + 'ouverture visée ' + nb(r.cibleL) + ' × ' + nb(r.cibleH) + ' mm (± 0,5)' + (Math.abs(r.manqueH) > 4 ? ' · montants gauche et droit ' + nb(Math.abs(r.manqueH)) + ' mm plus ' + (r.manqueH > 0 ? 'longs' : 'courts') : '') + (Math.abs(r.manqueL) > 4 ? ' · traverses haut et bas ' + nb(Math.abs(r.manqueL)) + ' mm plus ' + (r.manqueL > 0 ? 'longues' : 'courtes') : '') + '.</p>') : ligne('Taille du cadre', (r.ajuste ? 'correcte, maquette ajustée' : 'correcte') + ' (idéal ' + nb(r.cibleL) + ' × ' + nb(r.cibleH) + ' mm)')}
       ${ligne('Écart d’équerre', 'largeur ' + nb(r.ecartL) + ' · hauteur ' + nb(r.ecartH) + ' mm')}
-      <p class="tres-petit ${r.defautEntre ? 'doux' : 'retard'}" style="margin:8px 0 0">Avec la bordure par défaut de 5 mm, la plaque ferait ${nb(r.defaut.L)} × ${nb(r.defaut.H)} mm : ${r.defautEntre ? 'elle entre aussi.' : 'elle n’entre pas dans ce cadre. Changer la bordure avant de produire le .3mf.'}</p>
       <div class="actions" style="margin-top:10px"><button type="button" class="btn-2" data-act="cadre-copier">Copier le résumé</button></div>`;
   return `<section class="carte" id="encadrement">
     <div class="carte-tete"><h2>Encadrement</h2><span class="petit doux">${esc(cadre.nom)}${e.pret ? ' · <span class="etiquette vert">cadre prêt</span>' : ''}</span></div>
@@ -186,8 +196,8 @@ export function resumeTexte(c) {
     `Mesures (ouverture vue de face) : largeur bas ${nb(r.v.lBas)}, haut ${nb(r.v.lHaut)} ; hauteur gauche ${nb(r.v.hGauche)}, droite ${nb(r.v.hDroite)} mm`,
     `Feuillure ${nb(r.f)} × ${nb(r.prof)} mm, jeu ${nb(r.jeu)} mm`,
     `Fond de la feuillure : ${nb(r.feuL)} × ${nb(r.feuH)} mm`,
-    `Bordure de cadre : ${nb(r.bordL)} mm à gauche et à droite, ${nb(r.bordH)} mm en haut et en bas → plaque ${nb(r.finalL)} × ${nb(r.finalH)} mm`,
-    `Une seule bordure possible : ${nb(r.bord)} mm → plaque ${nb(r.uniL)} × ${nb(r.uniH)} mm (jeu de ${nb(r.flotte)} mm de chaque côté)`,
+    `Maquette : ${nb(r.relL)} × ${nb(r.relH)} mm${r.ajuste ? ' (ajustée au cadre, taille normale ' + nb(r.mL) + ' × ' + nb(r.mH) + ' mm)' : ''}`,
+    `Bande plate : ${nb(r.bord)} mm tout le tour → plaque ${nb(r.finalL)} × ${nb(r.finalH)} mm${r.bord < 2 ? ', brim de 2,5 mm' : ''}`,
     ...r.alertes.map(a => 'Attention : ' + a),
     e.note ? 'Note : ' + e.note : '',
   ].filter(Boolean).join('\n');
@@ -208,13 +218,21 @@ export function optionsCadre(c) {
   const cadre = cadreDe(c);
   if (!cadre) return null;
   const r = calculer(c);
-  if (!r.complet || Math.min(r.bordL, r.bordH) < 0) return { mesure: false };
-  const bord = Math.min(r.bordL, r.bordH);
+  if (!r.complet || r.bord < 0) return { mesure: false };
+  const brim = r.bord < 2 ? 2.5 : 0;
+  // Format de la maquette pour le lien (fm=LxH en mm, dans le sens du lien : largeur d'abord comme dans maquetteMm)
+  let formatMm = '';
+  if (r.ajuste) {
+    const [l0, h0] = maquetteMm(c);
+    const tourne = (r.mL !== l0);
+    const [a, b] = tourne ? [r.relH, r.relL] : [r.relL, r.relH];
+    formatMm = String(Math.round(a * 10) / 10) + 'x' + String(Math.round(b * 10) / 10);
+  }
   return {
     mesure: true,
-    bordure: r.bord, bordureCotes: r.bordL, bordureHautBas: r.bordH,
-    brim: bord < 2 ? 2.5 : 0,
+    bordure: r.bord, bordureCotes: r.bord, bordureHautBas: r.bord,
+    brim, formatMm,
     plaque: [Math.round(r.finalL * 10) / 10, Math.round(r.finalH * 10) / 10],
-    cle: [r.bordL, r.bordH, bord < 2 ? 2.5 : 0].join('|'),
+    cle: [r.bord, brim, formatMm].join('|'),
   };
 }

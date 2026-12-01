@@ -335,7 +335,7 @@ function noteCadre3mf(c) {
   if (!cadreDe(c)) return '';
   const r = calculerCadre(c);
   return r.complet
-    ? `<div class="tres-petit${r.alertes.length ? ' retard' : ' vert-t'}" style="margin-top:4px">Cadre mesuré : bordure ${esc(String(r.bordL).replace('.', ','))} mm côtés, ${esc(String(r.bordH).replace('.', ','))} mm haut-bas, plaque ${esc(String(Math.round(r.finalL * 10) / 10).replace('.', ','))} × ${esc(String(Math.round(r.finalH * 10) / 10).replace('.', ','))} mm (section Encadrement).</div>`
+    ? `<div class="tres-petit${r.alertes.length ? ' retard' : ' vert-t'}" style="margin-top:4px">Cadre mesuré : ${r.ajuste ? 'maquette ajustée au cadre ' + esc(String(Math.round((r.relL) * 10) / 10).replace('.', ',')) + ' × ' + esc(String(Math.round((r.relH) * 10) / 10).replace('.', ',')) + ' mm, ' : ''}bande ${esc(String(Math.round((r.bord) * 10) / 10).replace('.', ','))} mm tout le tour, plaque ${esc(String(Math.round(r.finalL * 10) / 10).replace('.', ','))} × ${esc(String(Math.round(r.finalH * 10) / 10).replace('.', ','))} mm (section Encadrement).</div>`
     : '<div class="tres-petit retard" style="margin-top:4px">Commande avec cadre : faire et mesurer le cadre d’abord (section Encadrement).</div>';
 }
 // v1.20.1 : le cadre dans la liste des étapes (il se fait avant le .3mf)
@@ -344,7 +344,7 @@ function etapeCadre(c) {
   if (!cadre) return '';
   const e = c.encadrement || {}, r = calculerCadre(c);
   const note = r.complet
-    ? 'Mesuré : bordure ' + String(r.bordL).replace('.', ',') + ' mm côtés, ' + String(r.bordH).replace('.', ',') + ' mm haut-bas.'
+    ? 'Mesuré : ' + (r.ajuste ? 'maquette ajustée au cadre (' + String(Math.round((r.relL) * 10) / 10).replace('.', ',') + ' × ' + String(Math.round((r.relH) * 10) / 10).replace('.', ',') + ' mm), ' : '') + 'bande de ' + String(Math.round((r.bord) * 10) / 10).replace('.', ',') + ' mm tout le tour. Le .3mf suit tout seul.'
     : 'Faire le cadre, puis entrer ses 4 mesures vue de face avant de produire le .3mf.';
   return `<div class="etape${e.pret ? ' faite' : ''}">
     <input type="checkbox" id="et-cadre" data-chg="cadre-mesure" data-cle="pret"${e.pret ? ' checked' : ''} style="width:24px;height:24px;margin-top:2px">
@@ -363,7 +363,7 @@ function relancer3mfCadre(ctx, c) {
   if (ctx.m.get('travaux', id)) { toast('Le .3mf avec ces mesures est déjà demandé.'); return; }
   const choix = (etatVue(ctx).choixProd || {})[c.id] || {};
   ctx.m.mettre('travaux', { id, type: '3mf', commande: c.id, numero: c.numero, lien: c.lien, options: Object.assign({}, choix, { cadre: oc }), demandePar: ctx.moi + ' (cadre mesuré)', demandeLe: new Date().toISOString() }, true);
-  journaliser(ctx.m, 'Cadre mesuré pour ' + c.numero + ' : .3mf relancé (bordure ' + String(oc.bordureCotes).replace('.', ',') + ' mm côtés, ' + String(oc.bordureHautBas).replace('.', ',') + ' mm haut-bas' + (oc.brim ? ', brim de 2,5 mm' : '') + ')', '#/production/fiche/' + c.id, 'travail');
+  journaliser(ctx.m, 'Cadre mesuré pour ' + c.numero + ' : .3mf relancé (' + (oc.formatMm ? 'maquette ajustée au cadre ' + oc.formatMm.replace('x', ' × ') + ' mm, ' : '') + 'bande de ' + String(oc.bordure).replace('.', ',') + ' mm' + (oc.brim ? ', brim de 2,5 mm' : '') + ')', '#/production/fiche/' + c.id, 'travail');
   ctx.m.avertir('local');
   toast('Cadre mesuré : le .3mf est relancé avec la bonne bordure.');
 }
