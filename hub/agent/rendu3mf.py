@@ -6,6 +6,7 @@ plongeante, z-buffer et ombrage simple avec numpy. Les couleurs viennent du
 fichier (filaments Bambu Studio, matériaux 3MF) ou, à défaut, du nom des pièces.
 
 Utilisation :  python rendu3mf.py maquette.3mf [sortie.png]
+               python rendu3mf.py maquette.3mf bois|blanc|noir [sortie.png]   (maquette dans son cadre)
 """
 import json
 import math
@@ -197,7 +198,7 @@ def lire_3mf(chemin):
     return pieces
 
 
-def rendre(pieces, largeur=1600, hauteur=1200, azimut=-28.0, elevation=38.0, sur=2):
+def rendre(pieces, largeur=1600, hauteur=1200, azimut=-28.0, elevation=38.0, sur=2, fond=None):
     """Image RGB (uint8) de la maquette en vue plongeante."""
     W, H = largeur * sur, hauteur * sur
     tous = np.vstack([p[0] for p in pieces])
@@ -215,7 +216,8 @@ def rendre(pieces, largeur=1600, hauteur=1200, azimut=-28.0, elevation=38.0, sur
 
     img = np.zeros((H, W, 3), float)
     t = np.linspace(0, 1, H)[:, None]
-    img[:] = (FOND_HAUT * (1 - t) + FOND_BAS * t)[:, None, :]
+    fh, fb = fond if fond is not None else (FOND_HAUT, FOND_BAS)
+    img[:] = (fh * (1 - t) + fb * t)[:, None, :]
     zbuf = np.full((H, W), np.inf)
     lum = np.array([-0.35, -0.55, 0.75])
     lum /= np.linalg.norm(lum)
@@ -299,6 +301,75 @@ def rendre(pieces, largeur=1600, hauteur=1200, azimut=-28.0, elevation=38.0, sur
     return np.clip(img, 0, 255).astype(np.uint8)
 
 
+# ---------- Cadre de bois autour de la maquette (simulation pour le client) ----------
+# Couleurs de référence (photos du 1er déc. 2026) : pin à l'huile d'abrasin, blanc peint, noir teint.
+COULEURS_CADRE = {'bois': (243, 219, 170), 'blanc': (246, 244, 239), 'noir': (46, 45, 44)}
+FIL_CADRE = {'bois': 0.06, 'blanc': 0.015, 'noir': 0.12}
+FOND_MUR = (np.array([226.0, 222.0, 213.0]), np.array([196.0, 190.0, 178.0]))   # mur clair derrière le cadre   # écart de teinte du fil du bois
+NOMS_CADRE = {'bois': 'bois pâle', 'blanc': 'blanc', 'noir': 'noir'}
+
+
+def _prisme(poly, z0, z1):
+    """Prisme droit à base quadrilatère (4 points xy, sens quelconque) : (sommets, triangles)."""
+    p = np.array(poly, float)
+    v = np.vstack([np.c_[p, np.full(4, z0)], np.c_[p, np.full(4, z1)]])
+    t = [(0, 1, 2), (0, 2, 3), (4, 6, 5), (4, 7, 6)]
+    for i in range(4):
+        j = (i + 1) % 4
+        t += [(i, j, 4 + j), (i, 4 + j, 4 + i)]
+    return v, np.array(t, np.int64)
+
+
+def pieces_cadre(pieces, cle='bois', largeur=30.0, hauteur=20.0, feuillure=5.0, profondeur=5.0, jeu=1.0):
+    """Cadre à onglets autour de la plaque : moulure de `largeur` × `hauteur` mm, feuillure au dos où la base
+    se loge (dos de la plaque au ras du dos du cadre), lèvre devant qui recouvre la bande plate."""
+    tous = np.vstack([p[0] for p in pieces])
+    x0, y0, z0 = tous.min(0)
+    x1, y1, _ = tous.max(0)
+    g = jeu / 2.0
+    feu = (x0 - g, y0 - g, x1 + g, y1 + g)                                        # fond de la feuillure
+    ouv = (feu[0] + feuillure, feu[1] + feuillure, feu[2] - feuillure, feu[3] - feuillure)   # ouverture vue de face
+    ext = (ouv[0] - largeur, ouv[1] - largeur, ouv[2] + largeur, ouv[3] + largeur)
+    base = np.array(COULEURS_CADRE.get(cle, COULEURS_CADRE['bois']), float)
+    out = []
+    for (za, zb, inn) in ((z0, z0 + profondeur, feu), (z0 + profondeur, z0 + hauteur, ouv)):
+        a, b, c, d = inn
+        A, B, C, D = ext
+        barres = {  # quatre morceaux à onglet (coins sur les diagonales)
+            'bas': [(A, B), (C, B), (c, b), (a, b)],
+            'haut': [(a, d), (c, d), (C, D), (A, D)],
+            'gauche': [(A, B), (a, b), (a, d), (A, D)],
+            'droite': [(c, b), (C, B), (C, D), (c, d)],
+        }
+        rng = np.random.default_rng(7)
+        for nom, poly in barres.items():
+            nuance = 1.0 if nom in ('bas', 'haut') else 0.95     # fil du bois différent de chaque côté de l'onglet
+            ext0, ext1, int1, int0 = [np.array(q, float) for q in poly] if nom in ('bas', 'haut') else \
+                [np.array(poly[i], float) for i in (0, 3, 2, 1)]
+            # Fil du bois : bandes parallèles à la longueur du morceau, teinte qui varie doucement
+            n = 24
+            ton = np.cumsum(rng.normal(0, 1, n)); ton = (ton - ton.mean()) / (np.abs(ton).max() + 1e-9)
+            for k in range(n):
+                f0, f1 = k / n, (k + 1) / n
+                q = [ext0 + (int0 - ext0) * f0, ext1 + (int1 - ext1) * f0, ext1 + (int1 - ext1) * f1, ext0 + (int0 - ext0) * f1]
+                v, t = _prisme([tuple(x) for x in q], za, zb)
+                out.append((v, t, np.clip(base * nuance * (1 + FIL_CADRE.get(cle, 0.05) * ton[k]), 0, 255), 'cadre-' + nom))
+    return out
+
+
+def rendre_fichier_cadre(source, sortie=None, cle='bois', largeur=1600, hauteur=1200, **cadre):
+    """Rendu 3D de la maquette dans son cadre (vue plongeante, un peu plus de face)."""
+    pieces = lire_3mf(source)
+    tout = pieces + pieces_cadre(pieces, cle, **cadre)
+    img = rendre(tout, largeur, hauteur, azimut=-24.0, elevation=48.0, fond=FOND_MUR)
+    base = os.path.splitext(source)[0]
+    if base.endswith('.gcode'):
+        base = base[:-6]
+    sortie = sortie or base + '-cadre.png'
+    ecrire_png(sortie, img)
+    return {'fichier': os.path.basename(sortie), 'cadre': cle}
+
+
 def ecrire_png(chemin, img):
     h, w, _ = img.shape
     brut = b''.join(b'\x00' + img[y].tobytes() for y in range(h))
@@ -327,4 +398,7 @@ if __name__ == '__main__':
     if len(sys.argv) < 2:
         print(__doc__)
         sys.exit(1)
-    print(rendre_fichier(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None))
+    if len(sys.argv) > 2 and sys.argv[2] in COULEURS_CADRE:
+        print(rendre_fichier_cadre(sys.argv[1], sys.argv[3] if len(sys.argv) > 3 else None, sys.argv[2]))
+    else:
+        print(rendre_fichier(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None))

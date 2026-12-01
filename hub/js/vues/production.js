@@ -367,10 +367,13 @@ function relancer3mfCadre(ctx, c) {
   const id = 'cadre-' + c.id + '-' + oc.cle.replace(/[^0-9|.]/g, '').replace(/[|.]/g, '_');
   if (ctx.m.get('travaux', id)) { toast('Le .3mf avec ces mesures est déjà demandé.'); return; }
   const choix = (etatVue(ctx).choixProd || {})[c.id] || {};
-  ctx.m.mettre('travaux', { id, type: '3mf', commande: c.id, numero: c.numero, lien: c.lien, options: Object.assign({}, choix, { cadre: oc }), demandePar: ctx.moi + ' (cadre mesuré)', demandeLe: new Date().toISOString() }, true);
+  const quand = Date.now();
+  ctx.m.mettre('travaux', { id, type: '3mf', commande: c.id, numero: c.numero, lien: c.lien, options: Object.assign({}, choix, { cadre: oc }), demandePar: ctx.moi + ' (cadre mesuré)', demandeLe: new Date(quand).toISOString() }, true);
+  // v1.26.0 : PDF client refait juste après, avec la page « Votre maquette dans son cadre » (agent 1.11)
+  ctx.m.mettre('travaux', { id: id + '-pdf', type: 'pdf', commande: c.id, numero: c.numero, lien: c.lien, options: Object.assign({}, choix, { cadre: oc }), demandePar: ctx.moi + ' (cadre mesuré)', demandeLe: new Date(quand + 1000).toISOString() }, true);
   journaliser(ctx.m, 'Cadre mesuré pour ' + c.numero + ' : .3mf relancé (' + (oc.formatMm ? 'maquette ajustée au cadre ' + oc.formatMm.replace('x', ' × ') + ' mm, ' : '') + 'bande de ' + String(oc.bordure).replace('.', ',') + ' mm' + (oc.brim ? ', brim de 2,5 mm' : '') + ')', '#/production/fiche/' + c.id, 'travail');
   ctx.m.avertir('local');
-  toast('Cadre mesuré : le .3mf est relancé avec la bonne bordure.');
+  toast('Cadre mesuré : le .3mf est relancé avec la bonne bordure, puis le PDF client avec la vue du cadre.');
 }
 function majEncadrement(ctx, patch) {
   const c = ficheCourante(ctx);
@@ -469,6 +472,12 @@ function carteFichiers(ctx, c) {
     ? `<div class="galerie">${images.map(f => `<figure><img src="${esc(f.url)}" alt="Rendu 3D ${esc(f.nom)}" loading="lazy" data-act="voir-image" data-url="${esc(f.url)}" data-nom="${esc(f.nom)}"><figcaption><span>${esc(f.nom.replace(/-rendu\.png$/i, ''))}</span><span>${esc(ilYa(f.maj))}</span></figcaption></figure>`).join('')}</div>`
     : fichiers === null ? '<p class="petit doux">Lecture des fichiers…</p>'
       : `<div class="vide" style="border:1px dashed var(--bordure);border-radius:8px">${ico('image').replace('<svg', '<svg width="28" height="28"')}<br>Pas encore de rendu 3D.<br><span class="tres-petit">Dépose le .3mf dans OneDrive › Hub-Georama › ${esc(dossierCommande(c))}, ou demande-le à l'ordi de la maison.</span></div>`;
+  const tranches = modeles.filter(f => /\.gcode\.3mf$/i.test(f.nom)).sort((x, y) => String(y.maj).localeCompare(String(x.maj)));
+  const etatProd = a && a.tranchageProd ? JSON.stringify(a.tranchageProd) : '';
+  const prodParle = etatProd && c.numero && etatProd.includes(c.numero);
+  const blocTranche = tranches.length
+    ? `<div class="bandeau info" style="margin:10px 0"><span><strong>Fichier tranché prêt :</strong> ${tranches[0].webUrl ? `<a href="${esc(tranches[0].webUrl)}" target="_blank" rel="noopener">${esc(tranches[0].nom)}</a>` : esc(tranches[0].nom)} <span class="tres-petit doux">(${esc(ilYa(tranches[0].maj))})</span><br><span class="tres-petit">Sur l’ordi de l’imprimante : l’ouvrir dans Bambu Studio (glisser le fichier, pas Ctrl+O), « Print plate », vérifier les bobines, « Send ». Ne pas retrancher.</span></span></div>`
+    : prodParle ? `<div class="bandeau" style="margin:10px 0"><span><strong>Tranchage selon Georama Production :</strong> <span class="tres-petit">${esc(etatProd.slice(0, 300))}</span></span></div>` : '';
   const listeFichiers = modeles.concat(autres).map(f => `<div class="ligne"><span style="display:flex;gap:8px;align-items:center" class="grow">${petiteIco('fichier')}${f.webUrl ? `<a href="${esc(f.webUrl)}" target="_blank" rel="noopener">${esc(f.nom)}</a>` : esc(f.nom)}</span><span class="tres-petit doux">${f.taille ? nombre(f.taille / 1048576, 1) + ' Mo · ' : ''}${esc(ilYa(f.maj))}</span></div>`).join('');
   const etatAgent = a.installe
     ? (a.enLigne ? '<span class="tres-petit vert-t">Ordi de la maison en ligne</span>' : a.occupe ? '<span class="tres-petit">Ordi de la maison occupé (' + esc(a.travail) + ') : les demandes suivent</span>' : '<span class="tres-petit doux">Ordi de la maison hors ligne : le travail attendra</span>')
@@ -478,6 +487,7 @@ function carteFichiers(ctx, c) {
       <div class="actions">${cache && cache.url ? `<a class="btn-lien" href="${esc(cache.url)}" target="_blank" rel="noopener">${petiteIco('dossier', ' style="vertical-align:-3px"')} Dossier OneDrive</a>` : ''}
       <button type="button" class="btn-lien" data-act="rafraichir-fichiers">Actualiser</button></div></div>
     ${galerie}
+    ${blocTranche}
     ${listeFichiers ? `<div style="margin-top:10px">${listeFichiers}</div>` : ''}
     ${blocProduction(ctx, c, a, petiteIco)}
     <div class="actions" style="margin-top:10px">

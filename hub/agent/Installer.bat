@@ -40,7 +40,7 @@ if exist "%PROD%\georama_prod" copy /Y "%~dp0Installer le bouton du hub.cmd" "%P
 echo  Préparation de l'environnement Python (1 à 3 minutes)...
 if not exist "%DEST%\.venv\Scripts\python.exe" %PY% -m venv "%DEST%\.venv"
 "%DEST%\.venv\Scripts\python.exe" -m pip install --upgrade pip --quiet --disable-pip-version-check
-"%DEST%\.venv\Scripts\python.exe" -m pip install numpy paho-mqtt --quiet --only-binary=:all: --disable-pip-version-check
+"%DEST%\.venv\Scripts\python.exe" -m pip install numpy paho-mqtt pypdf pillow --quiet --only-binary=:all: --disable-pip-version-check
 if errorlevel 1 (
   echo  L'installation des modules a échoué. Envoie une capture de cette fenêtre à Claude.
   pause

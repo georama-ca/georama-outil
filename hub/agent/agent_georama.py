@@ -35,7 +35,7 @@ import urllib.error
 import urllib.request
 from urllib.parse import urlparse, parse_qs
 
-VERSION = '1.10.1'
+VERSION = '1.11.0'
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ICI)
 
@@ -107,6 +107,30 @@ def ecrire_json(chemin, items):
     with open(tmp, 'w', encoding='utf-8') as f:
         json.dump({'items': items, 'maj': maintenant(), 'par': 'agent ' + VERSION}, f, ensure_ascii=False, indent=1)
     os.replace(tmp, chemin)
+
+
+def cadre_de(c):
+    """1.11 : couleur du cadre de la commande (bois, blanc, noir) ou '' sans cadre. Même règle que le hub (encadrement.js)."""
+    if not c:
+        return ''
+    enc = c.get('encadrement') or {}
+    lien = c.get('lien') or ''
+    m = re.search(r'[?&]cd=(bois|blanc|noir)\b', lien)
+    if m:
+        return m.group(1)
+    t = ' '.join(str(c.get(k) or '') for k in ('article', 'notes', 'lieu', 'options')).lower()
+    t = re.sub(r'(sans|pas de|aucun)\s+cadre', '', t)
+    if enc.get('actif') is not False and re.search(r'\bcadre\b', t):
+        if re.search(r'cadre[^.,;·]{0,20}blanc', t):
+            return 'blanc'
+        if re.search(r'cadre[^.,;·]{0,20}noir', t):
+            return 'noir'
+        return 'bois'
+    if c.get('produit') in ('gf4', 'gf6') or re.search(r'[?&]fm=gf[46]\b', lien):
+        return 'bois'
+    if enc.get('actif'):
+        return 'bois'
+    return ''
 
 
 def nom_dossier(numero):
@@ -519,10 +543,24 @@ class Agent:
                 'travail': self.travail_en_cours, 'imprimantes': [t.instantane() for t in self.imprimantes],
                 'messages': self.messages[-5:], 'wix_diag': dict(DIAG_WIX),
                 'besoins': {k: {kk: vv for kk, vv in v.items() if kk != 't'} for k, v in self.besoins.items()},
-                'tranches': self.tranches()}
+                'tranches': self.tranches(), 'tranchageProd': self.etat_tranchage()}
         # v1.7.3 : signal dans agent-maison.json (seul l'ordi de la maison l'écrit). agent.json n'est plus écrit :
         # un vieil agent resté sur un autre ordi peut y écrire sans se battre avec celui-ci (copies de conflit).
         ecrire_json(self.chemin('agent-maison.json'), [item])
+
+    def etat_tranchage(self):
+        """1.11 : état du tranchage selon Georama Production (http://127.0.0.1:8765/api/tranchage), tel quel et abrégé."""
+        if time.time() - getattr(self, 'tranchage_lu', 0) < 20:
+            return getattr(self, 'tranchage_dernier', None)
+        self.tranchage_lu = time.time()
+        try:
+            with urllib.request.urlopen('http://127.0.0.1:8765/api/tranchage', timeout=2) as r:
+                d = json.loads(r.read().decode('utf-8', 'replace') or 'null')
+            txt = json.dumps(d, ensure_ascii=False)
+            self.tranchage_dernier = d if len(txt) < 4000 else {'abrege': txt[:4000]}
+        except Exception:  # noqa: BLE001
+            self.tranchage_dernier = None
+        return self.tranchage_dernier
 
     def tranches(self):
         """1.10 : fichiers tranchés (.gcode.3mf) des 14 derniers jours dans les dossiers des commandes, pour que le hub
@@ -569,6 +607,106 @@ class Agent:
             self.resultat(rid, statut='erreur', fin=maintenant(), message='Rendu impossible : %s' % e)
         finally:
             self.travail_en_cours = None
+        if not nom.lower().endswith('.gcode.3mf'):
+            self.rendu_cadre(chemin_3mf)
+
+    def commande_du_dossier(self, dossier):
+        num = os.path.basename(dossier.rstrip('/\\'))
+        return next((c for c in self.commandes() if nom_dossier(c.get('numero')) == num), None)
+
+    def rendu_cadre(self, chemin_3mf):
+        """1.11 : la maquette dans son cadre (couleur de la commande), en image à côté du rendu : <nom>-cadre.png."""
+        c = self.commande_du_dossier(os.path.dirname(chemin_3mf))
+        cle = cadre_de(c)
+        if not cle:
+            return None
+        sortie = os.path.splitext(chemin_3mf)[0] + '-cadre.png'
+        try:
+            if os.path.exists(sortie) and os.path.getmtime(sortie) >= os.path.getmtime(chemin_3mf):
+                return sortie
+            from rendu3mf import rendre_fichier_cadre
+            enc = (c or {}).get('encadrement') or {}
+            lire = lambda k, d: float(str(enc.get(k) or d).replace(',', '.'))
+            self.travail_en_cours = 'Rendu avec cadre de ' + os.path.basename(chemin_3mf)
+            rendre_fichier_cadre(chemin_3mf, sortie, cle, self.cfg.get('rendu_largeur', 1600), self.cfg.get('rendu_hauteur', 1200),
+                                 feuillure=lire('feuillure', 5), profondeur=lire('profondeur', 5), jeu=lire('jeu', 1))
+            log.info('Rendu avec cadre (%s) : %s', cle, sortie)
+            return sortie
+        except Exception:  # noqa: BLE001
+            log.error('Rendu avec cadre impossible pour %s : %s', chemin_3mf, traceback.format_exc())
+            return None
+        finally:
+            self.travail_en_cours = None
+
+    def page_cadre_pdf(self, dossier, nom_pdf, c):
+        """1.11 : ajoute au PDF client une page « Votre maquette dans son cadre » (rendu 3D avec le cadre).
+        Retourne une phrase pour le message du travail."""
+        cle = cadre_de(c)
+        if not cle or not nom_pdf.lower().endswith('.pdf'):
+            return ''
+        chemin = os.path.join(dossier, nom_pdf)
+        modeles = sorted((f for f in glob.glob(os.path.join(dossier, '*.3mf')) if not f.lower().endswith('.gcode.3mf')), key=os.path.getmtime)
+        if not modeles:
+            return ' Vue avec cadre : pas encore de .3mf (elle viendra avec le PDF refait après le .3mf).'
+        image = self.rendu_cadre(modeles[-1])
+        if not image:
+            return ''
+        try:
+            from PIL import Image, ImageDraw, ImageFont
+            from pypdf import PdfReader, PdfWriter
+        except ImportError:
+            return ' Vue avec cadre non ajoutée au PDF : relancer Installer.bat (pypdf et Pillow).'
+        try:
+            lecteur = PdfReader(chemin)
+            if (lecteur.metadata or {}).get('/GeoramaCadre'):
+                return ''
+            boite = lecteur.pages[0].mediabox
+            dpi = 200
+            W, H = int(float(boite.width) / 72 * dpi), int(float(boite.height) / 72 * dpi)
+            page = Image.new('RGB', (W, H), (255, 255, 255))
+            d = ImageDraw.Draw(page)
+
+            def police(taille, gras=False):
+                for f in (('segoeuib.ttf', 'arialbd.ttf') if gras else ('segoeui.ttf', 'arial.ttf')):
+                    for rep_ in (os.path.join(os.environ.get('WINDIR', 'C:\\Windows'), 'Fonts'), '/usr/share/fonts/truetype/dejavu'):
+                        try:
+                            return ImageFont.truetype(os.path.join(rep_, f), taille)
+                        except OSError:
+                            continue
+                for f in ('DejaVuSans-Bold.ttf' if gras else 'DejaVuSans.ttf',):
+                    try:
+                        return ImageFont.truetype(f, taille)
+                    except OSError:
+                        pass
+                return ImageFont.load_default()
+            marge = int(W * 0.07)
+            d.text((marge, marge), 'Votre maquette dans son cadre', fill=(29, 36, 32), font=police(int(H * 0.035), True))
+            noms = {'bois': 'bois pâle', 'blanc': 'blanc', 'noir': 'noir'}
+            d.text((marge, marge + int(H * 0.05)), 'Simulation 3D · cadre %s, moulure de 30 × 20 mm · %s' % (noms.get(cle, cle), c.get('numero') or ''),
+                   fill=(90, 96, 92), font=police(int(H * 0.018)))
+            img = Image.open(image).convert('RGB')
+            haut = marge + int(H * 0.09)
+            dispo_l, dispo_h = W - 2 * marge, H - haut - marge - int(H * 0.06)
+            k = min(dispo_l / img.width, dispo_h / img.height)
+            img = img.resize((int(img.width * k), int(img.height * k)), Image.LANCZOS)
+            page.paste(img, ((W - img.width) // 2, haut))
+            d.text((marge, H - marge - int(H * 0.03)), 'Simulation : la couleur et le fil du bois réels varient légèrement. La carte est ajustée à votre cadre.',
+                   fill=(120, 124, 120), font=police(int(H * 0.014)))
+            tmp_page = chemin + '.page.pdf'
+            page.save(tmp_page, 'PDF', resolution=dpi)
+            ecrivain = PdfWriter(clone_from=lecteur)
+            ecrivain.append(tmp_page)
+            ecrivain.add_metadata({'/GeoramaCadre': cle})
+            tmp = chemin + '.tmp'
+            with open(tmp, 'wb') as f:
+                ecrivain.write(f)
+            os.replace(tmp, chemin)
+            os.remove(tmp_page)
+            log.info('Page « maquette dans son cadre » ajoutée : %s', chemin)
+            return ' Page « Votre maquette dans son cadre » ajoutée (cadre %s).' % noms.get(cle, cle)
+        except Exception as e:  # noqa: BLE001
+            log.error('Page cadre du PDF : %s', traceback.format_exc())
+            return ' Vue avec cadre non ajoutée au PDF (%s).' % e
 
     def rendus_automatiques(self):
         if not self.cfg.get('rendu_automatique', True):
@@ -663,7 +801,11 @@ class Agent:
                     except ValueError:
                         pass
             if p.returncode == 0 and res.get('statut') == 'fait':
-                self.resultat(t['id'], statut='fait', fin=maintenant(), fichiers=res.get('fichiers') or [], message=res.get('message') or 'Fait.')
+                plus = ''
+                if mode == 'pdf':
+                    for nom_f in res.get('fichiers') or []:
+                        plus += self.page_cadre_pdf(dossier, nom_f, c)
+                self.resultat(t['id'], statut='fait', fin=maintenant(), fichiers=res.get('fichiers') or [], message=(res.get('message') or 'Fait.') + plus)
             else:
                 fin = res.get('message') or ' / '.join((p.stderr or p.stdout or '').strip().splitlines()[-3:])[:400]
                 log.error('Georama Production (%s) arrêté, code %s : %s', mode, p.returncode, (p.stderr or '')[-2000:])
@@ -842,10 +984,20 @@ class Agent:
                 os.makedirs(dest, exist_ok=True)
                 deja = [os.path.getmtime(f) for f in glob.glob(os.path.join(dest, '*.3mf'))]
                 for f in glob.glob(os.path.join(src, '*.3mf')):
+                    if f.lower().endswith('.gcode.3mf'):
+                        continue
                     t = os.path.getmtime(f)
                     if not any(d >= t - 1 for d in deja):          # pas déjà copié par le pont (même date)
                         shutil.copy2(f, os.path.join(dest, os.path.basename(f)))
                         log.info('Synchro Production : %s -> %s', os.path.basename(f), dest)
+                # 1.11 : fichiers tranchés (.gcode.3mf), aussi dans les sous-dossiers de la commande dans Production
+                for f in glob.glob(os.path.join(src, '**', '*.gcode.3mf'), recursive=True):
+                    if time.time() - os.path.getmtime(f) < 30:
+                        continue
+                    d_ = os.path.join(dest, os.path.basename(f))
+                    if not os.path.exists(d_) or os.path.getmtime(f) > os.path.getmtime(d_) + 1:
+                        shutil.copy2(f, d_)
+                        log.info('Fichier tranché copié dans le hub : %s -> %s', os.path.basename(f), dest)
                 for f in glob.glob(os.path.join(src, '*')):
                     b = os.path.basename(f)
                     cible = noms.get(b) or (b if b.lower().endswith('.pdf') and b.split('_')[0] in ('Maquette', 'Confirmation', 'Previsualisation', 'Soumission') else None)
