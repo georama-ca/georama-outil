@@ -496,7 +496,7 @@ function carteFichiers(ctx, c) {
       <button type="button" class="btn-lien" data-act="rafraichir-fichiers">Actualiser</button></div></div>
     ${galerie}
     ${blocValider(ctx, c, a) || blocTranche}
-    ${listeFichiers ? `<div style="margin-top:10px">${listeFichiers}</div>` : ''}
+    ${listeFichiers ? `<details class="plus" style="margin-top:8px"><summary>Fichiers (${modeles.length + autres.length})</summary><div style="margin-top:4px">${listeFichiers}</div></details>` : ''}
     ${blocProduction(ctx, c, a, petiteIco)}
     <div class="actions" style="margin-top:10px">
       <button type="button" class="btn-2" data-act="travail" data-type="rendu"${modeles.length ? '' : ' disabled title="Il faut d’abord un .3mf"'}>Refaire le rendu 3D</button>

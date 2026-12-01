@@ -68,6 +68,9 @@ Les identifiants ne sont pas des secrets. Aucun mot de passe ne passe par le hub
 
 ## Journal des versions
 
+### v1.27.3 (1er décembre 2026)
+- Fiche de production : la liste des fichiers de la commande (.3mf, .gcode.3mf, PDF) est repliée derrière « + Fichiers (N) ».
+
 ### v1.27.2 (1er décembre 2026)
 - Temps d'impression par plaque 10 × 12 : **55 h** (50 à 60 h mesurés sur la H2C) au lieu de 37 h. L'ancienne valeur de 37 h, dans les réglages comme sur les plaques déjà créées, est remplacée automatiquement ; une plaque avec une autre durée la garde. Touche le planning, la capacité par semaine, les dates promises et le garde-fou de Noël.
 
