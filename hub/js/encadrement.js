@@ -71,8 +71,11 @@ export function calculer(c) {
   // trop petit, on RACCOURCIT la maquette (même échelle, terrain rogné également des deux côtés). Plaque d'une seule pièce seulement.
   const B = 5;
   const unePiece = Math.max(mL, mH) <= 320;
-  r.relL = unePiece ? Math.min(mL, bas(r.plaqueL - 2 * B)) : mL;
-  r.relH = unePiece ? Math.min(mH, bas(r.plaqueH - 2 * B)) : mH;
+  // v1.23.0 : la carte s'ajuste dans les DEUX sens (moins de terrain si le cadre est court, jusqu'à 4 mm de plus s'il est
+  // un peu large), pour que la bande de 5 mm remplisse la feuillure partout. Écart de moins de 0,3 mm : taille normale.
+  const ajusteAxe = (m, pl) => { const t = bas(pl - 2 * B); return Math.abs(t - m) < 0.3 ? m : Math.min(t, m + 4); };
+  r.relL = unePiece ? ajusteAxe(mL, Math.min(r.plaqueL, 320)) : mL;
+  r.relH = unePiece ? ajusteAxe(mH, Math.min(r.plaqueH, 320)) : mH;
   r.rogneL = Math.round((mL - r.relL) * 10) / 10;   // mm de terrain en moins (au total) sur la largeur
   r.rogneH = Math.round((mH - r.relH) * 10) / 10;
   r.ajuste = r.rogneL > 0.05 || r.rogneH > 0.05;
@@ -112,6 +115,8 @@ export function calculer(c) {
   return r;
 }
 
+// « 2,2 mm de terrain de moins en haut… » ou « 0,7 mm de terrain de plus à gauche… » (d = écart total sur l'axe)
+const ecartTerrain = (d, ou) => d > 0.05 ? nb(d / 2) + ' mm de terrain de moins ' + ou : d < -0.05 ? nb(-d / 2) + ' mm de terrain de plus ' + ou : '';
 const champNb = (id, cle, label, val, aide = '') => `<div class="champ"><label for="${id}">${esc(label)}</label>
   <input id="${id}" type="text" inputmode="decimal" data-chg="cadre-mesure" data-cle="${cle}" value="${esc(val ?? '')}" placeholder="mm" style="max-width:130px">${aide ? `<span class="aide">${esc(aide)}</span>` : ''}</div>`;
 
@@ -153,7 +158,7 @@ export function carteEncadrement(c) {
     : `${r.alertes.map(a => `<div class="bandeau" style="margin:0 0 8px"><span class="petit">${esc(a)}</span></div>`).join('')}
       <p class="surtitre" style="margin:0 0 4px">Ce que le .3mf utilisera (tout seul)</p>
       ${ligne('Maquette (relief)', nb(r.relL) + ' × ' + nb(r.relH) + ' mm', true)}
-      ${r.ajuste ? `<p class="tres-petit doux" style="margin:0 0 6px">Raccourcie pour entrer dans le cadre : la carte montre ${r.rogneH > 0.05 ? nb(r.rogneH / 2) + ' mm de terrain de moins en haut et autant en bas' : ''}${r.rogneH > 0.05 && r.rogneL > 0.05 ? ', ' : ''}${r.rogneL > 0.05 ? nb(r.rogneL / 2) + ' mm de moins à gauche et à droite' : ''}, à la même échelle (taille normale ${nb(r.mL)} × ${nb(r.mH)} mm). Ce n’est pas un espace vide : le jeu reste de ${nb(r.jeu)} mm et, de face, la bande visible ${nb(Math.max((r.ouvL - r.relL) / 2, 0))} à ${nb(Math.max((r.ouvH - r.relH) / 2, 0))} mm. Si le client pose la question : la maquette est ajustée à son cadre inclus.</p>` : ''}
+      ${r.ajuste ? `<p class="tres-petit doux" style="margin:0 0 6px">Ajustée au cadre, à la même échelle (taille normale ${nb(r.mL)} × ${nb(r.mH)} mm) : la carte montre ${[ecartTerrain(r.rogneH, 'en haut et autant en bas'), ecartTerrain(r.rogneL, 'à gauche et autant à droite')].filter(Boolean).join(', ')}. Ce n’est pas un espace vide : le jeu reste de ${nb(r.jeu)} mm et, de face, la bande visible est d’environ ${nb(r.jeu / 2)} mm. Si le client pose la question : la maquette est ajustée à son cadre inclus.</p>` : ''}
       ${ligne('Bande plate autour', nb(r.bord) + ' mm tout le tour', true)}
       ${ligne('Plaque imprimée', nb(r.finalL) + ' × ' + nb(r.finalH) + ' mm', true)}
       ${ligne('Brim', r.bord >= 2 ? 'aucun' : '2,5 mm (bande trop mince)', false)}
@@ -197,7 +202,7 @@ export function resumeTexte(c) {
     `Mesures (ouverture vue de face) : largeur bas ${nb(r.v.lBas)}, haut ${nb(r.v.lHaut)} ; hauteur gauche ${nb(r.v.hGauche)}, droite ${nb(r.v.hDroite)} mm`,
     `Feuillure ${nb(r.f)} × ${nb(r.prof)} mm, jeu ${nb(r.jeu)} mm`,
     `Fond de la feuillure : ${nb(r.feuL)} × ${nb(r.feuH)} mm`,
-    `Maquette : ${nb(r.relL)} × ${nb(r.relH)} mm${r.ajuste ? ' (ajustée au cadre, taille normale ' + nb(r.mL) + ' × ' + nb(r.mH) + ' mm)' : ''}`,
+    `Maquette : ${nb(r.relL)} × ${nb(r.relH)} mm${r.ajuste ? ' (ajustée au cadre, même échelle, taille normale ' + nb(r.mL) + ' × ' + nb(r.mH) + ' mm : ' + [ecartTerrain(r.rogneH, 'en haut et en bas'), ecartTerrain(r.rogneL, 'à gauche et à droite')].filter(Boolean).join(', ') + ')' : ''}`,
     `Bande plate : ${nb(r.bord)} mm tout le tour → plaque ${nb(r.finalL)} × ${nb(r.finalH)} mm${r.bord < 2 ? ', brim de 2,5 mm' : ''}`,
     ...r.alertes.map(a => 'Attention : ' + a),
     e.note ? 'Note : ' + e.note : '',

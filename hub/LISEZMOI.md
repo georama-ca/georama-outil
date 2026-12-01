@@ -68,6 +68,9 @@ Les identifiants ne sont pas des secrets. Aucun mot de passe ne passe par le hub
 
 ## Journal des versions
 
+### v1.23.0 (1er décembre 2026)
+- Encadrement : la carte s'ajuste au cadre dans les deux sens, à la même échelle. Cadre court : moins de terrain (jusqu'à 12 mm, alerte au-delà). Cadre un peu large : jusqu'à 4 mm de terrain de plus. La bande de 5 mm remplit alors la feuillure partout et, de face, on ne voit qu'environ la moitié du jeu (0,5 mm). Écart de moins de 0,3 mm : taille normale.
+
 ### v1.22.2 (1er décembre 2026)
 - Encadrement : texte plus clair pour la maquette raccourcie (« la carte montre X mm de terrain de moins », pas un espace vide ; rappel du jeu et de la bande visible de face).
 
