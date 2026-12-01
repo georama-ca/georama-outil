@@ -68,6 +68,9 @@ Les identifiants ne sont pas des secrets. Aucun mot de passe ne passe par le hub
 
 ## Journal des versions
 
+### v1.22.2 (1er décembre 2026)
+- Encadrement : texte plus clair pour la maquette raccourcie (« la carte montre X mm de terrain de moins », pas un espace vide ; rappel du jeu et de la bande visible de face).
+
 ### v1.22.1 (1er décembre 2026)
 - Encadrement : jeu par défaut de 1 mm confirmé ; alerte au-dessus de 1,5 mm (la bande plate peut paraître d'un seul côté si la plaque glisse ; le PETG rapetisse déjà un peu).
 

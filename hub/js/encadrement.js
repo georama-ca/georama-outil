@@ -153,7 +153,7 @@ export function carteEncadrement(c) {
     : `${r.alertes.map(a => `<div class="bandeau" style="margin:0 0 8px"><span class="petit">${esc(a)}</span></div>`).join('')}
       <p class="surtitre" style="margin:0 0 4px">Ce que le .3mf utilisera (tout seul)</p>
       ${ligne('Maquette (relief)', nb(r.relL) + ' × ' + nb(r.relH) + ' mm', true)}
-      ${r.ajuste ? `<p class="tres-petit doux" style="margin:0 0 6px">Ajustée au cadre : ${r.rogneH > 0.05 ? nb(r.rogneH / 2) + ' mm de terrain en moins en haut et en bas' : ''}${r.rogneH > 0.05 && r.rogneL > 0.05 ? ', ' : ''}${r.rogneL > 0.05 ? nb(r.rogneL / 2) + ' mm à gauche et à droite' : ''}, même échelle (taille normale ${nb(r.mL)} × ${nb(r.mH)} mm). Si le client pose la question : la maquette est ajustée à son cadre inclus.</p>` : ''}
+      ${r.ajuste ? `<p class="tres-petit doux" style="margin:0 0 6px">Raccourcie pour entrer dans le cadre : la carte montre ${r.rogneH > 0.05 ? nb(r.rogneH / 2) + ' mm de terrain de moins en haut et autant en bas' : ''}${r.rogneH > 0.05 && r.rogneL > 0.05 ? ', ' : ''}${r.rogneL > 0.05 ? nb(r.rogneL / 2) + ' mm de moins à gauche et à droite' : ''}, à la même échelle (taille normale ${nb(r.mL)} × ${nb(r.mH)} mm). Ce n’est pas un espace vide : le jeu reste de ${nb(r.jeu)} mm et, de face, la bande visible ${nb(Math.max((r.ouvL - r.relL) / 2, 0))} à ${nb(Math.max((r.ouvH - r.relH) / 2, 0))} mm. Si le client pose la question : la maquette est ajustée à son cadre inclus.</p>` : ''}
       ${ligne('Bande plate autour', nb(r.bord) + ' mm tout le tour', true)}
       ${ligne('Plaque imprimée', nb(r.finalL) + ' × ' + nb(r.finalH) + ' mm', true)}
       ${ligne('Brim', r.bord >= 2 ? 'aucun' : '2,5 mm (bande trop mince)', false)}
