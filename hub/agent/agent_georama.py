@@ -35,7 +35,7 @@ import urllib.error
 import urllib.request
 from urllib.parse import urlparse, parse_qs
 
-VERSION = '1.8.1'
+VERSION = '1.9.0'
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ICI)
 
@@ -608,6 +608,9 @@ class Agent:
             args += ['--gamme', str(opt['gamme'])]
         if opt.get('format'):
             args += ['--format', str(opt['format'])]
+        # 1.9 : mesures du cadre de la commande (bordure, brim), calculées dans le hub (section Encadrement)
+        if isinstance(opt.get('cadre'), dict) and opt['cadre'].get('mesure') and mode in ('3mf', 'apercu'):
+            args += ['--cadre-json', json.dumps(opt['cadre'])]
         self.travail_en_cours = noms.get(mode, mode) + ' de ' + (c.get('numero') or '')
         self.resultat(t['id'], type=mode, statut='en_cours', commande=t.get('commande'), debut=maintenant(),
                       message='Georama Production travaille… (' + noms.get(mode, mode).lower() + ')')

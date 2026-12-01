@@ -1,5 +1,6 @@
 // Règles d'affaires de Georama : segments, produits, gammes, statuts, étapes, calculs.
 import { aujourdhui, ajouterJours, joursEntre, versDate, isoJour, uid } from './ui.js';
+import { cadreDe } from './encadrement.js';
 
 export const SEGMENTS = [
   { id: 'terre', nom: 'Terre à bois' },
@@ -715,9 +716,11 @@ export function importerWix(m) {
     // Première version de Georama Production lancée tout de suite (aperçu, .3mf, PDF client) : l'ordi de la maison s'en occupe.
     if (sauvee.lien && R.productionAuto !== false) {
       const quand = new Date().toISOString();
-      ['apercu', '3mf', 'pdf'].forEach(type => m.mettre('travaux', { id: uid('w'), type, commande: sauvee.id, numero: sauvee.numero, lien: sauvee.lien, options: {}, demandePar: 'Hub (automatique)', demandeLe: quand }, true));
+      // v1.21.0 : commande avec cadre : pas de .3mf tout de suite, il se fait quand le cadre est mesuré (bonne bordure).
+      const types = cadreDe(sauvee) ? ['apercu', 'pdf'] : ['apercu', '3mf', 'pdf'];
+      types.forEach(type => m.mettre('travaux', { id: uid('w'), type, commande: sauvee.id, numero: sauvee.numero, lien: sauvee.lien, options: {}, demandePar: 'Hub (automatique)', demandeLe: quand }, true));
     }
-    journaliser(m, 'Commande du site ' + sauvee.numero + ' ajoutée automatiquement (' + sauvee.client + ')' + (sauvee.lien ? ' ; Georama Production lancé (aperçu, .3mf, PDF)' : ''), '#/production/fiche/' + sauvee.id, 'wix');
+    journaliser(m, 'Commande du site ' + sauvee.numero + ' ajoutée automatiquement (' + sauvee.client + ')' + (sauvee.lien ? (cadreDe(sauvee) ? ' ; aperçu et PDF lancés, le .3mf attend les mesures du cadre' : ' ; Georama Production lancé (aperçu, .3mf, PDF)') : ''), '#/production/fiche/' + sauvee.id, 'wix');
     ajoutees.push(sauvee);
   });
   const completees = completerWix(m);

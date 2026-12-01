@@ -68,6 +68,12 @@ Les identifiants ne sont pas des secrets. Aucun mot de passe ne passe par le hub
 
 ## Journal des versions
 
+### v1.21.0 (1er décembre 2026), agent 1.9.0
+- **Le .3mf suit les mesures du cadre, tout seul.** Les mesures de la section Encadrement partent avec la demande de .3mf (et d'aperçu) : bordure côtés, bordure haut-bas, brim de 2,5 mm si la bordure est sous 2 mm. L'agent 1.9.0 les passe à produire_hub.py (v3), qui les applique à Georama Production pour ce calcul seulement (CADRE_BORDURE_MM, CADRE_SANS_BRIM, BORDURE_MM ; CADRE_BORDURE_COTES_MM et CADRE_BORDURE_HAUT_BAS_MM si Production les connaît). Le message du travail dit ce qui a été appliqué.
+- Cocher « Cadre fait et mesuré » relance le .3mf avec ces mesures (une seule fois par jeu de mesures).
+- Commande du site avec cadre : à l'import, aperçu et PDF seulement ; le .3mf attend les mesures du cadre.
+- « Production du .3mf » sur une commande avec cadre pas mesuré : confirmation avant de produire avec la bordure par défaut.
+
 ### v1.20.4 (30 novembre 2026)
 - Encadrement : tolérance. Un cadre jusqu'à 4 mm plus petit que l'ouverture visée est correct (bordure d'au moins 3 mm, au plus 1,5 mm de relief caché sous la lèvre). Au-delà : alerte et « Pour refaire le cadre ».
 

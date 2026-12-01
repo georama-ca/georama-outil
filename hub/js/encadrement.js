@@ -201,3 +201,20 @@ export function valeurChamp(el) {
   const v = el.value.trim().replace(',', '.');
   return [cle, v === '' ? '' : v];
 }
+
+// v1.21.0 : ce que le .3mf doit utiliser pour cette commande (envoyé à l'ordi de la maison avec la demande).
+// null : commande sans cadre (Production garde ses réglages). mesure: false : cadre pas encore mesuré.
+export function optionsCadre(c) {
+  const cadre = cadreDe(c);
+  if (!cadre) return null;
+  const r = calculer(c);
+  if (!r.complet || Math.min(r.bordL, r.bordH) < 0) return { mesure: false };
+  const bord = Math.min(r.bordL, r.bordH);
+  return {
+    mesure: true,
+    bordure: r.bord, bordureCotes: r.bordL, bordureHautBas: r.bordH,
+    brim: bord < 2 ? 2.5 : 0,
+    plaque: [Math.round(r.finalL * 10) / 10, Math.round(r.finalH * 10) / 10],
+    cle: [r.bordL, r.bordH, bord < 2 ? 2.5 : 0].join('|'),
+  };
+}

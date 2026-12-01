@@ -1,10 +1,16 @@
-"""Pont entre l'agent du Hub Georama et Georama Production (v2, 8 nov. 2026).
+"""Pont entre l'agent du Hub Georama et Georama Production (v3, 1er déc. 2026).
 
 Lancé par l'agent quand on clique un bouton Georama Production dans la fiche d'une commande du hub.
 
     python produire_hub.py --mode apercu|3mf|pdf --lien URL --numero G-2026-001 --sortie DOSSIER_DU_HUB
                            [--client "Nom"] [--gamme boreal|sapiniere|arctique|terre|unie]
                            [--format base|gf4|gf6]
+                           [--cadre-json '{"bordure": 4.5, "bordureCotes": 5, "bordureHautBas": 0.9, "brim": 2.5}']
+
+  --cadre-json (v3) : mesures du cadre faites dans le hub (section Encadrement). Pour ce calcul seulement,
+  les réglages de cadre de Georama Production sont remplacés (CADRE_BORDURE_MM, et si Production les connaît
+  CADRE_BORDURE_COTES_MM / CADRE_BORDURE_HAUT_BAS_MM ; CADRE_SANS_BRIM et BORDURE_MM pour le brim).
+  config.py n'est pas modifié. Ce qui a été appliqué est écrit dans parametres.json et dans le message.
 
   apercu : calcul rapide (comme « Aperçu rapide ») -> apercu-rapide.png, coupe.png, plan-plaques.png
   3mf    : production complète (comme Produire.bat) -> georama_<numéro>_<AAAAMMJJ-HHMM>.3mf (+ images)
@@ -83,15 +89,72 @@ def dict_lien(lien):
     }
 
 
-def calculer(lien, numero, dossier, mode, client):
+def appliquer_cadre(cadre):
+    """v3 : remplace, pour ce calcul seulement, les réglages de cadre dans tous les modules de Georama Production
+    déjà chargés (config et ceux qui ont fait « from config import … »). Retourne ce qui a été appliqué."""
+    if not cadre:
+        return {}
+    from georama_prod import principal  # noqa: F401  (charge les modules de Production)
+    voulu = {}
+    try:
+        b = float(cadre.get("bordure"))
+        voulu["CADRE_BORDURE_MM"] = b
+    except (TypeError, ValueError):
+        pass
+    for cle, nom in (("bordureCotes", "CADRE_BORDURE_COTES_MM"), ("bordureHautBas", "CADRE_BORDURE_HAUT_BAS_MM")):
+        try:
+            voulu[nom] = float(cadre.get(cle))
+        except (TypeError, ValueError):
+            pass
+    brim = float(cadre.get("brim") or 0)
+    voulu["CADRE_SANS_BRIM"] = brim <= 0
+    if brim > 0:
+        voulu["BORDURE_MM"] = brim
+    fait = {}
+    for nom_mod, mod in list(sys.modules.items()):
+        if not (nom_mod == "georama_prod" or nom_mod.startswith("georama_prod.")) or mod is None:
+            continue
+        for nom, val in voulu.items():
+            if hasattr(mod, nom):
+                setattr(mod, nom, val)
+                fait[nom] = val
+    return fait
+
+
+def calculer(lien, numero, dossier, mode, client, cadre=None):
     from georama_prod import principal
     os.makedirs(dossier, exist_ok=True)
     par = {"lien": lien, "numero": numero, "mode": mode, "source": "hub", "date": datetime.now().isoformat(timespec="seconds")}
     if client:
         par["commande"] = {"client": client}
+    if cadre:
+        par["cadre"] = {"demande": cadre, "applique": appliquer_cadre(cadre)}
     with open(os.path.join(dossier, "parametres.json"), "w", encoding="utf-8") as f:
         json.dump(par, f, indent=2, ensure_ascii=False)
     return principal.produire(lien, numero, dossier, mode=mode)
+
+
+def message_cadre(cadre, dossier):
+    """v3 : une phrase pour le hub sur la bordure de cadre réellement appliquée."""
+    if not cadre:
+        return ""
+    try:
+        with open(os.path.join(dossier, "parametres.json"), encoding="utf-8") as f:
+            fait = (json.load(f).get("cadre") or {}).get("applique") or {}
+    except (OSError, ValueError):
+        fait = {}
+    nb = lambda x: ("%.1f" % float(x)).replace(".", ",")
+    if "CADRE_BORDURE_COTES_MM" in fait and "CADRE_BORDURE_HAUT_BAS_MM" in fait:
+        t = f"Cadre mesuré appliqué : bordure {nb(fait['CADRE_BORDURE_COTES_MM'])} mm côtés, {nb(fait['CADRE_BORDURE_HAUT_BAS_MM'])} mm haut-bas"
+    elif "CADRE_BORDURE_MM" in fait:
+        t = f"Cadre mesuré appliqué : bordure {nb(fait['CADRE_BORDURE_MM'])} mm tout le tour"
+        if abs(float(cadre.get("bordureCotes", 0)) - float(cadre.get("bordureHautBas", 0))) >= 0.5:
+            t += " (Production ne fait pas encore côtés et haut-bas séparés)"
+    else:
+        return "ATTENTION : mesures du cadre NON appliquées (cette version de Georama Production n'a pas CADRE_BORDURE_MM). "
+    if fait.get("CADRE_SANS_BRIM") is False:
+        t += f", brim de {nb(fait.get('BORDURE_MM', 2.5))} mm"
+    return t + ". "
 
 
 def copier_images(dossier, sortie, depuis):
@@ -142,7 +205,14 @@ def main(argv):
     ap.add_argument("--client", default="")
     ap.add_argument("--gamme", default="")
     ap.add_argument("--format", default="")
+    ap.add_argument("--cadre-json", default="")
     a = ap.parse_args(argv)
+    cadre = None
+    if a.cadre_json:
+        try:
+            cadre = json.loads(a.cadre_json)
+        except ValueError:
+            print("  Mesures du cadre illisibles : réglages de Production gardés.")
 
     from georama_prod import config
     lien = ajuster_lien(a.lien, a.gamme, a.format)
@@ -155,11 +225,11 @@ def main(argv):
     t0 = time.time() - 2
     try:
         if a.mode == "apercu":
-            calculer(lien, numero, dossier, "rapide", a.client)
+            calculer(lien, numero, dossier, "rapide", a.client, cadre)
             fichiers = copier_images(dossier, a.sortie, t0)
             resultat(statut="fait", fichiers=fichiers, message="Aperçu rapide prêt (" + ", ".join(fichiers) + ").")
         elif a.mode == "3mf":
-            chemin, _r = calculer(lien, numero, dossier, "complet", a.client)
+            chemin, _r = calculer(lien, numero, dossier, "complet", a.client, cadre)
             tampon = time.strftime("%Y%m%d-%H%M")
             nouveaux = sorted(f for f in glob.glob(os.path.join(dossier, "*.3mf")) if os.path.getmtime(f) >= t0) or [chemin]
             fichiers = []
@@ -177,7 +247,8 @@ def main(argv):
                       else f"Contrôle qualité {len(ctrl) - len(rates)}/{len(ctrl)}, à regarder : " + " ; ".join(rates) + ".")
             else:
                 qc = ""
-            resultat(statut="fait", fichiers=fichiers, message=f"{n} fichier(s) .3mf produit(s). {qc} Le rendu 3D suit.".replace("  ", " "),
+            mc = message_cadre(cadre, dossier)
+            resultat(statut="fait", fichiers=fichiers, message=f"{n} fichier(s) .3mf produit(s). {mc}{qc} Le rendu 3D suit.".replace("  ", " "),
                      controle=ctrl)
         else:
             par = os.path.join(dossier, "parametres.json")

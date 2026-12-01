@@ -9,7 +9,7 @@ import {
 import { ouvrirCommande, badgeStatut, promiseTexte, celebrer, blocAdresse, copierAdresse } from './commandes.js';
 import { carteCourriels, ouvrirCourriel, lieuPropre } from '../courriels.js';
 import { vueRegles, chargerRegles } from '../regles-impression.js';
-import { carteEncadrement, cadreDe, calculer as calculerCadre, resumeTexte as resumeCadre, valeurChamp as valeurCadre } from '../encadrement.js';
+import { carteEncadrement, cadreDe, calculer as calculerCadre, resumeTexte as resumeCadre, valeurChamp as valeurCadre, optionsCadre } from '../encadrement.js';
 
 const UNITES = { A: 'AMS 2 Pro · A', B: 'AMS 2 Pro · B', HT: 'AMS HT' };
 
@@ -354,6 +354,18 @@ function etapeCadre(c) {
       <div style="margin-top:4px"><button type="button" class="btn-lien" data-act="cadre-voir">Mesures du cadre</button></div>
     </div>
   </div>`;
+}
+function relancer3mfCadre(ctx, c) {
+  if (!c || !c.lien) return;
+  const oc = optionsCadre(c);
+  if (!oc || !oc.mesure) { toast('Cadre noté. Entre les 4 mesures pour que le .3mf se refasse tout seul.', true); return; }
+  const id = 'cadre-' + c.id + '-' + oc.cle.replace(/[^0-9|.]/g, '').replace(/[|.]/g, '_');
+  if (ctx.m.get('travaux', id)) { toast('Le .3mf avec ces mesures est déjà demandé.'); return; }
+  const choix = (etatVue(ctx).choixProd || {})[c.id] || {};
+  ctx.m.mettre('travaux', { id, type: '3mf', commande: c.id, numero: c.numero, lien: c.lien, options: Object.assign({}, choix, { cadre: oc }), demandePar: ctx.moi + ' (cadre mesuré)', demandeLe: new Date().toISOString() }, true);
+  journaliser(ctx.m, 'Cadre mesuré pour ' + c.numero + ' : .3mf relancé (bordure ' + String(oc.bordureCotes).replace('.', ',') + ' mm côtés, ' + String(oc.bordureHautBas).replace('.', ',') + ' mm haut-bas' + (oc.brim ? ', brim de 2,5 mm' : '') + ')', '#/production/fiche/' + c.id, 'travail');
+  ctx.m.avertir('local');
+  toast('Cadre mesuré : le .3mf est relancé avec la bonne bordure.');
 }
 function majEncadrement(ctx, patch) {
   const c = ficheCourante(ctx);
@@ -880,6 +892,12 @@ export default {
         if (g && g.value) options.gamme = g.value;
         etatVue(ctx).choixProd = Object.assign({}, etatVue(ctx).choixProd, { [c.id]: options });
       }
+      // v1.21.0 : les mesures du cadre partent avec la demande ; Production les applique toute seule.
+      if (type === '3mf' || type === 'apercu') {
+        const oc = optionsCadre(c);
+        if (oc && oc.mesure) options.cadre = oc;
+        else if (oc && type === '3mf' && !confirm('Le cadre de ' + c.numero + ' n’est pas encore mesuré (section Encadrement).\n\nProduire quand même le .3mf avec la bordure par défaut de 5 mm ?')) return;
+      }
       ctx.m.mettre('travaux', { id: uid('w'), type, commande: c.id, numero: c.numero, lien: c.lien || '', options, demandePar: ctx.moi, demandeLe: new Date().toISOString() }, true);
       journaliser(ctx.m, ({ apercu: 'Aperçu rapide demandé pour ', '3mf': 'Production du .3mf demandée pour ', pdf: 'PDF client demandé pour ' }[type] || 'Rendu 3D demandé pour ') + c.numero, '#/production/fiche/' + c.id, 'travail');
       ctx.m.avertir('local');
@@ -915,7 +933,12 @@ export default {
   changes: {
     'gp-commande': (ctx, el) => { location.hash = '#/production/georama' + (el.value ? '/' + el.value : ''); },
     suivi: (ctx, el) => { const c = ficheCourante(ctx); if (c) { ctx.m.modifier('commandes', c.id, { suivi: el.value.trim() }, true); ctx.m.avertir('local'); ctx.rendre(); } },
-    'cadre-mesure': (ctx, el) => { const [k, v] = valeurCadre(el); majEncadrement(ctx, { [k]: v }); },
+    'cadre-mesure': (ctx, el) => {
+      const [k, v] = valeurCadre(el);
+      majEncadrement(ctx, { [k]: v });
+      // v1.21.0 : « Cadre fait et mesuré » coché : le .3mf est refait tout seul avec la bonne bordure.
+      if (k === 'pret' && v) relancer3mfCadre(ctx, ficheCourante(ctx));
+    },
     'choix-prod': (ctx, el) => {
       const c = ficheCourante(ctx);
       if (!c) return;
