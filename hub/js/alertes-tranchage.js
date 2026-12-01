@@ -63,8 +63,8 @@ export function verifierTranchages(ctx) {
     toast('Tranchage fini : ' + qui + ' est prêt à imprimer.');
     if (notificationsPermises()) {
       try {
-        const n = new Notification('Georama : tranchage fini', { body: qui + ' : ' + t.fichier + ' est prêt. Georama Production › « Copier sur la clé USB et imprimer ».', tag: 'tranche-' + cle(t) });
-        n.onclick = () => { window.focus(); if (c) location.hash = '#/production/georama/' + c.id; n.close(); };
+        const n = new Notification('Georama : tranchage fini', { body: qui + ' : ' + t.fichier + ' est prêt. Sur le DESKTOP : fiche de la commande › « Valider et imprimer ».', tag: 'tranche-' + cle(t) });
+        n.onclick = () => { window.focus(); if (c) location.hash = '#/production/fiche/' + c.id; n.close(); };
       } catch (e) { /* rien */ }
     }
   });

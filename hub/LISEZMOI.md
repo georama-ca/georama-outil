@@ -68,6 +68,14 @@ Les identifiants ne sont pas des secrets. Aucun mot de passe ne passe par le hub
 
 ## Journal des versions
 
+### v1.27.0 (1er décembre 2026), agent 1.13.0
+- **Valider et imprimer**, dans la fiche de production : ouvre dans un nouvel onglet la page « Vérifier avant d'imprimer » de Georama Production (http://127.0.0.1:8765/verifier?fichier=commandes\georama_<numéro>\georama_<numéro>.gcode.3mf ; grand format : un bouton par plaque, d'après « sorties » de tranchage.json). Contrôles, filaments, couches et « Copier sur la clé USB » sont dans cette page ; le hub ne la refait pas et n'envoie rien à l'imprimante.
+- État lu par l'agent 1.13 dans commandes\georama_<numéro>\tranchage.json (lecture seule) : absent → « Pas encore tranché » ; en_cours → « Tranchage en cours » + message ; erreur / obsolete → grisé + message ; fini → actif, seulement si le .gcode.3mf existe et est plus récent que le .3mf du même nom (sinon « Périmé, à retrancher »).
+- Le bouton ne s'ouvre que sur l'ordi noté « DESKTOP » (lien « Cet ordi est le DESKTOP », gardé par navigateur) ; ailleurs : « À ouvrir sur le DESKTOP ». « Ouvrir Georama Production » reste à côté.
+- Case **« Vérifié, prêt à imprimer »** : date, heure, nom et fichier(s) gardés dans la commande ; elle se décoche d'elle-même si un .gcode.3mf change ensuite.
+- Tranchage estimé à environ 15 min par plaque ; message de Production affiché pendant le tranchage.
+- Agent 1.13 : ne copie plus rien dans Georama Production (ni à l'installation, ni à la mise à jour automatique) ; envoie --cadre-json seulement si le produire_hub.py de Production le connaît.
+
 ### v1.26.2 (1er décembre 2026), agent 1.12.0
 - **L'agent se met à jour tout seul** (à partir de la 1.12 ; la 1.12 elle-même s'installe une dernière fois à la main). Toutes les 30 minutes, quand il ne travaille pas et qu'aucun travail n'attend, il lit hub/agent/version.json sur outil.georama.ca ; si la version est plus récente, il télécharge le zip, vérifie le SHA-256 et le code Python, remplace ses fichiers (config.json gardé, ancienne version dans version-precedente), copie le pont dans Georama Production, ajoute les modules Python de version.json et redémarre. Désactiver : « mise_a_jour_auto »: false dans config.json.
 - **Publier une nouvelle version de l'agent** : monter VERSION dans agent_georama.py, puis `python hub/agent/preparer_publication.py` (zip et version.json), puis pousser sur main. Attention : tout ce qui est poussé dans hub/agent avec version.json arrive sur l'ordi de la maison dans la demi-heure.

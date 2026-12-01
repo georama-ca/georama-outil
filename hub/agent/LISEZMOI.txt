@@ -37,12 +37,14 @@ OneDrive du hub. Rien n'est ouvert sur Internet.
     remplace ses fichiers (config.json gardé, ancienne version dans le dossier version-precedente), met à jour le pont
     de Georama Production, ajoute les modules Python manquants et redémarre. Pour l'arrêter : dans config.json,
     "mise_a_jour_auto": false.
+  - 1.13.0 (1er déc. 2026) : lit tranchage.json de chaque commande (lecture seule) pour « Valider et imprimer » du hub ;
+    ne copie plus rien dans Georama Production (produire_hub.py y est géré par Production).
 
 METTRE À JOUR (à la main : seulement pour passer à la 1.12 ; ensuite c'est automatique)
   1. Double-cliquer sur « Arreter agent.bat » (sinon l'ancienne version continue de tourner).
   2. Hub > Paramètres > « Télécharger l'agent (Windows) », décompresser, double-cliquer sur
      Installer.bat (répondre N à « Brancher maintenant Wix »). Il remplace les fichiers dans
-     %LOCALAPPDATA%\Agent-Georama et relance l'agent. Les réglages (config.json, clé Wix) sont gardés. Le hub affiche « agent v1.12.0 » dans Paramètres.
+     %LOCALAPPDATA%\Agent-Georama et relance l'agent. Les réglages (config.json, clé Wix) sont gardés. Le hub affiche « agent v1.13.0 » dans Paramètres.
 
 INSTALLER (5 minutes, une seule fois)
   1. Le hub doit déjà être créé avec Microsoft 365 (le dossier Hub-Georama

@@ -39,7 +39,7 @@ import urllib.error
 import urllib.request
 from urllib.parse import urlparse, parse_qs
 
-VERSION = '1.12.0'
+VERSION = '1.13.0'
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ICI)
 
@@ -547,10 +547,59 @@ class Agent:
                 'travail': self.travail_en_cours, 'imprimantes': [t.instantane() for t in self.imprimantes],
                 'messages': self.messages[-5:], 'wix_diag': dict(DIAG_WIX),
                 'besoins': {k: {kk: vv for kk, vv in v.items() if kk != 't'} for k, v in self.besoins.items()},
-                'tranches': self.tranches(), 'tranchageProd': self.etat_tranchage()}
+                'tranches': self.tranches(), 'tranchageProd': self.etat_tranchage(), 'verif': self.verif()}
         # v1.7.3 : signal dans agent-maison.json (seul l'ordi de la maison l'écrit). agent.json n'est plus écrit :
         # un vieil agent resté sur un autre ordi peut y écrire sans se battre avec celui-ci (copies de conflit).
         ecrire_json(self.chemin('agent-maison.json'), [item])
+
+    def verif(self):
+        """1.13 : pour « Valider et imprimer » du hub. Lit (sans rien écrire) commandes\\georama_<numéro>\\tranchage.json de
+        Georama Production (clés etat, message, sorties) et vérifie chaque .gcode.3mf : existe, plus récent que le .3mf du
+        même nom (sinon périmé). Chemins relatifs au dossier georama-production, avec des barres obliques inverses."""
+        if time.time() - getattr(self, 'verif_lu', 0) < 20:
+            return getattr(self, 'verif_dernier', {})
+        self.verif_lu = time.time()
+        racine = self.cfg.get('dossier_production') or ''
+        prod = os.path.join(racine, 'commandes')
+        out = {}
+        if not racine or not os.path.isdir(prod):
+            self.verif_dernier = out
+            return out
+        dossiers = sorted(glob.glob(os.path.join(prod, 'georama_*')), key=lambda d: os.path.getmtime(d), reverse=True)[:40]
+        for d in dossiers:
+            num = os.path.basename(d)[len('georama_'):]
+            if time.time() - os.path.getmtime(d) > 45 * 86400:
+                continue
+            info = lire_json(os.path.join(d, 'tranchage.json'), None)
+            e = {'etat': 'absent', 'message': '', 'sorties': []}
+            if isinstance(info, dict):
+                e['etat'] = str(info.get('etat') or 'inconnu')
+                e['message'] = str(info.get('message') or '')[:300]
+            # Fichiers attendus : sorties de tranchage.json (texte ou objet), sinon georama_<numéro>.gcode.3mf
+            noms = []
+            for x in (info.get('sorties') if isinstance(info, dict) else None) or []:
+                if isinstance(x, dict):
+                    x = x.get('fichier') or x.get('chemin') or x.get('gcode') or x.get('nom') or ''
+                x = os.path.basename(str(x).replace('\\', '/'))
+                if x and not x.lower().endswith('.gcode.3mf'):
+                    x = x + '.gcode.3mf' if not x.lower().endswith('.3mf') else x[:-4] + '.gcode.3mf'
+                if x and x not in noms:
+                    noms.append(x)
+            if not noms:
+                noms = sorted(os.path.basename(f) for f in glob.glob(os.path.join(d, '*.gcode.3mf'))) or ['georama_%s.gcode.3mf' % num]
+            for n in noms:
+                g = os.path.join(d, n)
+                source = os.path.join(d, n[:-len('.gcode.3mf')] + '.3mf')
+                existe = os.path.isfile(g)
+                le = dt.datetime.fromtimestamp(os.path.getmtime(g), dt.timezone.utc).isoformat(timespec='seconds') if existe else ''
+                perime = bool(existe and os.path.isfile(source) and os.path.getmtime(source) > os.path.getmtime(g) + 1)
+                m = re.search(r'_([A-Z]\d+)\.gcode\.3mf$', n)
+                out_s = {'fichier': n, 'rel': os.path.relpath(g, racine).replace('/', '\\'), 'plaque': m.group(1) if m else '',
+                         'existe': existe, 'perime': perime, 'le': le, 'mo': round(os.path.getsize(g) / 1048576) if existe else 0}
+                e['sorties'].append(out_s)
+            out[num] = e
+        self.verif_dernier = out
+        return out
 
     def etat_tranchage(self):
         """1.11 : état du tranchage selon Georama Production (http://127.0.0.1:8765/api/tranchage), tel quel et abrégé."""
@@ -798,7 +847,15 @@ class Agent:
             args += ['--format', str(opt['format'])]
         # 1.9 : mesures du cadre de la commande (bordure, brim), calculées dans le hub (section Encadrement)
         if isinstance(opt.get('cadre'), dict) and opt['cadre'].get('mesure') and mode in ('3mf', 'apercu'):
-            args += ['--cadre-json', json.dumps(opt['cadre'])]
+            try:
+                with open(script, encoding='utf-8', errors='replace') as f_:
+                    connait = '--cadre-json' in f_.read()
+            except OSError:
+                connait = False
+            if connait:
+                args += ['--cadre-json', json.dumps(opt['cadre'])]
+            else:
+                log.warning('produire_hub.py de Production ne connaît pas --cadre-json : mesures du cadre non envoyées')
         self.travail_en_cours = noms.get(mode, mode) + ' de ' + (c.get('numero') or '')
         self.resultat(t['id'], type=mode, statut='en_cours', commande=t.get('commande'), debut=maintenant(),
                       message='Georama Production travaille… (' + noms.get(mode, mode).lower() + ')')
@@ -1106,7 +1163,8 @@ class Agent:
     FICHIERS_AGENT = ('agent_georama.py', 'rendu3mf.py', 'stats.py', 'configurer.py', 'brancher_meta.py', 'Configurer.bat',
                       'Demarrer agent.bat', 'Arreter agent.bat', 'Voir le journal.bat', 'LISEZMOI.txt', 'config.exemple.json',
                       'Brancher Meta.bat')
-    FICHIERS_PRODUCTION = ('produire_hub.py', 'Lancer depuis le hub.vbs', 'Installer le bouton du hub.cmd')
+    # 1.13 : l'agent ne copie plus rien dans Georama Production (produire_hub.py y est géré par Production elle-même)
+    FICHIERS_PRODUCTION = ()
 
     def mise_a_jour(self):
         """Toutes les 30 min, quand l'agent ne travaille pas : si une version plus récente est publiée sur

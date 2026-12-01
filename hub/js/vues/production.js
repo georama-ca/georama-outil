@@ -1,4 +1,5 @@
 // Module Production : file d'impression, fiche de production, planification, filament.
+import { blocValider, actionsVerif, changerVerif, etatVerif } from '../verifier.js';
 import { activerAlertes, couperSonnerie, sonnerieActive, notificationsPermises } from '../alertes-tranchage.js';
 import { esc, dateCourte, dateHeure, heures, nombre, aujourdhui, initiales, prenom, toast, ico, versDate, isoJour, ilYa, uid, ouvrirFenetre } from '../ui.js';
 import {
@@ -6,6 +7,7 @@ import {
   STATUTS_PLAQUE, ETAPES, noteEtape, GAMMES, COULEURS, NOMS_GAMMES, estActive, ACTIVES, demandeApprobation,
   journaliser, agent, etatImprimanteDirect, travauxDe, dossierCommande, icoSegment,
   COULEURS_BASIC, amsDirect, controleAms, promesseClient,
+  nbPlaques,
 } from '../donnees.js';
 import { ouvrirCommande, badgeStatut, promiseTexte, celebrer, blocAdresse, copierAdresse } from './commandes.js';
 import { carteCourriels, ouvrirCourriel, lieuPropre } from '../courriels.js';
@@ -407,7 +409,7 @@ function blocPdfClient(ctx, c) {
 }
 
 // v1.25.0 : avancement estimé d'un travail en cours (durée typique des derniers travaux du même type) et du tranchage.
-const DUREES_DEFAUT = { '3mf': 45, apercu: 5, pdf: 2, rendu: 2, tranchage: 25 };   // minutes
+const DUREES_DEFAUT = { '3mf': 45, apercu: 5, pdf: 2, rendu: 2, tranchage: 15 };   // minutes (tranchage : par plaque, d'après Production)
 function mediane(l) { const t = l.filter(x => x > 0 && isFinite(x)).sort((a, b) => a - b); return t.length ? t[Math.floor(t.length / 2)] : 0; }
 function dureeTypique(m, type) {
   const l = (m.externes.resultats || []).filter(r => r.type === type && r.statut === 'fait' && r.debut && r.fin)
@@ -428,7 +430,11 @@ function tranchageDe(m, c, a) {
   m.liste('travaux').filter(t => t.type === '3mf').forEach(t => { const r = res.get(t.id); const cm = m.get('commandes', t.commande);
     const g = r && r.fin && cm && ((a && a.tranches) || []).find(x => x.num === cm.numero && String(x.le) >= String(r.fin).slice(0, 19));
     if (g) ecarts.push((new Date(g.le) - new Date(r.fin)) / 60000); });
-  return { debut: dernier.fin, fini: fini || null, duree: mediane(ecarts) || DUREES_DEFAUT.tranchage, suivi: !!(a && a.tranches) };
+  // v1.27.0 : état lu dans tranchage.json par l'agent 1.13 (fini seulement si tous les fichiers sont là et à jour)
+  const v = etatVerif(a, c);
+  const finiProd = v && v.etat === 'fini' && v.sorties.length && v.sorties.every(s => s.existe && !s.perime)
+    ? { fichier: v.sorties.map(s => s.fichier).join(', '), le: v.sorties.map(s => s.le).sort().pop() } : null;
+  return { debut: dernier.fin, fini: finiProd || fini || null, duree: mediane(ecarts) || DUREES_DEFAUT.tranchage * nbPlaques(c), suivi: !!(a && (a.tranches || a.verif)), message: v && v.etat === 'en_cours' ? v.message : '' };
 }
 function barreAvancement(debut, dureeMin, libelle) {
   return `<div class="prog-estime" data-debut="${esc(debut)}" data-duree="${dureeMin}" style="margin-top:6px">
@@ -488,7 +494,7 @@ function carteFichiers(ctx, c) {
       <div class="actions">${cache && cache.url ? `<a class="btn-lien" href="${esc(cache.url)}" target="_blank" rel="noopener">${petiteIco('dossier', ' style="vertical-align:-3px"')} Dossier OneDrive</a>` : ''}
       <button type="button" class="btn-lien" data-act="rafraichir-fichiers">Actualiser</button></div></div>
     ${galerie}
-    ${blocTranche}
+    ${blocValider(ctx, c, a) || blocTranche}
     ${listeFichiers ? `<div style="margin-top:10px">${listeFichiers}</div>` : ''}
     ${blocProduction(ctx, c, a, petiteIco)}
     <div class="actions" style="margin-top:10px">
@@ -500,7 +506,7 @@ function carteFichiers(ctx, c) {
     ${(() => { const g = tranchageDe(m, c, a); if (!g || !g.suivi) return '';
       if (g.fini) return `<div class="ligne"><span class="grow petit"><strong>Tranchage</strong> · ${esc(g.fini.fichier)} prêt ${esc(ilYa(g.fini.le))}</span><span class="etiquette plein">Fait</span></div>`;
       if ((Date.now() - new Date(g.debut).getTime()) / 60000 > g.duree * 4) return '';
-      return `<div class="ligne"><span class="grow petit"><strong>Tranchage</strong> (Georama Production, en arrière-plan)${barreAvancement(g.debut, g.duree, 'Calcul de l’avancement…')}</span><span class="etiquette vert">En cours…</span></div>`; })()}
+      return `<div class="ligne"><span class="grow petit"><strong>Tranchage</strong> (Georama Production, en arrière-plan, environ 15 min par plaque)${g.message ? '<br><span class="doux">' + esc(g.message) + '</span>' : ''}${barreAvancement(g.debut, g.duree, 'Calcul de l’avancement…')}</span><span class="etiquette vert">En cours…</span></div>`; })()}
     ${enCours ? '<p class="tres-petit doux" style="margin:8px 0 0">La page se met à jour toute seule. Avancement estimé d’après la durée des derniers travaux ; « Fait » arrive quand le fichier est prêt.</p>' : ''}
   </section>`;
 }
@@ -909,6 +915,7 @@ export default {
       ${corps}`;
   },
   actions: {
+    ...actionsVerif,
     filtre: (ctx, el) => { etatVue(ctx).filtre = el.getAttribute('data-filtre'); ctx.rendre(); },
     lancer: (ctx, el) => lancer(ctx, el.getAttribute('data-id'), el.getAttribute('data-imp')),
     terminer: (ctx, el) => terminer(ctx, el.getAttribute('data-id')),
@@ -1006,6 +1013,7 @@ export default {
     charger: (ctx, el) => chargerCouleur(ctx, el.getAttribute('data-c')),
   },
   changes: {
+    'verif-cocher': (ctx, el) => { const c = ficheCourante(ctx); if (c) changerVerif(ctx, c, agent(ctx.m), el.checked); },
     'gp-commande': (ctx, el) => { location.hash = '#/production/georama' + (el.value ? '/' + el.value : ''); },
     suivi: (ctx, el) => { const c = ficheCourante(ctx); if (c) { ctx.m.modifier('commandes', c.id, { suivi: el.value.trim() }, true); ctx.m.avertir('local'); ctx.rendre(); } },
     'cadre-mesure': (ctx, el) => {
