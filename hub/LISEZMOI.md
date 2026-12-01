@@ -68,6 +68,10 @@ Les identifiants ne sont pas des secrets. Aucun mot de passe ne passe par le hub
 
 ## Journal des versions
 
+### v1.27.1 (1er décembre 2026)
+- Fiche de production allégée : « + Instructions » (mesure du cadre, valider et imprimer), « + Détails du calcul » (encadrement), « + Aide » (Georama Production) et « + Historique des fichiers ». On ne voit d'office que ce qui est en cours, en attente ou en erreur ; la ligne « Tranchage fait » est remplacée par « Valider et imprimer ».
+- Étape 3 renommée « Trancher dans Georama Production » (se fait tout seul après le .3mf) avec le lien « Vérifier avant d'imprimer » (un par plaque en grand format, sur le DESKTOP) ; règles d'impression à jour (clé USB, plus de « Print plate » dans Bambu Studio).
+
 ### v1.27.0 (1er décembre 2026), agent 1.13.0
 - **Valider et imprimer**, dans la fiche de production : ouvre dans un nouvel onglet la page « Vérifier avant d'imprimer » de Georama Production (http://127.0.0.1:8765/verifier?fichier=commandes\georama_<numéro>\georama_<numéro>.gcode.3mf ; grand format : un bouton par plaque, d'après « sorties » de tranchage.json). Contrôles, filaments, couches et « Copier sur la clé USB » sont dans cette page ; le hub ne la refait pas et n'envoie rien à l'imprimante.
 - État lu par l'agent 1.13 dans commandes\georama_<numéro>\tranchage.json (lecture seule) : absent → « Pas encore tranché » ; en_cours → « Tranchage en cours » + message ; erreur / obsolete → grisé + message ; fini → actif, seulement si le .gcode.3mf existe et est plus récent que le .3mf du même nom (sinon « Périmé, à retrancher »).

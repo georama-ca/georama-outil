@@ -59,8 +59,10 @@ export function blocValider(ctx, c, a) {
     ${v.message && v.etat !== 'fini' ? `<p class="tres-petit" style="margin:6px 0 0">${esc(v.message)}</p>` : ''}
     ${detail ? `<p class="tres-petit doux" style="margin:6px 0 0">${detail}</p>` : ''}
     ${pret && !desktop ? `<p class="tres-petit" style="margin:6px 0 0">À ouvrir sur le DESKTOP${a.machine ? ' (' + esc(a.machine) + ')' : ''}, où roulent Georama Production et la clé USB. <button type="button" class="btn-lien tres-petit" data-act="verif-desktop">Cet ordi est le DESKTOP</button></p>` : ''}
-    ${desktop ? '<p class="tres-petit doux" style="margin:6px 0 0">Cet ordi est noté comme le DESKTOP. <button type="button" class="btn-lien tres-petit" data-act="verif-pas-desktop">Ce n’est pas le DESKTOP</button></p>' : ''}
-    <p class="tres-petit doux" style="margin:6px 0 0">Après le tranchage : vérifier dans Georama Production, « Copier sur la clé USB », éjecter, puis imprimer à l’écran de la H2C (Fichiers › clé USB › Georama). Le hub n’envoie rien à l’imprimante.</p>
+    <details class="plus" style="margin-top:4px"><summary>Instructions</summary>
+      <p class="tres-petit doux" style="margin:4px 0 0">Après le tranchage : vérifier dans Georama Production, « Copier sur la clé USB », éjecter, puis imprimer à l’écran de la H2C (Fichiers › clé USB › Georama). Le hub n’envoie rien à l’imprimante.</p>
+      ${desktop ? '<p class="tres-petit doux" style="margin:4px 0 0">Cet ordi est noté comme le DESKTOP. <button type="button" class="btn-lien tres-petit" data-act="verif-pas-desktop">Ce n’est pas le DESKTOP</button></p>' : ''}
+    </details>
     <label class="petit" style="display:flex;gap:8px;align-items:center;margin-top:8px">
       <input type="checkbox" data-chg="verif-cocher" style="width:20px;height:20px"${ok ? ' checked' : ''}${pret ? '' : ' disabled'}>
       Vérifié, prêt à imprimer${ok ? ` <span class="tres-petit doux">· ${esc(dateHeure(x.le))} par ${esc(x.par || '')}</span>` : ''}
@@ -84,4 +86,15 @@ export function changerVerif(ctx, c, a, coche) {
     ctx.m.modifier('commandes', c.id, { verification: null }, true);
   }
   ctx.m.avertir('local');
+}
+
+// v1.27.1 : lien compact « Vérifier avant d'imprimer » pour l'étape « Trancher » de la fiche
+export function lienEtapeVerif(c, a) {
+  const v = etatVerif(a, c);
+  if (!v) return '';
+  const sorties = v.sorties.length ? v.sorties : [{ existe: false }];
+  const r0 = raison(v, sorties[0]);
+  if (!verifiable(v)) return `<div class="tres-petit doux" style="margin-top:4px">${esc(r0 || 'Pas encore prêt')}${v.message && v.etat !== 'fini' ? ' · ' + esc(v.message) : ''}</div>`;
+  if (!estDesktop()) return '<div class="tres-petit" style="margin-top:4px">Tranché. Vérifier avant d’imprimer : à ouvrir sur le DESKTOP.</div>';
+  return `<div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:10px">${sorties.map(s => `<a href="${esc(URL_VERIF + encodeURIComponent(s.rel))}" target="_blank" rel="noopener">Vérifier avant d’imprimer${s.plaque ? ' ' + esc(s.plaque) : ''}</a>`).join('')}</div>`;
 }

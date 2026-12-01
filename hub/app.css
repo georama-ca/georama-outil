@@ -394,3 +394,10 @@ dialog#modal::backdrop { background: rgba(13,17,16,.72); }
 .btn-long { white-space: normal; max-width: 100%; text-align: center; line-height: 1.3; padding-top: 8px; padding-bottom: 8px; }
 .compte-rebours { display: flex; gap: 12px; flex-wrap: wrap; }
 .compte-rebours .chiffre { font-size: 34px; font-weight: 700; line-height: 1; }
+
+/* v1.27.1 : « + Instructions », « + Détails », « + Historique » : ce qui est utile une fois sur dix reste replié */
+details.plus > summary { cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; font-size: 14px; font-weight: 600; color: var(--accent); }
+details.plus > summary::-webkit-details-marker { display: none; }
+details.plus > summary::before { content: '+'; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid currentColor; font-size: 15px; line-height: 1; }
+details.plus[open] > summary::before { content: '−'; }
+details.plus[open] > summary { margin-bottom: 4px; }

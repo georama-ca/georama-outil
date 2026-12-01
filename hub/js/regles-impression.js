@@ -40,7 +40,7 @@ const OR = [
 ];
 const ROUTINE = [
   ['Produire', '« Produire le .3mf » depuis le hub ou Production. Le tranchage automatique suit (environ 30 min).'],
-  ['Ouvrir et trancher', 'Ouvrir le fichier de la commande dans Bambu Studio, « Slice plate » si demandé, puis « Print plate ».'],
+  ['Trancher, vérifier, imprimer', 'Georama Production tranche tout seul après le .3mf. Puis « Vérifier avant d’imprimer » (fiche › Valider et imprimer), « Copier sur la clé USB », éjecter, et lancer à l’écran de la H2C : Fichiers › clé USB › Georama.'],
   ['Envoyer', 'Chaque couleur pointe vers une bobine chargée, « Nivellement du plateau » coché, puis « Send ».'],
   ['Regarder la 1re couche', 'Environ 30 min : lignes plates et collées autour des lettres. Sinon, arrêter tout de suite.'],
 ];

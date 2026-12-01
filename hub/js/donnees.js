@@ -104,7 +104,7 @@ export const STATUTS_PLAQUE = {
 export const ETAPES = [
   { id: 'commande', titre: 'Vérifier la commande' },
   { id: '3mf', titre: 'Produire le .3mf' },
-  { id: 'tranche', titre: 'Trancher dans Bambu Studio' },
+  { id: 'tranche', titre: 'Trancher dans Georama Production' },
   { id: 'filament', titre: 'Charger la gamme de couleurs' },
   { id: 'impression', titre: 'Imprimer les plaques' },
   { id: 'mentions', titre: 'Vérifier les mentions au dos' },
@@ -118,7 +118,7 @@ export function noteEtape(id, c) {
       ? 'Approbation écrite du client reçue à info@georama.ca. Segment, format, couches et repères.'
       : 'Segment, format, couches et repères. Pas d’approbation à attendre.';
     case '3mf': return 'Dans Georama Production, à partir du lien de la commande.';
-    case 'tranche': return 'Couches 0,16 mm (1re couche 0,2 mm), 3 parois, remplissage 15 %. Déplacer la tour d’amorçage si Bambu avertit.';
+    case 'tranche': return 'Se fait tout seul après le .3mf (environ 15 min par plaque). Ensuite : vérifier avant d’imprimer, copier sur la clé USB, imprimer à l’écran de la H2C.';
     case 'filament': return 'Gamme ' + (c.gamme || '—') + ' : vérifier les bobines dans les AMS.';
     case 'impression': return 'Se coche toute seule quand toutes les plaques sont imprimées.';
     case 'mentions': return 'Filigrane, sources des données, « représentation artistique ».';

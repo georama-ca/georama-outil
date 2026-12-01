@@ -158,9 +158,11 @@ export function carteEncadrement(c) {
     : `${r.alertes.map(a => `<div class="bandeau" style="margin:0 0 8px"><span class="petit">${esc(a)}</span></div>`).join('')}
       <p class="surtitre" style="margin:0 0 4px">Ce que le .3mf utilisera (tout seul)</p>
       ${ligne('Maquette (relief)', nb(r.relL) + ' × ' + nb(r.relH) + ' mm', true)}
-      ${r.ajuste ? `<p class="tres-petit doux" style="margin:0 0 6px">Ajustée au cadre, à la même échelle (taille normale ${nb(r.mL)} × ${nb(r.mH)} mm) : la carte montre ${[ecartTerrain(r.rogneH, 'en haut et autant en bas'), ecartTerrain(r.rogneL, 'à gauche et autant à droite')].filter(Boolean).join(', ')}. Ce n’est pas un espace vide : le jeu reste de ${nb(r.jeu)} mm et, de face, la bande visible est d’environ ${nb(r.jeu / 2)} mm. Si le client pose la question : la maquette est ajustée à son cadre inclus.</p>` : ''}
+      ${r.ajuste ? `<p class="tres-petit doux" style="margin:0 0 6px">Ajustée au cadre, même échelle.</p>` : ''}
       ${ligne('Bande plate autour', nb(r.bord) + ' mm tout le tour', true)}
       ${ligne('Plaque imprimée', nb(r.finalL) + ' × ' + nb(r.finalH) + ' mm', true)}
+      <details class="plus"><summary>Détails du calcul</summary>
+      ${r.ajuste ? `<p class="tres-petit doux" style="margin:0 0 6px">Ajustée au cadre, à la même échelle (taille normale ${nb(r.mL)} × ${nb(r.mH)} mm) : la carte montre ${[ecartTerrain(r.rogneH, 'en haut et autant en bas'), ecartTerrain(r.rogneL, 'à gauche et autant à droite')].filter(Boolean).join(', ')}. Ce n’est pas un espace vide : le jeu reste de ${nb(r.jeu)} mm et, de face, la bande visible est d’environ ${nb(r.jeu / 2)} mm. Si le client pose la question : la maquette est ajustée à son cadre inclus.</p>` : ''}
       ${ligne('Brim', r.bord >= 2 ? 'aucun' : '2,5 mm (bande trop mince)', false)}
       <p class="surtitre" style="margin:12px 0 4px">Le cadre</p>
       ${ligne('Ouverture vue de face', nb(r.ouvL) + ' × ' + nb(r.ouvH) + ' mm')}
@@ -170,12 +172,13 @@ export function carteEncadrement(c) {
       ${ligne('Relief caché sous la lèvre', r.cacheL || r.cacheH ? 'côtés ' + nb(r.cacheL) + ' · haut-bas ' + nb(r.cacheH) + ' mm' : 'aucun')}
       ${Math.max(r.rogneL, r.rogneH) > 12 || r.flotte > 3 ? ('<p class="petit" style="margin:6px 0"><strong>Pour refaire le cadre :</strong> ' + 'ouverture visée ' + nb(r.cibleL) + ' × ' + nb(r.cibleH) + ' mm (± 0,5)' + (Math.abs(r.manqueH) > 4 ? ' · montants gauche et droit ' + nb(Math.abs(r.manqueH)) + ' mm plus ' + (r.manqueH > 0 ? 'longs' : 'courts') : '') + (Math.abs(r.manqueL) > 4 ? ' · traverses haut et bas ' + nb(Math.abs(r.manqueL)) + ' mm plus ' + (r.manqueL > 0 ? 'longues' : 'courtes') : '') + '.</p>') : ligne('Taille du cadre', (r.ajuste ? 'correcte, maquette ajustée' : 'correcte') + ' (idéal ' + nb(r.cibleL) + ' × ' + nb(r.cibleH) + ' mm)')}
       ${ligne('Écart d’équerre', 'largeur ' + nb(r.ecartL) + ' · hauteur ' + nb(r.ecartH) + ' mm')}
-      <div class="actions" style="margin-top:10px"><button type="button" class="btn-2" data-act="cadre-copier">Copier le résumé</button></div>`;
+      <div class="actions" style="margin-top:10px"><button type="button" class="btn-2" data-act="cadre-copier">Copier le résumé</button></div>
+      </details>`;
   return `<section class="carte" id="encadrement">
     <div class="carte-tete"><h2>Encadrement</h2><span class="petit doux">${esc(cadre.nom)}${e.pret ? ' · <span class="etiquette vert">cadre prêt</span>' : ''}</span></div>
-    <p class="petit doux" style="margin:0 0 10px">Le cadre se fait avant : mesure-le, puis produis le .3mf avec la bordure calculée ici. Mesures en mm, cadre vu de face (le devant), d’un bord de l’ouverture à l’autre : le hub ajoute la feuillure tout le tour.</p>
-    <details${r.complet ? '' : ' open'} style="margin:0 0 12px;border:1px solid var(--bordure);border-radius:8px;padding:8px 12px">
-      <summary style="cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center">Comment mesurer le cadre</summary>
+    <details class="plus" style="margin:0 0 10px">
+      <summary>Instructions</summary>
+      <p class="petit doux" style="margin:6px 0 0">Le cadre se fait avant : mesure-le, puis produis le .3mf avec la bordure calculée ici. Mesures en mm, cadre vu de face (le devant), d’un bord de l’ouverture à l’autre : le hub ajoute la feuillure tout le tour.</p>
       <ol class="petit" style="margin:8px 0 4px;padding-left:20px;line-height:1.5">
         <li><strong>Cadre à l’endroit</strong>, le devant vers toi. Mesure au <strong>pied à coulisse</strong> (plus précis), avec les becs intérieurs bien à plat contre le bois. Règle ou ruban en millimètres seulement s’il ne va pas assez loin.</li>
         <li>Mesure <strong>l’ouverture</strong>, d’un bord intérieur du bois à l’autre (ce qu’on voit de face, pas la feuillure derrière) : largeur en bas, largeur en haut, hauteur à gauche, hauteur à droite.</li>

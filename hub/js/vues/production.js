@@ -1,5 +1,5 @@
 // Module Production : file d'impression, fiche de production, planification, filament.
-import { blocValider, actionsVerif, changerVerif, etatVerif } from '../verifier.js';
+import { blocValider, actionsVerif, changerVerif, etatVerif, lienEtapeVerif } from '../verifier.js';
 import { activerAlertes, couperSonnerie, sonnerieActive, notificationsPermises } from '../alertes-tranchage.js';
 import { esc, dateCourte, dateHeure, heures, nombre, aujourdhui, initiales, prenom, toast, ico, versDate, isoJour, ilYa, uid, ouvrirFenetre } from '../ui.js';
 import {
@@ -279,6 +279,7 @@ function vueFiche(ctx) {
     const extra = s.id === 'filament' ? `<div style="margin-top:4px">${pastilles(c.gamme, 18)}</div>`
       : auto ? `<div class="actions" style="margin-top:6px"><span class="etiquette ${impr === pl.length && pl.length ? 'vert' : ''}">${impr}/${pl.length} plaque${pl.length > 1 ? 's' : ''} imprimée${impr > 1 ? 's' : ''}</span>${pl.filter(p => p.statut !== 'fini').map(p => `<span class="etiquette ${STATUTS_PLAQUE[p.statut].classe}">${p.n} · ${esc(STATUTS_PLAQUE[p.statut].nom)}</span>`).join('')}<a href="#/production" class="btn-lien">File d'impression</a></div>`
         : s.id === '3mf' && c.lien ? `<div style="margin-top:4px"><a href="${esc(c.lien)}" target="_blank" rel="noopener">Ouvrir la zone du client</a></div>${noteCadre3mf(c)}`
+          : s.id === 'tranche' ? lienEtapeVerif(c, agent(ctx.m))
           : s.id === 'envoi' ? blocSuivi(ctx, c) : '';
     const avant = s.id === '3mf' ? etapeCadre(c) : '';
     return `${avant}<div class="etape${f ? ' faite' : ''}">
@@ -502,9 +503,9 @@ function carteFichiers(ctx, c) {
       ${etatAgent}
     </div>
     ${c.lien ? '' : '<p class="tres-petit doux" style="margin:6px 0 0">Pour produire le .3mf ici, ajoute le lien de la zone dans la commande.</p>'}
-    ${tr.length ? `<div style="margin-top:12px">${tr.map(t => `<div class="ligne"><span class="grow petit"><strong>${esc(NOMS_TRAVAUX[t.type] || t.type)}</strong>${t.options && (t.options.gamme || t.options.format) ? ' <span class="tres-petit doux">(' + esc([t.options.format && FORMATS_PROD[t.options.format], t.options.gamme && GAMMES_PROD[t.options.gamme]].filter(Boolean).join(', ')) + ')</span>' : ''} · demandé par ${esc(prenom(t.demandePar))} ${esc(ilYa(t.demandeLe))}${t.resultat && t.resultat.message ? '<br><span class="doux">' + esc(t.resultat.message) + '</span>' : ''}${t.resultat && t.resultat.statut === 'en_cours' && t.resultat.debut ? barreAvancement(t.resultat.debut, dureeTypique(m, t.type), 'Calcul de l’avancement…') : ''}</span>${!t.resultat ? `<button type="button" class="btn-lien tres-petit" data-act="travail-annuler" data-id="${esc(t.id)}">Annuler</button>` : ''}${etiquette(t)}</div>`).join('')}</div>` : ''}
+    ${(() => { const actifs = tr.filter(t => !t.resultat || t.resultat.statut !== 'fait'), finis = tr.filter(t => t.resultat && t.resultat.statut === 'fait'); const rang = t => `<div class="ligne"><span class="grow petit"><strong>${esc(NOMS_TRAVAUX[t.type] || t.type)}</strong>${t.options && (t.options.gamme || t.options.format) ? ' <span class="tres-petit doux">(' + esc([t.options.format && FORMATS_PROD[t.options.format], t.options.gamme && GAMMES_PROD[t.options.gamme]].filter(Boolean).join(', ')) + ')</span>' : ''} · demandé par ${esc(prenom(t.demandePar))} ${esc(ilYa(t.demandeLe))}${t.resultat && t.resultat.message ? '<br><span class="doux">' + esc(t.resultat.message) + '</span>' : ''}${t.resultat && t.resultat.statut === 'en_cours' && t.resultat.debut ? barreAvancement(t.resultat.debut, dureeTypique(m, t.type), 'Calcul de l’avancement…') : ''}</span>${!t.resultat ? `<button type="button" class="btn-lien tres-petit" data-act="travail-annuler" data-id="${esc(t.id)}">Annuler</button>` : ''}${etiquette(t)}</div>`; return (actifs.length ? `<div style="margin-top:12px">${actifs.map(rang).join('')}</div>` : '') + (finis.length ? `<details class="plus" style="margin-top:8px"><summary>Historique des fichiers (${finis.length})</summary>${finis.map(rang).join('')}</details>` : ''); })()}
     ${(() => { const g = tranchageDe(m, c, a); if (!g || !g.suivi) return '';
-      if (g.fini) return `<div class="ligne"><span class="grow petit"><strong>Tranchage</strong> · ${esc(g.fini.fichier)} prêt ${esc(ilYa(g.fini.le))}</span><span class="etiquette plein">Fait</span></div>`;
+      if (g.fini) return '';   // v1.27.1 : le fichier prêt est dans « Valider et imprimer »
       if ((Date.now() - new Date(g.debut).getTime()) / 60000 > g.duree * 4) return '';
       return `<div class="ligne"><span class="grow petit"><strong>Tranchage</strong> (Georama Production, en arrière-plan, environ 15 min par plaque)${g.message ? '<br><span class="doux">' + esc(g.message) + '</span>' : ''}${barreAvancement(g.debut, g.duree, 'Calcul de l’avancement…')}</span><span class="etiquette vert">En cours…</span></div>`; })()}
     ${enCours ? '<p class="tres-petit doux" style="margin:8px 0 0">La page se met à jour toute seule. Avancement estimé d’après la durée des derniers travaux ; « Fait » arrive quand le fichier est prêt.</p>' : ''}
@@ -765,7 +766,7 @@ function blocProduction(ctx, c, a, petiteIco) {
       <button type="button" class="btn-2" data-act="travail" data-type="pdf"${sansLien}>PDF client</button>
       <a class="btn-lien seulement-ordi" href="#/production/georama/${esc(c.id)}">Ouvrir dans Georama Production (cet ordi)</a>
     </div>
-    <p class="tres-petit doux" style="margin:6px 0 0">Fait sur l’ordi de la maison. Aperçu : quelques minutes. .3mf : jusqu’à quelques heures. Le PDF reprend le dernier calcul (et le rendu 3D s’il y en a un). Pour la carte, les repères et les couleurs une à une : Georama Production sur l’ordi.</p>
+    <details class="plus"><summary>Aide</summary><p class="tres-petit doux" style="margin:4px 0 0">Fait sur l’ordi de la maison. Aperçu : quelques minutes. .3mf : jusqu’à quelques heures, puis tranchage tout seul (environ 15 min par plaque). Le PDF reprend le dernier calcul (et le rendu 3D s’il y en a un). Pour la carte, les repères et les couleurs une à une : Georama Production sur l’ordi.</p></details>
     ${vieux}
   </div>`;
 }
