@@ -177,7 +177,7 @@ export function carteEncadrement(c) {
     <details${r.complet ? '' : ' open'} style="margin:0 0 12px;border:1px solid var(--bordure);border-radius:8px;padding:8px 12px">
       <summary style="cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center">Comment mesurer le cadre</summary>
       <ol class="petit" style="margin:8px 0 4px;padding-left:20px;line-height:1.5">
-        <li><strong>Cadre à l’endroit</strong>, le devant vers toi. Une règle ou un ruban en millimètres suffit (pas besoin du pied à coulisse).</li>
+        <li><strong>Cadre à l’endroit</strong>, le devant vers toi. Mesure au <strong>pied à coulisse</strong> (plus précis), avec les becs intérieurs bien à plat contre le bois. Règle ou ruban en millimètres seulement s’il ne va pas assez loin.</li>
         <li>Mesure <strong>l’ouverture</strong>, d’un bord intérieur du bois à l’autre (ce qu’on voit de face, pas la feuillure derrière) : largeur en bas, largeur en haut, hauteur à gauche, hauteur à droite.</li>
         <li>Prends chaque mesure <strong>à environ 5 cm des coins</strong>, pas dans le coin même. Mesure deux fois et entre la <strong>moyenne</strong>.</li>
         <li>Les coins sont d’équerre : en haut et en bas devraient donner presque la même chose, comme à gauche et à droite. Un petit écart (moins de 1,5 mm) vient de la mesure : le hub prend la plus petite valeur, la plaque entre à coup sûr. Plus de 1,5 mm : vérifie les coins avec l’équerre.</li>
