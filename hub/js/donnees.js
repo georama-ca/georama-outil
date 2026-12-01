@@ -152,7 +152,7 @@ export const REGLAGES_DEFAUT = {
   // v1.19.1 : fiche Google de Georama (avis demandés dans « Merci et avis »)
   lienAvis: 'https://g.page/r/CecIJPL2lHnrECE/review',
   objectif: 90000,
-  heuresParPlaque: 37,
+  heuresParPlaque: 55,   // v1.27.2 : 50 à 60 h par plaque 10 × 12 sur la H2C (mesuré, déc. 2026)
   heuresParJour: 20,
   heuresSemaine: 10,
   delaiJours: 21,
@@ -178,7 +178,15 @@ export function nomDuCompte(R, courriel, nomCompte) {
 
 export function reglages(m) {
   const r = m.get('reglages', 'general');
-  return Object.assign({}, REGLAGES_DEFAUT, r || {});
+  const R = Object.assign({}, REGLAGES_DEFAUT, r || {});
+  // v1.27.2 : l'ancienne estimation de 37 h (jamais mesurée) est remplacée par la durée réelle sur la H2C
+  if (Number(R.heuresParPlaque) === 37) R.heuresParPlaque = REGLAGES_DEFAUT.heuresParPlaque;
+  return R;
+}
+// Durée d'impression d'une plaque : la sienne, sauf l'ancienne estimation de 37 h, remplacée par le réglage actuel.
+export function heuresPlaque(p, R) {
+  const h = Number(p && p.heures);
+  return h && h !== 37 ? h : (Number(R && R.heuresParPlaque) || REGLAGES_DEFAUT.heuresParPlaque);
 }
 
 export function nbPlaques(c) {
@@ -274,11 +282,11 @@ export function avancement(p, maintenant = Date.now()) {
   if (p.statut === 'fini') return 1;
   if (p.statut !== 'imp' || !p.debut) return 0;
   const ecoule = (maintenant - new Date(p.debut).getTime()) / 3600000;
-  return Math.max(0, Math.min(0.99, ecoule / (Number(p.heures) || 37)));
+  return Math.max(0, Math.min(0.99, ecoule / heuresPlaque(p, REGLAGES_DEFAUT)));
 }
 export function heuresRestantes(p, maintenant = Date.now()) {
   if (p.statut === 'fini') return 0;
-  const h = Number(p.heures) || 37;
+  const h = heuresPlaque(p, REGLAGES_DEFAUT);
   return h * (1 - avancement(p, maintenant));
 }
 
@@ -307,7 +315,7 @@ export function planifier(m, opts = {}) {
   restantes.forEach(p => {
     let imp = imprimantes[0];
     imprimantes.forEach(i => { if (libre[i] < libre[imp]) imp = i; });
-    const dur = (Number(p.heures) || R.heuresParPlaque) / hpj * 24;
+    const dur = heuresPlaque(p, R) / hpj * 24;
     blocs.push({ p, imp, debut: libre[imp], fin: libre[imp] + dur, c: cmds.get(p.commande) });
     libre[imp] += dur;
   });
@@ -327,7 +335,7 @@ export function planifier(m, opts = {}) {
     nbPlaques: file.length + extra,
     tard: blocs.filter(b => b.tard).length,
     margeJours: Math.floor((limiteH - finH) / 24),
-    capaciteSemaine: Math.floor(imprimantes.length * hpj * 7 / (R.heuresParPlaque || 37)),
+    capaciteSemaine: Math.floor(imprimantes.length * hpj * 7 / (R.heuresParPlaque || REGLAGES_DEFAUT.heuresParPlaque)),
   };
 }
 

@@ -7,7 +7,7 @@ import {
   STATUTS_PLAQUE, ETAPES, noteEtape, GAMMES, COULEURS, NOMS_GAMMES, estActive, ACTIVES, demandeApprobation,
   journaliser, agent, etatImprimanteDirect, travauxDe, dossierCommande, icoSegment,
   COULEURS_BASIC, amsDirect, controleAms, promesseClient,
-  nbPlaques,
+  nbPlaques, heuresPlaque,
 } from '../donnees.js';
 import { ouvrirCommande, badgeStatut, promiseTexte, celebrer, blocAdresse, copierAdresse } from './commandes.js';
 import { carteCourriels, ouvrirCourriel, lieuPropre } from '../courriels.js';
@@ -170,7 +170,7 @@ function vueFile(ctx) {
     const c = cmds.get(p.commande);
     const direct = live && ['RUNNING', 'PAUSE', 'FINISH', 'FAILED', 'PREPARE'].includes(live.etat);
     const a = direct ? Math.round(Number(live.pct) || 0) : Math.round(avancement(p) * 100);
-    const fin = direct && live.resteMin != null ? new Date(Date.now() + live.resteMin * 60000) : new Date(new Date(p.debut).getTime() + (Number(p.heures) || R.heuresParPlaque) * 3600000);
+    const fin = direct && live.resteMin != null ? new Date(Date.now() + live.resteMin * 60000) : new Date(new Date(p.debut).getTime() + heuresPlaque(p, R) * 3600000);
     const reste = direct && live.resteMin != null ? live.resteMin / 60 : heuresRestantes(p);
     const alerte = direct && live.etat === 'FINISH' ? '<div class="bandeau vert" style="margin-top:12px"><strong class="o">Terminé.</strong><span>L\u2019imprimante a fini cette plaque. Retire-la et clique « Plaque terminée ».</span></div>'
       : direct && live.etat === 'FAILED' ? '<div class="bandeau" style="margin-top:12px"><strong class="o">Échec signalé.</strong><span>L\u2019imprimante signale un problème. Va voir sur place.</span></div>'

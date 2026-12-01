@@ -1,6 +1,6 @@
 // Courriels aux clients : modèles, suggestion du bon courriel au bon moment, ouverture dans Outlook.
 import { esc, ouvrirFenetre, fermerFenetre, toast, prenom, dateLongue, aujourdhui, joursEntre, ilYa, argent, ajouterJours } from './ui.js';
-import { reglages, formatTexte, nomSegment, totalHT, taxesDe, journaliser, demandeApprobation, dossierCommande, planifier, plaquesDe, nbPlaques, promesseClient, codeReference } from './donnees.js';
+import { reglages, formatTexte, nomSegment, totalHT, taxesDe, journaliser, demandeApprobation, dossierCommande, planifier, plaquesDe, nbPlaques, promesseClient, codeReference, heuresPlaque } from './donnees.js';
 import { jetonEnvoi, autoriserEnvoi } from './auth.js';
 
 const LIMITE_PJ = 3 * 1024 * 1024; // Graph : envoi simple jusqu'à environ 3 Mo de pièces jointes
@@ -192,7 +192,7 @@ export const SIGNATURE_DEFAUT = '{prenom_moi}\nGeorama · Changez de perspective
 export function planConfirmation(m, c) {
   const R = reglages(m);
   const pl = plaquesDe(m, c.id);
-  const heures = pl.length ? pl.reduce((s, p) => s + (Number(p.heures) || R.heuresParPlaque || 37), 0) : nbPlaques(c) * (R.heuresParPlaque || 37);
+  const heures = pl.length ? pl.reduce((s, p) => s + heuresPlaque(p, R), 0) : nbPlaques(c) * R.heuresParPlaque;
   let plan = null;
   try { plan = planifier(m); } catch (e) { plan = null; }
   const pr = promesseClient(m, c, plan);
