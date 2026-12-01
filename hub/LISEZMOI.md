@@ -68,6 +68,9 @@ Les identifiants ne sont pas des secrets. Aucun mot de passe ne passe par le hub
 
 ## Journal des versions
 
+### v1.22.1 (1er décembre 2026)
+- Encadrement : jeu par défaut de 1 mm confirmé ; alerte au-dessus de 1,5 mm (la bande plate peut paraître d'un seul côté si la plaque glisse ; le PETG rapetisse déjà un peu).
+
 ### v1.22.0 (1er décembre 2026), agent 1.9.1
 - **Cadre plus petit que la norme : la maquette s'ajuste au cadre.** Seulement pour une commande avec cadre. La bande plate reste de 5 mm partout (un seul réglage dans Georama Production) et la maquette est raccourcie à la même échelle, le terrain rogné également des deux côtés (ex. cadre G-2026-006 : 254 × 296,6 mm au lieu de 254 × 304,8, soit 4,1 mm en moins en haut et en bas). Si le client pose la question : la maquette est ajustée à son cadre inclus. Cadre à la norme ou sans cadre : rien ne change.
 - Plus de 12 mm en moins : alerte et « Pour refaire le cadre ». Cadre plus grand : la bande s'élargit (plaque limitée à 320 mm, plateau de la H2C) ; plus de 3 mm de vide : alerte.

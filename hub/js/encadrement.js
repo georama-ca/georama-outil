@@ -107,6 +107,7 @@ export function calculer(c) {
   if (Math.min(r.lèvreL, r.lèvreH) < 2) r.alertes.push('La lèvre ne recouvre que ' + nb(Math.min(r.lèvreL, r.lèvreH)) + ' mm de la plaque : la maquette risque de passer à travers par devant.');
   if (Math.max(r.cacheL, r.cacheH) > 1.5) r.alertes.push('L’ouverture est plus petite que la maquette : la lèvre cache ' + (r.cacheH > 1.5 ? nb(r.cacheH) + ' mm du relief en haut et en bas' : '') + (r.cacheH > 1.5 && r.cacheL > 1.5 ? ' et ' : '') + (r.cacheL > 1.5 ? nb(r.cacheL) + ' mm à gauche et à droite' : '') + '. Le cadre est trop ' + (r.cacheH > 1.5 ? 'court en hauteur' : 'étroit') + ' : voir « Pour refaire le cadre ».');
   if (Math.max(r.ecartL, r.ecartH) > 1.5) r.alertes.push('Cadre pas d’équerre (écart de ' + nb(Math.max(r.ecartL, r.ecartH)) + ' mm) : calcul fait sur la plus petite mesure.');
+  if (jeu > 1.5) r.alertes.push('Jeu de ' + nb(jeu) + ' mm : de face, la bande plate peut paraître d’un seul côté si la plaque glisse. 1 à 1,5 mm suffit (le PETG rapetisse déjà un peu en refroidissant).');
   if (prof < 5) r.alertes.push('Feuillure de ' + nb(prof) + ' mm de profond : la base de 5 mm dépassera à l’arrière.');
   return r;
 }
@@ -177,7 +178,7 @@ export function carteEncadrement(c) {
         <div class="champs">
           ${champNb('cad-feuillure', 'feuillure', 'Feuillure, largeur', e.feuillure ?? 5, 'Ajoutée tout le tour à l’ouverture (5 mm par défaut)')}
           ${champNb('cad-profondeur', 'profondeur', 'Feuillure, profondeur', e.profondeur ?? 5)}
-          ${champNb('cad-jeu', 'jeu', 'Jeu total', e.jeu ?? 1, 'Pour que la plaque entre sans forcer')}
+          ${champNb('cad-jeu', 'jeu', 'Jeu total', e.jeu ?? 1, '1 mm par défaut (1 à 1,5 mm) ; le PETG rapetisse déjà un peu')}
         </div>
         <div class="champ"><label for="cad-note">Note</label><input id="cad-note" type="text" data-chg="cadre-mesure" data-cle="note" value="${esc(e.note || '')}" placeholder="Ex. coin haut droit un peu ouvert"></div>
         <label class="petit" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" data-chg="cadre-mesure" data-cle="pret"${e.pret ? ' checked' : ''} style="width:20px;height:20px"> Cadre fait et mesuré</label>
