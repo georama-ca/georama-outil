@@ -27,12 +27,13 @@ OneDrive du hub. Rien n'est ouvert sur Internet.
   - 1.9.1 (1er déc. 2026) : cadre plus petit que la norme : la maquette est raccourcie pour entrer
     (fm= dans le lien, même échelle) et la bande reste de 5 mm (produire_hub.py v4).
   - 1.10.0 (1er déc. 2026) : signale au hub les fichiers tranchés (.gcode.3mf) : le hub sonne à la fin d'un tranchage.
+  - 1.10.1 (1er déc. 2026) : reste « en ligne » pendant un long rendu ou un .3mf (signal envoyé à part).
 
 METTRE À JOUR (une fois par nouvelle version)
   1. Double-cliquer sur « Arreter agent.bat » (sinon l'ancienne version continue de tourner).
   2. Hub > Paramètres > « Télécharger l'agent (Windows) », décompresser, double-cliquer sur
      Installer.bat (répondre N à « Brancher maintenant Wix »). Il remplace les fichiers dans
-     %LOCALAPPDATA%\Agent-Georama et relance l'agent. Les réglages (config.json, clé Wix) sont gardés. Le hub affiche « agent v1.10.0 » dans Paramètres.
+     %LOCALAPPDATA%\Agent-Georama et relance l'agent. Les réglages (config.json, clé Wix) sont gardés. Le hub affiche « agent v1.10.1 » dans Paramètres.
 
 INSTALLER (5 minutes, une seule fois)
   1. Le hub doit déjà être créé avec Microsoft 365 (le dossier Hub-Georama

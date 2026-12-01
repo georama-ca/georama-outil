@@ -616,7 +616,9 @@ export function agent(m) {
   const a = (m.externes.agent || [])[0] || (m.externes.agentAncien || [])[0];
   if (!a) return { installe: false, enLigne: false };
   const age = (Date.now() - new Date(a.vu).getTime()) / 1000;
-  return Object.assign({}, a, { installe: true, enLigne: age < 150, age });
+  // v1.25.1 : un agent qui travaille (long rendu, .3mf) peut se taire un moment : « occupé », pas « hors ligne » (3 h au plus)
+  const occupe = age >= 150 && !!a.travail && age < 3 * 3600;
+  return Object.assign({}, a, { installe: true, enLigne: age < 150, occupe, age });
 }
 export function etatImprimanteDirect(m, idImp) {
   const a = agent(m);

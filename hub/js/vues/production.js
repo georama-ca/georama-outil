@@ -120,7 +120,7 @@ export function carteAgent(ctx) {
   const autre = [vieux, a].find(x => x && x.machine && officiel && x.machine.toLowerCase() !== officiel.toLowerCase() && (Date.now() - new Date(x.vu).getTime()) < 15 * 60000);
   const alerte = autre ? `<div class="bandeau" style="flex-basis:100%;margin-top:10px"><span><strong>${esc(autre.machine)} fait encore tourner un vieil agent (sans effet sur le hub), mais l'ordi de la maison est ${esc(officiel)}.</strong> Pour l'arrêter pour de bon, sur ${esc(autre.machine)} : double-clic sur « Arreter agent.bat » (Téléchargements › Agent-Georama), puis Windows + R, « shell:startup », et supprimer le raccourci de l'agent.</span></div>` : '';
   return `<section class="carte agent-carte" style="flex-wrap:wrap">${alerte}<span class="ico-maison">${ico('maison')}</span>
-    <div style="flex:1 1 300px"><strong>${esc(a.nom || 'Ordi de la maison')}</strong> ${a.enLigne ? '<span class="etiquette vert">En ligne</span>' : '<span class="etiquette orange">Hors ligne</span>'}
+    <div style="flex:1 1 300px"><strong>${esc(a.nom || 'Ordi de la maison')}</strong> ${a.enLigne ? '<span class="etiquette vert">En ligne</span>' : a.occupe ? '<span class="etiquette">Occupé</span>' : '<span class="etiquette orange">Hors ligne</span>'}
       <p class="petit doux" style="margin:4px 0 0">${esc(a.machine || '')} · vu ${esc(ilYa(a.vu))}${a.travail ? ' · <span class="vert-t">' + esc(a.travail) + '</span>' : ' · en attente de travail'}</p></div>
     <div class="actions">${puce(cap.rendu, 'Rendus 3D')}${puce(cap['3mf'], 'Georama Production')}${puce(cap.imprimantes, 'Imprimante en direct')}${puce(cap.wix, 'Commandes du site')}</div>
     <div class="actions" style="flex-basis:100%;margin-top:8px;align-items:center">
@@ -471,7 +471,7 @@ function carteFichiers(ctx, c) {
       : `<div class="vide" style="border:1px dashed var(--bordure);border-radius:8px">${ico('image').replace('<svg', '<svg width="28" height="28"')}<br>Pas encore de rendu 3D.<br><span class="tres-petit">Dépose le .3mf dans OneDrive › Hub-Georama › ${esc(dossierCommande(c))}, ou demande-le à l'ordi de la maison.</span></div>`;
   const listeFichiers = modeles.concat(autres).map(f => `<div class="ligne"><span style="display:flex;gap:8px;align-items:center" class="grow">${petiteIco('fichier')}${f.webUrl ? `<a href="${esc(f.webUrl)}" target="_blank" rel="noopener">${esc(f.nom)}</a>` : esc(f.nom)}</span><span class="tres-petit doux">${f.taille ? nombre(f.taille / 1048576, 1) + ' Mo · ' : ''}${esc(ilYa(f.maj))}</span></div>`).join('');
   const etatAgent = a.installe
-    ? (a.enLigne ? '<span class="tres-petit vert-t">Ordi de la maison en ligne</span>' : '<span class="tres-petit doux">Ordi de la maison hors ligne : le travail attendra</span>')
+    ? (a.enLigne ? '<span class="tres-petit vert-t">Ordi de la maison en ligne</span>' : a.occupe ? '<span class="tres-petit">Ordi de la maison occupé (' + esc(a.travail) + ') : les demandes suivent</span>' : '<span class="tres-petit doux">Ordi de la maison hors ligne : le travail attendra</span>')
     : '<a class="tres-petit" href="#/parametres">Installer l’ordi de la maison</a>';
   return `<section class="carte">
     <div class="carte-tete"><h2>Rendus 3D et fichiers</h2>

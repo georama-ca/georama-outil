@@ -35,7 +35,7 @@ import urllib.error
 import urllib.request
 from urllib.parse import urlparse, parse_qs
 
-VERSION = '1.10.0'
+VERSION = '1.10.1'
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ICI)
 
@@ -434,6 +434,9 @@ class Agent:
         self.cfg = cfg
         self.hub = cfg['dossier_hub']
         self.demarre = maintenant()
+        # 1.10.1 : pendant un long travail (rendu, .3mf), un fil à part garde le signal « en ligne » à jour
+        self.verrou_signal = threading.RLock()
+        threading.Thread(target=self.battement, daemon=True).start()
         self.imprimantes = []
         for c in cfg.get('imprimantes') or []:
             if c.get('ip') and c.get('serie') and c.get('code_acces'):
@@ -490,7 +493,20 @@ class Agent:
         if n:
             log.info('Ménage : %d copie(s) de conflit de agent.json supprimée(s).', n)
 
+    def battement(self):
+        while True:
+            time.sleep(25)
+            try:
+                if getattr(self, 'travail_en_cours', None):
+                    self.signal()
+            except Exception:  # noqa: BLE001
+                log.debug('Battement : %s', traceback.format_exc())
+
     def signal(self):
+        with self.verrou_signal:
+            self._signal()
+
+    def _signal(self):
         self.menage_conflits()
         pont = bool(self.pont())
         capacites = {'rendu': True, '3mf': pont or bool(self.cfg.get('commande_3mf')), 'apercu': pont, 'pdf': pont,

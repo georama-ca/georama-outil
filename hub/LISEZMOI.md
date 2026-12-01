@@ -68,6 +68,9 @@ Les identifiants ne sont pas des secrets. Aucun mot de passe ne passe par le hub
 
 ## Journal des versions
 
+### v1.25.1 (1er décembre 2026), agent 1.10.1
+- Ordi de la maison « Occupé » (et non « Hors ligne ») quand il se tait pendant un travail (long rendu 3D, .3mf), jusqu'à 3 h. L'agent 1.10.1 envoie son signal à part pendant les longs travaux.
+
 ### v1.25.0 (1er décembre 2026)
 - Fiche de production : **barre d'avancement** pour un travail en cours (production du .3mf, aperçu, PDF, rendu) et pour le **tranchage** qui suit le .3mf. Estimation d'après la durée des derniers travaux du même type (et, pour le tranchage, l'écart entre la fin du .3mf et le .gcode.3mf ; 25 min par défaut), mise à jour toutes les 5 s, plafonnée à 95 % tant que le fichier n'est pas prêt. Le tranchage passe à « Fait » quand l'agent 1.10 signale le .gcode.3mf.
 - **Annuler** un travail en attente (ex. un .3mf demandé deux fois) : l'ordi de la maison ne le fera pas.
