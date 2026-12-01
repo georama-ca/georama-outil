@@ -472,11 +472,12 @@ function carteFichiers(ctx, c) {
     ? `<div class="galerie">${images.map(f => `<figure><img src="${esc(f.url)}" alt="Rendu 3D ${esc(f.nom)}" loading="lazy" data-act="voir-image" data-url="${esc(f.url)}" data-nom="${esc(f.nom)}"><figcaption><span>${esc(f.nom.replace(/-rendu\.png$/i, ''))}</span><span>${esc(ilYa(f.maj))}</span></figcaption></figure>`).join('')}</div>`
     : fichiers === null ? '<p class="petit doux">Lecture des fichiers…</p>'
       : `<div class="vide" style="border:1px dashed var(--bordure);border-radius:8px">${ico('image').replace('<svg', '<svg width="28" height="28"')}<br>Pas encore de rendu 3D.<br><span class="tres-petit">Dépose le .3mf dans OneDrive › Hub-Georama › ${esc(dossierCommande(c))}, ou demande-le à l'ordi de la maison.</span></div>`;
-  const tranches = modeles.filter(f => /\.gcode\.3mf$/i.test(f.nom)).sort((x, y) => String(y.maj).localeCompare(String(x.maj)));
+  // v1.26.1 : fichier tranché signalé par l'ordi de la maison (il reste dans Georama Production : copie sur clé USB là-bas)
+  const tr1 = ((a && a.tranches) || []).filter(t => t.num === c.numero).sort((x, y) => String(y.le).localeCompare(String(x.le)))[0];
   const etatProd = a && a.tranchageProd ? JSON.stringify(a.tranchageProd) : '';
   const prodParle = etatProd && c.numero && etatProd.includes(c.numero);
-  const blocTranche = tranches.length
-    ? `<div class="bandeau info" style="margin:10px 0"><span><strong>Fichier tranché prêt :</strong> ${tranches[0].webUrl ? `<a href="${esc(tranches[0].webUrl)}" target="_blank" rel="noopener">${esc(tranches[0].nom)}</a>` : esc(tranches[0].nom)} <span class="tres-petit doux">(${esc(ilYa(tranches[0].maj))})</span><br><span class="tres-petit">Sur l’ordi de l’imprimante : l’ouvrir dans Bambu Studio (glisser le fichier, pas Ctrl+O), « Print plate », vérifier les bobines, « Send ». Ne pas retrancher.</span></span></div>`
+  const blocTranche = tr1
+    ? `<div class="bandeau info" style="margin:10px 0;flex-wrap:wrap;gap:8px"><span style="flex:1 1 260px"><strong>Fichier tranché prêt :</strong> ${esc(tr1.fichier)} <span class="tres-petit doux">(${tr1.mo ? tr1.mo + ' Mo · ' : ''}${esc(ilYa(tr1.le))})</span><br><span class="tres-petit">Dans Georama Production, sur l’ordi où il est ouvert : « Copier sur la clé USB et imprimer », puis sur l’écran de la H2C : Fichiers › clé USB › Georama › ${esc(tr1.fichier)}.</span></span><a class="btn" href="#/production/georama/${esc(c.id)}">Copier sur la clé USB</a></div>`
     : prodParle ? `<div class="bandeau" style="margin:10px 0"><span><strong>Tranchage selon Georama Production :</strong> <span class="tres-petit">${esc(etatProd.slice(0, 300))}</span></span></div>` : '';
   const listeFichiers = modeles.concat(autres).map(f => `<div class="ligne"><span style="display:flex;gap:8px;align-items:center" class="grow">${petiteIco('fichier')}${f.webUrl ? `<a href="${esc(f.webUrl)}" target="_blank" rel="noopener">${esc(f.nom)}</a>` : esc(f.nom)}</span><span class="tres-petit doux">${f.taille ? nombre(f.taille / 1048576, 1) + ' Mo · ' : ''}${esc(ilYa(f.maj))}</span></div>`).join('');
   const etatAgent = a.installe

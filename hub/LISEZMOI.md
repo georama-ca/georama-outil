@@ -68,10 +68,13 @@ Les identifiants ne sont pas des secrets. Aucun mot de passe ne passe par le hub
 
 ## Journal des versions
 
+### v1.26.1 (1er décembre 2026), agent 1.11.1
+- Fichier tranché : Georama Production tranche tout seul et le copie sur la clé USB depuis sa propre page. L'agent ne copie plus le .gcode.3mf (~200 Mo) dans OneDrive ni n'en fait de rendu : il le signale seulement (dossiers de Production, sous-dossiers compris, et dossiers du hub). La fiche affiche « Fichier tranché prêt » (nom, taille, quand) avec le bouton « Copier sur la clé USB », qui ouvre Georama Production sur la commande. La notification de fin de tranchage y mène aussi.
+
 ### v1.26.0 (1er décembre 2026), agent 1.11.0
 - **Vue « maquette dans son cadre » pour les clients avec cadre.** Après le rendu 3D habituel d'un .3mf, l'agent fait une 2e image : la maquette dans un cadre à onglets (moulure de 30 × 20 mm, feuillure 5 × 5, jeu de la fiche), dans la couleur de la commande (bois pâle à l'huile d'abrasin, blanc, noir ; cd= du lien ou texte de la commande ; grand format : bois). Fichier <nom>-cadre.png dans le dossier de la commande (galerie de la fiche).
 - **Page ajoutée au PDF client** : « Votre maquette dans son cadre » avec cette image (une seule fois par PDF). Cocher « Cadre fait et mesuré » relance le .3mf puis le PDF. Demande pypdf et Pillow (installés par Installer.bat).
-- **Fichier tranché dans la fiche** : l'agent copie aussi les .gcode.3mf rangés dans les sous-dossiers de la commande dans Georama Production. La fiche affiche « Fichier tranché prêt » avec le lien et la marche à suivre dans Bambu Studio ; sinon, l'état du tranchage donné par Georama Production (/api/tranchage) quand il parle de la commande.
+- **Fichier tranché dans la fiche** : l'agent copie aussi les .gcode.3mf rangés dans les sous-dossiers de la commande dans Georama Production. La fiche affiche « Fichier tranché prêt » (voir v1.26.1) ; sinon, l'état du tranchage donné par Georama Production (/api/tranchage) quand il parle de la commande.
 
 ### v1.25.1 (1er décembre 2026), agent 1.10.1
 - Ordi de la maison « Occupé » (et non « Hors ligne ») quand il se tait pendant un travail (long rendu 3D, .3mf), jusqu'à 3 h. L'agent 1.10.1 envoie son signal à part pendant les longs travaux.

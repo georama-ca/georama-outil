@@ -29,13 +29,15 @@ OneDrive du hub. Rien n'est ouvert sur Internet.
   - 1.10.0 (1er déc. 2026) : signale au hub les fichiers tranchés (.gcode.3mf) : le hub sonne à la fin d'un tranchage.
   - 1.10.1 (1er déc. 2026) : reste « en ligne » pendant un long rendu ou un .3mf (signal envoyé à part).
   - 1.11.0 (1er déc. 2026) : commandes avec cadre : rendu « maquette dans son cadre » et page ajoutée au PDF client ;
-    fichiers tranchés copiés depuis les sous-dossiers de Georama Production ; état du tranchage relayé au hub.
+    état du tranchage relayé au hub.
+  - 1.11.1 (1er déc. 2026) : fichiers tranchés (.gcode.3mf) seulement signalés au hub (pas copiés dans OneDrive) ;
+    la copie sur clé USB se fait dans Georama Production.
 
 METTRE À JOUR (une fois par nouvelle version)
   1. Double-cliquer sur « Arreter agent.bat » (sinon l'ancienne version continue de tourner).
   2. Hub > Paramètres > « Télécharger l'agent (Windows) », décompresser, double-cliquer sur
      Installer.bat (répondre N à « Brancher maintenant Wix »). Il remplace les fichiers dans
-     %LOCALAPPDATA%\Agent-Georama et relance l'agent. Les réglages (config.json, clé Wix) sont gardés. Le hub affiche « agent v1.11.0 » dans Paramètres.
+     %LOCALAPPDATA%\Agent-Georama et relance l'agent. Les réglages (config.json, clé Wix) sont gardés. Le hub affiche « agent v1.11.1 » dans Paramètres.
 
 INSTALLER (5 minutes, une seule fois)
   1. Le hub doit déjà être créé avec Microsoft 365 (le dossier Hub-Georama

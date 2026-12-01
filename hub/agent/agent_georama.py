@@ -35,7 +35,7 @@ import urllib.error
 import urllib.request
 from urllib.parse import urlparse, parse_qs
 
-VERSION = '1.11.0'
+VERSION = '1.11.1'
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ICI)
 
@@ -567,14 +567,24 @@ class Agent:
         sonne quand un tranchage finit. Un fichier modifié il y a moins de 30 s est peut-être encore en écriture : ignoré."""
         out = []
         maintenant_s = time.time()
-        for f in glob.glob(self.chemin('commandes', '*', '*.gcode.3mf')):
+        sources = [(f, os.path.basename(os.path.dirname(f)), 'hub') for f in glob.glob(self.chemin('commandes', '*', '*.gcode.3mf'))]
+        # 1.11.1 : là où Georama Production tranche (commandes\georama_<numéro>\…, sous-dossiers compris)
+        prod = os.path.join(self.cfg.get('dossier_production') or '', 'commandes')
+        if self.cfg.get('dossier_production') and os.path.isdir(prod):
+            for d in glob.glob(os.path.join(prod, 'georama_*')):
+                num = os.path.basename(d)[len('georama_'):]
+                sources += [(f, num, 'production') for f in glob.glob(os.path.join(d, '**', '*.gcode.3mf'), recursive=True)]
+        vus = set()
+        for f, num, ou in sources:
             try:
                 t = os.path.getmtime(f)
+                taille = os.path.getsize(f)
             except OSError:
                 continue
-            if maintenant_s - t < 30 or maintenant_s - t > 14 * 86400:
+            if maintenant_s - t < 30 or maintenant_s - t > 14 * 86400 or (num, os.path.basename(f)) in vus:
                 continue
-            out.append({'num': os.path.basename(os.path.dirname(f)), 'fichier': os.path.basename(f),
+            vus.add((num, os.path.basename(f)))
+            out.append({'num': num, 'fichier': os.path.basename(f), 'ou': ou, 'mo': round(taille / 1048576),
                         'le': dt.datetime.fromtimestamp(t, dt.timezone.utc).isoformat(timespec='seconds')})
         out.sort(key=lambda x: x['le'], reverse=True)
         return out[:30]
@@ -712,6 +722,8 @@ class Agent:
         if not self.cfg.get('rendu_automatique', True):
             return
         for f in sorted(glob.glob(self.chemin('commandes', '*', '*.3mf'))):
+            if f.lower().endswith('.gcode.3mf'):
+                continue   # 1.11.1 : fichier tranché (G-code), pas de rendu
             png = os.path.splitext(f)[0] + '-rendu.png'
             try:
                 if os.path.exists(png) and os.path.getmtime(png) >= os.path.getmtime(f):
@@ -990,14 +1002,8 @@ class Agent:
                     if not any(d >= t - 1 for d in deja):          # pas déjà copié par le pont (même date)
                         shutil.copy2(f, os.path.join(dest, os.path.basename(f)))
                         log.info('Synchro Production : %s -> %s', os.path.basename(f), dest)
-                # 1.11 : fichiers tranchés (.gcode.3mf), aussi dans les sous-dossiers de la commande dans Production
-                for f in glob.glob(os.path.join(src, '**', '*.gcode.3mf'), recursive=True):
-                    if time.time() - os.path.getmtime(f) < 30:
-                        continue
-                    d_ = os.path.join(dest, os.path.basename(f))
-                    if not os.path.exists(d_) or os.path.getmtime(f) > os.path.getmtime(d_) + 1:
-                        shutil.copy2(f, d_)
-                        log.info('Fichier tranché copié dans le hub : %s -> %s', os.path.basename(f), dest)
+                # 1.11.1 : les fichiers tranchés (.gcode.3mf, ~200 Mo) restent dans Georama Production (copie sur clé USB
+                # depuis Production) : ils sont seulement signalés au hub (tranches()), pas copiés dans OneDrive.
                 for f in glob.glob(os.path.join(src, '*')):
                     b = os.path.basename(f)
                     cible = noms.get(b) or (b if b.lower().endswith('.pdf') and b.split('_')[0] in ('Maquette', 'Confirmation', 'Previsualisation', 'Soumission') else None)
