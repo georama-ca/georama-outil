@@ -18,6 +18,10 @@ Fichiers écrits par l'agent (un seul auteur par fichier, donc pas de conflit On
 """
 import datetime as dt
 import glob
+import hashlib
+import py_compile
+import tempfile
+import zipfile
 import json
 import logging
 import os
@@ -35,7 +39,7 @@ import urllib.error
 import urllib.request
 from urllib.parse import urlparse, parse_qs
 
-VERSION = '1.11.1'
+VERSION = '1.12.0'
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ICI)
 
@@ -1095,6 +1099,86 @@ class Agent:
         self.wix()
         self.stats()
         self.signal()
+        self.mise_a_jour()
+
+    # ---------- 1.12 : mise à jour toute seule ----------
+    URL_VERSION = 'https://outil.georama.ca/hub/agent/version.json'
+    FICHIERS_AGENT = ('agent_georama.py', 'rendu3mf.py', 'stats.py', 'configurer.py', 'brancher_meta.py', 'Configurer.bat',
+                      'Demarrer agent.bat', 'Arreter agent.bat', 'Voir le journal.bat', 'LISEZMOI.txt', 'config.exemple.json',
+                      'Brancher Meta.bat')
+    FICHIERS_PRODUCTION = ('produire_hub.py', 'Lancer depuis le hub.vbs', 'Installer le bouton du hub.cmd')
+
+    def mise_a_jour(self):
+        """Toutes les 30 min, quand l'agent ne travaille pas : si une version plus récente est publiée sur
+        outil.georama.ca (hub/agent/version.json), la télécharge, vérifie le zip (SHA-256, code Python valide), remplace
+        ses fichiers (config.json gardé), met à jour le pont dans Georama Production, ajoute les modules Python
+        manquants, puis redémarre. Réglage config.json : « mise_a_jour_auto »: false pour l'arrêter."""
+        if self.cfg.get('mise_a_jour_auto') is False or self.travail_en_cours:
+            return
+        if time.time() - getattr(self, 'dernier_maj', 0) < int(self.cfg.get('mise_a_jour_minutes', 30)) * 60:
+            return
+        self.dernier_maj = time.time()
+        try:
+            en_attente = lire_json(self.chemin('travaux.json'), {'items': []}) or {'items': []}
+            if any(not t.get('supprime') and t['id'] not in self.resultats for t in en_attente.get('items', [])):
+                return   # un travail attend : on met à jour plus tard
+            with urllib.request.urlopen(self.URL_VERSION + '?t=%d' % time.time(), timeout=20) as r:
+                info = json.loads(r.read().decode('utf-8'))
+            nouvelle = str(info.get('version') or '')
+            vers = lambda v: tuple(int(x) for x in re.findall(r'\d+', v)[:3])
+            if not nouvelle or vers(nouvelle) <= vers(VERSION):
+                return
+            url_zip = self.URL_VERSION.rsplit('/', 1)[0] + '/' + (info.get('zip') or 'agent-georama.zip') + '?v=' + nouvelle
+            with urllib.request.urlopen(url_zip, timeout=120) as r:
+                donnees = r.read()
+            if info.get('sha256') and hashlib.sha256(donnees).hexdigest() != info['sha256']:
+                raise RuntimeError('le zip téléchargé ne correspond pas (SHA-256)')
+            ici = os.path.dirname(os.path.abspath(__file__))
+            with tempfile.TemporaryDirectory() as tmp:
+                chemin_zip = os.path.join(tmp, 'agent.zip')
+                with open(chemin_zip, 'wb') as f:
+                    f.write(donnees)
+                with zipfile.ZipFile(chemin_zip) as z:
+                    z.extractall(os.path.join(tmp, 'x'))
+                src = next((os.path.join(dp) for dp, _dn, fn in os.walk(os.path.join(tmp, 'x')) if 'agent_georama.py' in fn), None)
+                if not src:
+                    raise RuntimeError('agent_georama.py absent du zip')
+                with open(os.path.join(src, 'agent_georama.py'), encoding='utf-8') as f:
+                    if "VERSION = '%s'" % nouvelle not in f.read():
+                        raise RuntimeError('version du zip différente de version.json')
+                for n in ('agent_georama.py', 'rendu3mf.py', 'stats.py', 'produire_hub.py'):
+                    if os.path.exists(os.path.join(src, n)):
+                        py_compile.compile(os.path.join(src, n), doraise=True, cfile=os.path.join(tmp, n + 'c'))
+                sauvegarde = os.path.join(ici, 'version-precedente')
+                os.makedirs(sauvegarde, exist_ok=True)
+                for n in self.FICHIERS_AGENT:
+                    if os.path.exists(os.path.join(src, n)):
+                        if os.path.exists(os.path.join(ici, n)):
+                            shutil.copy2(os.path.join(ici, n), os.path.join(sauvegarde, n))
+                        shutil.copy2(os.path.join(src, n), os.path.join(ici, n))
+                prod = self.cfg.get('dossier_production') or ''
+                if prod and os.path.isdir(os.path.join(prod, 'georama_prod')):
+                    for n in self.FICHIERS_PRODUCTION:
+                        if os.path.exists(os.path.join(src, n)):
+                            shutil.copy2(os.path.join(src, n), os.path.join(prod, n))
+            # Modules Python demandés par la nouvelle version
+            modules = [m for m in info.get('modules') or [] if re.match(r'^[A-Za-z0-9_.-]+$', m)]
+            if modules:
+                py = os.path.join(os.path.dirname(sys.executable), 'python.exe' if os.name == 'nt' else 'python')
+                if not os.path.exists(py):
+                    py = sys.executable
+                subprocess.run([py, '-m', 'pip', 'install', *modules, '--quiet', '--only-binary=:all:', '--disable-pip-version-check'],
+                               timeout=900, capture_output=True, creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+            log.info('Mise à jour : %s -> %s. Redémarrage.', VERSION, nouvelle)
+            self.messages.append({'quand': maintenant(), 'texte': 'Mise à jour toute seule : %s → %s' % (VERSION, nouvelle)})
+            self.signal()
+            drapeaux = getattr(subprocess, 'DETACHED_PROCESS', 0) | getattr(subprocess, 'CREATE_NEW_PROCESS_GROUP', 0)
+            subprocess.Popen([sys.executable, os.path.join(ici, 'agent_georama.py')], cwd=ici, creationflags=drapeaux, close_fds=True)
+            time.sleep(2)
+            os._exit(0)
+        except Exception as e:  # noqa: BLE001
+            log.warning('Mise à jour toute seule impossible : %s', e)
+            self.messages.append({'quand': maintenant(), 'texte': 'Mise à jour impossible : %s' % str(e)[:200]})
 
     def ordi_officiel(self):
         """v1.7.1 : nom de l'ordi de la maison choisi dans le hub (reglages.json › ordiMaison).

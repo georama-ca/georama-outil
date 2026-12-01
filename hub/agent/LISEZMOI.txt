@@ -32,12 +32,17 @@ OneDrive du hub. Rien n'est ouvert sur Internet.
     état du tranchage relayé au hub.
   - 1.11.1 (1er déc. 2026) : fichiers tranchés (.gcode.3mf) seulement signalés au hub (pas copiés dans OneDrive) ;
     la copie sur clé USB se fait dans Georama Production.
+  - 1.12.0 (1er déc. 2026) : SE MET À JOUR TOUT SEUL. Toutes les 30 minutes, quand il ne travaille pas, il regarde
+    https://outil.georama.ca/hub/agent/version.json ; si une version plus récente existe, il la télécharge, la vérifie,
+    remplace ses fichiers (config.json gardé, ancienne version dans le dossier version-precedente), met à jour le pont
+    de Georama Production, ajoute les modules Python manquants et redémarre. Pour l'arrêter : dans config.json,
+    "mise_a_jour_auto": false.
 
-METTRE À JOUR (une fois par nouvelle version)
+METTRE À JOUR (à la main : seulement pour passer à la 1.12 ; ensuite c'est automatique)
   1. Double-cliquer sur « Arreter agent.bat » (sinon l'ancienne version continue de tourner).
   2. Hub > Paramètres > « Télécharger l'agent (Windows) », décompresser, double-cliquer sur
      Installer.bat (répondre N à « Brancher maintenant Wix »). Il remplace les fichiers dans
-     %LOCALAPPDATA%\Agent-Georama et relance l'agent. Les réglages (config.json, clé Wix) sont gardés. Le hub affiche « agent v1.11.1 » dans Paramètres.
+     %LOCALAPPDATA%\Agent-Georama et relance l'agent. Les réglages (config.json, clé Wix) sont gardés. Le hub affiche « agent v1.12.0 » dans Paramètres.
 
 INSTALLER (5 minutes, une seule fois)
   1. Le hub doit déjà être créé avec Microsoft 365 (le dossier Hub-Georama

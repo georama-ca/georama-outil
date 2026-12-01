@@ -68,6 +68,10 @@ Les identifiants ne sont pas des secrets. Aucun mot de passe ne passe par le hub
 
 ## Journal des versions
 
+### v1.26.2 (1er décembre 2026), agent 1.12.0
+- **L'agent se met à jour tout seul** (à partir de la 1.12 ; la 1.12 elle-même s'installe une dernière fois à la main). Toutes les 30 minutes, quand il ne travaille pas et qu'aucun travail n'attend, il lit hub/agent/version.json sur outil.georama.ca ; si la version est plus récente, il télécharge le zip, vérifie le SHA-256 et le code Python, remplace ses fichiers (config.json gardé, ancienne version dans version-precedente), copie le pont dans Georama Production, ajoute les modules Python de version.json et redémarre. Désactiver : « mise_a_jour_auto »: false dans config.json.
+- **Publier une nouvelle version de l'agent** : monter VERSION dans agent_georama.py, puis `python hub/agent/preparer_publication.py` (zip et version.json), puis pousser sur main. Attention : tout ce qui est poussé dans hub/agent avec version.json arrive sur l'ordi de la maison dans la demi-heure.
+
 ### v1.26.1 (1er décembre 2026), agent 1.11.1
 - Fichier tranché : Georama Production tranche tout seul et le copie sur la clé USB depuis sa propre page. L'agent ne copie plus le .gcode.3mf (~200 Mo) dans OneDrive ni n'en fait de rendu : il le signale seulement (dossiers de Production, sous-dossiers compris, et dossiers du hub). La fiche affiche « Fichier tranché prêt » (nom, taille, quand) avec le bouton « Copier sur la clé USB », qui ouvre Georama Production sur la commande. La notification de fin de tranchage y mène aussi.
 

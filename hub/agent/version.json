@@ -1,0 +1,11 @@
+{
+  "version": "1.12.0",
+  "zip": "agent-georama.zip",
+  "sha256": "515991c234779e2adfd77c1f5cb1ed8b932d21ac12f7f3a4bf1c2ca622e4223a",
+  "modules": [
+    "numpy",
+    "paho-mqtt",
+    "pypdf",
+    "pillow"
+  ]
+}
