@@ -68,53 +68,53 @@
  ],
  "candidats": [],
  "groupes": {
-  "autre": 131727,
-  "cereale": 136140,
-  "fourrage": 91802,
-  "fruits": 5316,
-  "maraicher": 5106
+  "autre": 131721,
+  "cereale": 136111,
+  "fourrage": 91756,
+  "fruits": 5312,
+  "maraicher": 5100
  },
  "valeurs": {
   "GROPRO": [
    [
     "None",
-    121956
+    121940
    ],
    [
     "FOI",
-    78135
+    78139
    ],
    [
     "SOY",
-    57891
+    57871
    ],
    [
     "MGR",
-    42755
+    42753
    ],
    [
     "BPA",
-    15315
+    15316
    ],
    [
     "MAF",
-    11036
+    10978
    ],
    [
     "AVO",
-    9115
+    9114
    ],
    [
     "MUL",
-    7548
+    7540
    ],
    [
     "INC",
-    6337
+    6346
    ],
    [
     "AUT",
-    3946
+    3954
    ],
    [
     "ORG",
@@ -130,7 +130,7 @@
    ],
    [
     "CMA",
-    1493
+    1466
    ],
    [
     "CNL",
@@ -146,19 +146,19 @@
    ],
    [
     "PDT",
-    691
+    690
    ],
    [
     "DIV",
-    520
+    523
    ],
    [
     "RAC",
-    332
+    342
    ],
    [
     "FEU",
-    289
+    296
    ],
    [
     "POM",
@@ -176,43 +176,43 @@
   "DESGROPRO": [
    [
     "None",
-    121956
+    121940
    ],
    [
     "Foin",
-    78135
+    78139
    ],
    [
     "Soya",
-    57891
+    57871
    ],
    [
     "Maïs-grain",
-    42755
+    42753
    ],
    [
     "Blé, triticale, épeautre",
-    15315
+    15316
    ],
    [
     "Maïs fourrager",
-    11036
+    10978
    ],
    [
     "Avoine",
-    9115
+    9114
    ],
    [
     "Multiples",
-    7548
+    7540
    ],
    [
     "Inconnu",
-    6337
+    6346
    ],
    [
     "Autres",
-    3946
+    3954
    ],
    [
     "Orge",
@@ -228,7 +228,7 @@
    ],
    [
     "CMA-Multiples",
-    1493
+    1466
    ],
    [
     "Canola",
@@ -244,19 +244,19 @@
    ],
    [
     "Pommes de terre",
-    691
+    690
    ],
    [
     "CMA-Légumes divers",
-    520
+    523
    ],
    [
     "CMA-Racines",
-    332
+    342
    ],
    [
     "CMA-Feuillus",
-    289
+    296
    ],
    [
     "Pommes",
@@ -274,67 +274,67 @@
   "DESCODPR1": [
    [
     "None",
-    121956
+    121940
    ],
    [
     "Soya",
-    53279
+    53257
    ],
    [
     "Maïs-grain",
-    43515
+    43509
    ],
    [
     "Foin option besoin alimentaire",
-    41335
+    41338
    ],
    [
     "Foin",
-    15212
+    15216
    ],
    [
     "Foin option superficie",
-    12861
+    12864
    ],
    [
     "Pâturage",
-    9569
+    9566
    ],
    [
     "Avoine",
-    8997
+    8994
    ],
    [
     "Maïs fourrager",
-    8186
+    8158
    ],
    [
     "Blé de printemps animal",
-    5732
+    5734
    ],
    [
     "Blé automne d'alimentation animale",
-    4561
+    4560
    ],
    [
     "Soya IP (identité préservée)",
-    4152
+    4153
    ],
    [
     "Partie non cultivée",
-    4130
+    4129
    ],
    [
     "Orge",
-    3470
+    3469
    ],
    [
     "Maïs fourrager option superficie",
-    3263
+    3233
    ],
    [
     "Blé de printemps humain",
-    2940
+    2937
    ],
    [
     "Seigle d'automne de consommation animale",
@@ -342,7 +342,7 @@
    ],
    [
     "Blé automne d'alimentation humaine",
-    1873
+    1877
    ],
    [
     "Bleuets",
@@ -350,11 +350,11 @@
    ],
    [
     "Engrais vert",
-    1752
+    1759
    ],
    [
     "Jachère",
-    1571
+    1576
    ],
    [
     "Canola de printemps",
@@ -362,19 +362,19 @@
    ],
    [
     "Pommes de terre de table",
-    1476
+    1472
    ],
    [
     "Soya de semence",
-    1457
-   ],
-   [
-    "Lég. maraîchers",
-    1356
+    1454
    ],
    [
     "Foin de céréales",
-    1333
+    1338
+   ],
+   [
+    "Lég. maraîchers",
+    1329
    ],
    [
     "Canneberges",
@@ -382,11 +382,11 @@
    ],
    [
     "Prod. non assurable",
-    854
+    853
    ],
    [
     "Maïs sucré frais",
-    471
+    474
    ],
    [
     "Avoine printemps semence",
@@ -426,7 +426,7 @@
    ],
    [
     "Pois sec",
-    252
+    254
    ],
    [
     "Sarrasin",
@@ -434,11 +434,11 @@
    ],
    [
     "Orge de semence",
-    242
+    243
    ],
    [
     "Carottes de terre minérale",
-    209
+    216
    ],
    [
     "Panic érigé",
@@ -450,11 +450,11 @@
    ],
    [
     "Choux d'hiver",
-    167
+    169
    ],
    [
     "Haricots",
-    147
+    145
    ],
    [
     "Chanvre",
@@ -486,7 +486,7 @@
    ],
    [
     "Betteraves",
-    117
+    116
    ],
    [
     "Quinoa",
@@ -494,7 +494,7 @@
    ],
    [
     "Seigle d'automne de consommation humaine",
-    105
+    106
    ],
    [
     "Citrouilles",
