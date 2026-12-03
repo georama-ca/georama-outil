@@ -68,6 +68,12 @@ Les identifiants ne sont pas des secrets. Aucun mot de passe ne passe par le hub
 
 ## Journal des versions
 
+### v1.28.0 (3 décembre 2026) : choix de l'imprimante (H3C), agent 1.14.0
+- Fiche de production : quand plus d'une imprimante est en service (Paramètres › Imprimantes), un choix « Imprimante » apparaît à côté du format et de la gamme. Il est gardé sur la commande (`imprimante`), part avec « Aperçu rapide » et « Produire le .3mf », et avec le .3mf relancé après la mesure du cadre.
+- Lancer une plaque : elle part sur l'imprimante pour laquelle son .3mf a été tranché ; si celle-ci est occupée, le hub le dit au lieu de prendre l'autre.
+- Agent 1.14.0 : passe `--imprimante h2c|h3c` à `produire_hub.py`, seulement si celui-ci connaît l'option (Georama Production 4.94). Voir `CONTRAT-HUB-PRODUCTION.md` dans georama-production.
+- Développement : depuis le 3 déc., le hub, l'agent et Production sont codés par une seule session Claude Code, sur le DESKTOP.
+
 ### v1.27.3 (1er décembre 2026)
 - Fiche de production : la liste des fichiers de la commande (.3mf, .gcode.3mf, PDF) est repliée derrière « + Fichiers (N) ».
 

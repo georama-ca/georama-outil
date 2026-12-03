@@ -40,7 +40,7 @@ const OR = [
 ];
 const ROUTINE = [
   ['Produire', '« Produire le .3mf » depuis le hub ou Production. Le tranchage automatique suit (environ 30 min).'],
-  ['Trancher, vérifier, imprimer', 'Georama Production tranche tout seul après le .3mf. Puis « Vérifier avant d’imprimer » (fiche › Valider et imprimer), « Copier sur la clé USB », éjecter, et lancer à l’écran de la H2C : Fichiers › clé USB › Georama.'],
+  ['Trancher, vérifier, imprimer', 'Georama Production tranche tout seul après le .3mf. Puis « Vérifier avant d’imprimer » (fiche › Valider et imprimer), « Copier sur la clé USB », éjecter, et lancer à l’écran de l’imprimante (H2C ou H3C) : Fichiers › clé USB › Georama.'],
   ['Envoyer', 'Chaque couleur pointe vers une bobine chargée, « Nivellement du plateau » coché, puis « Send ».'],
   ['Regarder la 1re couche', 'Environ 30 min : lignes plates et collées autour des lettres. Sinon, arrêter tout de suite.'],
 ];

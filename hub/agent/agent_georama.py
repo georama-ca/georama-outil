@@ -39,7 +39,7 @@ import urllib.error
 import urllib.request
 from urllib.parse import urlparse, parse_qs
 
-VERSION = '1.13.0'
+VERSION = '1.14.0'
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ICI)
 
@@ -845,6 +845,17 @@ class Agent:
             args += ['--gamme', str(opt['gamme'])]
         if opt.get('format'):
             args += ['--format', str(opt['format'])]
+        # 1.14 : imprimante choisie dans le hub (h2c, h3c), seulement si produire_hub.py la connaît (Production 4.94)
+        if opt.get('imprimante') in ('h2c', 'h3c') and mode in ('3mf', 'apercu'):
+            try:
+                with open(script, encoding='utf-8', errors='replace') as f_:
+                    connait_imp = '--imprimante' in f_.read()
+            except OSError:
+                connait_imp = False
+            if connait_imp:
+                args += ['--imprimante', opt['imprimante']]
+            elif opt['imprimante'] != 'h2c':
+                log.warning('produire_hub.py de Production ne connaît pas --imprimante : .3mf préparé pour la H2C')
         # 1.9 : mesures du cadre de la commande (bordure, brim), calculées dans le hub (section Encadrement)
         if isinstance(opt.get('cadre'), dict) and opt['cadre'].get('mesure') and mode in ('3mf', 'apercu'):
             try:

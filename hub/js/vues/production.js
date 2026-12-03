@@ -40,6 +40,12 @@ function avisAms(k, numero) {
   return `<div class="bandeau" style="margin-top:8px"><strong class="o">Avant de lancer ${esc(numero)}.</strong><span>Il manque dans l\u2019AMS : ${manque}. ${place}</span></div>`;
 }
 function imprimantesActives(R) { return R.imprimantes.filter(i => i.active); }
+// v1.28.0 : imprimante pour laquelle Production prépare et tranche le .3mf (H2C ou H3C). Gardée sur la commande,
+// pour que le .3mf relancé après la mesure du cadre parte vers la même imprimante.
+function imprimanteDe(R, c) {
+  const actives = imprimantesActives(R);
+  return (actives.find(i => i.id === (c && c.imprimante)) || actives[0] || { id: 'h2c' }).id;
+}
 function plaqueSur(m, idImp) { return fileImpression(m).find(p => p.statut === 'imp' && p.imprimante === idImp); }
 
 /* ---------- Actions communes ---------- */
@@ -73,9 +79,15 @@ export function lancer(ctx, idPlaque, idImp) {
   const m = ctx.m;
   const R = reglages(m);
   const p = m.get('plaques', idPlaque);
-  const imp = idImp || (imprimantesActives(R).find(i => !plaqueSur(m, i.id)) || {}).id;
-  if (!imp) { toast('Toutes les imprimantes sont occupées.', true); return; }
   const c = m.get('commandes', p.commande);
+  // v1.28.0 : le .3mf est tranché pour une imprimante précise : on lance sur celle-là
+  const prevue = c && c.imprimante && imprimantesActives(R).length > 1 ? imprimanteDe(R, c) : null;
+  if (!idImp && prevue && plaqueSur(m, prevue)) {
+    toast('Le .3mf de ' + c.numero + ' est tranché pour la ' + (R.imprimantes.find(i => i.id === prevue) || { nom: prevue }).nom.replace('Bambu Lab ', '') + ', qui est occupée.', true);
+    return;
+  }
+  const imp = idImp || prevue || (imprimantesActives(R).find(i => !plaqueSur(m, i.id)) || {}).id;
+  if (!imp) { toast('Toutes les imprimantes sont occupées.', true); return; }
   if (c && c.statut === 'approbation') { if (!confirm(c.numero + ' attend encore l’approbation du client. Lancer quand même ?')) return; }
   m.modifier('plaques', p.id, { statut: 'imp', imprimante: imp, debut: new Date().toISOString(), par: ctx.moi }, true);
   apresChangementPlaques(ctx, p.commande);
@@ -369,7 +381,7 @@ function relancer3mfCadre(ctx, c) {
   if (!oc || !oc.mesure) { toast('Cadre noté. Entre les 4 mesures pour que le .3mf se refasse tout seul.', true); return; }
   const id = 'cadre-' + c.id + '-' + oc.cle.replace(/[^0-9|.]/g, '').replace(/[|.]/g, '_');
   if (ctx.m.get('travaux', id)) { toast('Le .3mf avec ces mesures est déjà demandé.'); return; }
-  const choix = (etatVue(ctx).choixProd || {})[c.id] || {};
+  const choix = Object.assign({}, (etatVue(ctx).choixProd || {})[c.id], { imprimante: imprimanteDe(reglages(ctx.m), c) });
   const quand = Date.now();
   ctx.m.mettre('travaux', { id, type: '3mf', commande: c.id, numero: c.numero, lien: c.lien, options: Object.assign({}, choix, { cadre: oc }), demandePar: ctx.moi + ' (cadre mesuré)', demandeLe: new Date(quand).toISOString() }, true);
   // v1.26.0 : PDF client refait juste après, avec la page « Votre maquette dans son cadre » (agent 1.11)
@@ -752,6 +764,12 @@ function blocProduction(ctx, c, a, petiteIco) {
   const choix = ((etatVue(ctx).choixProd || {})[c.id]) || {};
   const sansLien = c.lien ? '' : ' disabled title="Ajoute le lien de la zone dans la commande"';
   const opt = (liste, val) => Object.entries(liste).map(([k, v]) => `<option value="${k}"${k === val ? ' selected' : ''}>${esc(v)}</option>`).join('');
+  const R = reglages(ctx.m);
+  const actives = imprimantesActives(R);
+  const impChoisie = imprimanteDe(R, c);
+  const champImp = actives.length > 1
+    ? `<div class="champ"><label for="gp-imprimante">Imprimante</label><select id="gp-imprimante" data-chg="imprimante-cmd">${actives.map(i => `<option value="${esc(i.id)}"${i.id === impChoisie ? ' selected' : ''}>${esc(i.nom.replace('Bambu Lab ', ''))}</option>`).join('')}</select></div>`
+    : '';
   const vieux = a.installe && cap['3mf'] && !cap.apercu
     ? '<p class="tres-petit doux" style="margin:6px 0 0">L’ordi de la maison a une ancienne version de l’agent : seul « Produire le .3mf » marche (réglages du lien). Mets l’agent à jour pour l’aperçu, le PDF, la gamme et le format.</p>' : '';
   return `<div class="bloc-prod" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--bordure)">
@@ -759,6 +777,7 @@ function blocProduction(ctx, c, a, petiteIco) {
     <div class="champs">
       <div class="champ"><label for="gp-format">Format</label><select id="gp-format" data-chg="choix-prod" data-cle="format"><option value="">Celui du lien</option>${opt(FORMATS_PROD, choix.format)}</select></div>
       <div class="champ"><label for="gp-gamme">Gamme de couleurs</label><select id="gp-gamme" data-chg="choix-prod" data-cle="gamme"><option value="">Celle du lien</option>${opt(GAMMES_PROD, choix.gamme)}</select></div>
+      ${champImp}
     </div>
     <div class="actions" style="margin-top:10px">
       <button type="button" class="btn-2" data-act="travail" data-type="apercu"${sansLien}>Aperçu rapide</button>
@@ -966,6 +985,7 @@ export default {
       }
       // v1.21.0 : les mesures du cadre partent avec la demande ; Production les applique toute seule.
       if (type === '3mf' || type === 'apercu') {
+        options.imprimante = imprimanteDe(reglages(ctx.m), c);   // v1.28.0 (agent 1.14 : --imprimante)
         const oc = optionsCadre(c);
         if (oc && oc.mesure) options.cadre = oc;
         else if (oc && type === '3mf' && !confirm('Le cadre de ' + c.numero + ' n’est pas encore mesuré (section Encadrement).\n\nProduire quand même le .3mf avec la bordure par défaut de 5 mm ?')) return;
@@ -1022,6 +1042,14 @@ export default {
       majEncadrement(ctx, { [k]: v });
       // v1.21.0 : « Cadre fait et mesuré » coché : le .3mf est refait tout seul avec la bonne bordure.
       if (k === 'pret' && v) relancer3mfCadre(ctx, ficheCourante(ctx));
+    },
+    'imprimante-cmd': (ctx, el) => {
+      const c = ficheCourante(ctx);
+      if (!c) return;
+      ctx.m.modifier('commandes', c.id, { imprimante: el.value }, true);
+      ctx.m.avertir('local');
+      const nom = ((reglages(ctx.m).imprimantes.find(i => i.id === el.value) || {}).nom || el.value).replace('Bambu Lab ', '');
+      toast(c.numero + ' : le prochain .3mf sera préparé et tranché pour la ' + nom + '.');
     },
     'choix-prod': (ctx, el) => {
       const c = ficheCourante(ctx);

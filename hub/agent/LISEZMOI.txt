@@ -39,6 +39,8 @@ OneDrive du hub. Rien n'est ouvert sur Internet.
     "mise_a_jour_auto": false.
   - 1.13.0 (1er déc. 2026) : lit tranchage.json de chaque commande (lecture seule) pour « Valider et imprimer » du hub ;
     ne copie plus rien dans Georama Production (produire_hub.py y est géré par Production).
+  - 1.14.0 (3 déc. 2026) : imprimante choisie dans le hub (H2C ou H3C) passée à Georama Production 4.94
+    (--imprimante) : le .3mf est préparé et tranché pour cette imprimante.
 
 METTRE À JOUR (à la main : seulement pour passer à la 1.12 ; ensuite c'est automatique)
   1. Double-cliquer sur « Arreter agent.bat » (sinon l'ancienne version continue de tourner).

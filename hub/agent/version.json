@@ -1,7 +1,7 @@
 {
-  "version": "1.13.0",
+  "version": "1.14.0",
   "zip": "agent-georama.zip",
-  "sha256": "84b56c3b7654d757ca187c5d7111941f9997801027f2ca841b6d2482bd180acd",
+  "sha256": "41477b5b5d130bf8f007508c0ed9603e8bd8d4b158d4db23cea65a781a5b425f",
   "modules": [
     "numpy",
     "paho-mqtt",

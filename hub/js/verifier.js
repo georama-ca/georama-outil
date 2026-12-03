@@ -60,7 +60,7 @@ export function blocValider(ctx, c, a) {
     ${detail ? `<p class="tres-petit doux" style="margin:6px 0 0">${detail}</p>` : ''}
     ${pret && !desktop ? `<p class="tres-petit" style="margin:6px 0 0">À ouvrir sur le DESKTOP${a.machine ? ' (' + esc(a.machine) + ')' : ''}, où roulent Georama Production et la clé USB. <button type="button" class="btn-lien tres-petit" data-act="verif-desktop">Cet ordi est le DESKTOP</button></p>` : ''}
     <details class="plus" style="margin-top:4px"><summary>Instructions</summary>
-      <p class="tres-petit doux" style="margin:4px 0 0">Après le tranchage : vérifier dans Georama Production, « Copier sur la clé USB », éjecter, puis imprimer à l’écran de la H2C (Fichiers › clé USB › Georama). Le hub n’envoie rien à l’imprimante.</p>
+      <p class="tres-petit doux" style="margin:4px 0 0">Après le tranchage : vérifier dans Georama Production, « Copier sur la clé USB », éjecter, puis imprimer à l’écran de l’imprimante choisie dans la fiche (Fichiers › clé USB › Georama). Le hub n’envoie rien à l’imprimante.</p>
       ${desktop ? '<p class="tres-petit doux" style="margin:4px 0 0">Cet ordi est noté comme le DESKTOP. <button type="button" class="btn-lien tres-petit" data-act="verif-pas-desktop">Ce n’est pas le DESKTOP</button></p>' : ''}
     </details>
     <label class="petit" style="display:flex;gap:8px;align-items:center;margin-top:8px">
