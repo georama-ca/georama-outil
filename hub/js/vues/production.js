@@ -756,7 +756,36 @@ function blocSuivi(ctx, c) {
   </div>`;
 }
 
-const NOMS_TRAVAUX = { apercu: 'Aperçu rapide', '3mf': 'Production du .3mf', pdf: 'PDF client', rendu: 'Rendu 3D', 'suivi-wix': 'Suivi envoyé à Wix' };
+const NOMS_TRAVAUX = { apercu: 'Aperçu rapide', '3mf': 'Production du .3mf', pdf: 'PDF client', rendu: 'Rendu 3D', 'suivi-wix': 'Suivi envoyé à Wix', gabarit: 'Gabarit d’expédition' };
+// v1.29.0 : gabarit d'expédition (4 coins imprimés qui tiennent la maquette dans sa boîte ; Production 5.03, agent 1.15).
+// Mesures en mm gardées sur la commande (c.gabarit) ; par défaut, celles du dernier gabarit fait (souvent la même boîte).
+const GABARIT_DEFAUT = { boite: [320, 400, 77], objet: [315, 360, 19], rebord: 28 };
+function gabaritDe(m, c) {
+  if (c.gabarit) return c.gabarit;
+  const der = m.liste('commandes').filter(x => x.gabarit && x.gabarit.le).sort((x, y) => String(y.gabarit.le).localeCompare(String(x.gabarit.le)))[0];
+  const g = der ? der.gabarit : GABARIT_DEFAUT;
+  return { boite: g.boite.slice(), objet: g.objet.slice(), rebord: g.rebord };
+}
+function blocGabarit(ctx, c, cap) {
+  const g = gabaritDe(ctx.m, c);
+  const sansCadre = g.rebord === null;
+  const champ = (cle, i, label, val) => `<div class="champ" style="max-width:110px"><label for="gab-${cle}-${i}">${label}</label><input type="number" inputmode="decimal" min="1" step="0.5" id="gab-${cle}-${i}" value="${esc(val)}" data-chg="gabarit" data-cle="${cle}" data-i="${i}"></div>`;
+  const pret = cap.gabarit ? '' : ' disabled title="L’ordi de la maison doit avoir l’agent 1.15 et Georama Production 5.03"';
+  return `<details class="plus" style="margin-top:12px"${c.gabarit ? ' open' : ''}><summary><strong>Gabarit d’expédition</strong> <span class="tres-petit doux">4 coins imprimés qui tiennent la maquette dans sa boîte</span></summary>
+    <p class="tres-petit doux" style="margin:6px 0">Mesures en mm, au pied à coulisse. Boîte : l’intérieur. ${sansCadre ? 'Maquette : sa largeur, sa longueur et sa hauteur la plus haute.' : 'Cadre : l’extérieur, et la largeur du bois autour de la carte (rebord).'}</p>
+    <div class="champs">
+      ${champ('boite', 0, 'Boîte largeur', g.boite[0])}${champ('boite', 1, 'Boîte longueur', g.boite[1])}${champ('boite', 2, 'Boîte hauteur', g.boite[2])}
+    </div>
+    <div class="champs">
+      ${champ('objet', 0, sansCadre ? 'Maquette largeur' : 'Cadre largeur', g.objet[0])}${champ('objet', 1, sansCadre ? 'Maquette longueur' : 'Cadre longueur', g.objet[1])}${champ('objet', 2, sansCadre ? 'Maquette hauteur' : 'Cadre épaisseur', g.objet[2])}
+      ${sansCadre ? '' : champ('rebord', 0, 'Rebord du bois', g.rebord)}
+    </div>
+    <label class="petit" style="display:flex;gap:6px;align-items:center;margin:6px 0"><input type="checkbox" data-chg="gabarit-sans-cadre"${sansCadre ? ' checked' : ''}> Maquette sans cadre</label>
+    ${sansCadre ? '<p class="tres-petit doux" style="margin:0 0 6px">Sans cadre, les coins appuient sur le bord de la maquette : regarder qu’il n’y a pas de relief ou de repère dans les 8 mm du bord, aux coins. Une version moulée sur le relief est à venir.</p>' : ''}
+    <div class="actions"><button type="button" class="btn-2" data-act="travail" data-type="gabarit"${pret}>Produire le gabarit</button></div>
+    <p class="tres-petit doux" style="margin:6px 0 0">Les fichiers (gabarit_…_4_coins.3mf, coin d’essai, vue d’en haut, coupe) arrivent dans le dossier de la commande. Logo gravé, remplissage 3 %. Pour une nouvelle boîte, imprimer le coin d’essai d’abord.</p>
+  </details>`;
+}
 const FORMATS_PROD = { base: '10 × 12 po', gf4: '20 × 24 po', gf6: '24 × 30 po' };
 const GAMMES_PROD = { boreal: 'Boréal', sapiniere: 'Sapinière', arctique: 'Arctique', terre: 'Terre', unie: 'Monochrome' };
 function blocProduction(ctx, c, a, petiteIco) {
@@ -786,6 +815,7 @@ function blocProduction(ctx, c, a, petiteIco) {
       <a class="btn-lien seulement-ordi" href="#/production/georama/${esc(c.id)}">Ouvrir dans Georama Production (cet ordi)</a>
     </div>
     <details class="plus"><summary>Aide</summary><p class="tres-petit doux" style="margin:4px 0 0">Fait sur l’ordi de la maison. Aperçu : quelques minutes. .3mf : jusqu’à quelques heures, puis tranchage tout seul (environ 15 min par plaque). Le PDF reprend le dernier calcul (et le rendu 3D s’il y en a un). Pour la carte, les repères et les couleurs une à une : Georama Production sur l’ordi.</p></details>
+    ${blocGabarit(ctx, c, cap)}
     ${vieux}
   </div>`;
 }
@@ -977,7 +1007,12 @@ export default {
       const c = ficheCourante(ctx);
       const type = el.getAttribute('data-type');
       const options = {};
-      if (type !== 'rendu') {
+      if (type === 'gabarit') {                           // v1.29.0 : mesures de la boîte et du cadre
+        const g = gabaritDe(ctx.m, c);
+        if ([...g.boite, ...g.objet].some(v => !(Number(v) > 0)) || (g.rebord !== null && !(Number(g.rebord) > 0))) { toast('Entre toutes les mesures du gabarit (en mm).', true); return; }
+        options.gabarit = { boite: g.boite.map(Number), objet: g.objet.map(Number), rebord: g.rebord === null ? null : Number(g.rebord) };
+        ctx.m.modifier('commandes', c.id, { gabarit: Object.assign({}, options.gabarit, { le: new Date().toISOString() }) }, true);
+      } else if (type !== 'rendu') {
         const f = document.getElementById('gp-format'), g = document.getElementById('gp-gamme');
         if (f && f.value) options.format = f.value;
         if (g && g.value) options.gamme = g.value;
@@ -991,7 +1026,7 @@ export default {
         else if (oc && type === '3mf' && !confirm('Le cadre de ' + c.numero + ' n’est pas encore mesuré (section Encadrement).\n\nProduire quand même le .3mf avec la bordure par défaut de 5 mm ?')) return;
       }
       ctx.m.mettre('travaux', { id: uid('w'), type, commande: c.id, numero: c.numero, lien: c.lien || '', options, demandePar: ctx.moi, demandeLe: new Date().toISOString() }, true);
-      journaliser(ctx.m, ({ apercu: 'Aperçu rapide demandé pour ', '3mf': 'Production du .3mf demandée pour ', pdf: 'PDF client demandé pour ' }[type] || 'Rendu 3D demandé pour ') + c.numero, '#/production/fiche/' + c.id, 'travail');
+      journaliser(ctx.m, ({ apercu: 'Aperçu rapide demandé pour ', '3mf': 'Production du .3mf demandée pour ', pdf: 'PDF client demandé pour ', gabarit: 'Gabarit d’expédition demandé pour ' }[type] || 'Rendu 3D demandé pour ') + c.numero, '#/production/fiche/' + c.id, 'travail');
       ctx.m.avertir('local');
       const a = agent(ctx.m);
       toast(a.enLigne ? 'Demande envoyée à l\u2019ordi de la maison.' : 'Demande enregistrée. L\u2019ordi de la maison s\u2019en occupera dès qu\u2019il sera en ligne.', !a.enLigne);
@@ -1050,6 +1085,25 @@ export default {
       ctx.m.avertir('local');
       const nom = ((reglages(ctx.m).imprimantes.find(i => i.id === el.value) || {}).nom || el.value).replace('Bambu Lab ', '');
       toast(c.numero + ' : le prochain .3mf sera préparé et tranché pour la ' + nom + '.');
+    },
+    gabarit: (ctx, el) => {                                // v1.29.0
+      const c = ficheCourante(ctx);
+      if (!c) return;
+      const g = gabaritDe(ctx.m, c);
+      const cle = el.getAttribute('data-cle'), i = Number(el.getAttribute('data-i')) || 0;
+      const v = Number(String(el.value).replace(',', '.'));
+      const n = { boite: g.boite.slice(), objet: g.objet.slice(), rebord: g.rebord, le: g.le };
+      if (cle === 'rebord') n.rebord = v; else n[cle][i] = v;
+      ctx.m.modifier('commandes', c.id, { gabarit: n }, true);
+      ctx.m.avertir('local');
+    },
+    'gabarit-sans-cadre': (ctx, el) => {
+      const c = ficheCourante(ctx);
+      if (!c) return;
+      const g = gabaritDe(ctx.m, c);
+      ctx.m.modifier('commandes', c.id, { gabarit: Object.assign({}, g, { rebord: el.checked ? null : (GABARIT_DEFAUT.rebord) }) }, true);
+      ctx.m.avertir('local');
+      ctx.rendre();
     },
     'choix-prod': (ctx, el) => {
       const c = ficheCourante(ctx);

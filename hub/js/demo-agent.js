@@ -29,7 +29,7 @@ function signal(m) {
   ecrire('agent-maison', [{
     id: 'maison', nom: 'Ordi de la maison (démo)', machine: 'PC-GEORAMA', version: '1.0', vu: new Date().toISOString(),
     demarre: new Date(Date.now() - 3 * 86400000).toISOString(),
-    capacites: { rendu: true, '3mf': true, apercu: true, pdf: true, imprimantes: true, wix: true },
+    capacites: { rendu: true, '3mf': true, apercu: true, pdf: true, gabarit: true, imprimantes: true, wix: true },
     travail: enCours ? enCours.message : null,
     imprimantes: [imp ? {
       id: 'h2c', connecte: true, etat: 'RUNNING', pct: Math.round(avancement(imp) * 100), resteMin: Math.round(heuresRestantes(imp) * 60),
@@ -68,6 +68,11 @@ function travailler(m) {
       } else if (t.type === 'apercu') {
         ajouterFichier(dossier, 'apercu-rapide.png', true);
         Object.assign(r, { statut: 'fait', fin: new Date().toISOString(), fichiers: ['apercu-rapide.png'], message: 'Aperçu rapide prêt (démo).' });
+      } else if (t.type === 'gabarit') {
+        const n = 'gabarit_' + (c.numero || 'demo');
+        ajouterFichier(dossier, n + '_4_coins.3mf', false);
+        ajouterFichier(dossier, n + '_vue_dessus.png', true);
+        Object.assign(r, { statut: 'fait', fin: new Date().toISOString(), fichiers: [n + '_4_coins.3mf', n + '_vue_dessus.png'], message: 'Gabarit prêt : 4 coins de 76,5 mm de haut (démo).' });
       } else if (t.type === 'pdf') {
         ajouterFichier(dossier, 'Maquette_Georama_' + (c.numero || 'demo') + '.pdf', false);
         Object.assign(r, { statut: 'fait', fin: new Date().toISOString(), fichiers: ['Maquette_Georama.pdf'], message: 'PDF client prêt (démo).' });

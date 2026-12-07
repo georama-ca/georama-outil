@@ -39,7 +39,7 @@ import urllib.error
 import urllib.request
 from urllib.parse import urlparse, parse_qs
 
-VERSION = '1.14.0'
+VERSION = '1.15.0'
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ICI)
 
@@ -135,6 +135,11 @@ def cadre_de(c):
     if enc.get('actif'):
         return 'bois'
     return ''
+
+
+def est_gabarit(chemin):
+    """1.15 : fichier du gabarit d'expédition (gabarit_<numéro>_…) : pas une plaque de la maquette."""
+    return os.path.basename(chemin).lower().startswith('gabarit_')
 
 
 def nom_dossier(numero):
@@ -538,6 +543,7 @@ class Agent:
         self.menage_conflits()
         pont = bool(self.pont())
         capacites = {'rendu': True, '3mf': pont or bool(self.cfg.get('commande_3mf')), 'apercu': pont, 'pdf': pont,
+                     'gabarit': self.connait_gabarit(),
                      'imprimantes': bool(self.imprimantes), 'ams': bool(self.imprimantes),
                      'wix': bool(self.cfg.get('wix_cle_api') and self.cfg.get('wix_site_id')),
                      'stats_wix': bool(self.cfg.get('wix_cle_api') and self.cfg.get('wix_site_id')),
@@ -708,7 +714,8 @@ class Agent:
         if not cle or not nom_pdf.lower().endswith('.pdf'):
             return ''
         chemin = os.path.join(dossier, nom_pdf)
-        modeles = sorted((f for f in glob.glob(os.path.join(dossier, '*.3mf')) if not f.lower().endswith('.gcode.3mf')), key=os.path.getmtime)
+        modeles = sorted((f for f in glob.glob(os.path.join(dossier, '*.3mf')) if not f.lower().endswith('.gcode.3mf')
+                          and not est_gabarit(f)), key=os.path.getmtime)
         if not modeles:
             return ' Vue avec cadre : pas encore de .3mf (elle viendra avec le PDF refait après le .3mf).'
         image = self.rendu_cadre(modeles[-1])
@@ -775,8 +782,8 @@ class Agent:
         if not self.cfg.get('rendu_automatique', True):
             return
         for f in sorted(glob.glob(self.chemin('commandes', '*', '*.3mf'))):
-            if f.lower().endswith('.gcode.3mf'):
-                continue   # 1.11.1 : fichier tranché (G-code), pas de rendu
+            if f.lower().endswith('.gcode.3mf') or est_gabarit(f):
+                continue   # 1.11.1 : fichier tranché (G-code), pas de rendu ; 1.15 : ni pour le gabarit d'expédition
             png = os.path.splitext(f)[0] + '-rendu.png'
             try:
                 if os.path.exists(png) and os.path.getmtime(png) >= os.path.getmtime(f):
@@ -804,13 +811,20 @@ class Agent:
             dossier = self.chemin('commandes', nom_dossier(c.get('numero') or t.get('numero')))
             os.makedirs(dossier, exist_ok=True)
             if t.get('type') == 'rendu':
-                fichiers = sorted(glob.glob(os.path.join(dossier, '*.3mf')))
+                fichiers = sorted(f for f in glob.glob(os.path.join(dossier, '*.3mf')) if not est_gabarit(f))
                 if not fichiers:
                     self.resultat(t['id'], type='rendu', statut='erreur', commande=t.get('commande'), debut=maintenant(), fin=maintenant(),
                                   message='Aucun .3mf dans le dossier de la commande. Dépose-le dans OneDrive (commandes/%s) ou demande le .3mf.' % os.path.basename(dossier))
                     return
                 for i, f in enumerate(fichiers):
                     self.rendre(f, rid=t['id'] if i == 0 else t['id'] + '-' + str(i + 1), cmd=t.get('commande'))
+                return
+            if t.get('type') == 'gabarit':                 # 1.15 : gabarit d'expédition (Production 5.03)
+                if not self.connait_gabarit():
+                    self.resultat(t['id'], type='gabarit', statut='erreur', commande=t.get('commande'), debut=maintenant(), fin=maintenant(),
+                                  message='Georama Production ne fait pas encore le gabarit d’expédition (il faut la version 5.03 ou plus).')
+                    return
+                self.lancer_production(t, c, dossier)
                 return
             if t.get('type') in ('apercu', 'pdf') or (t.get('type') == '3mf' and self.pont()):
                 self.lancer_production(t, c, dossier)
@@ -828,12 +842,23 @@ class Agent:
         script = os.path.join(d, 'produire_hub.py')
         return (py, script) if d and os.path.exists(py) and os.path.exists(script) else None
 
+    def connait_gabarit(self):
+        """1.15 : produire_hub.py de Production sait faire le gabarit d'expédition (option --gabarit-json)."""
+        pt = self.pont()
+        if not pt:
+            return False
+        try:
+            with open(pt[1], encoding='utf-8', errors='replace') as f_:
+                return '--gabarit-json' in f_.read()
+        except OSError:
+            return False
+
     def lancer_production(self, t, c, dossier):
-        """Aperçu rapide, .3mf ou PDF client avec Georama Production (gamme et format choisis dans le hub)."""
+        """Aperçu rapide, .3mf, PDF client ou gabarit avec Georama Production (gamme et format choisis dans le hub)."""
         mode = t.get('type')
-        noms = {'apercu': 'Aperçu rapide', '3mf': 'Production du .3mf', 'pdf': 'PDF client'}
+        noms = {'apercu': 'Aperçu rapide', '3mf': 'Production du .3mf', 'pdf': 'PDF client', 'gabarit': 'Gabarit d’expédition'}
         lien = t.get('lien') or c.get('lien') or ''
-        if not lien:
+        if not lien and mode != 'gabarit':
             self.resultat(t['id'], type=mode, statut='erreur', commande=t.get('commande'), debut=maintenant(), fin=maintenant(),
                           message='La commande n\u2019a pas de lien de zone.')
             return
@@ -841,9 +866,11 @@ class Agent:
         opt = t.get('options') or {}
         args = [py, script, '--mode', mode, '--lien', lien, '--numero', c.get('numero') or t.get('numero') or '',
                 '--sortie', dossier, '--client', c.get('client') or '']
-        if opt.get('gamme'):
+        if mode == 'gabarit':                              # 1.15 : mesures de la boîte et du cadre, entrées dans le hub
+            args += ['--gabarit-json', json.dumps(opt.get('gabarit') or {})]
+        if opt.get('gamme') and mode != 'gabarit':
             args += ['--gamme', str(opt['gamme'])]
-        if opt.get('format'):
+        if opt.get('format') and mode != 'gabarit':
             args += ['--format', str(opt['format'])]
         # 1.14 : imprimante choisie dans le hub (h2c, h3c), seulement si produire_hub.py la connaît (Production 4.94)
         if opt.get('imprimante') in ('h2c', 'h3c') and mode in ('3mf', 'apercu'):

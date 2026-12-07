@@ -125,7 +125,7 @@ export function noteEtape(id, c) {
     case 'qualite': return (c.segment === 'peche' ? 'Lac creusé d’au moins 25 mm. ' : '') + 'Couleurs, relief et surface sans défaut.' + (nbPlaques(c) > 1 ? ' Jonctions des plaques alignées.' : '');
     case 'photo': return 'Lumière naturelle, sur bois pâle, légère plongée.';
     case 'envoi': return c.livraison === 'recuperation' ? 'Récupération gratuite à Saint-Félicien : aviser le client.'
-      : adresseRemplie(c.adresse) ? 'Postes Canada : copier l’adresse ci-dessous pour l’étiquette, puis ajouter le numéro de suivi.'
+      : adresseRemplie(c.adresse) ? 'Gabarit d’expédition : section Georama Production. Postes Canada : copier l’adresse ci-dessous pour l’étiquette, puis ajouter le numéro de suivi.'
         : 'Postes Canada : l’adresse d’expédition manque (à entrer dans la commande), puis ajouter le numéro de suivi.';
     default: return '';
   }

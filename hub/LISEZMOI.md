@@ -68,6 +68,11 @@ Les identifiants ne sont pas des secrets. Aucun mot de passe ne passe par le hub
 
 ## Journal des versions
 
+### v1.29.0 (6 décembre 2026) : gabarit d'expédition, agent 1.15.0
+- Fiche de production, section Georama Production : « Gabarit d'expédition » (repliée). Mesures de la boîte (intérieur) et du cadre (extérieur, épaisseur, rebord du bois) ou de la maquette sans cadre, gardées sur la commande (`gabarit`) ; par défaut, celles du dernier gabarit fait. Bouton « Produire le gabarit ».
+- Agent 1.15.0 : travail `gabarit` -> `produire_hub.py --mode gabarit --gabarit-json '{"boite": [...], "objet": [...], "rebord": 28}'` (Georama Production 5.03 ; sinon message clair). Les fichiers `gabarit_<numéro>_…` arrivent dans le dossier de la commande ; ils ne sont ni rendus en 3D ni pris pour une plaque. Capacité `gabarit` dans le signal.
+- Étape « Emballer et expédier » : rappel du gabarit.
+
 ### v1.28.0 (3 décembre 2026) : choix de l'imprimante (H3C), agent 1.14.0
 - Fiche de production : quand plus d'une imprimante est en service (Paramètres › Imprimantes), un choix « Imprimante » apparaît à côté du format et de la gamme. Il est gardé sur la commande (`imprimante`), part avec « Aperçu rapide » et « Produire le .3mf », et avec le .3mf relancé après la mesure du cadre.
 - Lancer une plaque : elle part sur l'imprimante pour laquelle son .3mf a été tranché ; si celle-ci est occupée, le hub le dit au lieu de prendre l'autre.
