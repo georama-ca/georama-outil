@@ -39,7 +39,7 @@ import urllib.error
 import urllib.request
 from urllib.parse import urlparse, parse_qs
 
-VERSION = '1.15.0'
+VERSION = '1.16.0'
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ICI)
 
@@ -543,7 +543,7 @@ class Agent:
         self.menage_conflits()
         pont = bool(self.pont())
         capacites = {'rendu': True, '3mf': pont or bool(self.cfg.get('commande_3mf')), 'apercu': pont, 'pdf': pont,
-                     'gabarit': self.connait_gabarit(),
+                     'gabarit': self.connait_gabarit(), 'fiche': self.connait_fiche(),
                      'imprimantes': bool(self.imprimantes), 'ams': bool(self.imprimantes),
                      'wix': bool(self.cfg.get('wix_cle_api') and self.cfg.get('wix_site_id')),
                      'stats_wix': bool(self.cfg.get('wix_cle_api') and self.cfg.get('wix_site_id')),
@@ -826,6 +826,13 @@ class Agent:
                     return
                 self.lancer_production(t, c, dossier)
                 return
+            if t.get('type') == 'fiche':                   # 1.16 : fiche de réception glissée dans la boîte (Production 5.06)
+                if not self.connait_fiche():
+                    self.resultat(t['id'], type='fiche', statut='erreur', commande=t.get('commande'), debut=maintenant(), fin=maintenant(),
+                                  message='Georama Production ne fait pas encore la fiche de réception (il faut la version 5.06 ou plus).')
+                    return
+                self.lancer_production(t, c, dossier)
+                return
             if t.get('type') in ('apercu', 'pdf') or (t.get('type') == '3mf' and self.pont()):
                 self.lancer_production(t, c, dossier)
                 return
@@ -853,12 +860,24 @@ class Agent:
         except OSError:
             return False
 
+    def connait_fiche(self):
+        """1.16 : produire_hub.py de Production sait faire la fiche de réception (--mode fiche)."""
+        pt = self.pont()
+        if not pt:
+            return False
+        try:
+            with open(pt[1], encoding='utf-8', errors='replace') as f_:
+                return 'def faire_fiche' in f_.read()
+        except OSError:
+            return False
+
     def lancer_production(self, t, c, dossier):
         """Aperçu rapide, .3mf, PDF client ou gabarit avec Georama Production (gamme et format choisis dans le hub)."""
         mode = t.get('type')
-        noms = {'apercu': 'Aperçu rapide', '3mf': 'Production du .3mf', 'pdf': 'PDF client', 'gabarit': 'Gabarit d’expédition'}
+        noms = {'apercu': 'Aperçu rapide', '3mf': 'Production du .3mf', 'pdf': 'PDF client', 'gabarit': 'Gabarit d’expédition',
+                'fiche': 'Fiche de réception'}
         lien = t.get('lien') or c.get('lien') or ''
-        if not lien and mode != 'gabarit':
+        if not lien and mode not in ('gabarit', 'fiche'):
             self.resultat(t['id'], type=mode, statut='erreur', commande=t.get('commande'), debut=maintenant(), fin=maintenant(),
                           message='La commande n\u2019a pas de lien de zone.')
             return
@@ -868,9 +887,9 @@ class Agent:
                 '--sortie', dossier, '--client', c.get('client') or '']
         if mode == 'gabarit':                              # 1.15 : mesures de la boîte et du cadre, entrées dans le hub
             args += ['--gabarit-json', json.dumps(opt.get('gabarit') or {})]
-        if opt.get('gamme') and mode != 'gabarit':
+        if opt.get('gamme') and mode not in ('gabarit', 'fiche'):
             args += ['--gamme', str(opt['gamme'])]
-        if opt.get('format') and mode != 'gabarit':
+        if opt.get('format') and mode not in ('gabarit', 'fiche'):
             args += ['--format', str(opt['format'])]
         # 1.14 : imprimante choisie dans le hub (h2c, h3c), seulement si produire_hub.py la connaît (Production 4.94)
         if opt.get('imprimante') in ('h2c', 'h3c') and mode in ('3mf', 'apercu'):

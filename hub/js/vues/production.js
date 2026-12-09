@@ -292,7 +292,7 @@ function vueFiche(ctx) {
       : auto ? `<div class="actions" style="margin-top:6px"><span class="etiquette ${impr === pl.length && pl.length ? 'vert' : ''}">${impr}/${pl.length} plaque${pl.length > 1 ? 's' : ''} imprimée${impr > 1 ? 's' : ''}</span>${pl.filter(p => p.statut !== 'fini').map(p => `<span class="etiquette ${STATUTS_PLAQUE[p.statut].classe}">${p.n} · ${esc(STATUTS_PLAQUE[p.statut].nom)}</span>`).join('')}<a href="#/production" class="btn-lien">File d'impression</a></div>`
         : s.id === '3mf' && c.lien ? `<div style="margin-top:4px"><a href="${esc(c.lien)}" target="_blank" rel="noopener">Ouvrir la zone du client</a></div>${noteCadre3mf(c)}`
           : s.id === 'tranche' ? lienEtapeVerif(c, agent(ctx.m))
-          : s.id === 'envoi' ? blocSuivi(ctx, c) : '';
+          : s.id === 'envoi' ? blocFiche(ctx, c, true) + blocSuivi(ctx, c) : '';
     const avant = s.id === '3mf' ? etapeCadre(c) : '';
     return `${avant}<div class="etape${f ? ' faite' : ''}">
       <input type="checkbox" id="et-${s.id}" data-chg="etape" data-etape="${s.id}"${f ? ' checked' : ''}${auto ? ' disabled' : ''} style="width:24px;height:24px;margin-top:2px">
@@ -311,6 +311,7 @@ function vueFiche(ctx) {
     <div class="cote">
       <div class="principal" style="display:flex;flex-direction:column;gap:16px">
       ${blocPdfClient(ctx, c)}
+      ${blocFiche(ctx, c, false)}
       ${carteFichiers(ctx, c)}
       ${carteEncadrement(c)}
       <section class="carte">
@@ -421,8 +422,50 @@ function blocPdfClient(ctx, c) {
   </div>`;
 }
 
+// v1.30.0 : fiche de réception (Production 5.06, agent 1.16) : une page lettre glissée dans la boîte du client
+const MOTIF_FICHE = /^Fiche_reception_.*\.pdf$/i;
+function ficheReception(ctx, c) {
+  const cache = (ctx.etat.fichiers || {})[c.id];
+  if (!cache || !cache.liste) return { charge: false, fiche: null };
+  const l = cache.liste.filter(f => MOTIF_FICHE.test(f.nom)).sort((x, y) => String(y.maj).localeCompare(String(x.maj)));
+  return { charge: true, fiche: l[0] || null };
+}
+function blocFiche(ctx, c, compact) {
+  const { charge, fiche } = ficheReception(ctx, c);
+  const cap = agent(ctx.m).capacites || {};
+  const ic = ico('fichier').replace('<svg', '<svg width="18" height="18" style="vertical-align:-4px"');
+  const t = travauxDe(ctx.m, c.id).find(x => x.type === 'fiche' && (!x.resultat || x.resultat.statut === 'en_cours'));
+  const enCours = t ? ' disabled title="Fiche en préparation sur l’ordi de la maison"' : '';
+  const off = cap.fiche ? '' : ' disabled title="L’ordi de la maison doit avoir l’agent 1.16 et Georama Production 5.06"';
+  const style = compact ? 'margin-top:6px' : 'margin:0';
+  if (!charge) return `<div class="bandeau" style="${style}"><span>${ic} Fiche de réception : lecture du dossier…</span></div>`;
+  if (!fiche) return `<div class="bandeau" style="${style};display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="grow">${ic} ${t ? 'Fiche de réception en préparation (2 à 3 min la première fois)…' : 'Pas encore de fiche de réception pour cette commande.'}</span><button type="button" class="btn-2" data-act="travail" data-type="fiche"${off || enCours}>Faire la fiche de réception</button></div>`;
+  return `<div class="bandeau" style="${style};display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+    <span class="grow">${ic} <strong>Fiche de réception</strong> · ${esc(fiche.nom)} <span class="tres-petit doux">(${esc(ilYa(fiche.maj))})</span></span>
+    <a class="btn" href="${esc(fiche.webUrl || fiche.url)}" target="_blank" rel="noopener">Ouvrir</a>
+    ${fiche.url ? `<a class="btn-2" href="${esc(fiche.url)}" download="${esc(fiche.nom)}">Télécharger</a>
+    <button type="button" class="btn-2" data-act="fiche-imprimer" data-url="${esc(fiche.url)}">Imprimer</button>` : ''}
+    <button type="button" class="btn-lien" data-act="travail" data-type="fiche"${off || enCours}>Refaire</button>
+  </div>`;
+}
+async function imprimerPdf(url) {
+  try {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const lien = URL.createObjectURL(await r.blob());
+    const f = document.createElement('iframe');
+    f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+    f.src = lien;
+    f.onload = () => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { window.open(lien, '_blank'); } setTimeout(() => { f.remove(); URL.revokeObjectURL(lien); }, 60000); };
+    document.body.append(f);
+  } catch (e) {
+    window.open(url, '_blank');
+    toast('Impression directe impossible : le PDF s’ouvre dans un onglet, imprime-le de là.', true);
+  }
+}
+
 // v1.25.0 : avancement estimé d'un travail en cours (durée typique des derniers travaux du même type) et du tranchage.
-const DUREES_DEFAUT = { '3mf': 45, apercu: 5, pdf: 2, rendu: 2, tranchage: 15 };   // minutes (tranchage : par plaque, d'après Production)
+const DUREES_DEFAUT = { '3mf': 45, apercu: 5, pdf: 2, rendu: 2, tranchage: 15, fiche: 3 };   // minutes (tranchage : par plaque, d'après Production)
 function mediane(l) { const t = l.filter(x => x > 0 && isFinite(x)).sort((a, b) => a - b); return t.length ? t[Math.floor(t.length / 2)] : 0; }
 function dureeTypique(m, type) {
   const l = (m.externes.resultats || []).filter(r => r.type === type && r.statut === 'fait' && r.debut && r.fin)
@@ -756,7 +799,7 @@ function blocSuivi(ctx, c) {
   </div>`;
 }
 
-const NOMS_TRAVAUX = { apercu: 'Aperçu rapide', '3mf': 'Production du .3mf', pdf: 'PDF client', rendu: 'Rendu 3D', 'suivi-wix': 'Suivi envoyé à Wix', gabarit: 'Gabarit d’expédition' };
+const NOMS_TRAVAUX = { apercu: 'Aperçu rapide', '3mf': 'Production du .3mf', pdf: 'PDF client', rendu: 'Rendu 3D', 'suivi-wix': 'Suivi envoyé à Wix', gabarit: 'Gabarit d’expédition', fiche: 'Fiche de réception' };
 // v1.29.0 : gabarit d'expédition (4 coins imprimés qui tiennent la maquette dans sa boîte ; Production 5.03, agent 1.15).
 // Mesures en mm gardées sur la commande (c.gabarit) ; par défaut, celles du dernier gabarit fait (souvent la même boîte).
 const GABARIT_DEFAUT = { boite: [320, 400, 77], objet: [315, 360, 19], rebord: 28 };
@@ -1012,7 +1055,7 @@ export default {
         if ([...g.boite, ...g.objet].some(v => !(Number(v) > 0)) || (g.rebord !== null && !(Number(g.rebord) > 0))) { toast('Entre toutes les mesures du gabarit (en mm).', true); return; }
         options.gabarit = { boite: g.boite.map(Number), objet: g.objet.map(Number), rebord: g.rebord === null ? null : Number(g.rebord) };
         ctx.m.modifier('commandes', c.id, { gabarit: Object.assign({}, options.gabarit, { le: new Date().toISOString() }) }, true);
-      } else if (type !== 'rendu') {
+      } else if (type !== 'rendu' && type !== 'fiche') {
         const f = document.getElementById('gp-format'), g = document.getElementById('gp-gamme');
         if (f && f.value) options.format = f.value;
         if (g && g.value) options.gamme = g.value;
@@ -1026,11 +1069,12 @@ export default {
         else if (oc && type === '3mf' && !confirm('Le cadre de ' + c.numero + ' n’est pas encore mesuré (section Encadrement).\n\nProduire quand même le .3mf avec la bordure par défaut de 5 mm ?')) return;
       }
       ctx.m.mettre('travaux', { id: uid('w'), type, commande: c.id, numero: c.numero, lien: c.lien || '', options, demandePar: ctx.moi, demandeLe: new Date().toISOString() }, true);
-      journaliser(ctx.m, ({ apercu: 'Aperçu rapide demandé pour ', '3mf': 'Production du .3mf demandée pour ', pdf: 'PDF client demandé pour ', gabarit: 'Gabarit d’expédition demandé pour ' }[type] || 'Rendu 3D demandé pour ') + c.numero, '#/production/fiche/' + c.id, 'travail');
+      journaliser(ctx.m, ({ apercu: 'Aperçu rapide demandé pour ', '3mf': 'Production du .3mf demandée pour ', pdf: 'PDF client demandé pour ', gabarit: 'Gabarit d’expédition demandé pour ', fiche: 'Fiche de réception demandée pour ' }[type] || 'Rendu 3D demandé pour ') + c.numero, '#/production/fiche/' + c.id, 'travail');
       ctx.m.avertir('local');
       const a = agent(ctx.m);
       toast(a.enLigne ? 'Demande envoyée à l\u2019ordi de la maison.' : 'Demande enregistrée. L\u2019ordi de la maison s\u2019en occupera dès qu\u2019il sera en ligne.', !a.enLigne);
     },
+    'fiche-imprimer': (ctx, el) => imprimerPdf(el.dataset.url),
     'cadre-voir': (ctx, el, ev) => { if (ev) ev.preventDefault(); const z = document.getElementById('encadrement'); if (z) z.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
     'alertes-activer': ctx => activerAlertes().then(() => ctx.rendre()),
     'alertes-couper': ctx => { couperSonnerie(); ctx.rendre(); },

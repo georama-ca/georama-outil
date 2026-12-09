@@ -68,6 +68,12 @@ Les identifiants ne sont pas des secrets. Aucun mot de passe ne passe par le hub
 
 ## Journal des versions
 
+### v1.30.0 (8 décembre 2026) : fiche de réception, agent 1.16.0
+- Fiche de production : bandeau « Fiche de réception » sous le PDF client (Ouvrir, Télécharger, Imprimer, Refaire), et le même bandeau dans la dernière étape « Emballer et expédier », avec le rappel « Glisser la fiche de réception dans la boîte ».
+- Nouveau travail `fiche` : l'agent 1.16 lance `produire_hub.py --mode fiche` (Georama Production 5.06) et recopie `Fiche_reception_<numéro>.pdf` dans le dossier de la commande. Capacité `fiche` (vraie si produire_hub.py contient `def faire_fiche`). 2 à 3 min la première fois (vue 3D depuis le .3mf), 1 s ensuite.
+- Pas de fiche faite toute seule avec le .3mf : la vue 3D lit tout le .3mf pendant que Bambu tranche, ce qui a déjà fait planter le tranchage (6 déc.). Elle se fait à l'étape d'expédition.
+- « Imprimer » : le PDF est chargé dans la page et la fenêtre d'impression s'ouvre ; sinon il s'ouvre dans un onglet.
+
 ### v1.29.0 (6 décembre 2026) : gabarit d'expédition, agent 1.15.0
 - Fiche de production, section Georama Production : « Gabarit d'expédition » (repliée). Mesures de la boîte (intérieur) et du cadre (extérieur, épaisseur, rebord du bois) ou de la maquette sans cadre, gardées sur la commande (`gabarit`) ; par défaut, celles du dernier gabarit fait. Bouton « Produire le gabarit ».
 - Agent 1.15.0 : travail `gabarit` -> `produire_hub.py --mode gabarit --gabarit-json '{"boite": [...], "objet": [...], "rebord": 28}'` (Georama Production 5.03 ; sinon message clair). Les fichiers `gabarit_<numéro>_…` arrivent dans le dossier de la commande ; ils ne sont ni rendus en 3D ni pris pour une plaque. Capacité `gabarit` dans le signal.
