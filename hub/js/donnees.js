@@ -120,7 +120,7 @@ export function noteEtape(id, c) {
     case '3mf': return 'Dans Georama Production, à partir du lien de la commande.';
     case 'tranche': return 'Se fait tout seul après le .3mf (environ 15 min par plaque). Ensuite : vérifier avant d’imprimer, copier sur la clé USB, imprimer à l’écran de l’imprimante (H2C ou H3C, celle choisie dans la fiche).';
     case 'filament': return 'Gamme ' + (c.gamme || '—') + ' : vérifier les bobines dans les AMS.';
-    case 'impression': return 'Se coche toute seule quand toutes les plaques sont imprimées.';
+    case 'impression': return 'Se coche toute seule quand toutes les plaques sont imprimées, ou à la main (les plaques passent alors à « Imprimée »).';
     case 'mentions': return 'Filigrane, sources des données, « représentation artistique ».';
     case 'qualite': return (c.segment === 'peche' ? 'Lac creusé d’au moins 25 mm. ' : '') + 'Couleurs, relief et surface sans défaut.' + (nbPlaques(c) > 1 ? ' Jonctions des plaques alignées.' : '');
     case 'photo': return 'Lumière naturelle, sur bois pâle, légère plongée.';

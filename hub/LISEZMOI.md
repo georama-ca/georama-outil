@@ -68,6 +68,9 @@ Les identifiants ne sont pas des secrets. Aucun mot de passe ne passe par le hub
 
 ## Journal des versions
 
+### v1.30.1 (9 décembre 2026)
+- Fiche de production : l'étape « Imprimer les plaques » se coche aussi à la main. Les plaques pas encore imprimées passent à « Imprimée » (après confirmation) et la commande passe en Finition ; décocher remet les plaques marquées ainsi dans leur état d'avant et la commande en production.
+
 ### v1.30.0 (8 décembre 2026) : fiche de réception, agent 1.16.0
 - Fiche de production : bandeau « Fiche de réception » sous le PDF client (Ouvrir, Télécharger, Imprimer, Refaire), et le même bandeau dans la dernière étape « Emballer et expédier », avec le rappel « Glisser la fiche de réception dans la boîte ».
 - Nouveau travail `fiche` : l'agent 1.16 lance `produire_hub.py --mode fiche` (Georama Production 5.06) et recopie `Fiche_reception_<numéro>.pdf` dans le dossier de la commande. Capacité `fiche` (vraie si produire_hub.py contient `def faire_fiche`). 2 à 3 min la première fois (vue 3D depuis le .3mf), 1 s ensuite.

@@ -295,7 +295,7 @@ function vueFiche(ctx) {
           : s.id === 'envoi' ? blocFiche(ctx, c, true) + blocSuivi(ctx, c) : '';
     const avant = s.id === '3mf' ? etapeCadre(c) : '';
     return `${avant}<div class="etape${f ? ' faite' : ''}">
-      <input type="checkbox" id="et-${s.id}" data-chg="etape" data-etape="${s.id}"${f ? ' checked' : ''}${auto ? ' disabled' : ''} style="width:24px;height:24px;margin-top:2px">
+      <input type="checkbox" id="et-${s.id}" data-chg="etape" data-etape="${s.id}"${f ? ' checked' : ''} style="width:24px;height:24px;margin-top:2px">
       <div style="flex:1 1 auto;min-width:0">
         <label for="et-${s.id}" class="etape-titre">${i + 1}. ${esc(s.id === 'filament' ? 'Charger la gamme ' + (c.gamme || '') : s.titre)}</label>
         <div class="petit doux">${esc(noteEtape(s.id, c))}</div>
@@ -1160,6 +1160,21 @@ export default {
       const id = el.getAttribute('data-etape');
       let n = marquerEtape(ctx.m, c, id, el.checked, ctx.moi);
       if (id === '3mf' && el.checked) plaquesDe(ctx.m, c.id).filter(p => p.statut === 'a3mf').forEach(p => ctx.m.modifier('plaques', p.id, { statut: 'prete' }, true));
+      // v1.30.1 : « Imprimer les plaques » se coche aussi à la main (plaques marquées imprimées) ; décocher remet celles-là en « Prête ».
+      if (id === 'impression') {
+        const pl = plaquesDe(ctx.m, c.id);
+        if (el.checked) {
+          const reste = pl.filter(p => p.statut !== 'fini');
+          if (reste.length && !confirm('Marquer ' + (reste.length > 1 ? 'les ' + reste.length + ' plaques' : 'la plaque') + ' de ' + c.numero + ' comme imprimée' + (reste.length > 1 ? 's' : '') + ' ?')) { el.checked = false; n = marquerEtape(ctx.m, n, 'impression', false, ctx.moi); ctx.rendre(); return; }
+          reste.forEach(p => ctx.m.modifier('plaques', p.id, { statut: 'fini', finLe: new Date().toISOString(), finManuelle: true, statutAvant: p.statut }, true));
+          if (n.statut === 'production' || n.statut === 'nouvelle') n = ctx.m.modifier('commandes', c.id, { statut: 'finition' }, true);
+          journaliser(ctx.m, n.numero + ' : plaques marquées imprimées à la main par ' + ctx.moi, '#/production/fiche/' + c.id, 'production');
+        } else {
+          const remises = pl.filter(p => p.statut === 'fini' && p.finManuelle);
+          remises.forEach(p => ctx.m.modifier('plaques', p.id, { statut: p.statutAvant || 'prete', finLe: null, finManuelle: false, statutAvant: null }, true));
+          if (remises.length && n.statut === 'finition') n = ctx.m.modifier('commandes', c.id, { statut: 'production' }, true);
+        }
+      }
       if (id === 'envoi') {
         if (el.checked) {
           n = ctx.m.modifier('commandes', c.id, { statut: c.livraison === 'recuperation' ? 'livree' : 'expediee', expedieeLe: aujourdhui() }, true);
