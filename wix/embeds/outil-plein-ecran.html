@@ -1,0 +1,96 @@
+<script>
+/* Georama : outil client en plein écran sur cellulaire (12 déc. 2026, v1.1).
+   Sur un écran de 750 px ou moins, le bloc de l'outil remplit tout l'écran :
+   - page /zone : dès l'ouverture ;
+   - pages types (Terre à bois, Chasse, Pêche, Sommet, Ville, Entreprises) : au premier vrai geste dans l'outil
+     (recherche, clic sur la carte, zone choisie…).
+   Une barre mince en haut permet de revenir au site et d'ouvrir le panier.
+   Le bloc n'est jamais déplacé dans la page (un iframe déplacé se recharge) : il passe seulement en position fixe. */
+(function () {
+  if (window.__georamaPlein) return; window.__georamaPlein = 1;
+  var BARRE = 40;
+  var GESTES = /^(etape2-lieu|recherche|recherche-echec|zone|etape3-ajouts|mur|table|3d|etape4-couleurs|etape5-commande|lien|commander)$/;
+  var EXCLUES = /^\/(carte-cadeau|comparer-les-maquettes|cart-page|checkout|gift-card)?\/?$/;
+  var actif = false, cadre = null, barre = null, ancien = '', chemin = '', refus = '', cachees = [];
+  function mobile() { try { return matchMedia('(max-width: 750px)').matches; } catch (e) { return innerWidth <= 750; } }
+  function page() { return decodeURIComponent(location.pathname).replace(/\/+$/, '') || '/'; }
+  function estZone() { return page() === '/zone'; }
+  function cadreDe(src) {
+    var l = document.querySelectorAll('iframe');
+    for (var i = 0; i < l.length; i++) { try { if (l[i].contentWindow === src) return l[i]; } catch (e) {} }
+    return null;
+  }
+  function cadreZone() { return document.querySelector('main iframe[src*="filesusr.com/html"]'); }
+  function style() {
+    if (document.getElementById('georamaPleinCss')) return;
+    var st = document.createElement('style'); st.id = 'georamaPleinCss';
+    st.textContent = '#georamaPleinBarre{position:fixed;left:0;right:0;top:0;height:' + BARRE + 'px;z-index:100001;background:#0b0d0b;color:#fff;'
+      + 'display:flex;align-items:center;justify-content:space-between;padding:0 6px;box-sizing:border-box;'
+      + 'font-family:Montserrat,Arial,sans-serif;font-size:14px;font-weight:600}'
+      + '#georamaPleinBarre button,#georamaPleinBarre a{background:none;border:0;color:#fff;font:inherit;text-decoration:none;'
+      + 'padding:10px 10px;cursor:pointer;line-height:20px;letter-spacing:.02em}'
+      + '#georamaPleinBarre a{color:#B9CC8A}'
+      + 'html.georama-plein,html.georama-plein body{overflow:hidden !important}'
+      + 'html.georama-plein #georamaBande{display:none !important}';
+    document.head.appendChild(st);
+  }
+  function taille() {
+    if (!actif || !cadre) return;
+    var h = (window.visualViewport ? window.visualViewport.height : innerHeight) - BARRE;
+    cadre.style.setProperty('height', Math.max(200, Math.round(h)) + 'px', 'important');
+  }
+  function ouvrir(f) {
+    if (actif || !f || !mobile() || refus === page()) return;
+    style();
+    actif = true; cadre = f; ancien = f.style.cssText; chemin = page();
+    var p = { position: 'fixed', left: '0', top: BARRE + 'px', width: '100vw', 'max-width': '100vw', 'z-index': '100000', background: '#fff', margin: '0' };
+    for (var k in p) f.style.setProperty(k, p[k], 'important');
+    // un parent qui rogne ou qui a une transformation empêcherait la position fixe : on le neutralise le temps du plein écran
+    cachees = [];
+    for (var a = f.parentElement; a && a !== document.body; a = a.parentElement) {
+      var cs = getComputedStyle(a);
+      if (cs.transform !== 'none' || cs.overflow === 'clip' || cs.overflowX === 'clip' || cs.contain !== 'none' || cs.filter !== 'none') {
+        cachees.push([a, a.style.cssText]);
+        a.style.setProperty('transform', 'none', 'important'); a.style.setProperty('overflow', 'visible', 'important');
+        a.style.setProperty('contain', 'none', 'important'); a.style.setProperty('filter', 'none', 'important');
+      }
+    }
+    barre = document.createElement('div'); barre.id = 'georamaPleinBarre';
+    barre.innerHTML = '<button type="button" aria-label="Revenir au site Georama">‹ GEORAMA</button><a href="/cart-page">Panier</a>';
+    barre.querySelector('button').addEventListener('click', function () {
+      var z = estZone(); refus = page(); fermer(); if (z) location.href = '/';
+    });
+    document.body.appendChild(barre);
+    document.documentElement.classList.add('georama-plein');
+    taille();
+  }
+  function fermer() {
+    if (!actif) return;
+    actif = false;
+    try { if (cadre) cadre.style.cssText = ancien; } catch (e) {}
+    cachees.forEach(function (c) { try { c[0].style.cssText = c[1]; } catch (e) {} }); cachees = [];
+    if (barre) barre.remove(); barre = null; cadre = null;
+    document.documentElement.classList.remove('georama-plein');
+  }
+  // v1.1 : jamais de plein écran pendant le démarrage de l'outil (page blanche constatée) : au moins 2,5 s après « georama-pret »
+  var pretA = Date.now();
+  addEventListener('message', function (e) {
+    var d = e.data;
+    if (!d || typeof d !== 'object' || typeof d.type !== 'string' || d.type.indexOf('georama-') !== 0) return;
+    if (actif || !mobile() || EXCLUES.test(page())) return;
+    if (d.type === 'georama-pret') { pretA = Date.now(); return; }
+    if (d.type === 'georama-etape' && GESTES.test(String(d.etape || ''))) {
+      var src = e.source, att = Math.max(0, pretA + 2500 - Date.now());
+      setTimeout(function () { ouvrir(cadreDe(src)); }, att);
+    }
+  });
+  setInterval(function () {
+    var pg = page();
+    if (refus && refus !== pg) refus = '';
+    if (actif) { if (!mobile() || pg !== chemin || !cadre || !document.contains(cadre)) fermer(); else taille(); return; }
+    if (estZone() && mobile()) ouvrir(cadreZone());
+  }, 400);
+  addEventListener('resize', taille);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', taille);
+})();
+</script>

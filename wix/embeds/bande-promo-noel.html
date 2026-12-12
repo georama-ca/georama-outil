@@ -16,12 +16,15 @@
     + '#georamaBande .gb-lien{text-decoration:underline;white-space:nowrap}'
     + '#georamaBande button{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;'
     + 'color:#0b0d0b;font-size:20px;line-height:20px;cursor:pointer;padding:4px 8px}'
-    + '@media (max-width:640px){#georamaBande{font-size:12.5px;line-height:16px;padding:6px 34px}#georamaBande .gb-plus{display:none}}';
+    + '@media (max-width:640px){#georamaBande{font-size:12.5px;line-height:16px;padding:6px 34px}#georamaBande .gb-plus{display:none}}'
+    // 12 déc. 2026 : plus de bande sur cellulaire (750 px et moins), à la demande d'Anne-Marie
+    + '@media (max-width:750px){#georamaBande{display:none !important}}';
   function header(){ return document.querySelector('header'); }
   function placer(b){ var h = header(); var y = 0;
     if (h) { var r = h.getBoundingClientRect(); y = Math.max(0, r.bottom); }
     b.style.top = y + 'px';
-    espace(document.getElementById('georamaBande') ? b.offsetHeight + 12 : 0); }
+    var hb = document.getElementById('georamaBande') ? b.offsetHeight : 0;
+    espace(hb ? hb + 12 : 0); }
   // Place pour la bande sous l'en-tête. Sur certaines pages (ex. /zone, /carte-cadeau), l'en-tête est DANS la page :
   // une marge au-dessus de la page poussait alors l'en-tête et laissait une barre blanche en haut (corrigé le 18 nov. 2026).
   function espace(px){ var pg = document.getElementById('SITE_PAGES'); var h = header();
