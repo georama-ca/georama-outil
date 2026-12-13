@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<!-- Outil Georama v4.36 (2026-12-12) -->
+<!-- Outil Georama v4.38 (2026-12-13) -->
+<!-- v4.38 (essai) : aperçu 3D, l’eau n’est plus teintée en vert par les parcs, comme la v4.37 en ligne -->
 <!-- v4.36 (essai) : cellulaire, carte plus grande et panneau des étapes plus compact, comme la v4.35 en ligne -->
 <!-- v4.34 (essai) : gamme Boréal, rivières en bleu pâle #8CC8EC comme les plans d’eau (3 déc.), comme la v4.33 en ligne. -->
 <!-- v4.32 (essai) : même contenu que la v4.30 d'essai ; numéro monté parce que la page en ligne est passée à la v4.31 (cadres) -->
@@ -464,7 +465,7 @@ body.mode-apercu .g-app #zoneCarte{min-height:100vh}
 </div>
 <p class="g-rassure" id="gRassure" hidden>Satisfait ou remboursé 30 jours · Chez vous en environ 3 semaines · Livraison 25 $ ou récupération gratuite</p>
 <p class="g-noel" id="gNoel" hidden>Commandée d’ici le 1er décembre : reçue pour Noël</p>
-<p class="g-version">Outil Georama v4.36 · 2026-12-12</p>
+<p class="g-version">Outil Georama v4.38 · 2026-12-13</p>
 </div>
 </aside>
 </div>
@@ -4371,12 +4372,14 @@ V70V9|EauxMortes|Eaux Mortes, Lac des|92|47.5365,-70.8509,47.5407,-70.8342,47.53
       }
       return 0;
     };
+    const eauPx = new Uint8Array(TW * TH);   // v4.38 : pixels d'eau, remis par-dessus les parcs du site
     for (let j = 0; j < TH; j++) for (let i = 0; i < TW; i++) {
       const k = j * TW + i, z0 = A[k];
       const gx = (at(i + 1, j) - at(i - 1, j)) / (2 * mpp), gy = (at(i, j - 1) - at(i, j + 1)) / (2 * mpp);
       const pente = Math.hypot(gx, gy);
       let c;
       const e = eauGrille(i, j);
+      if (e) eauPx[k] = 1;
       if (e === 1) c = cEau;
       else if (e === 2) c = cRiv;
       else if (enRelief && pente > pRoc) c = cRoc;
@@ -4409,6 +4412,12 @@ V70V9|EauxMortes|Eaux Mortes, Lac des|92|47.5365,-70.8509,47.5407,-70.8342,47.53
     const k = TW / 1024;
     // Site (entreprise.js) : pistes, golf, zones industrielles, stationnements, rails, champs…
     if (typeof window.georamaSitePeindre === "function") { try { window.georamaSitePeindre({ g, d, t, px, k, pal, TW, TH }); } catch (e) {} }
+    // v4.38 : les parcs (vert transparent) du site ne teintent plus l'eau ; lacs et rivières gardent la couleur de la gamme
+    if (typeof window.georamaSitePeindre === "function") {
+      const ei = g.getImageData(0, 0, TW, TH), ed = ei.data;
+      for (let q = 0; q < TW * TH; q++) if (eauPx[q]) { ed[4 * q] = o[4 * q]; ed[4 * q + 1] = o[4 * q + 1]; ed[4 * q + 2] = o[4 * q + 2]; }
+      g.putImageData(ei, 0, 0);
+    }
     // v4.10 : ruisseaux puis chemins, peints APRÈS les champs et le site pour rester visibles par-dessus
     if (t.ruisseaux || t.routes) {
       const ri = g.getImageData(0, 0, TW, TH), rd = ri.data;
