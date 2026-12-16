@@ -481,16 +481,22 @@ function tranchageDe(m, c, a) {
   if (!dernier) return null;
   const tr = ((a && a.tranches) || []).filter(t => t.num === c.numero);
   const fini = tr.find(t => String(t.le) >= String(dernier.fin).slice(0, 19));
-  // durée typique : écart entre la fin d'un .3mf et son .gcode.3mf, sur les commandes déjà tranchées
+  // v1.30.2 : durée typique PAR PLAQUE. D'abord les vraies durées écrites par Production (« Tranché en 18 min »).
+  // Sinon l'écart entre la fin d'un .3mf et son .gcode.3mf, mais seulement s'il est plausible (3 min à 3 h) :
+  // un tranchage lancé des jours après le .3mf faisait monter l'estimation à 1955 min (G-2026-014, 15 déc.).
+  const parPlaque = Object.values((a && a.verif) || {}).filter(x => x && x.etat === 'fini')
+    .map(x => { const k = /en (\d+(?:[.,]\d+)?) ?min/.exec(x.message || ''); return k ? Number(k[1].replace(',', '.')) / Math.max(1, (x.sorties || []).length) : 0; });
   const ecarts = [];
   m.liste('travaux').filter(t => t.type === '3mf').forEach(t => { const r = res.get(t.id); const cm = m.get('commandes', t.commande);
     const g = r && r.fin && cm && ((a && a.tranches) || []).find(x => x.num === cm.numero && String(x.le) >= String(r.fin).slice(0, 19));
-    if (g) ecarts.push((new Date(g.le) - new Date(r.fin)) / 60000); });
+    const ec = g ? (new Date(g.le) - new Date(r.fin)) / 60000 : 0;
+    if (ec >= 3 && ec <= 180) ecarts.push(ec / nbPlaques(cm)); });
+  const typique = mediane(parPlaque) || mediane(ecarts) || DUREES_DEFAUT.tranchage;
   // v1.27.0 : état lu dans tranchage.json par l'agent 1.13 (fini seulement si tous les fichiers sont là et à jour)
   const v = etatVerif(a, c);
   const finiProd = v && v.etat === 'fini' && v.sorties.length && v.sorties.every(s => s.existe && !s.perime)
     ? { fichier: v.sorties.map(s => s.fichier).join(', '), le: v.sorties.map(s => s.le).sort().pop() } : null;
-  return { debut: dernier.fin, fini: finiProd || fini || null, duree: mediane(ecarts) || DUREES_DEFAUT.tranchage * nbPlaques(c), suivi: !!(a && (a.tranches || a.verif)), message: v && v.etat === 'en_cours' ? v.message : '' };
+  return { debut: dernier.fin, fini: finiProd || fini || null, duree: Math.round(typique * nbPlaques(c)), suivi: !!(a && (a.tranches || a.verif)), message: v && v.etat === 'en_cours' ? v.message : '' };
 }
 function barreAvancement(debut, dureeMin, libelle) {
   return `<div class="prog-estime" data-debut="${esc(debut)}" data-duree="${dureeMin}" style="margin-top:6px">

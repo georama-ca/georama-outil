@@ -68,6 +68,9 @@ Les identifiants ne sont pas des secrets. Aucun mot de passe ne passe par le hub
 
 ## Journal des versions
 
+### v1.30.2 (15 décembre 2026)
+- Fiche de production : l'estimation du tranchage se base sur les vraies durées écrites par Georama Production (« Tranché en 18 min »), par plaque. Avant, l'écart entre le .3mf et le fichier tranché comptait aussi les tranchages lancés des jours plus tard : la barre annonçait 1955 min pour G-2026-014 (tranché en 18 min). Les écarts de moins de 3 min ou de plus de 3 h sont ignorés.
+
 ### v1.30.1 (9 décembre 2026)
 - Fiche de production : l'étape « Imprimer les plaques » se coche aussi à la main. Les plaques pas encore imprimées passent à « Imprimée » (après confirmation) et la commande passe en Finition ; décocher remet les plaques marquées ainsi dans leur état d'avant et la commande en production.
 
