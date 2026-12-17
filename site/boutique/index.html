@@ -15,8 +15,8 @@
 <link rel="icon" href="/site/img/symbole-georama.svg" type="image/svg+xml">
 <link rel="preload" href="/site/polices/montserrat-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/site/polices/montserrat-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site/css/b.css?v=0.10.3">
-<!-- Nouveau site Georama v0.10.3, construit par site/_gabarit/construire.py : ne pas modifier ce fichier à la main -->
+<link rel="stylesheet" href="/site/css/b.css?v=0.10.4">
+<!-- Nouveau site Georama v0.10.4, construit par site/_gabarit/construire.py : ne pas modifier ce fichier à la main -->
 </head>
 <body class="">
 <a class="sauter" href="#contenu">Aller au contenu</a>
@@ -91,7 +91,7 @@
     </div>
     <div class="produits">
       <article class="produit produit-options" data-c="maison" id="cribbage">
-        <img id="cribImg" src="/site/img/boutique-cribbage-boreal-640.webp" alt="Planche de cribbage en relief : forêt, lac et sentier jusqu'au chalet" width="640" height="480" loading="lazy">
+        <img id="cribImg" src="/site/img/boutique-cribbage-boreal-640.webp?v=2" alt="Planche de cribbage en relief : forêt, lac et sentier jusqu'au chalet" width="640" height="480" loading="lazy">
         <div class="produit-corps">
           <h3>Planche de cribbage « Le pickup est brisé »</h3>
           <p>8 ⅜ × 4 ⅛ po. Le pickup est brisé : il faut se rendre au chalet à pied. 120 trous par joueur, pions rangés sous la planche.</p>
@@ -234,7 +234,7 @@
 /* Palette du cribbage : l'image suit le choix */
 (function(){var g=document.getElementById('cribGamme'),i=document.getElementById('cribImg');if(!g)return;
   var n={boreal:'Boréal',sapiniere:'Sapinière',terre:'Terre',arctique:'Arctique'};
-  g.addEventListener('change',function(){i.src='/site/img/boutique-cribbage-'+g.value+'-640.webp';i.alt='Planche de cribbage en relief, palette '+n[g.value]});})();
+  g.addEventListener('change',function(){i.src='/site/img/boutique-cribbage-'+g.value+'-640.webp?v=2';i.alt='Planche de cribbage en relief, palette '+n[g.value]});})();
 /* Options du gabarit : diamètre, plan de coupe, format (prix provisoires) */
 (function(){
   var d=document.getElementById('gabDiam'),p=document.getElementById('gabPlan'),f=document.getElementById('gabFormat'),img=document.getElementById('gabImg'),txt=document.getElementById('gabTxt'),prix=document.getElementById('gabPrix');

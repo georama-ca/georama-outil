@@ -36,13 +36,16 @@ if "diffuseur" in quoi:
     sauver("diffuseur",[piece(c,PIN),piece(bo,PIN)])
 if "cribbage" in quoi:
     # couleurs des 4 gammes, d'après config.GAMMES de Georama Production (terrain, arbres, chemins, eau) ; chalet brun, pickup rouge
-    GAM={"boreal":("#009639","#034638","#7F7E83","#8CC8EC"),"sapiniere":("#034638","#009639","#7F7E83","#0086D6"),
-         "terre":("#DBC8B6","#034638","#4F2C1D","#688197"),"arctique":("#FFFFFF","#7F7E83","#001489","#0086D6")}
+    # (terrain, arbres, chemins, eau, chalet, pickup) ; demande d'Anne-Marie du 17 déc. pour le chalet et le pickup
+    GAM={"boreal":("#009639","#034638","#7F7E83","#8CC8EC","#4F2C1D","#034638"),
+         "sapiniere":("#034638","#009639","#7F7E83","#0086D6","#009639","#009639"),
+         "terre":("#DBC8B6","#034638","#4F2C1D","#688197","#034638","#034638"),
+         "arctique":("#FFFFFF","#7F7E83","#7F7E83","#0086D6","#7F7E83","#7F7E83")}
     sc=trimesh.load(B+"26-cribbage-montagne/cribbage-v3.3mf",force="scene")
     parts=[]
     for node in sc.graph.nodes_geometry:
         T,gname=sc.graph[node]; g=sc.geometry[gname].copy(); g.apply_transform(T); parts.append((gname.lower(),g))
-    for gam,(ter,arb,che,eau) in GAM.items():
-        coul={"cribbage terrain":ter,"cribbage arbres":arb,"cribbage sentiers":che,"cribbage lac":eau,"cribbage lac logo":arb,"cribbage chalet":"#4F2C1D","cribbage camion":"#D6001C"}
+    for gam,(ter,arb,che,eau,cha,cam) in GAM.items():
+        coul={"cribbage terrain":ter,"cribbage arbres":arb,"cribbage sentiers":che,"cribbage lac":eau,"cribbage lac logo":arb,"cribbage chalet":cha,"cribbage camion":cam}
         pieces=[piece(g,coul[max((k for k in coul if k in n),key=len)]) for n,g in parts]
         sauver("cribbage-"+gam,pieces)
