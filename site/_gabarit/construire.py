@@ -135,6 +135,17 @@ PIED_B = """<footer class="pied">
   </div>
 </footer>"""
 
+
+# Maquette C (17 déc.) : B + recommandation Synoptique (page Organisations, page Synoptique, ligne de la société mère)
+ENTETE_C = (ENTETE_B.replace("{BASE}b/#organisations", "{BASE}organisations/")
+            .replace('href="{BASE}b/" aria-label="Georama, accueil"', 'href="{BASE}c/" aria-label="Georama, accueil"'))
+PIED_C = (PIED_B.replace("{BASE}b/#organisations", "{BASE}organisations/")
+          .replace('<a class="logo" href="{BASE}b/">', '<a class="logo" href="{BASE}c/">')
+          .replace('<li><a href="{BASE}organisations/">Projets sur mesure</a></li>',
+                   '<li><a href="{BASE}organisations/">Les 3 offres</a></li>\n        <li><a href="{BASE}synoptique/">Synoptique Développement</a></li>')
+          .replace('<span>© 2026 Georama</span>',
+                   '<span class="pied-mere">© 2026 Georama · Georama est une société <a href="{BASE}synoptique/">Synoptique Développement</a></span>'))
+
 SCRIPT = """<script>
 /* Menu cellulaire et menu Maquettes au clavier ou au toucher. L'en-tête s'affiche sans ce script. */
 (function(){
@@ -147,7 +158,7 @@ SCRIPT = """<script>
 </script>"""
 
 
-def page(titre, description, corps, chemin, classe_body="", scripts="", image_partage="img/heros-1600.webp", variante="a"):
+def page(titre, description, corps, chemin, classe_body="", scripts="", image_partage="img/heros-1600.webp", variante="a", tete_extra=""):
     robots = '<meta name="robots" content="noindex,nofollow">' if ESSAI else ""
     canon = "https://www.georama.ca/" + chemin.replace("index.html", "")
     tete = f"""<!doctype html>
@@ -163,11 +174,11 @@ def page(titre, description, corps, chemin, classe_body="", scripts="", image_pa
 <meta property="og:description" content="{html.escape(description)}">
 <meta property="og:image" content="https://www.georama.ca/{image_partage}">
 <meta property="og:locale" content="fr_CA">
-<meta name="theme-color" content="{"#F3F3EF" if variante == "b" else "#0D1110"}">
+<meta name="theme-color" content="{"#F3F3EF" if variante in ("b", "c") else "#0D1110"}">
 <link rel="icon" href="{BASE}img/symbole-georama.svg" type="image/svg+xml">
 <link rel="preload" href="{BASE}polices/montserrat-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{BASE}polices/montserrat-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{BASE}css/{"b" if variante == "b" else "site"}.css?v={VERSION}">
+<link rel="stylesheet" href="{BASE}css/{"b" if variante in ("b", "c") else "site"}.css?v={VERSION}">{tete_extra}
 <!-- Nouveau site Georama v{VERSION}, construit par site/_gabarit/construire.py : ne pas modifier ce fichier à la main -->
 </head>
 <body class="{classe_body}">
@@ -184,17 +195,17 @@ def page(titre, description, corps, chemin, classe_body="", scripts="", image_pa
         for k, v in remp.items():
             s = s.replace(k, v)
         return s
-    entete, pied_modele = (ENTETE_B, PIED_B) if variante == "b" else (ENTETE, PIED)
-    bascule = ""
-    if ESSAI and "page-outil" not in classe_body:
-        # Adresse d'essai seulement : petit sélecteur pour comparer les deux maquettes
-        sa = 'background:#93AA5F;color:#2A2F2B' if variante != "b" else 'color:#F3F3EF'
-        sb = 'background:#93AA5F;color:#2A2F2B' if variante == "b" else 'color:#F3F3EF'
-        bascule = (f'<nav aria-label="Comparer les maquettes" style="position:fixed;left:12px;bottom:12px;z-index:90;display:flex;gap:4px;padding:4px;'
-                   f'background:#0D1110;border:1px solid #4A524B;border-radius:999px;font:600 13px Montserrat,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.3)">'
-                   f'<a href="{BASE}" style="padding:7px 12px;border-radius:999px;text-decoration:none;{sa}">Maquette A</a>'
-                   f'<a href="{BASE}b/" style="padding:7px 12px;border-radius:999px;text-decoration:none;{sb}">Maquette B</a></nav>')
+    entete, pied_modele = {"b": (ENTETE_B, PIED_B), "c": (ENTETE_C, PIED_C)}.get(variante, (ENTETE, PIED))
     pied = "" if "page-outil" in classe_body else r(pied_modele)
+    bascule = ""
+    if ESSAI and chemin in ("index.html", "b/index.html", "c/index.html"):
+        # Adresse d'essai seulement : petit sélecteur pour comparer les maquettes
+        def bout(lettre, href, actif):
+            st = "background:#93AA5F;color:#2A2F2B" if actif else "color:#F3F3EF"
+            return f'<a href="{BASE}{href}" style="padding:7px 12px;border-radius:999px;text-decoration:none;{st}">Maquette {lettre}</a>'
+        bascule = ('<nav aria-label="Comparer les maquettes" style="position:fixed;left:12px;bottom:12px;z-index:90;display:flex;gap:4px;padding:4px;'
+                   'background:#0D1110;border:1px solid #4A524B;border-radius:999px;font:600 13px Montserrat,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.3)">'
+                   + bout("A", "", variante == "a") + bout("B", "b/", variante == "b") + bout("C", "c/", variante == "c") + '</nav>')
     return tete + r(entete) + "\n" + r(corps) + "\n" + pied + "\n" + bascule + SCRIPT + scripts + "\n</body>\n</html>\n"
 
 
@@ -202,6 +213,9 @@ def construire():
     pages = json.loads((ICI / "pages.json").read_text(encoding="utf-8"))
     for p in pages:
         corps = (ICI / "pages" / p["source"]).read_text(encoding="utf-8")
+        tete_extra = ""
+        if p.get("brut"):
+            corps, tete_extra = page_brute(corps)
         scripts = ""
         corps = corps.replace("{CARTES_TYPES}", cartes_types())
         corps = corps.replace("{TYPES_B2C}", types_b2c())
@@ -213,8 +227,22 @@ def construire():
             scripts += "\n<script>\n" + (ICI / "pages" / p["script"]).read_text(encoding="utf-8") + "</script>"
         sortie = SITE / p["chemin"]
         sortie.parent.mkdir(parents=True, exist_ok=True)
-        sortie.write_text(page(p["titre"], p["description"], corps, p["chemin"], p.get("body", ""), scripts, variante=p.get("variante", "a")), encoding="utf-8")
+        sortie.write_text(page(p["titre"], p["description"], corps, p["chemin"], p.get("body", ""), scripts, variante=p.get("variante", "a"), tete_extra=tete_extra), encoding="utf-8")
         print("écrit", sortie.relative_to(SITE.parent), round(sortie.stat().st_size / 1024, 1), "Ko")
+
+
+def page_brute(source):
+    """Page autonome (Synoptique) mise sous le gabarit commun : on garde son style et son corps,
+    on retire sa police Google (Montserrat est déjà dans le site) et on limite ses règles globales à son contenu."""
+    style = re.search(r"<style>(.*?)</style>", source, re.S).group(1)
+    style = style.replace("body{margin:0;background:#F3F3EF}", "")
+    style = style.replace("a{color:#5E7335}a:hover{color:#2A2F2B}", ".syn a{color:#5E7335}.syn a:hover{color:#2A2F2B}")
+    style = style.replace("html{scroll-behavior:smooth}", "html{scroll-behavior:smooth}\n.syn h2{scroll-margin-top:80px}")
+    icone = re.search(r'<link rel="icon"[^>]*>', source)
+    corps = source[source.index(">", source.index("<body")) + 1:source.rindex("</body>")]
+    corps = corps.replace('href="https://outil.georama.ca/"', 'href="{BASE}zone/?p=entreprise"')
+    corps = '<main id="contenu" class="syn">' + corps + "</main>"
+    return corps, "\n<style>" + style + "</style>"
 
 
 def donnees_structurees(p, corps):
@@ -240,6 +268,25 @@ def donnees_structurees(p, corps):
                    "shippingDetails": {"@type": "OfferShippingDetails", "shippingRate": {"@type": "MonetaryAmount", "value": "25", "currency": "CAD"},
                                        "shippingDestination": {"@type": "DefinedRegion", "addressCountry": "CA"}}},
     }
+    if p.get("variante") == "c":
+        org["parentOrganization"] = {"@type": "Organization", "name": "Synoptique Développement", "url": "https://www.georama.ca/synoptique/",
+                                     "areaServed": {"@type": "AdministrativeArea", "name": "Saguenay–Lac-Saint-Jean"}}
+    if p.get("donnees") == "organisations":
+        services = [
+            {"@type": "Service", "name": "Maquette topographique grand format", "provider": {"@id": "https://www.georama.ca/#organisation"},
+             "description": "Maquette 3D sur mesure du site d'une organisation : relief LiDAR, bâtiments, pistes, sentiers et installations. Aperçu 3D gratuit, soumission en 24 h.",
+             "offers": {"@type": "Offer", "priceCurrency": "CAD", "price": "549", "priceSpecification": {"@type": "PriceSpecification", "minPrice": "549", "priceCurrency": "CAD"}}},
+            {"@type": "Service", "name": "Maquette et modèle 3D interactif", "provider": {"@id": "https://www.georama.ca/#organisation"},
+             "description": "La maquette grand format et sa version numérique interactive, pour le site web ou les écrans d'accueil de l'organisation."},
+            {"@type": "Service", "name": "Chantier en relief", "provider": [{"@id": "https://www.georama.ca/#organisation"}, {"@type": "Organization", "name": "Synoptique Développement"}],
+             "description": "Maquette du territoire et accompagnement Synoptique Développement : portrait, atelier de concertation autour de la maquette, plan d'action priorisé, mise en œuvre."},
+        ]
+        graphe = [org] + services
+        qr = re.findall(r"<details><summary>(.*?)</summary><p>(.*?)</p></details>", corps, re.S)
+        if qr:
+            graphe.append({"@type": "FAQPage", "mainEntity": [
+                {"@type": "Question", "name": html.unescape(q), "acceptedAnswer": {"@type": "Answer", "text": html.unescape(re.sub("<[^>]+>", "", r))}} for q, r in qr]})
+        return '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": graphe}, ensure_ascii=False) + "</script>"
     graphe = [org, produit, {"@type": "WebSite", "@id": "https://www.georama.ca/#site", "url": "https://www.georama.ca/", "name": "Georama", "inLanguage": "fr-CA", "publisher": {"@id": "https://www.georama.ca/#organisation"}}]
     qr = re.findall(r"<details><summary>(.*?)</summary><p>(.*?)</p></details>", corps, re.S)
     if qr:

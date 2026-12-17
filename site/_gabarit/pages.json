@@ -21,5 +21,29 @@
   "donnees": true,
   "titre": "Georama : votre lieu en relief, pour vous ou pour votre organisation",
   "description": "Entrez un numéro de lot, un lac ou une adresse et voyez votre maquette 3D gratuitement. Particuliers dès 175 $ ; organisations : grand format sur mesure, soumission en 24 h."
+ },
+ {
+  "source": "accueil-c.html",
+  "chemin": "c/index.html",
+  "variante": "c",
+  "donnees": true,
+  "titre": "Georama : votre lieu en relief, pour vous ou pour votre organisation",
+  "description": "Entrez un numéro de lot, un lac ou une adresse et voyez votre maquette 3D gratuitement. Particuliers dès 175 $ ; organisations : maquette grand format, modèle 3D interactif et Chantier en relief."
+ },
+ {
+  "source": "organisations.html",
+  "chemin": "organisations/index.html",
+  "variante": "c",
+  "donnees": "organisations",
+  "titre": "Maquettes 3D pour les organisations : grand format, modèle interactif, Chantier en relief | Georama",
+  "description": "Pourvoiries, municipalités, MRC, stations, industries, musées : votre site en maquette topographique grand format, en modèle 3D interactif, ou au centre d'un Chantier en relief avec Synoptique Développement. Soumission en 24 h."
+ },
+ {
+  "source": "synoptique-source.html",
+  "chemin": "synoptique/index.html",
+  "variante": "c",
+  "brut": true,
+  "titre": "Synoptique Développement : votre projet, vu dans son ensemble",
+  "description": "Synoptique Développement : développement marketing, de marché, des affaires, territorial, stratégique et de projet au Saguenay–Lac-Saint-Jean. Charles Desbiens, fondateur. Société mère de Georama."
  }
 ]
