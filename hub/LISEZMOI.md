@@ -68,6 +68,9 @@ Les identifiants ne sont pas des secrets. Aucun mot de passe ne passe par le hub
 
 ## Journal des versions
 
+### v1.30.3 (16 décembre 2026)
+- Encadrement : avec Georama Production 5.23, une maquette ajustée à un cadre mesuré garde TOUT le territoire choisi par le client (l'échelle s'ajuste un peu, l'autre sens reçoit un peu plus de terrain). Avant, la carte était raccourcie à la même échelle et les deux bouts étaient coupés (G-2026-007 : bouts du lot manquants). Les textes de la section Encadrement le disent maintenant (« tout le territoire choisi par le client, rien de coupé (échelle × 0,972…) »).
+
 ### v1.30.2 (15 décembre 2026)
 - Fiche de production : l'estimation du tranchage se base sur les vraies durées écrites par Georama Production (« Tranché en 18 min »), par plaque. Avant, l'écart entre le .3mf et le fichier tranché comptait aussi les tranchages lancés des jours plus tard : la barre annonçait 1955 min pour G-2026-014 (tranché en 18 min). Les écarts de moins de 3 min ou de plus de 3 h sont ignorés.
 
