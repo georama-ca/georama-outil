@@ -40,7 +40,7 @@
     </div>
     <div class="produits">
       <article class="produit produit-options" data-c="maison" id="cribbage">
-        <img id="cribImg" src="{BASE}img/boutique-cribbage-boreal-640.webp?v=2" alt="Planche de cribbage en relief : forêt, lac et sentier jusqu'au chalet" width="640" height="480" loading="lazy">
+        <img id="cribImg" src="{BASE}img/boutique-cribbage-boreal-640.webp?v=4" alt="Planche de cribbage en relief : forêt, lac et sentier jusqu'au chalet" width="640" height="480" loading="lazy">
         <div class="produit-corps">
           <h3>Planche de cribbage « Le pickup est brisé »</h3>
           <p>8 ⅜ × 4 ⅛ po. Le pickup est brisé : il faut se rendre au chalet à pied. 120 trous par joueur, pions rangés sous la planche.</p>
@@ -183,7 +183,7 @@
 /* Palette du cribbage : l'image suit le choix */
 (function(){var g=document.getElementById('cribGamme'),i=document.getElementById('cribImg');if(!g)return;
   var n={boreal:'Boréal',sapiniere:'Sapinière',terre:'Terre',arctique:'Arctique'};
-  g.addEventListener('change',function(){i.src='{BASE}img/boutique-cribbage-'+g.value+'-640.webp?v=3';i.alt='Planche de cribbage en relief, palette '+n[g.value]});})();
+  g.addEventListener('change',function(){i.src='{BASE}img/boutique-cribbage-'+g.value+'-640.webp?v=4';i.alt='Planche de cribbage en relief, palette '+n[g.value]});})();
 /* Options du gabarit : diamètre, plan de coupe, format (prix provisoires) */
 (function(){
   var d=document.getElementById('gabDiam'),p=document.getElementById('gabPlan'),f=document.getElementById('gabFormat'),img=document.getElementById('gabImg'),txt=document.getElementById('gabTxt'),prix=document.getElementById('gabPrix');
