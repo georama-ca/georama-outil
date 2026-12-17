@@ -13,5 +13,13 @@
   "description": "Cherchez votre terrain, votre lac ou votre quartier et voyez votre maquette en 3D, gratuitement et sans inscription.",
   "body": "page-outil",
   "script": "zone.js"
+ },
+ {
+  "source": "accueil-b.html",
+  "chemin": "b/index.html",
+  "variante": "b",
+  "donnees": true,
+  "titre": "Georama : votre lieu en relief, pour vous ou pour votre organisation",
+  "description": "Entrez un numéro de lot, un lac ou une adresse et voyez votre maquette 3D gratuitement. Particuliers dès 175 $ ; organisations : grand format sur mesure, soumission en 24 h."
  }
 ]

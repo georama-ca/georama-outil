@@ -1,0 +1,239 @@
+<main id="contenu">
+
+<section class="heros">
+  <img src="{BASE}img/heros-1600.webp" srcset="{BASE}img/heros-800.webp 800w, {BASE}img/heros-1600.webp 1600w" sizes="100vw" alt="Maquette Georama d'une terre à bois dans son cadre de bois : rivière, forêt, chemins et lignes de lot" width="1600" height="1200" fetchpriority="high">
+  <div class="env">
+    <p class="surtitre" style="color:#C9D8A3">Maquettes topographiques 3D · Fabriquées au Lac-Saint-Jean</p>
+    <h1>Entrez un lieu. Recevez-le en relief.</h1>
+    <p class="intro">Votre terre, votre lac, votre territoire de chasse ou votre quartier, d'après le vrai relief du Québec. L'aperçu 3D est gratuit et apparaît en quelques secondes.</p>
+
+    <form class="chercheur" action="{BASE}zone/" method="get" role="search" aria-label="Voir mon lieu en 3D">
+      <fieldset class="puces">
+        <legend>Type de maquette</legend>
+        <label><input type="radio" name="p" value="proprio" checked><span>Terre à bois</span></label>
+        <label><input type="radio" name="p" value="chasse"><span>Chasse</span></label>
+        <label><input type="radio" name="p" value="peche"><span>Lac</span></label>
+        <label><input type="radio" name="p" value="pleinair"><span>Sommet</span></label>
+        <label><input type="radio" name="p" value="ville"><span>Ville</span></label>
+        <label><input type="radio" name="p" value="ferme"><span>Ferme</span></label>
+      </fieldset>
+      <div class="ligne-recherche">
+        <label for="q" style="position:absolute;left:-9999px">Lieu à chercher</label>
+        <input id="q" name="q" type="search" autocomplete="off" placeholder="Numéro de lot, lac, adresse ou sommet" required>
+        <button class="btn btn-vert" type="submit">Voir en 3D</button>
+      </div>
+      <p class="aide" id="aide">Le numéro de lot est sur votre compte de taxes. Exemple : 4 019 828.</p>
+    </form>
+
+    <p class="porte-org">Vous représentez une pourvoirie, une municipalité ou une entreprise ? <a href="#organisations">Voir les projets sur mesure →</a></p>
+    <ul class="confiance">
+      <li>Satisfait ou remboursé 30 jours</li>
+      <li>Reçue en environ 3 semaines</li>
+      <li>Prix final, aucune taxe à ajouter</li>
+    </ul>
+  </div>
+</section>
+
+<section class="section">
+  <div class="env">
+    <div class="tete">
+      <p class="surtitre">Par où commencer</p>
+      <h2>Pour vous, pour offrir, ou pour votre organisation</h2>
+    </div>
+    <div class="portes">
+      <a class="porte" href="#types">
+        <img src="{BASE}img/chalet-640.webp" alt="Petite terre à bois en relief, avec chemins, chalet et forêt" width="640" height="480" loading="lazy">
+        <div class="porte-corps">
+          <p class="surtitre">Particuliers</p>
+          <h3>Mon terrain, mon lac, mon coin</h3>
+          <p>La terre de la famille, le lac du chalet, le territoire du camp. Dès 175 $.</p>
+          <span class="lien">Choisir mon type de maquette →</span>
+        </div>
+      </a>
+      <a class="porte" href="{WIX}/carte-cadeau">
+        <img src="{BASE}img/cadre-face-640.webp" alt="Maquette d'une terre et de ses érablières, vue de face dans son cadre" width="640" height="480" loading="lazy" style="object-position:center 30%">
+        <div class="porte-corps">
+          <p class="surtitre">Cadeau</p>
+          <h3>Pour la personne qui a déjà tout</h3>
+          <p>Une carte-cadeau de 275 $ : la personne choisit elle-même son lieu. Envoyée par courriel.</p>
+          <span class="lien">Offrir une carte-cadeau →</span>
+        </div>
+      </a>
+      <a class="porte pro" href="#organisations">
+        <img src="{BASE}img/entreprise-640.webp" alt="Maquette de démonstration du barrage d'Isle-Maligne et de sa rivière" width="640" height="480" loading="lazy">
+        <div class="porte-corps">
+          <p class="surtitre">Organisations</p>
+          <h3>Votre site, compris en 10 secondes</h3>
+          <p>Pourvoiries, municipalités, stations, industries, musées : grand format sur mesure, soumission en 24 h.</p>
+          <span class="lien">Voir les projets sur mesure →</span>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="section blanc">
+  <div class="env annote">
+    <figure class="photo-annotee" style="margin:0">
+      <img src="{BASE}img/terre-1000.webp" alt="Maquette d'une terre à bois livrée à un client, vue en perspective dans son cadre" width="1000" height="750" loading="lazy">
+      <span class="pin" style="left:64%;top:72%"><b>1</b></span>
+      <span class="pin" style="left:58%;top:45%"><b>2</b></span>
+      <span class="pin" style="left:45%;top:61%"><b>3</b></span>
+      <span class="pin" style="left:24%;top:48%"><b>4</b></span>
+      <span class="pin" style="left:7%;top:72%"><b>5</b></span>
+    </figure>
+    <div>
+      <p class="surtitre">Une vraie commande, livrée cet automne</p>
+      <h2 style="font-size:clamp(26px,2.8vw,34px);margin:12px 0 22px">Ce que votre maquette montre</h2>
+      <ol class="legende-annotee">
+        <li><div><strong>Les érablières</strong><span>En rouge, d'après les données forestières du Québec.</span></div></li>
+        <li><div><strong>Les lignes de lot et les chemins</strong><span>Votre terre s'encadre toute seule avec son numéro de lot.</span></div></li>
+        <li><div><strong>Les ruisseaux et les lacs</strong><span>Creusés dans le relief LiDAR public du Québec.</span></div></li>
+        <li><div><strong>La forêt</strong><span>Des arbres en relief, à la vraie hauteur de la canopée.</span></div></li>
+        <li><div><strong>Le cadre de bois</strong><span>En option, +30 $. Aussi en noir ou en blanc.</span></div></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="types">
+  <div class="env">
+    <div class="tete">
+      <p class="surtitre">Six maquettes pour les particuliers</p>
+      <h2>Chaque lieu a ses couches</h2>
+      <p>Choisissez votre type : l'outil s'ouvre avec ce qui compte pour ce lieu, déjà affiché.</p>
+    </div>
+    <div class="types">
+{TYPES_B2C}
+    </div>
+  </div>
+</section>
+
+<section class="section blanc" id="prix">
+  <div class="env">
+    <div class="tete">
+      <p class="surtitre">Prix</p>
+      <h2>Le prix affiché est le prix final</h2>
+      <p>Aucune taxe à ajouter. Livraison par Postes Canada : 25 $ par commande, partout au Canada.</p>
+    </div>
+    <table class="grille-prix">
+      <thead><tr><th>Maquette</th><th>Ce qu'elle comprend</th><th>Prix</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Essentiel</strong> · 10 × 12 po</td><td>Une couleur : le relief se lit par l'ombre et la lumière.<small>Cadre de bois, noir ou blanc : +30 $</small></td><td class="montant">175 $</td></tr>
+        <tr><td><strong>Signature</strong> · 10 × 12 po</td><td>Jusqu'à 7 couleurs : forêt, eau et chemins chacun dans sa couleur.<small>4 palettes : Boréal, Sapinière, Arctique, Terre. Cadre : +30 $</small></td><td class="montant">250 $</td></tr>
+        <tr><td><strong>Grand format</strong> · 20 × 24 po</td><td>4 plaques assemblées, palette de couleurs.<small>Cadre inclus</small></td><td class="montant">995 $</td></tr>
+        <tr><td><strong>Grand format</strong> · 24 × 30 po</td><td>6 plaques assemblées, palette de couleurs.<small>Cadre inclus</small></td><td class="montant">1 450 $</td></tr>
+      </tbody>
+    </table>
+    <div class="garanties">
+      <div><strong>Aperçu gratuit</strong>Vous voyez votre maquette en 3D avant de payer.</div>
+      <div><strong>Satisfait ou remboursé</strong>30 jours après l'envoi.</div>
+      <div><strong>Environ 3 semaines</strong>2 semaines de fabrication, 7 jours de livraison.</div>
+      <div><strong>Fabriquée ici</strong>Au Lac-Saint-Jean, en PETG robuste.</div>
+    </div>
+  </div>
+</section>
+
+<section class="section nuit" id="organisations">
+  <div class="env">
+    <div class="pro-grille">
+      <div>
+        <div class="tete" style="margin-bottom:28px">
+          <p class="surtitre">Organisations</p>
+          <h2>Sur un plan, votre site est difficile à expliquer. En relief, il se comprend en 10 secondes.</h2>
+          <p>Au comptoir d'accueil, en salle de conférence ou en consultation publique : le relief, les bâtiments, les sentiers et les installations, réunis sur une seule pièce.</p>
+        </div>
+        <ul class="secteurs">
+          <li><strong>Pourvoiries et plein air</strong><span>Le territoire, les lacs et les chalets, au pavillon d'accueil.</span></li>
+          <li><strong>Municipalités et MRC</strong><span>Un projet expliqué en consultation, une fierté à l'hôtel de ville.</span></li>
+          <li><strong>Stations de ski et golfs</strong><span>Pistes, trous et remontées, lisibles du premier coup d'œil.</span></li>
+          <li><strong>Industries, mines et énergie</strong><span>Le site, la rivière, le barrage : pour les visiteurs et les investisseurs.</span></li>
+          <li><strong>Musées et attraits</strong><span>Une maquette qui se touche, aussi pour les personnes aveugles ou malvoyantes.</span></li>
+          <li><strong>Immobilier et institutions</strong><span>Le projet dans son vrai terrain, avant la première pelletée.</span></li>
+        </ul>
+      </div>
+      <figure class="pro-photos" style="margin:0">
+        <img src="{BASE}img/entreprise-1000.webp" alt="Maquette de démonstration du barrage d'Isle-Maligne, du pont et de la rivière" width="1000" height="750" loading="lazy">
+        <img src="{BASE}img/pro-plaques-640.webp" alt="Plaques d'une maquette grand format tenues dans une main" width="640" height="480" loading="lazy" style="aspect-ratio:4/3">
+        <img src="{BASE}img/pro-immobilier-640.webp" alt="Maquette d'un terrain avec bâtiments, pour un projet" width="640" height="480" loading="lazy" style="aspect-ratio:4/3">
+        <figcaption>En haut : maquette de démonstration du barrage d'Isle-Maligne, à Alma, faite à partir de données publiques.</figcaption>
+      </figure>
+    </div>
+
+    <div class="offres-pro">
+      <div><strong>Grand format sur mesure</strong><span>Assemblé de plusieurs plaques, à la taille de votre site. Projets dès 549 $.</span></div>
+      <div><strong>Vos bâtiments en 3D</strong><span>Ceux d'OpenStreetMap déjà en place ; Georama peut modéliser les vrais.</span></div>
+      <div><strong>Modèle 3D interactif</strong><span>La même maquette en version numérique, pour votre site web ou vos écrans.</span></div>
+      <div><strong>Version tactile</strong><span>Relief accentué et textures, pour l'accessibilité. En préparation.</span></div>
+    </div>
+
+    <ol class="processus">
+      <li><span><strong>Testez votre site en 3D</strong>, gratuitement</span></li>
+      <li><span><strong>Soumission détaillée</strong> en 24 h, avec aperçu</span></li>
+      <li><span><strong>Fabrication</strong> en environ 3 semaines</span></li>
+    </ol>
+    <div class="actions">
+      <a class="btn btn-vert" href="{BASE}zone/?p=entreprise">Tester mon site en 3D</a>
+      <a class="btn btn-ligne" href="mailto:info@georama.ca?subject=Soumission%20Georama">Demander une soumission</a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="env">
+    <div class="trio">
+      <div class="cadeau">
+        <p class="surtitre">Carte-cadeau</p>
+        <h3>Rien sur sa liste ? Offrez-lui son territoire.</h3>
+        <p>275 $ : une maquette Signature 10 × 12 po, livrée. Envoyée par courriel, la personne choisit son lieu.</p>
+        <a class="btn" href="{WIX}/carte-cadeau">Offrir une carte-cadeau</a>
+      </div>
+      <div>
+        <p class="surtitre">Parrainage · bientôt</p>
+        <h3>Recommandez Georama</h3>
+        <p>Votre ami obtient 10 % sur sa première maquette. Vous recevez un objet de la boutique.</p>
+      </div>
+      <div>
+        <p class="surtitre">Boutique · bientôt</p>
+        <h3>Des objets pour ceux qui aiment le territoire</h3>
+        <p>Planche de cribbage, support de plaque, diffuseur d'odeur pour la chasse. En stock, imprimés au Lac-Saint-Jean.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section blanc">
+  <div class="env">
+    <div class="tete">
+      <p class="surtitre">Questions fréquentes</p>
+      <h2>Avant de commander</h2>
+    </div>
+    <div class="faq2">
+      <div>
+        <h3>Particuliers</h3>
+        <details><summary>Est-ce que je peux voir ma maquette avant de l'acheter ?</summary><p>Oui. L'outil 3D est gratuit et sans inscription : vous cherchez votre lieu et vous voyez la maquette en 3D, sur une table et au mur. Elle est fabriquée telle que vous la voyez.</p></details>
+        <details><summary>Combien de temps avant de la recevoir ?</summary><p>Environ 3 semaines : environ 2 semaines de fabrication, puis environ 7 jours de livraison par Postes Canada.</p></details>
+        <details><summary>Et si elle ne me plaît pas ?</summary><p>Écrivez à info@georama.ca dans les 30 jours suivant l'envoi, avec une photo. Georama vous propose d'abord une solution (ajustement ou nouvelle impression) ; si elle ne vous convient pas, le prix de la maquette vous est remboursé. Les frais de livraison ne sont pas remboursables.</p></details>
+        <details><summary>D'où viennent les données ?</summary><p>Le relief vient des données LiDAR publiques du Québec et du Canada ; les lacs, les rues et les bâtiments, de données ouvertes comme OpenStreetMap ; la forêt, des données forestières du Québec. La maquette est une représentation artistique : elle ne remplace ni le cadastre, ni un certificat de localisation.</p></details>
+      </div>
+      <div>
+        <h3>Organisations</h3>
+        <details><summary>Quelle taille peut-on faire ?</summary><p>Les formats de 20 × 24 et 24 × 30 po sont offerts à tous. Pour un site plus grand, la maquette est assemblée de plusieurs plaques, à la taille voulue. Vous recevez une soumission avec un aperçu 3D avant toute fabrication.</p></details>
+        <details><summary>Combien coûte un projet ?</summary><p>Les projets commencent à 549 $. Le prix dépend de la taille, des couches et des bâtiments à modéliser. La soumission détaillée arrive en 24 h.</p></details>
+        <details><summary>Pouvez-vous ajouter nos bâtiments, pistes et installations ?</summary><p>Oui. Les bâtiments connus d'OpenStreetMap sont déjà en 3D dans l'aperçu ; vous ajoutez vos pistes, sentiers et repères. Georama peut aussi modéliser vos vrais bâtiments : précisez-le dans votre demande.</p></details>
+        <details><summary>Avez-vous une version numérique ?</summary><p>Oui : le modèle 3D interactif de votre site, à intégrer à votre site web ou à vos écrans d'accueil. Vos visiteurs le font tourner du bout des doigts.</p></details>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+{DONNEES}
+<script>
+/* Le texte d'aide suit le type choisi */
+(function(){
+  var aides={proprio:"Le numéro de lot est sur votre compte de taxes. Exemple : 4 019 828.",chasse:"Un lac, un chemin, un numéro de lot ou des coordonnées GPS.",peche:"Le nom du lac : l'outil vous dit si la carte du fond existe.",pleinair:"Un sommet, un parc ou un sentier. Votre tracé GPS s'ajoute ensuite.",ville:"Une adresse, une rue ou un quartier.",ferme:"Le numéro de lot de la ferme, une adresse ou un rang."};
+  var f=document.querySelector('.chercheur'),a=document.getElementById('aide');
+  f.addEventListener('change',function(e){if(e.target.name==='p'&&aides[e.target.value])a.textContent=aides[e.target.value]});
+})();
+</script>

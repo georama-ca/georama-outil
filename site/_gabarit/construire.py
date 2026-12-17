@@ -11,7 +11,7 @@ import json, pathlib, re, html
 ICI = pathlib.Path(__file__).resolve().parent
 SITE = ICI.parent
 BASE = "/site/"
-VERSION = "0.1"
+VERSION = "0.2"
 ESSAI = True  # adresse d'essai : noindex partout
 
 WIX = "https://www.georama.ca"  # pages pas encore refaites : on pointe vers le site actuel
@@ -82,6 +82,59 @@ PIED = """<footer class="pied">
   </div>
 </footer>"""
 
+
+ENTETE_B = """<a class="sauter" href="#contenu">Aller au contenu</a>
+<header class="entete" id="entete">
+  <div class="entete-in">
+    <a class="logo" href="{BASE}b/" aria-label="Georama, accueil"><img src="{BASE}img/logo-georama-fonce.svg" alt="Georama" width="126" height="34"></a>
+    <ul class="menu" id="menu">
+      <li><button type="button" aria-haspopup="true" aria-expanded="false" id="btnTypes">Pour vous <svg class="fleche" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
+        <ul class="sous" aria-label="Maquettes pour les particuliers">
+{MENU_TYPES_B2C}
+          <li><a href="{WIX}/carte-cadeau">Carte-cadeau<small>Pour offrir son territoire</small></a></li>
+        </ul></li>
+      <li><a class="porte-pro" href="{BASE}b/#organisations">Organisations</a></li>
+      <li><a href="{BASE}b/#prix">Prix</a></li>
+      <li class="optionnel"><a href="{WIX}/blank-2">Réalisations</a></li>
+      <li class="optionnel"><a href="{WIX}/solutions">À propos</a></li>
+      <li class="optionnel"><a href="{WIX}/blog">Blogue</a></li>
+    </ul>
+    <div class="droite">
+      <a class="btn btn-vert" href="{BASE}zone/"><span class="cta-long">Voir mon lieu en 3D</span><span class="cta-court">Aperçu 3D</span></a>
+      <a class="icone" href="{WIX}/cart-page" aria-label="Panier"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.7a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="17.5" cy="20" r="1.3"/></svg></a>
+      <button class="icone hamburger" type="button" aria-controls="menu" aria-expanded="false" aria-label="Ouvrir le menu" id="btnMenu"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </div>
+  </div>
+</header>"""
+
+PIED_B = """<footer class="pied">
+  <div class="env">
+    <div class="pied-in">
+      <div>
+        <a class="logo" href="{BASE}b/"><img src="{BASE}img/logo-georama.svg" alt="Georama" width="111" height="30" loading="lazy"></a>
+        <p>Maquettes topographiques 3D de vrais lieux du Québec, fabriquées au Lac-Saint-Jean. Pour les particuliers et les organisations.</p>
+        <p style="margin-top:10px"><a href="mailto:info@georama.ca">info@georama.ca</a></p>
+      </div>
+      <div><h3>Pour vous</h3><ul>
+{PIED_TYPES_B2C}
+        <li><a href="{WIX}/carte-cadeau">Carte-cadeau</a></li>
+      </ul></div>
+      <div><h3>Organisations</h3><ul>
+        <li><a href="{BASE}b/#organisations">Projets sur mesure</a></li>
+        <li><a href="{BASE}zone/?p=entreprise">Tester mon site en 3D</a></li>
+        <li><a href="mailto:info@georama.ca?subject=Soumission%20Georama">Demander une soumission</a></li>
+      </ul></div>
+      <div><h3>Georama</h3><ul>
+        <li><a href="{WIX}/solutions">À propos</a></li>
+        <li><a href="{WIX}/blank-2">Réalisations</a></li>
+        <li><a href="{WIX}/blog">Blogue</a></li>
+        <li><a href="{WIX}/privacy-policy">Politique de confidentialité</a></li>
+      </ul></div>
+    </div>
+    <div class="pied-bas"><span>© 2026 Georama</span><span>Relief : données LiDAR publiques du Québec et du Canada. Fonds de carte © OpenStreetMap.</span></div>
+  </div>
+</footer>"""
+
 SCRIPT = """<script>
 /* Menu cellulaire et menu Maquettes au clavier ou au toucher. L'en-tête s'affiche sans ce script. */
 (function(){
@@ -94,7 +147,7 @@ SCRIPT = """<script>
 </script>"""
 
 
-def page(titre, description, corps, chemin, classe_body="", scripts="", image_partage="img/heros-1600.webp"):
+def page(titre, description, corps, chemin, classe_body="", scripts="", image_partage="img/heros-1600.webp", variante="a"):
     robots = '<meta name="robots" content="noindex,nofollow">' if ESSAI else ""
     canon = "https://www.georama.ca/" + chemin.replace("index.html", "")
     tete = f"""<!doctype html>
@@ -110,11 +163,11 @@ def page(titre, description, corps, chemin, classe_body="", scripts="", image_pa
 <meta property="og:description" content="{html.escape(description)}">
 <meta property="og:image" content="https://www.georama.ca/{image_partage}">
 <meta property="og:locale" content="fr_CA">
-<meta name="theme-color" content="#161916">
+<meta name="theme-color" content="{"#F3F3EF" if variante == "b" else "#0D1110"}">
 <link rel="icon" href="{BASE}img/symbole-georama.svg" type="image/svg+xml">
 <link rel="preload" href="{BASE}polices/montserrat-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{BASE}polices/montserrat-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{BASE}css/site.css?v={VERSION}">
+<link rel="stylesheet" href="{BASE}css/{"b" if variante == "b" else "site"}.css?v={VERSION}">
 <!-- Nouveau site Georama v{VERSION}, construit par site/_gabarit/construire.py : ne pas modifier ce fichier à la main -->
 </head>
 <body class="{classe_body}">
@@ -124,13 +177,25 @@ def page(titre, description, corps, chemin, classe_body="", scripts="", image_pa
         "{WIX}": WIX,
         "{MENU_TYPES}": menu_types(),
         "{PIED_TYPES}": "\n".join(f'        <li><a href="{lien_type(t)}">{t["nom"]}</a></li>' for t in TYPES),
+        "{MENU_TYPES_B2C}": "\n".join(f'          <li><a href="{lien_type(t)}">{t["nom"]}<small>{t["court"]}</small></a></li>' for t in TYPES if t["id"] != "entreprise"),
+        "{PIED_TYPES_B2C}": "\n".join(f'        <li><a href="{lien_type(t)}">{t["nom"]}</a></li>' for t in TYPES if t["id"] != "entreprise"),
     }
     def r(s):
         for k, v in remp.items():
             s = s.replace(k, v)
         return s
-    pied = "" if "page-outil" in classe_body else r(PIED)
-    return tete + r(ENTETE) + "\n" + r(corps) + "\n" + pied + "\n" + SCRIPT + scripts + "\n</body>\n</html>\n"
+    entete, pied_modele = (ENTETE_B, PIED_B) if variante == "b" else (ENTETE, PIED)
+    bascule = ""
+    if ESSAI and "page-outil" not in classe_body:
+        # Adresse d'essai seulement : petit sélecteur pour comparer les deux maquettes
+        sa = 'background:#93AA5F;color:#2A2F2B' if variante != "b" else 'color:#F3F3EF'
+        sb = 'background:#93AA5F;color:#2A2F2B' if variante == "b" else 'color:#F3F3EF'
+        bascule = (f'<nav aria-label="Comparer les maquettes" style="position:fixed;left:12px;bottom:12px;z-index:90;display:flex;gap:4px;padding:4px;'
+                   f'background:#0D1110;border:1px solid #4A524B;border-radius:999px;font:600 13px Montserrat,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.3)">'
+                   f'<a href="{BASE}" style="padding:7px 12px;border-radius:999px;text-decoration:none;{sa}">Maquette A</a>'
+                   f'<a href="{BASE}b/" style="padding:7px 12px;border-radius:999px;text-decoration:none;{sb}">Maquette B</a></nav>')
+    pied = "" if "page-outil" in classe_body else r(pied_modele)
+    return tete + r(entete) + "\n" + r(corps) + "\n" + pied + "\n" + bascule + SCRIPT + scripts + "\n</body>\n</html>\n"
 
 
 def construire():
@@ -138,13 +203,14 @@ def construire():
     for p in pages:
         corps = (ICI / "pages" / p["source"]).read_text(encoding="utf-8")
         corps = corps.replace("{CARTES_TYPES}", cartes_types())
+        corps = corps.replace("{TYPES_B2C}", types_b2c())
         corps = corps.replace("{DONNEES}", donnees_structurees(p, corps))
         scripts = ""
         if p.get("script"):
             scripts = "\n<script>\n" + (ICI / "pages" / p["script"]).read_text(encoding="utf-8") + "</script>"
         sortie = SITE / p["chemin"]
         sortie.parent.mkdir(parents=True, exist_ok=True)
-        sortie.write_text(page(p["titre"], p["description"], corps, p["chemin"], p.get("body", ""), scripts), encoding="utf-8")
+        sortie.write_text(page(p["titre"], p["description"], corps, p["chemin"], p.get("body", ""), scripts, variante=p.get("variante", "a")), encoding="utf-8")
         print("écrit", sortie.relative_to(SITE.parent), round(sortie.stat().st_size / 1024, 1), "Ko")
 
 
@@ -177,6 +243,18 @@ def donnees_structurees(p, corps):
         graphe.append({"@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": html.unescape(q), "acceptedAnswer": {"@type": "Answer", "text": html.unescape(re.sub("<[^>]+>", "", r))}} for q, r in qr]})
     return '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": graphe}, ensure_ascii=False) + "</script>"
+
+
+def types_b2c():
+    out = []
+    for t in TYPES:
+        if t["id"] == "entreprise":
+            continue
+        out.append(f"""      <a class="type" href="{lien_type(t)}">
+        <img src="{BASE}img/{t['image']}-640.webp" alt="{html.escape(t['alt'])}" width="640" height="480" loading="lazy">
+        <strong>{t['nom']}</strong><span>{t['court']} · {t['prix']}</span>
+      </a>""")
+    return "\n".join(out)
 
 
 def cartes_types():
