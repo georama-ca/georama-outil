@@ -11,7 +11,7 @@ import json, pathlib, re, html
 ICI = pathlib.Path(__file__).resolve().parent
 SITE = ICI.parent
 BASE = "/site/"
-VERSION = "0.6"
+VERSION = "0.7"
 ESSAI = True  # adresse d'essai : noindex partout
 
 WIX = "https://www.georama.ca"  # pages pas encore refaites : on pointe vers le site actuel
@@ -33,7 +33,7 @@ def menu_types():
 ENTETE = """<a class="sauter" href="#contenu">Aller au contenu</a>
 <header class="entete" id="entete">
   <div class="entete-in">
-    <a class="logo" href="{BASE}" aria-label="Georama, accueil"><img src="{BASE}img/logo-georama-fonce-mt.svg" alt="Georama" width="126" height="34"></a>
+    <a class="logo" href="{BASE}" aria-label="Georama, accueil"><img src="{BASE}img/logo-georama-fonce-mt.svg?v=0.7" alt="Georama" width="126" height="34"></a>
     <ul class="menu" id="menu">
       <li><button type="button" aria-haspopup="true" aria-expanded="false" id="btnTypes">Maquettes <svg class="fleche" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
         <ul class="sous" aria-label="Types de maquettes">
@@ -58,7 +58,7 @@ PIED = """<footer class="pied">
   <div class="enveloppe">
     <div class="pied-in">
       <div>
-        <a class="logo" href="{BASE}"><img src="{BASE}img/logo-georama-mt.svg" alt="Georama" width="111" height="30" loading="lazy"></a>
+        <a class="logo" href="{BASE}"><img src="{BASE}img/logo-georama-mt.svg?v=0.7" alt="Georama" width="111" height="30" loading="lazy"></a>
         <p>Maquettes topographiques 3D de vrais lieux du Québec, fabriquées au Lac-Saint-Jean.</p>
         <p style="margin-top:10px"><a href="mailto:info@georama.ca">info@georama.ca</a></p>
       </div>
@@ -86,7 +86,7 @@ PIED = """<footer class="pied">
 ENTETE_B = """<a class="sauter" href="#contenu">Aller au contenu</a>
 <header class="entete" id="entete">
   <div class="entete-in">
-    <a class="logo" href="{BASE}b/" aria-label="Georama, accueil"><img src="{BASE}img/logo-georama-fonce-mt.svg" alt="Georama" width="126" height="34"></a>
+    <a class="logo" href="{BASE}b/" aria-label="Georama, accueil"><img src="{BASE}img/logo-georama-fonce-mt.svg?v=0.7" alt="Georama" width="126" height="34"></a>
     <ul class="menu" id="menu">
       <li><button type="button" aria-haspopup="true" aria-expanded="false" id="btnTypes">Pour vous <svg class="fleche" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
         <ul class="sous" aria-label="Maquettes pour les particuliers">
@@ -111,7 +111,7 @@ PIED_B = """<footer class="pied">
   <div class="env">
     <div class="pied-in">
       <div>
-        <a class="logo" href="{BASE}b/"><img src="{BASE}img/logo-georama-mt.svg" alt="Georama" width="111" height="30" loading="lazy"></a>
+        <a class="logo" href="{BASE}b/"><img src="{BASE}img/logo-georama-mt.svg?v=0.7" alt="Georama" width="111" height="30" loading="lazy"></a>
         <p>Maquettes topographiques 3D de vrais lieux du Québec, fabriquées au Lac-Saint-Jean. Pour les particuliers et les organisations.</p>
         <p style="margin-top:10px"><a href="mailto:info@georama.ca">info@georama.ca</a></p>
       </div>
