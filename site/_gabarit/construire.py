@@ -42,9 +42,9 @@ ENTETE = """<a class="sauter" href="#contenu">Aller au contenu</a>
       <li><a href="{WIX}/comparer-les-maquettes">Comparer</a></li>
       <li><a href="{WIX}/carte-cadeau">Carte-cadeau</a></li>
       <li class="optionnel"><a href="{WIX}/blank-2">Réalisations</a></li>
-      <li class="optionnel"><a href="{WIX}/a-propos">À propos</a></li>
+      <li class="optionnel"><a href="{WIX}/solutions">À propos</a></li>
       <li class="optionnel"><a href="{WIX}/blog">Blogue</a></li>
-      <li class="optionnel"><a href="mailto:info@georama.ca">Contact</a></li>
+      <li class="optionnel"><a href="{WIX}/contact">Contact</a></li>
     </ul>
     <div class="droite">
       <a class="btn btn-plein btn-petit" href="{BASE}zone/"><span class="cta-long">Voir mon lieu en 3D</span><span class="cta-court">Aperçu 3D</span></a>
@@ -72,10 +72,10 @@ PIED = """<footer class="pied">
         <li><a href="{WIX}/cart-page">Panier</a></li>
       </ul></div>
       <div><h3>Georama</h3><ul>
-        <li><a href="{WIX}/a-propos">À propos</a></li>
+        <li><a href="{WIX}/solutions">À propos</a></li>
         <li><a href="{WIX}/blank-2">Réalisations</a></li>
         <li><a href="{WIX}/blog">Blogue</a></li>
-        <li><a href="{WIX}/politique-de-confidentialite">Politique de confidentialité</a></li>
+        <li><a href="{WIX}/privacy-policy">Politique de confidentialité</a></li>
       </ul></div>
     </div>
     <div class="pied-bas"><span>© 2026 Georama</span><span>Relief : données LiDAR publiques du Québec et du Canada. Fonds de carte © OpenStreetMap.</span></div>
