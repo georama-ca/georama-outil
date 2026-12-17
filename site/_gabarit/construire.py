@@ -11,7 +11,7 @@ import json, pathlib, re, html
 ICI = pathlib.Path(__file__).resolve().parent
 SITE = ICI.parent
 BASE = "/site/"
-VERSION = "0.7.1"
+VERSION = "0.8"
 ESSAI = True  # adresse d'essai : noindex partout
 
 WIX = "https://www.georama.ca"  # pages pas encore refaites : on pointe vers le site actuel
@@ -33,7 +33,7 @@ def menu_types():
 ENTETE = """<a class="sauter" href="#contenu">Aller au contenu</a>
 <header class="entete" id="entete">
   <div class="entete-in">
-    <a class="logo" href="{BASE}" aria-label="Georama, accueil"><img src="{BASE}img/logo-georama-fonce-mt.svg?v=0.7.1" alt="Georama" width="126" height="34"></a>
+    <a class="logo" href="{BASE}" aria-label="Georama, accueil"><img src="{BASE}img/logo-georama-compact-fonce.svg?v=0.8" alt="Georama, maquette topographique" width="218" height="44"></a>
     <ul class="menu" id="menu">
       <li><button type="button" aria-haspopup="true" aria-expanded="false" id="btnTypes">Maquettes <svg class="fleche" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
         <ul class="sous" aria-label="Types de maquettes">
@@ -45,10 +45,11 @@ ENTETE = """<a class="sauter" href="#contenu">Aller au contenu</a>
       <li class="optionnel"><a href="{WIX}/solutions">À propos</a></li>
       <li class="optionnel"><a href="{WIX}/blog">Blogue</a></li>
       <li class="optionnel"><a href="{WIX}/contact">Contact</a></li>
+      <li class="seul-menu"><a href="{WIX}/cart-page">Panier</a></li>
     </ul>
     <div class="droite">
       <a class="btn btn-plein btn-petit" href="{BASE}zone/"><span class="cta-long">Voir mon lieu en 3D</span><span class="cta-court">Aperçu 3D</span></a>
-      <a class="panier" href="{WIX}/cart-page" aria-label="Panier"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.7a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="17.5" cy="20" r="1.3"/></svg></a>
+      <a class="panier icone-panier" href="{WIX}/cart-page" aria-label="Panier"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.7a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="17.5" cy="20" r="1.3"/></svg></a>
       <button class="hamburger" type="button" aria-controls="menu" aria-expanded="false" aria-label="Ouvrir le menu" id="btnMenu"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     </div>
   </div>
@@ -58,7 +59,7 @@ PIED = """<footer class="pied">
   <div class="enveloppe">
     <div class="pied-in">
       <div>
-        <a class="logo" href="{BASE}"><img src="{BASE}img/logo-georama-mt.svg?v=0.7.1" alt="Georama" width="111" height="30" loading="lazy"></a>
+        <a class="logo" href="{BASE}"><img src="{BASE}img/logo-georama-compact.svg?v=0.8" alt="Georama, maquette topographique" width="188" height="38" loading="lazy"></a>
         <p>Maquettes topographiques 3D de vrais lieux du Québec, fabriquées au Lac-Saint-Jean.</p>
         <p style="margin-top:10px"><a href="mailto:info@georama.ca">info@georama.ca</a></p>
       </div>
@@ -86,7 +87,7 @@ PIED = """<footer class="pied">
 ENTETE_B = """<a class="sauter" href="#contenu">Aller au contenu</a>
 <header class="entete" id="entete">
   <div class="entete-in">
-    <a class="logo" href="{BASE}b/" aria-label="Georama, accueil"><img src="{BASE}img/logo-georama-fonce-mt.svg?v=0.7.1" alt="Georama" width="126" height="34"></a>
+    <a class="logo" href="{BASE}b/" aria-label="Georama, accueil"><img src="{BASE}img/logo-georama-compact-fonce.svg?v=0.8" alt="Georama, maquette topographique" width="218" height="44"></a>
     <ul class="menu" id="menu">
       <li><button type="button" aria-haspopup="true" aria-expanded="false" id="btnTypes">Pour vous <svg class="fleche" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
         <ul class="sous" aria-label="Maquettes pour les particuliers">
@@ -98,10 +99,11 @@ ENTETE_B = """<a class="sauter" href="#contenu">Aller au contenu</a>
       <li class="optionnel"><a href="{WIX}/blank-2">Réalisations</a></li>
       <li class="optionnel"><a href="{WIX}/solutions">À propos</a></li>
       <li class="optionnel"><a href="{WIX}/blog">Blogue</a></li>
+      <li class="seul-menu"><a href="{WIX}/cart-page">Panier</a></li>
     </ul>
     <div class="droite">
       <a class="btn btn-vert" href="{BASE}zone/"><span class="cta-long">Voir mon lieu en 3D</span><span class="cta-court">Aperçu 3D</span></a>
-      <a class="icone" href="{WIX}/cart-page" aria-label="Panier"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.7a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="17.5" cy="20" r="1.3"/></svg></a>
+      <a class="icone icone-panier" href="{WIX}/cart-page" aria-label="Panier"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.7a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="17.5" cy="20" r="1.3"/></svg></a>
       <button class="icone hamburger" type="button" aria-controls="menu" aria-expanded="false" aria-label="Ouvrir le menu" id="btnMenu"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     </div>
   </div>
@@ -111,7 +113,7 @@ PIED_B = """<footer class="pied">
   <div class="env">
     <div class="pied-in">
       <div>
-        <a class="logo" href="{BASE}b/"><img src="{BASE}img/logo-georama-mt.svg?v=0.7.1" alt="Georama" width="111" height="30" loading="lazy"></a>
+        <a class="logo" href="{BASE}b/"><img src="{BASE}img/logo-georama-compact.svg?v=0.8" alt="Georama, maquette topographique" width="188" height="38" loading="lazy"></a>
         <p>Maquettes topographiques 3D de vrais lieux du Québec, fabriquées au Lac-Saint-Jean. Pour les particuliers et les organisations.</p>
         <p style="margin-top:10px"><a href="mailto:info@georama.ca">info@georama.ca</a></p>
       </div>

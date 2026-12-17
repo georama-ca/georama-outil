@@ -36,7 +36,7 @@ p{margin:0}
 .entete{position:sticky;top:0;z-index:50;background:rgba(243,243,239,.96);backdrop-filter:blur(6px);color:var(--texte);border-bottom:1px solid var(--ligne)}
 .entete-in{max-width:1320px;margin:0 auto;height:var(--entete);padding:0 20px;display:flex;align-items:center;gap:28px}
 .logo{flex:none;display:flex;align-items:center}
-.logo img{height:34px;width:auto}
+.logo img{height:44px;width:auto}
 .menu{display:flex;align-items:center;gap:4px;margin:0;padding:0;list-style:none;flex:1}
 .menu>li{position:relative}
 .menu a,.menu button{display:flex;align-items:center;gap:6px;height:42px;padding:0 12px;border-radius:6px;font:inherit;font-size:15px;font-weight:600;color:var(--texte);text-decoration:none;background:none;border:0;cursor:pointer;white-space:nowrap}
@@ -61,7 +61,7 @@ p{margin:0}
 @media (max-width:900px){
   :root{--entete:60px}
   .entete-in{gap:10px;padding:0 12px 0 16px}
-  .logo img{height:28px}
+  .logo img{height:36px}
   .menu{display:none}
   .hamburger{display:flex}
   .cta-long{display:none}
@@ -236,7 +236,7 @@ p{margin:0}
 .pied ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
 .pied a{text-decoration:none}
 .pied a:hover{color:var(--texte);text-decoration:underline}
-.pied .logo img{height:30px;margin-bottom:16px}
+.pied .logo img{height:38px;margin-bottom:16px}
 .pied-bas{margin-top:40px;padding-top:20px;border-top:1px solid var(--ligne);display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;font-size:13px}
 @media (max-width:800px){.pied-in{grid-template-columns:1fr 1fr}.pied-in>div:first-child{grid-column:1/-1}}
 
@@ -248,3 +248,12 @@ body.page-outil .entete{position:relative}
 .avis-essai[hidden]{display:none}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Logo compact (v0.8) : texte lisible ; sur petit cellulaire, le panier passe dans le menu pour laisser la place au logo */
+.logo{flex:none}
+.menu .seul-menu{display:none}
+.entete.menu-ouvert .menu .seul-menu{display:block}
+@media (max-width:440px){.icone-panier{display:none}.logo img{height:34px}}
+@media (max-width:350px){.logo img{height:25px}.entete .btn{padding:0 10px}}
+/* Menu cellulaire : le flou de l'en-tête enfermait le menu dans ses 60 px (bogue constaté le 17 déc.) */
+.entete.menu-ouvert{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--fond)}
