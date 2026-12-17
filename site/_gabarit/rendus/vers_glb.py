@@ -35,14 +35,14 @@ if "diffuseur" in quoi:
     bo.apply_transform(trimesh.transformations.rotation_matrix(np.pi,[1,0,0])); bo.apply_translation([0,0,71+7.8])
     sauver("diffuseur",[piece(c,PIN),piece(bo,PIN)])
 if "cribbage" in quoi:
+    # couleurs des 4 gammes, d'après config.GAMMES de Georama Production (terrain, arbres, chemins, eau) ; chalet brun, pickup rouge
+    GAM={"boreal":("#009639","#034638","#7F7E83","#8CC8EC"),"sapiniere":("#034638","#009639","#7F7E83","#0086D6"),
+         "terre":("#DBC8B6","#034638","#4F2C1D","#688197"),"arctique":("#FFFFFF","#7F7E83","#001489","#0086D6")}
     sc=trimesh.load(B+"26-cribbage-montagne/cribbage-v3.3mf",force="scene")
-    coul={"Cribbage terrain":"#5DA34A","Cribbage lac":"#1E7FD0","Cribbage lac logo":"#24583A","Cribbage sentiers":"#9C9A93","Cribbage arbres":"#24583A","Cribbage chalet":"#7B4E2E","Cribbage camion":"#B73A2E"}
-    pieces=[]
-    for n,g in sc.dump(concatenate=False) and [(k,v) for k,v in sc.geometry.items()] or []:
-        pass
+    parts=[]
     for node in sc.graph.nodes_geometry:
-        T,gname=sc.graph[node]; g=sc.geometry[gname].copy(); g.apply_transform(T)
-        nm=max((k for k in coul if k.lower() in gname.lower()), key=len, default=None)
-        print(node,gname,nm,len(g.faces))
-        pieces.append(piece(g,coul.get(nm,"#888888")))
-    sauver("cribbage",pieces)
+        T,gname=sc.graph[node]; g=sc.geometry[gname].copy(); g.apply_transform(T); parts.append((gname.lower(),g))
+    for gam,(ter,arb,che,eau) in GAM.items():
+        coul={"cribbage terrain":ter,"cribbage arbres":arb,"cribbage sentiers":che,"cribbage lac":eau,"cribbage lac logo":arb,"cribbage chalet":"#4F2C1D","cribbage camion":"#D6001C"}
+        pieces=[piece(g,coul[max((k for k in coul if k in n),key=len)]) for n,g in parts]
+        sauver("cribbage-"+gam,pieces)

@@ -11,7 +11,7 @@ import json, pathlib, re, html
 ICI = pathlib.Path(__file__).resolve().parent
 SITE = ICI.parent
 BASE = "/site/"
-VERSION = "0.10.2"
+VERSION = "0.10.3"
 ESSAI = True  # adresse d'essai : noindex partout
 
 WIX = "https://www.georama.ca"  # pages pas encore refaites : on pointe vers le site actuel
