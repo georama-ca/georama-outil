@@ -15,8 +15,8 @@
 <link rel="icon" href="/site/img/symbole-georama.svg" type="image/svg+xml">
 <link rel="preload" href="/site/polices/montserrat-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/site/polices/montserrat-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site/css/b.css?v=0.10.1">
-<!-- Nouveau site Georama v0.10.1, construit par site/_gabarit/construire.py : ne pas modifier ce fichier à la main -->
+<link rel="stylesheet" href="/site/css/b.css?v=0.10.2">
+<!-- Nouveau site Georama v0.10.2, construit par site/_gabarit/construire.py : ne pas modifier ce fichier à la main -->
 </head>
 <body class="">
 <a class="sauter" href="#contenu">Aller au contenu</a>
@@ -122,12 +122,35 @@
           <p class="produit-bas"><span class="prix-p">19 $</span><span class="badge">Bientôt</span></p>
         </div>
       </article>
-      <article class="produit" data-c="bois">
-        <img src="/site/img/boutique-gabarit-640.webp?v=2" alt="Gabarit de sciage rond, plans de coupe 2 × 4 découpés pour un billot de 10 po" width="640" height="480" loading="lazy">
+      <article class="produit produit-options" data-c="bois" id="gabarit">
+        <img src="/site/img/boutique-gabarit-640.webp?v=3" alt="Gabarit de sciage rond avec sa poignée : plans de coupe découpés pour un billot" width="640" height="480" loading="lazy">
         <div class="produit-corps">
           <h3>Gabarit de sciage à billots</h3>
-          <p>Plans de coupe tracés pour billots de 6 à 12 po : 2 × 4, 2 × 6, 4 × 4 ou rendement maximal.</p>
-          <p class="produit-bas"><span class="prix-p">29 $</span><span class="badge">Bientôt</span></p>
+          <p>Posé sur le bout du billot, il trace le plan de coupe avant le sciage.</p>
+          <div class="options">
+            <label>Diamètre du billot
+              <select id="gabDiam">
+                <option value="6">6 po</option><option value="7">7 po</option><option value="8">8 po</option><option value="9">9 po</option>
+                <option value="10" selected>10 po</option><option value="11">11 po</option><option value="12">12 po</option>
+              </select>
+            </label>
+            <label>Plan de coupe
+              <select id="gabPlan">
+                <option value="p2x4">2 × 4</option><option value="p2x6">2 × 6</option><option value="p4x4">4 × 4</option><option value="max">Rendement maximal</option>
+              </select>
+            </label>
+            <label class="options-plein">Format
+              <select id="gabFormat">
+                <option value="un">1 gabarit</option>
+                <option value="ensemble">Ensemble de 5 (6 à 10 po, même plan)</option>
+              </select>
+            </label>
+          </div>
+          <figure class="plan-coupe">
+            <img id="gabImg" src="/site/img/gabarit/plan-10-p2x4.webp" alt="Plan de coupe 2 × 4 pour un billot de 10 po" width="240" height="250" loading="lazy">
+            <figcaption id="gabTxt">Billot de 10 po, plan 2 × 4. Le pourcentage indique le bois récupéré.</figcaption>
+          </figure>
+          <p class="produit-bas"><span class="prix-p" id="gabPrix">29 $</span><span class="badge">Bientôt</span></p>
         </div>
       </article>
     </div>
@@ -201,6 +224,19 @@
 
 </main>
 <script>
+/* Options du gabarit : diamètre, plan de coupe, format (prix provisoires) */
+(function(){
+  var d=document.getElementById('gabDiam'),p=document.getElementById('gabPlan'),f=document.getElementById('gabFormat'),img=document.getElementById('gabImg'),txt=document.getElementById('gabTxt'),prix=document.getElementById('gabPrix');
+  if(!d)return;
+  var noms={p2x4:'2 × 4',p2x6:'2 × 6',p4x4:'4 × 4',max:'rendement maximal'};
+  function maj(){
+    var ens=f.value==='ensemble'; d.disabled=ens; var dia=ens?'10':d.value;
+    img.src='/site/img/gabarit/plan-'+dia+'-'+p.value+'.webp'; img.alt='Plan de coupe '+noms[p.value]+' pour un billot de '+dia+' po';
+    txt.textContent=ens?'Ensemble de 5 gabarits, de 6 à 10 po, plan '+noms[p.value]+'. Ici : le plan de 10 po.':'Billot de '+dia+' po, plan '+noms[p.value]+'. Le pourcentage indique le bois récupéré.';
+    prix.textContent=ens?'95 $':'29 $';
+  }
+  [d,p,f].forEach(function(x){x.addEventListener('change',maj)});
+})();
 /* Filtres du rayon Accessoires */
 (function(){
   var b=document.querySelectorAll('.filtre'),p=document.querySelectorAll('.produit');

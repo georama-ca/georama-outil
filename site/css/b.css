@@ -421,3 +421,13 @@ p{margin:0}
 .produit img{background:#F3F3EF}
 .mini-produits img{background:#F3F3EF}
 .tete .note-rendu{font-size:13px;margin-top:6px;color:var(--doux)}
+
+/* Options d'un produit (gabarit) */
+.options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.options label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--texte)}
+.options .options-plein{grid-column:1/-1}
+.options select{font:inherit;font-size:14px;font-weight:400;padding:8px 10px;border:1px solid var(--bordure);border-radius:6px;background:var(--fond);color:var(--texte)}
+.options select:disabled{opacity:.5}
+.plan-coupe{margin:6px 0 0;display:flex;gap:12px;align-items:center}
+.plan-coupe img{width:110px;height:auto;aspect-ratio:auto;background:#fff;border:1px solid var(--bordure);border-radius:6px;object-fit:contain}
+.plan-coupe figcaption{font-size:13px;color:var(--doux)}
