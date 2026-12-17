@@ -74,26 +74,7 @@
 
 <section class="section blanc">
   <div class="env annote">
-    <figure class="photo-annotee" style="margin:0">
-      <img src="{BASE}img/terre-1000.webp" alt="Maquette d'une terre à bois livrée à un client, vue en perspective dans son cadre" width="1000" height="750" loading="lazy">
-      <span class="pin" style="left:64%;top:72%"><b>1</b></span>
-      <span class="pin" style="left:58%;top:45%"><b>2</b></span>
-      <span class="pin" style="left:45%;top:61%"><b>3</b></span>
-      <span class="pin" style="left:24%;top:48%"><b>4</b></span>
-      <span class="pin" style="left:7%;top:72%"><b>5</b></span>
-    </figure>
-    <div>
-      <p class="surtitre">Une vraie commande, livrée cet automne</p>
-      <h2 style="font-size:clamp(26px,2.8vw,34px);margin:12px 0 22px">Ce que votre maquette montre</h2>
-      <ol class="legende-annotee">
-        <li><div><strong>Les érablières</strong><span>En rouge, d'après les données forestières du Québec.</span></div></li>
-        <li><div><strong>Les lignes de lot et les chemins</strong><span>Votre terre s'encadre toute seule avec son numéro de lot.</span></div></li>
-        <li><div><strong>Les ruisseaux et les lacs</strong><span>Creusés dans le relief LiDAR public du Québec.</span></div></li>
-        <li><div><strong>La forêt</strong><span>Des arbres en relief, à la vraie hauteur de la canopée.</span></div></li>
-        <li><div><strong>Le cadre de bois</strong><span>En option, +30 $. Aussi en noir ou en blanc.</span></div></li>
-      </ol>
-    </div>
-  </div>
+{PHOTO_ANNOTEE}  </div>
 </section>
 
 <section class="section" id="types">
@@ -236,4 +217,5 @@
   var f=document.querySelector('.chercheur'),a=document.getElementById('aide');
   f.addEventListener('change',function(e){if(e.target.name==='p'&&aides[e.target.value])a.textContent=aides[e.target.value]});
 })();
+
 </script>

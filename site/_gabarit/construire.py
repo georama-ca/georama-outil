@@ -11,7 +11,7 @@ import json, pathlib, re, html
 ICI = pathlib.Path(__file__).resolve().parent
 SITE = ICI.parent
 BASE = "/site/"
-VERSION = "0.2"
+VERSION = "0.3"
 ESSAI = True  # adresse d'essai : noindex partout
 
 WIX = "https://www.georama.ca"  # pages pas encore refaites : on pointe vers le site actuel
@@ -33,7 +33,7 @@ def menu_types():
 ENTETE = """<a class="sauter" href="#contenu">Aller au contenu</a>
 <header class="entete" id="entete">
   <div class="entete-in">
-    <a class="logo" href="{BASE}" aria-label="Georama, accueil"><img src="{BASE}img/logo-georama.svg" alt="Georama" width="126" height="34"></a>
+    <a class="logo" href="{BASE}" aria-label="Georama, accueil"><img src="{BASE}img/logo-georama-fonce.svg" alt="Georama" width="126" height="34"></a>
     <ul class="menu" id="menu">
       <li><button type="button" aria-haspopup="true" aria-expanded="false" id="btnTypes">Maquettes <svg class="fleche" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
         <ul class="sous" aria-label="Types de maquettes">
@@ -202,12 +202,15 @@ def construire():
     pages = json.loads((ICI / "pages.json").read_text(encoding="utf-8"))
     for p in pages:
         corps = (ICI / "pages" / p["source"]).read_text(encoding="utf-8")
+        scripts = ""
         corps = corps.replace("{CARTES_TYPES}", cartes_types())
         corps = corps.replace("{TYPES_B2C}", types_b2c())
+        if "{PHOTO_ANNOTEE}" in corps:
+            corps = corps.replace("{PHOTO_ANNOTEE}", (ICI / "pages" / "_photo-annotee.html").read_text(encoding="utf-8"))
+            scripts += "\n<script>\n" + (ICI / "pages" / "_photo-annotee.js").read_text(encoding="utf-8") + "</script>"
         corps = corps.replace("{DONNEES}", donnees_structurees(p, corps))
-        scripts = ""
         if p.get("script"):
-            scripts = "\n<script>\n" + (ICI / "pages" / p["script"]).read_text(encoding="utf-8") + "</script>"
+            scripts += "\n<script>\n" + (ICI / "pages" / p["script"]).read_text(encoding="utf-8") + "</script>"
         sortie = SITE / p["chemin"]
         sortie.parent.mkdir(parents=True, exist_ok=True)
         sortie.write_text(page(p["titre"], p["description"], corps, p["chemin"], p.get("body", ""), scripts, variante=p.get("variante", "a")), encoding="utf-8")

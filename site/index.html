@@ -15,14 +15,14 @@
 <link rel="icon" href="/site/img/symbole-georama.svg" type="image/svg+xml">
 <link rel="preload" href="/site/polices/montserrat-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/site/polices/montserrat-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site/css/site.css?v=0.2">
-<!-- Nouveau site Georama v0.2, construit par site/_gabarit/construire.py : ne pas modifier ce fichier à la main -->
+<link rel="stylesheet" href="/site/css/site.css?v=0.3">
+<!-- Nouveau site Georama v0.3, construit par site/_gabarit/construire.py : ne pas modifier ce fichier à la main -->
 </head>
 <body class="">
 <a class="sauter" href="#contenu">Aller au contenu</a>
 <header class="entete" id="entete">
   <div class="entete-in">
-    <a class="logo" href="/site/" aria-label="Georama, accueil"><img src="/site/img/logo-georama.svg" alt="Georama" width="126" height="34"></a>
+    <a class="logo" href="/site/" aria-label="Georama, accueil"><img src="/site/img/logo-georama-fonce.svg" alt="Georama" width="126" height="34"></a>
     <ul class="menu" id="menu">
       <li><button type="button" aria-haspopup="true" aria-expanded="false" id="btnTypes">Maquettes <svg class="fleche" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
         <ul class="sous" aria-label="Types de maquettes">
@@ -142,6 +142,31 @@
   </div>
 </section>
 
+<section class="section clair2">
+  <div class="enveloppe annote">
+    <figure class="photo-annotee" style="margin:0">
+      <img src="/site/img/terre-1000.webp" alt="Maquette d'une terre à bois livrée à un client, vue en perspective dans son cadre" width="1000" height="750" loading="lazy">
+      <button type="button" class="pin" data-i="1" style="left:64%;top:72%" aria-label="1. Les érablières" aria-controls="legende-1"><b>1</b><span class="bulle" aria-hidden="true">Les érablières</span></button>
+      <button type="button" class="pin" data-i="2" style="left:58%;top:45%" aria-label="2. Les lignes de lot et les chemins" aria-controls="legende-2"><b>2</b><span class="bulle" aria-hidden="true">Les lignes de lot et les chemins</span></button>
+      <button type="button" class="pin" data-i="3" style="left:45%;top:61%" aria-label="3. Les ruisseaux et les lacs" aria-controls="legende-3"><b>3</b><span class="bulle" aria-hidden="true">Les ruisseaux et les lacs</span></button>
+      <button type="button" class="pin" data-i="4" style="left:24%;top:48%" aria-label="4. La forêt" aria-controls="legende-4"><b>4</b><span class="bulle" aria-hidden="true">La forêt</span></button>
+      <button type="button" class="pin" data-i="5" style="left:7%;top:72%" aria-label="5. Le cadre de bois" aria-controls="legende-5"><b>5</b><span class="bulle" aria-hidden="true">Le cadre de bois</span></button>
+    </figure>
+    <div>
+      <p class="surtitre">Une vraie commande, livrée cet automne</p>
+      <h2 style="font-size:clamp(26px,2.8vw,34px);margin:12px 0 22px">Ce que votre maquette montre</h2>
+      <ol class="legende-annotee">
+        <li id="legende-1" data-i="1" tabindex="0"><div><strong>Les érablières</strong><span>En rouge, d'après les données forestières du Québec.</span></div></li>
+        <li id="legende-2" data-i="2" tabindex="0"><div><strong>Les lignes de lot et les chemins</strong><span>Votre terre s'encadre toute seule avec son numéro de lot.</span></div></li>
+        <li id="legende-3" data-i="3" tabindex="0"><div><strong>Les ruisseaux et les lacs</strong><span>Creusés dans le relief LiDAR public du Québec.</span></div></li>
+        <li id="legende-4" data-i="4" tabindex="0"><div><strong>La forêt</strong><span>Des arbres en relief, à la vraie hauteur de la canopée.</span></div></li>
+        <li id="legende-5" data-i="5" tabindex="0"><div><strong>Le cadre de bois</strong><span>En option, +30 $. Aussi en noir ou en blanc.</span></div></li>
+      </ol>
+      <p class="indice">Touchez un point sur la photo.</p>
+    </div>
+  </div>
+</section>
+
 <section class="section sombre">
   <div class="enveloppe">
     <div class="tete-section">
@@ -158,7 +183,7 @@
   </div>
 </section>
 
-<section class="section" id="organisations">
+<section class="section clair2" id="organisations">
   <div class="enveloppe">
     <div class="tete-section">
       <p class="surtitre">Organisations</p>
@@ -174,7 +199,7 @@
   </div>
 </section>
 
-<section class="section sombre" id="prix">
+<section class="section" id="prix">
   <div class="enveloppe">
     <div class="tete-section">
       <p class="surtitre">Prix</p>
@@ -202,7 +227,7 @@
   </div>
 </section>
 
-<section class="section">
+<section class="section clair2">
   <div class="enveloppe">
     <div class="tete-section">
       <p class="surtitre">De vraies maquettes</p>
@@ -310,6 +335,19 @@
   t.addEventListener('click',function(){var li=t.parentNode,o=li.classList.toggle('ouvert');t.setAttribute('aria-expanded',o)});
   document.addEventListener('click',function(ev){if(!t.parentNode.contains(ev.target)){t.parentNode.classList.remove('ouvert');t.setAttribute('aria-expanded','false')}});
   document.addEventListener('keydown',function(ev){if(ev.key==='Escape'){t.parentNode.classList.remove('ouvert');if(e.classList.contains('menu-ouvert'))b.click()}});
+})();
+</script>
+<script>
+/* Photo annotée : un point ou une ligne de la légende allume les deux */
+(function(){
+  var pins=document.querySelectorAll('.pin'),items=document.querySelectorAll('.legende-annotee li');
+  function allumer(i){
+    pins.forEach(function(p){var on=p.dataset.i===i;p.classList.toggle('actif',on);p.setAttribute('aria-pressed',on)});
+    items.forEach(function(l){l.classList.toggle('actif',l.dataset.i===i)});
+    document.querySelector('.photo-annotee').classList.add('touchee');
+  }
+  pins.forEach(function(p){p.addEventListener('click',function(){allumer(p.dataset.i)});p.addEventListener('mouseenter',function(){allumer(p.dataset.i)})});
+  items.forEach(function(l){l.addEventListener('mouseenter',function(){allumer(l.dataset.i)});l.addEventListener('focus',function(){allumer(l.dataset.i)});l.addEventListener('click',function(){allumer(l.dataset.i)})});
 })();
 </script>
 </body>
