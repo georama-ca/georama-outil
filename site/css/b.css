@@ -416,3 +416,8 @@ p{margin:0}
   .comparer-ed td:first-child{width:auto}
 }
 .edition-carte{background-color:#56692E}
+
+.edition-img{width:100%;aspect-ratio:5/6;object-fit:cover;border-radius:12px;background:#F3F3EF;border:1px solid var(--bordure);margin-bottom:6px}
+.produit img{background:#F3F3EF}
+.mini-produits img{background:#F3F3EF}
+.tete .note-rendu{font-size:13px;margin-top:6px;color:var(--doux)}
