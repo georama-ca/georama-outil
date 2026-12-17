@@ -1,0 +1,199 @@
+#!/usr/bin/env python3
+"""Construit les pages du nouveau site Georama à partir des gabarits.
+
+Usage : python3 site/_gabarit/construire.py
+- BASE : chemin du site. Adresse d'essai : /site/ (outil.georama.ca/site/). Le jour de la bascule : /
+- Chaque page = un fichier de contenu dans _gabarit/pages/ ; l'en-tête et le pied sont ajoutés ici,
+  donc ils sont identiques partout et dessinés une seule fois (pas de menu qui saute).
+"""
+import json, pathlib, re, html
+
+ICI = pathlib.Path(__file__).resolve().parent
+SITE = ICI.parent
+BASE = "/site/"
+VERSION = "0.1"
+ESSAI = True  # adresse d'essai : noindex partout
+
+WIX = "https://www.georama.ca"  # pages pas encore refaites : on pointe vers le site actuel
+
+TYPES = json.loads((ICI / "types.json").read_text(encoding="utf-8"))
+
+
+def lien_type(t):
+    # Tant que les pages types ne sont pas refaites, la carte mène à l'outil avec le bon profil.
+    return f"{BASE}zone/?p={t['profil']}"
+
+
+def menu_types():
+    return "\n".join(
+        f'<li><a href="{lien_type(t)}">{t["nom"]}<small>{t["court"]}</small></a></li>' for t in TYPES
+    )
+
+
+ENTETE = """<a class="sauter" href="#contenu">Aller au contenu</a>
+<header class="entete" id="entete">
+  <div class="entete-in">
+    <a class="logo" href="{BASE}" aria-label="Georama, accueil"><img src="{BASE}img/logo-georama.svg" alt="Georama" width="126" height="34"></a>
+    <ul class="menu" id="menu">
+      <li><button type="button" aria-haspopup="true" aria-expanded="false" id="btnTypes">Maquettes <svg class="fleche" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
+        <ul class="sous" aria-label="Types de maquettes">
+{MENU_TYPES}
+        </ul></li>
+      <li><a href="{WIX}/comparer-les-maquettes">Comparer</a></li>
+      <li><a href="{WIX}/carte-cadeau">Carte-cadeau</a></li>
+      <li class="optionnel"><a href="{WIX}/blank-2">Réalisations</a></li>
+      <li class="optionnel"><a href="{WIX}/a-propos">À propos</a></li>
+      <li class="optionnel"><a href="{WIX}/blog">Blogue</a></li>
+      <li class="optionnel"><a href="mailto:info@georama.ca">Contact</a></li>
+    </ul>
+    <div class="droite">
+      <a class="btn btn-plein btn-petit" href="{BASE}zone/"><span class="cta-long">Voir mon lieu en 3D</span><span class="cta-court">Aperçu 3D</span></a>
+      <a class="panier" href="{WIX}/cart-page" aria-label="Panier"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.7a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="17.5" cy="20" r="1.3"/></svg></a>
+      <button class="hamburger" type="button" aria-controls="menu" aria-expanded="false" aria-label="Ouvrir le menu" id="btnMenu"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </div>
+  </div>
+</header>"""
+
+PIED = """<footer class="pied">
+  <div class="enveloppe">
+    <div class="pied-in">
+      <div>
+        <a class="logo" href="{BASE}"><img src="{BASE}img/logo-georama.svg" alt="Georama" width="111" height="30" loading="lazy"></a>
+        <p>Maquettes topographiques 3D de vrais lieux du Québec, fabriquées au Lac-Saint-Jean.</p>
+        <p style="margin-top:10px"><a href="mailto:info@georama.ca">info@georama.ca</a></p>
+      </div>
+      <div><h3>Maquettes</h3><ul>
+{PIED_TYPES}
+      </ul></div>
+      <div><h3>Acheter</h3><ul>
+        <li><a href="{BASE}zone/">Voir mon lieu en 3D</a></li>
+        <li><a href="{WIX}/comparer-les-maquettes">Comparer les maquettes</a></li>
+        <li><a href="{WIX}/carte-cadeau">Carte-cadeau</a></li>
+        <li><a href="{WIX}/cart-page">Panier</a></li>
+      </ul></div>
+      <div><h3>Georama</h3><ul>
+        <li><a href="{WIX}/a-propos">À propos</a></li>
+        <li><a href="{WIX}/blank-2">Réalisations</a></li>
+        <li><a href="{WIX}/blog">Blogue</a></li>
+        <li><a href="{WIX}/politique-de-confidentialite">Politique de confidentialité</a></li>
+      </ul></div>
+    </div>
+    <div class="pied-bas"><span>© 2026 Georama</span><span>Relief : données LiDAR publiques du Québec et du Canada. Fonds de carte © OpenStreetMap.</span></div>
+  </div>
+</footer>"""
+
+SCRIPT = """<script>
+/* Menu cellulaire et menu Maquettes au clavier ou au toucher. L'en-tête s'affiche sans ce script. */
+(function(){
+  var e=document.getElementById('entete'),b=document.getElementById('btnMenu'),t=document.getElementById('btnTypes');
+  b.addEventListener('click',function(){var o=e.classList.toggle('menu-ouvert');b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',o?'Fermer le menu':'Ouvrir le menu');document.body.classList.toggle('sans-defil',o)});
+  t.addEventListener('click',function(){var li=t.parentNode,o=li.classList.toggle('ouvert');t.setAttribute('aria-expanded',o)});
+  document.addEventListener('click',function(ev){if(!t.parentNode.contains(ev.target)){t.parentNode.classList.remove('ouvert');t.setAttribute('aria-expanded','false')}});
+  document.addEventListener('keydown',function(ev){if(ev.key==='Escape'){t.parentNode.classList.remove('ouvert');if(e.classList.contains('menu-ouvert'))b.click()}});
+})();
+</script>"""
+
+
+def page(titre, description, corps, chemin, classe_body="", scripts="", image_partage="img/heros-1600.webp"):
+    robots = '<meta name="robots" content="noindex,nofollow">' if ESSAI else ""
+    canon = "https://www.georama.ca/" + chemin.replace("index.html", "")
+    tete = f"""<!doctype html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{html.escape(titre)}</title>
+<meta name="description" content="{html.escape(description)}">
+{robots}
+<link rel="canonical" href="{canon}">
+<meta property="og:title" content="{html.escape(titre)}">
+<meta property="og:description" content="{html.escape(description)}">
+<meta property="og:image" content="https://www.georama.ca/{image_partage}">
+<meta property="og:locale" content="fr_CA">
+<meta name="theme-color" content="#161916">
+<link rel="icon" href="{BASE}img/symbole-georama.svg" type="image/svg+xml">
+<link rel="preload" href="{BASE}polices/montserrat-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{BASE}polices/montserrat-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{BASE}css/site.css?v={VERSION}">
+<!-- Nouveau site Georama v{VERSION}, construit par site/_gabarit/construire.py : ne pas modifier ce fichier à la main -->
+</head>
+<body class="{classe_body}">
+"""
+    remp = {
+        "{BASE}": BASE,
+        "{WIX}": WIX,
+        "{MENU_TYPES}": menu_types(),
+        "{PIED_TYPES}": "\n".join(f'        <li><a href="{lien_type(t)}">{t["nom"]}</a></li>' for t in TYPES),
+    }
+    def r(s):
+        for k, v in remp.items():
+            s = s.replace(k, v)
+        return s
+    pied = "" if "page-outil" in classe_body else r(PIED)
+    return tete + r(ENTETE) + "\n" + r(corps) + "\n" + pied + "\n" + SCRIPT + scripts + "\n</body>\n</html>\n"
+
+
+def construire():
+    pages = json.loads((ICI / "pages.json").read_text(encoding="utf-8"))
+    for p in pages:
+        corps = (ICI / "pages" / p["source"]).read_text(encoding="utf-8")
+        corps = corps.replace("{CARTES_TYPES}", cartes_types())
+        corps = corps.replace("{DONNEES}", donnees_structurees(p, corps))
+        scripts = ""
+        if p.get("script"):
+            scripts = "\n<script>\n" + (ICI / "pages" / p["script"]).read_text(encoding="utf-8") + "</script>"
+        sortie = SITE / p["chemin"]
+        sortie.parent.mkdir(parents=True, exist_ok=True)
+        sortie.write_text(page(p["titre"], p["description"], corps, p["chemin"], p.get("body", ""), scripts), encoding="utf-8")
+        print("écrit", sortie.relative_to(SITE.parent), round(sortie.stat().st_size / 1024, 1), "Ko")
+
+
+def donnees_structurees(p, corps):
+    """Données structurées (schema.org) lues par Google et par les moteurs de réponse (ChatGPT, Perplexity, Gemini).
+    La FAQ est tirée du texte même de la page : une seule source, jamais de décalage."""
+    if not p.get("donnees"):
+        return ""
+    org = {
+        "@type": "Organization", "@id": "https://www.georama.ca/#organisation", "name": "Georama",
+        "url": "https://www.georama.ca/", "logo": "https://www.georama.ca/img/logo-georama.svg",
+        "email": "info@georama.ca",
+        "description": "Maquettes topographiques 3D de vrais lieux du Québec (terres à bois, lacs, territoires de chasse, sommets, quartiers, fermes, sites d'entreprise), imprimées d'après le relief LiDAR public et fabriquées au Lac-Saint-Jean.",
+        "areaServed": [{"@type": "AdministrativeArea", "name": "Québec"}, {"@type": "Country", "name": "Canada"}],
+        "address": {"@type": "PostalAddress", "addressRegion": "QC", "addressCountry": "CA"},
+    }
+    produit = {
+        "@type": "Product", "@id": "https://www.georama.ca/#maquette", "name": "Maquette topographique 3D Georama",
+        "brand": {"@id": "https://www.georama.ca/#organisation"},
+        "description": "Maquette imprimée en 3D (PETG) d'un lieu choisi par le client : relief, eau, forêt, chemins, bâtiments, fond des lacs ou lignes de lot. Aperçu 3D gratuit avant l'achat. Satisfait ou remboursé 30 jours.",
+        "material": "PETG",
+        "offers": {"@type": "AggregateOffer", "priceCurrency": "CAD", "lowPrice": "175", "highPrice": "1450", "offerCount": "4",
+                   "availability": "https://schema.org/InStock",
+                   "shippingDetails": {"@type": "OfferShippingDetails", "shippingRate": {"@type": "MonetaryAmount", "value": "25", "currency": "CAD"},
+                                       "shippingDestination": {"@type": "DefinedRegion", "addressCountry": "CA"}}},
+    }
+    graphe = [org, produit, {"@type": "WebSite", "@id": "https://www.georama.ca/#site", "url": "https://www.georama.ca/", "name": "Georama", "inLanguage": "fr-CA", "publisher": {"@id": "https://www.georama.ca/#organisation"}}]
+    qr = re.findall(r"<details><summary>(.*?)</summary><p>(.*?)</p></details>", corps, re.S)
+    if qr:
+        graphe.append({"@type": "FAQPage", "mainEntity": [
+            {"@type": "Question", "name": html.unescape(q), "acceptedAnswer": {"@type": "Answer", "text": html.unescape(re.sub("<[^>]+>", "", r))}} for q, r in qr]})
+    return '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": graphe}, ensure_ascii=False) + "</script>"
+
+
+def cartes_types():
+    out = []
+    for t in TYPES:
+        large = " large" if t.get("large") else ""
+        img = t["image"]
+        out.append(f"""<a class="type{large}" href="{lien_type(t)}">
+  <img src="{BASE}img/{img}-640.webp" srcset="{BASE}img/{img}-640.webp 640w, {BASE}img/{img}-1000.webp 1000w" sizes="(max-width:700px) 50vw, (max-width:1200px) 33vw, 400px" alt="{html.escape(t['alt'])}" width="640" height="480" loading="lazy">
+  <div class="type-corps">
+    <h3>{t['nom']}</h3>
+    <p>{t['promesse']}</p>
+    <div class="bas"><span>{t['prix']}</span><span>Voir en 3D →</span></div>
+  </div>
+</a>""")
+    return "\n".join(out)
+
+
+if __name__ == "__main__":
+    construire()

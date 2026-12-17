@@ -1,0 +1,17 @@
+[
+ {
+  "source": "accueil.html",
+  "chemin": "index.html",
+  "titre": "Maquettes topographiques 3D de votre terre, lac ou quartier | Georama",
+  "description": "Votre coin du Québec en relief : terre à bois, lac, territoire de chasse, sommet ou quartier. Aperçu 3D gratuit en ligne, maquette fabriquée au Lac-Saint-Jean dès 175 $.",
+  "donnees": true
+ },
+ {
+  "source": "zone.html",
+  "chemin": "zone/index.html",
+  "titre": "Voir mon lieu en 3D, gratuitement | Georama",
+  "description": "Cherchez votre terrain, votre lac ou votre quartier et voyez votre maquette en 3D, gratuitement et sans inscription.",
+  "body": "page-outil",
+  "script": "zone.js"
+ }
+]
