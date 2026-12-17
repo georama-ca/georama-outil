@@ -11,7 +11,7 @@ import json, pathlib, re, html
 ICI = pathlib.Path(__file__).resolve().parent
 SITE = ICI.parent
 BASE = "/site/"
-VERSION = "0.4"
+VERSION = "0.6"
 ESSAI = True  # adresse d'essai : noindex partout
 
 WIX = "https://www.georama.ca"  # pages pas encore refaites : on pointe vers le site actuel
@@ -141,6 +141,7 @@ ENTETE_C = (ENTETE_B.replace("{BASE}b/#organisations", "{BASE}organisations/")
             .replace('href="{BASE}b/" aria-label="Georama, accueil"', 'href="{BASE}c/" aria-label="Georama, accueil"'))
 PIED_C = (PIED_B.replace("{BASE}b/#organisations", "{BASE}organisations/")
           .replace('<a class="logo" href="{BASE}b/">', '<a class="logo" href="{BASE}c/">')
+          .replace('href="mailto:info@georama.ca?subject=Soumission%20Georama">Demander une soumission', 'href="{BASE}organisations/#demande">Demander une soumission')
           .replace('<li><a href="{BASE}organisations/">Projets sur mesure</a></li>',
                    '<li><a href="{BASE}organisations/">Les 3 offres</a></li>\n        <li><a href="{BASE}synoptique/">Synoptique Développement</a></li>')
           .replace('<span>© 2026 Georama</span>',
@@ -206,7 +207,14 @@ def page(titre, description, corps, chemin, classe_body="", scripts="", image_pa
         bascule = ('<nav aria-label="Comparer les maquettes" style="position:fixed;left:12px;bottom:12px;z-index:90;display:flex;gap:4px;padding:4px;'
                    'background:#0D1110;border:1px solid #4A524B;border-radius:999px;font:600 13px Montserrat,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.3)">'
                    + bout("A", "", variante == "a") + bout("B", "b/", variante == "b") + bout("C", "c/", variante == "c") + '</nav>')
-    return tete + r(entete) + "\n" + r(corps) + "\n" + pied + "\n" + bascule + SCRIPT + scripts + "\n</body>\n</html>\n"
+    ent = r(entete)
+    # Tunnel B2B (v0.6) : sur les pages pour organisations, le bouton vert de l'en-tête mène à la demande, pas à l'outil des particuliers
+    cta_b2c = f'href="{BASE}zone/"><span class="cta-long">Voir mon lieu en 3D</span><span class="cta-court">Aperçu 3D</span>'
+    if chemin.startswith("organisations/"):
+        ent = ent.replace(cta_b2c, 'href="#demande" data-suivi="entete-demande"><span class="cta-long">Demander un aperçu</span><span class="cta-court">Soumission</span>')
+    elif chemin.startswith("synoptique/"):
+        ent = ent.replace(cta_b2c, 'href="#contact"><span class="cta-long">Jaser d\'un projet</span><span class="cta-court">Contact</span>')
+    return tete + ent + "\n" + r(corps) + "\n" + pied + "\n" + bascule + SCRIPT + scripts + "\n</body>\n</html>\n"
 
 
 def construire():

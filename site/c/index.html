@@ -15,8 +15,8 @@
 <link rel="icon" href="/site/img/symbole-georama.svg" type="image/svg+xml">
 <link rel="preload" href="/site/polices/montserrat-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/site/polices/montserrat-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site/css/b.css?v=0.4">
-<!-- Nouveau site Georama v0.4, construit par site/_gabarit/construire.py : ne pas modifier ce fichier à la main -->
+<link rel="stylesheet" href="/site/css/b.css?v=0.6">
+<!-- Nouveau site Georama v0.6, construit par site/_gabarit/construire.py : ne pas modifier ce fichier à la main -->
 </head>
 <body class="">
 <a class="sauter" href="#contenu">Aller au contenu</a>
@@ -65,6 +65,7 @@
         <label><input type="radio" name="p" value="pleinair"><span>Sommet</span></label>
         <label><input type="radio" name="p" value="ville"><span>Ville</span></label>
         <label><input type="radio" name="p" value="ferme"><span>Ferme</span></label>
+        <label><input type="radio" name="p" value="entreprise"><span>Organisation</span></label>
       </fieldset>
       <div class="ligne-recherche">
         <label for="q" style="position:absolute;left:-9999px">Lieu à chercher</label>
@@ -182,6 +183,21 @@
   </div>
 </section>
 
+<section class="section">
+  <div class="env">
+    <div class="tete">
+      <p class="surtitre">Comment ça marche</p>
+      <h2>Gratuit jusqu'au moment de commander</h2>
+    </div>
+    <ol class="comment3">
+      <li><strong>Cherchez votre lieu</strong><span>Un lot, un lac, une adresse. L'aperçu 3D apparaît en quelques secondes, sans inscription.</span></li>
+      <li><strong>Ajustez-le</strong><span>La zone, les couches, les couleurs et le cadre. Voyez-la sur une table ou au mur.</span></li>
+      <li><strong>Commandez</strong><span>Elle est fabriquée telle que vous la voyez et arrive chez vous en environ 3 semaines.</span></li>
+    </ol>
+    <div class="actions"><a class="btn btn-vert" href="#q" data-suivi="c-comment-chercher">Chercher mon lieu</a></div>
+  </div>
+</section>
+
 <section class="section blanc" id="prix">
   <div class="env">
     <div class="tete">
@@ -212,17 +228,16 @@
     <div class="tete">
       <p class="surtitre">Organisations</p>
       <h2>Sur un plan, votre site est difficile à expliquer. En relief, il se comprend en 10 secondes.</h2>
-      <p>Pourvoiries, municipalités, MRC, stations, industries, musées, promoteurs : trois façons de travailler avec Georama.</p>
+      <p>Pourvoiries, municipalités, MRC, stations, industries, musées, promoteurs. Qu'est-ce qui vous amène ?</p>
     </div>
-    <div class="offres-pro" style="margin-top:0">
-      <div><strong>Maquette grand format</strong><span>Votre site à la taille voulue, avec bâtiments, pistes et sentiers. Dès 549 $.</span></div>
-      <div><strong>Maquette et modèle 3D interactif</strong><span>La même maquette en version numérique, pour votre site web ou vos écrans.</span></div>
-      <div><strong>Chantier en relief</strong><span>La maquette au centre d'une démarche accompagnée par Synoptique Développement.</span></div>
-      <div><strong>Soumission en 24 h</strong><span>Aperçu 3D gratuit d'abord. Rien n'est fabriqué avant votre accord.</span></div>
+    <div class="besoins-pro">
+      <a href="/site/organisations/?besoin=1#offres" data-suivi="c-besoin-1"><span class="q">Montrer notre site</span><span class="r">Une maquette grand format pour l'accueil, le bureau ou les salons.</span><span class="f">Dès 549 $ →</span></a>
+      <a href="/site/organisations/?besoin=2#offres" data-suivi="c-besoin-2"><span class="q">Le montrer aussi en ligne</span><span class="r">La maquette et son modèle 3D interactif pour votre site web.</span><span class="f">Sur soumission →</span></a>
+      <a href="/site/organisations/?besoin=3#offres" data-suivi="c-besoin-3"><span class="q">Faire avancer un projet</span><span class="r">La maquette au centre d'une démarche avec Synoptique Développement.</span><span class="f">Chantier en relief →</span></a>
     </div>
     <div class="actions">
-      <a class="btn btn-vert" href="/site/organisations/">Voir les 3 offres</a>
-      <a class="btn btn-ligne" href="/site/zone/?p=entreprise">Tester mon site en 3D</a>
+      <a class="btn btn-vert" href="/site/organisations/#demande">Recevoir l'aperçu de mon site</a>
+      <a class="btn btn-ligne" href="/site/zone/?p=entreprise">Le tester moi-même en 3D</a>
     </div>
   </div>
 </section>
@@ -251,6 +266,22 @@
 </section>
 
 <section class="section blanc">
+  <div class="env coulisses">
+    <img src="/site/img/salon-1000.webp" alt="Maquette Georama posée sur une tablette" width="1000" height="750" loading="lazy" style="border-radius:12px;width:100%;aspect-ratio:4/3;object-fit:cover">
+    <div>
+      <p class="surtitre">Derrière Georama</p>
+      <h2>Une petite équipe du Lac-Saint-Jean qui pense en territoire</h2>
+      <p>Georama est une société Synoptique Développement, la firme de services-conseils de Charles Desbiens au Saguenay–Lac-Saint-Jean : marketing, développement de marché, des affaires et du territoire. Synoptique aide les organisations à faire avancer leurs projets ; Georama leur donne un relief que tout le monde regarde en même temps.</p>
+      <ul>
+        <li><strong>Pour vous</strong>Une maquette faite par des gens qui connaissent le terrain.</li>
+        <li><strong>Pour votre organisation</strong>Une maquette, et quelqu'un pour vous aider à faire avancer le projet autour.</li>
+      </ul>
+      <div class="actions"><a class="btn btn-ligne" href="/site/synoptique/" data-suivi="c-coulisses-synoptique">Découvrir Synoptique</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
   <div class="env">
     <div class="tete">
       <p class="surtitre">Questions fréquentes</p>
@@ -275,14 +306,30 @@
   </div>
 </section>
 
+<section class="section nuit fin-c">
+  <div class="env">
+    <p class="surtitre">Prêt ?</p>
+    <h2>Votre lieu, en relief, en quelques secondes</h2>
+    <form class="ligne-recherche fin-recherche" action="/site/zone/" method="get" role="search" aria-label="Voir mon lieu en 3D (bas de page)">
+      <input type="hidden" name="p" value="proprio">
+      <label for="q2" style="position:absolute;left:-9999px">Lieu à chercher</label>
+      <input id="q2" name="q" type="search" autocomplete="off" placeholder="Numéro de lot, lac, adresse ou sommet" required>
+      <button class="btn btn-vert" type="submit">Voir en 3D</button>
+    </form>
+    <p class="fin-sous">Aperçu gratuit · Satisfait ou remboursé 30 jours · Une organisation ? <a href="/site/organisations/#demande">Demandez un aperçu</a></p>
+  </div>
+</section>
+
 </main>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://www.georama.ca/#organisation", "name": "Georama", "url": "https://www.georama.ca/", "logo": "https://www.georama.ca/img/logo-georama-mt.svg", "email": "info@georama.ca", "description": "Maquettes topographiques 3D de vrais lieux du Québec (terres à bois, lacs, territoires de chasse, sommets, quartiers, fermes, sites d'entreprise), imprimées d'après le relief LiDAR public et fabriquées au Lac-Saint-Jean.", "areaServed": [{"@type": "AdministrativeArea", "name": "Québec"}, {"@type": "Country", "name": "Canada"}], "address": {"@type": "PostalAddress", "addressRegion": "QC", "addressCountry": "CA"}, "parentOrganization": {"@type": "Organization", "name": "Synoptique Développement", "url": "https://www.georama.ca/synoptique/", "areaServed": {"@type": "AdministrativeArea", "name": "Saguenay–Lac-Saint-Jean"}}}, {"@type": "Product", "@id": "https://www.georama.ca/#maquette", "name": "Maquette topographique 3D Georama", "brand": {"@id": "https://www.georama.ca/#organisation"}, "description": "Maquette imprimée en 3D (PETG) d'un lieu choisi par le client : relief, eau, forêt, chemins, bâtiments, fond des lacs ou lignes de lot. Aperçu 3D gratuit avant l'achat. Satisfait ou remboursé 30 jours.", "material": "PETG", "offers": {"@type": "AggregateOffer", "priceCurrency": "CAD", "lowPrice": "175", "highPrice": "1450", "offerCount": "4", "availability": "https://schema.org/InStock", "shippingDetails": {"@type": "OfferShippingDetails", "shippingRate": {"@type": "MonetaryAmount", "value": "25", "currency": "CAD"}, "shippingDestination": {"@type": "DefinedRegion", "addressCountry": "CA"}}}}, {"@type": "WebSite", "@id": "https://www.georama.ca/#site", "url": "https://www.georama.ca/", "name": "Georama", "inLanguage": "fr-CA", "publisher": {"@id": "https://www.georama.ca/#organisation"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Est-ce que je peux voir ma maquette avant de l'acheter ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui. L'outil 3D est gratuit et sans inscription : vous cherchez votre lieu et vous voyez la maquette en 3D, sur une table et au mur. Elle est fabriquée telle que vous la voyez."}}, {"@type": "Question", "name": "Combien de temps avant de la recevoir ?", "acceptedAnswer": {"@type": "Answer", "text": "Environ 3 semaines : environ 2 semaines de fabrication, puis environ 7 jours de livraison par Postes Canada."}}, {"@type": "Question", "name": "Et si elle ne me plaît pas ?", "acceptedAnswer": {"@type": "Answer", "text": "Écrivez à info@georama.ca dans les 30 jours suivant l'envoi, avec une photo. Georama vous propose d'abord une solution (ajustement ou nouvelle impression) ; si elle ne vous convient pas, le prix de la maquette vous est remboursé. Les frais de livraison ne sont pas remboursables."}}, {"@type": "Question", "name": "D'où viennent les données ?", "acceptedAnswer": {"@type": "Answer", "text": "Le relief vient des données LiDAR publiques du Québec et du Canada ; les lacs, les rues et les bâtiments, de données ouvertes comme OpenStreetMap ; la forêt, des données forestières du Québec. La maquette est une représentation artistique : elle ne remplace ni le cadastre, ni un certificat de localisation."}}, {"@type": "Question", "name": "Quelle taille peut-on faire ?", "acceptedAnswer": {"@type": "Answer", "text": "Les formats de 20 × 24 et 24 × 30 po sont offerts à tous. Pour un site plus grand, la maquette est assemblée de plusieurs plaques, à la taille voulue. Vous recevez une soumission avec un aperçu 3D avant toute fabrication."}}, {"@type": "Question", "name": "Combien coûte un projet ?", "acceptedAnswer": {"@type": "Answer", "text": "Les projets commencent à 549 $. Le prix dépend de la taille, des couches et des bâtiments à modéliser. La soumission détaillée arrive en 24 h."}}, {"@type": "Question", "name": "Pouvez-vous ajouter nos bâtiments, pistes et installations ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui. Les bâtiments connus d'OpenStreetMap sont déjà en 3D dans l'aperçu ; vous ajoutez vos pistes, sentiers et repères. Georama peut aussi modéliser vos vrais bâtiments : précisez-le dans votre demande."}}, {"@type": "Question", "name": "Avez-vous une version numérique ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui : le modèle 3D interactif de votre site, à intégrer à votre site web ou à vos écrans d'accueil. Vos visiteurs le font tourner du bout des doigts."}}]}]}</script>
 <script>
 /* Le texte d'aide suit le type choisi */
 (function(){
-  var aides={proprio:"Le numéro de lot est sur votre compte de taxes. Exemple : 4 019 828.",chasse:"Un lac, un chemin, un numéro de lot ou des coordonnées GPS.",peche:"Le nom du lac : l'outil vous dit si la carte du fond existe.",pleinair:"Un sommet, un parc ou un sentier. Votre tracé GPS s'ajoute ensuite.",ville:"Une adresse, une rue ou un quartier.",ferme:"Le numéro de lot de la ferme, une adresse ou un rang."};
+  var aides={proprio:"Le numéro de lot est sur votre compte de taxes. Exemple : 4 019 828.",chasse:"Un lac, un chemin, un numéro de lot ou des coordonnées GPS.",peche:"Le nom du lac : l'outil vous dit si la carte du fond existe.",pleinair:"Un sommet, un parc ou un sentier. Votre tracé GPS s'ajoute ensuite.",ville:"Une adresse, une rue ou un quartier.",ferme:"Le numéro de lot de la ferme, une adresse ou un rang.",entreprise:"Le nom ou l'adresse de votre site. Vous verrez l'aperçu, puis pourrez demander une soumission."};
   var f=document.querySelector('.chercheur'),a=document.getElementById('aide');
   f.addEventListener('change',function(e){if(e.target.name==='p'&&aides[e.target.value])a.textContent=aides[e.target.value]});
+  /* « Chercher mon lieu » remonte au champ de recherche et y place le curseur */
+  document.querySelectorAll('a[href="#q"]').forEach(function(l){l.addEventListener('click',function(e){e.preventDefault();var q=document.getElementById('q');q.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(function(){q.focus({preventScroll:true})},400)})});
 })();
 
 </script>
@@ -308,7 +355,7 @@
         <li><a href="/site/organisations/">Les 3 offres</a></li>
         <li><a href="/site/synoptique/">Synoptique Développement</a></li>
         <li><a href="/site/zone/?p=entreprise">Tester mon site en 3D</a></li>
-        <li><a href="mailto:info@georama.ca?subject=Soumission%20Georama">Demander une soumission</a></li>
+        <li><a href="/site/organisations/#demande">Demander une soumission</a></li>
       </ul></div>
       <div><h3>Georama</h3><ul>
         <li><a href="https://www.georama.ca/solutions">À propos</a></li>

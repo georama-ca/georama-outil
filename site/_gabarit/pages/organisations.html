@@ -5,70 +5,120 @@
     <div>
       <p class="surtitre">Organisations</p>
       <h1>Votre territoire, compris en 10 secondes.</h1>
-      <p class="intro">Pourvoiries, municipalités, MRC, stations, industries, musées, promoteurs : le relief, les bâtiments, les sentiers et les installations de votre site, réunis sur une maquette que tout le monde regarde en même temps.</p>
+      <p class="intro">Pourvoiries, municipalités, MRC, stations, industries, musées, promoteurs : votre site en relief, que tout le monde regarde en même temps. Au comptoir d'accueil, en consultation publique ou autour de la table du conseil.</p>
       <div class="actions">
-        <a class="btn btn-vert" href="#offres">Voir les 3 offres</a>
-        <a class="btn btn-ligne" href="{BASE}zone/?p=entreprise">Tester mon site en 3D</a>
+        <a class="btn btn-vert" href="#demande" data-suivi="org-heros-demande">Recevoir l'aperçu de mon site</a>
+        <a class="btn btn-ligne" href="{BASE}zone/?p=entreprise" data-suivi="org-heros-outil">Le tester moi-même en 3D</a>
       </div>
+      <ul class="confiance-org">
+        <li>Aperçu 3D gratuit, sans engagement</li>
+        <li>Soumission détaillée en 24 h</li>
+        <li>Fabriquée au Lac-Saint-Jean</li>
+      </ul>
     </div>
     <img src="{BASE}img/entreprise-1000.webp" alt="Maquette de démonstration du barrage d'Isle-Maligne, du pont et de la rivière" width="1000" height="750" fetchpriority="high">
   </div>
 </section>
 
-<section class="section" id="offres">
+<section class="section" id="besoin">
+  <div class="env">
+    <div class="tete">
+      <p class="surtitre">Par où commencer</p>
+      <h2>Quel est votre besoin ?</h2>
+      <p>Choisissez ce qui vous ressemble : l'offre qui y répond s'allume plus bas.</p>
+    </div>
+    <div class="guide" role="group" aria-label="Choisir mon besoin">
+      <button type="button" class="choix-besoin" data-offre="1" aria-pressed="false">
+        <span class="q">« Je veux montrer notre site »</span>
+        <span class="r">À l'accueil, au bureau, en salon. Une pièce qui reste.</span>
+      </button>
+      <button type="button" class="choix-besoin" data-offre="2" aria-pressed="false">
+        <span class="q">« Je veux le montrer aussi en ligne »</span>
+        <span class="r">Sur notre site web, nos écrans, nos présentations.</span>
+      </button>
+      <button type="button" class="choix-besoin" data-offre="3" aria-pressed="false">
+        <span class="q">« Je veux faire avancer un projet »</span>
+        <span class="r">Rallier des partenaires, décider ensemble, passer à l'action.</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<section class="section blanc" id="offres">
   <div class="env">
     <div class="tete">
       <p class="surtitre">Trois offres</p>
       <h2>De la maquette au projet qui avance</h2>
-      <p>Commencez par la maquette, ajoutez sa version numérique, ou faites-en le cœur d'une démarche accompagnée.</p>
     </div>
     <div class="offres3">
-      <article class="offre3">
+      <article class="offre3" id="offre-1" data-offre="1">
         <p class="surtitre">Offre 1</p>
         <h3>Maquette grand format</h3>
         <p class="prix3">Dès 549 $</p>
+        <p class="pour3">Pour vous si : vous voulez qu'on comprenne votre site du premier coup d'œil.</p>
         <ul>
-          <li>Le relief LiDAR de votre site, à la taille voulue</li>
-          <li>Bâtiments, pistes, sentiers et installations en 3D</li>
-          <li>Plusieurs plaques assemblées, cadre inclus</li>
-          <li>Aperçu 3D gratuit, soumission détaillée en 24 h</li>
+          <li>Le relief LiDAR de votre site, avec bâtiments, pistes, sentiers et installations</li>
+          <li>20 × 24 po : 995 $ · 24 × 30 po : 1 450 $, cadre inclus</li>
+          <li>Plus grand : plusieurs plaques assemblées, sur soumission</li>
         </ul>
-        <div class="bas3">
-          <a class="btn btn-vert" href="{BASE}zone/?p=entreprise">Tester mon site en 3D</a>
-          <a class="lien3" href="mailto:info@georama.ca?subject=Soumission%20%3A%20maquette%20grand%20format">Demander une soumission →</a>
+        <div class="deux-vitesses">
+          <a class="btn btn-vert" href="#demande" data-choisir="1">Demander une soumission</a>
+          <a class="lien3" href="{BASE}zone/?p=pleinair" data-suivi="org-offre1-enligne">Format standard : commander en ligne →</a>
         </div>
       </article>
-      <article class="offre3">
+      <article class="offre3" id="offre-2" data-offre="2">
         <p class="surtitre">Offre 2</p>
         <h3>Maquette et modèle 3D interactif</h3>
         <p class="prix3">Sur soumission</p>
+        <p class="pour3">Pour vous si : vos visiteurs vous découvrent d'abord en ligne.</p>
         <ul>
           <li>Tout ce que comprend la maquette grand format</li>
           <li>La même maquette en version numérique, pour votre site web</li>
-          <li>Vos visiteurs la font tourner du bout des doigts</li>
-          <li>Aussi pour vos écrans d'accueil et vos présentations</li>
+          <li>Vos visiteurs la font tourner du bout des doigts, aussi sur vos écrans d'accueil</li>
         </ul>
-        <div class="bas3">
-          <a class="btn btn-charbon" href="mailto:info@georama.ca?subject=Soumission%20%3A%20maquette%20et%20mod%C3%A8le%203D%20interactif">Demander une soumission</a>
+        <div class="deux-vitesses">
+          <a class="btn btn-charbon" href="#demande" data-choisir="2">Demander une soumission</a>
         </div>
       </article>
-      <article class="offre3 vedette3">
+      <article class="offre3 vedette3" id="offre-3" data-offre="3">
         <p class="surtitre">Offre 3 · avec Synoptique Développement</p>
         <h3>Chantier en relief</h3>
         <p class="prix3">Sur soumission</p>
-        <p class="sous3">La maquette de votre territoire, au centre d'une démarche accompagnée.</p>
+        <p class="pour3">Pour vous si : plusieurs partenaires doivent voir la même chose et décider ensemble.</p>
         <ol>
-          <li><strong>Portrait</strong> : une vue d'ensemble claire du projet, des acteurs et des priorités</li>
+          <li><strong>Portrait</strong> : une vue d'ensemble du projet, des acteurs et des priorités</li>
           <li><strong>Atelier de concertation</strong> autour de la maquette, avec vos partenaires</li>
           <li><strong>Plan d'action</strong> priorisé</li>
           <li><strong>Mise en œuvre</strong>, avec un accompagnement au besoin</li>
         </ol>
-        <div class="bas3">
-          <a class="btn btn-vert" href="{BASE}synoptique/#contact">Jaser d'un projet</a>
-          <a class="lien3" href="{BASE}synoptique/">Découvrir Synoptique →</a>
+        <div class="deux-vitesses">
+          <a class="btn btn-vert" href="#demande" data-choisir="3">Jaser d'un projet</a>
+          <a class="lien3" href="{BASE}synoptique/" data-suivi="org-offre3-synoptique">Qui est Synoptique ? →</a>
         </div>
       </article>
     </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="env pro-grille">
+    <div>
+      <div class="tete" style="margin-bottom:24px">
+        <p class="surtitre">Pour convaincre à l'interne</p>
+        <h2>Ce que la maquette change, selon qui la regarde</h2>
+      </div>
+      <ul class="roles">
+        <li><strong>La direction</strong><span>Un projet expliqué en 10 secondes plutôt qu'en 10 diapositives.</span></li>
+        <li><strong>Le conseil ou les partenaires</strong><span>Tout le monde regarde la même chose : les décisions avancent.</span></li>
+        <li><strong>Les citoyens et les clients</strong><span>Une pièce qu'on touche et qu'on montre du doigt, à l'accueil ou en consultation.</span></li>
+        <li><strong>Les équipes terrain</strong><span>Le site, les accès et les installations, lisibles sans lire un plan.</span></li>
+      </ul>
+    </div>
+    <figure class="pro-photos" style="margin:0">
+      <img src="{BASE}img/pro-plaques-640.webp" alt="Plaques d'une maquette grand format tenues dans une main" width="640" height="480" loading="lazy" style="grid-column:1/-1;aspect-ratio:16/10">
+      <img src="{BASE}img/pro-immobilier-640.webp" alt="Maquette d'un terrain avec bâtiments, pour un projet" width="640" height="480" loading="lazy" style="aspect-ratio:4/3">
+      <img src="{BASE}img/riviere-640.webp" alt="Rivière et terres en relief dans un cadre de bois" width="640" height="480" loading="lazy" style="aspect-ratio:4/3">
+    </figure>
   </div>
 </section>
 
@@ -89,24 +139,57 @@
   </div>
 </section>
 
-<section class="section">
-  <div class="env pro-grille">
+<section class="section" id="demande">
+  <div class="env demande-grille">
     <div>
-      <div class="tete" style="margin-bottom:24px">
-        <p class="surtitre">Comment ça se passe</p>
-        <h2>Trois étapes, sans engagement avant la soumission</h2>
-      </div>
-      <ol class="etapes-clair">
-        <li><strong>Testez votre site en 3D</strong><span>Gratuitement, dans l'outil en ligne. Ajoutez vos pistes, sentiers et repères.</span></li>
-        <li><strong>Recevez une soumission</strong><span>Détaillée, en 24 h, avec un aperçu. Rien n'est fabriqué avant votre accord.</span></li>
-        <li><strong>Recevez votre maquette</strong><span>Fabriquée au Lac-Saint-Jean, en environ 3 semaines.</span></li>
+      <p class="surtitre">Demande d'aperçu et de soumission</p>
+      <h2>Recevez l'aperçu 3D de votre site</h2>
+      <p class="sous-demande">Dites-nous où est votre site et ce que vous voulez en faire. Vous recevez un aperçu et une soumission détaillée en 24 h. Rien n'est fabriqué avant votre accord.</p>
+      <ol class="etapes-clair" style="margin-top:28px">
+        <li><strong>Votre demande</strong><span>Deux minutes, ici.</span></li>
+        <li><strong>Aperçu et soumission</strong><span>En 24 h, avec le prix.</span></li>
+        <li><strong>Votre maquette</strong><span>Fabriquée en environ 3 semaines après votre accord.</span></li>
       </ol>
     </div>
-    <figure class="pro-photos" style="margin:0">
-      <img src="{BASE}img/pro-plaques-640.webp" alt="Plaques d'une maquette grand format tenues dans une main" width="640" height="480" loading="lazy" style="grid-column:1/-1;aspect-ratio:16/10">
-      <img src="{BASE}img/pro-immobilier-640.webp" alt="Maquette d'un terrain avec bâtiments, pour un projet" width="640" height="480" loading="lazy" style="aspect-ratio:4/3">
-      <img src="{BASE}img/riviere-640.webp" alt="Rivière et terres en relief dans un cadre de bois" width="640" height="480" loading="lazy" style="aspect-ratio:4/3">
-    </figure>
+    <form class="form-demande" id="formDemande" novalidate>
+      <div class="ligne2">
+        <label>Organisation<input name="organisation" required autocomplete="organization"></label>
+        <label>Votre nom<input name="nom" required autocomplete="name"></label>
+      </div>
+      <div class="ligne2">
+        <label>Courriel<input name="courriel" type="email" required autocomplete="email"></label>
+        <label><span>Téléphone <small>(facultatif)</small></span><input name="telephone" type="tel" autocomplete="tel"></label>
+      </div>
+      <label>Où est votre site ?<input name="lieu" required placeholder="Adresse, nom du lieu ou de la municipalité"></label>
+      <label>Secteur
+        <select name="secteur">
+          <option>Pourvoirie ou plein air</option>
+          <option>Municipalité ou MRC</option>
+          <option>Station de ski ou golf</option>
+          <option>Industrie, mine ou énergie</option>
+          <option>Musée ou attrait</option>
+          <option>Immobilier ou institution</option>
+          <option>Autre</option>
+        </select>
+      </label>
+      <fieldset class="choix-offre">
+        <legend>Ce qui vous intéresse</legend>
+        <label><input type="radio" name="offre" value="Maquette grand format" checked> Maquette grand format</label>
+        <label><input type="radio" name="offre" value="Maquette et modèle 3D interactif"> Maquette et modèle 3D interactif</label>
+        <label><input type="radio" name="offre" value="Chantier en relief (avec Synoptique)"> Chantier en relief, avec Synoptique</label>
+        <label><input type="radio" name="offre" value="Je ne sais pas encore"> Je ne sais pas encore</label>
+      </fieldset>
+      <label>Pour quand ?
+        <select name="quand">
+          <option>Dans le prochain mois</option>
+          <option>D'ici 3 mois</option>
+          <option>Plus tard, je m'informe</option>
+        </select>
+      </label>
+      <label><span>Un mot sur votre projet <small>(facultatif)</small></span><textarea name="message" rows="3" placeholder="Occasion, taille souhaitée, bâtiments à mettre en valeur…"></textarea></label>
+      <button class="btn btn-vert" type="submit">Envoyer ma demande</button>
+      <p class="note-form" id="noteForm">Vos coordonnées servent seulement à répondre à votre demande. Le bouton ouvre votre courriel avec la demande déjà écrite.</p>
+    </form>
   </div>
 </section>
 
@@ -118,8 +201,8 @@
     </div>
     <div class="faq2" style="grid-template-columns:1fr">
       <div>
-        <details><summary>Quelle taille peut-on faire ?</summary><p>Les formats de 20 × 24 et 24 × 30 po sont offerts à tous. Pour un site plus grand, la maquette est assemblée de plusieurs plaques, à la taille voulue. Vous recevez une soumission avec un aperçu 3D avant toute fabrication.</p></details>
-        <details><summary>Combien coûte un projet ?</summary><p>Les projets commencent à 549 $. Le prix dépend de la taille, des couches et des bâtiments à modéliser. La soumission détaillée arrive en 24 h.</p></details>
+        <details><summary>Quelle taille peut-on faire ?</summary><p>Les formats de 20 × 24 et 24 × 30 po se commandent aussi en ligne. Pour un site plus grand, la maquette est assemblée de plusieurs plaques, à la taille voulue. Vous recevez une soumission avec un aperçu 3D avant toute fabrication.</p></details>
+        <details><summary>Combien coûte un projet ?</summary><p>Les projets commencent à 549 $. Le format 20 × 24 po coûte 995 $ et le 24 × 30 po, 1 450 $, cadre inclus. Au-delà, le prix dépend de la taille, des couches et des bâtiments à modéliser ; la soumission détaillée arrive en 24 h.</p></details>
         <details><summary>Pouvez-vous ajouter nos bâtiments, pistes et installations ?</summary><p>Oui. Les bâtiments connus d'OpenStreetMap sont déjà en 3D dans l'aperçu ; vous ajoutez vos pistes, sentiers et repères. Georama peut aussi modéliser vos vrais bâtiments : précisez-le dans votre demande.</p></details>
         <details><summary>Qu'est-ce que le Chantier en relief ?</summary><p>Une démarche menée avec Synoptique Développement : un portrait du projet, un atelier de concertation autour de la maquette avec vos partenaires, un plan d'action priorisé, puis la mise en œuvre. La maquette reste chez vous ensuite, pour vos rencontres et vos présentations.</p></details>
       </div>
@@ -136,10 +219,41 @@
     </div>
     <div class="actions">
       <a class="btn btn-vert" href="{BASE}synoptique/">Découvrir Synoptique</a>
-      <a class="btn btn-ligne" href="mailto:info@georama.ca?subject=Soumission%20Georama">Demander une soumission</a>
+      <a class="btn btn-ligne" href="#demande">Envoyer une demande</a>
     </div>
   </div>
 </section>
 
 </main>
 {DONNEES}
+<script>
+/* Guide « Quel est votre besoin ? » : allume l'offre et préremplit la demande */
+(function(){
+  var choix=document.querySelectorAll('.choix-besoin'),offres=document.querySelectorAll('.offre3'),radios=document.querySelectorAll('input[name=offre]');
+  function allumer(n,defiler){
+    choix.forEach(function(c){c.setAttribute('aria-pressed',c.dataset.offre===n)});
+    offres.forEach(function(o){o.classList.toggle('allumee',o.dataset.offre===n);o.classList.toggle('eteinte',o.dataset.offre!==n)});
+    if(radios[n-1])radios[n-1].checked=true;
+    if(defiler){var o=document.getElementById('offre-'+n);if(o)o.scrollIntoView({behavior:'smooth',block:'center'})}
+  }
+  choix.forEach(function(c){c.addEventListener('click',function(){allumer(c.dataset.offre,true)})});
+  /* Arrivée depuis l'accueil avec un besoin choisi (?besoin=1, 2 ou 3) */
+  var b=new URLSearchParams(location.search).get('besoin');if(/^[123]$/.test(b))allumer(b,false);
+  document.querySelectorAll('[data-choisir]').forEach(function(a){a.addEventListener('click',function(){var n=a.dataset.choisir;if(radios[n-1])radios[n-1].checked=true})});
+})();
+/* Formulaire : en essai, il prépare un courriel (aucune donnée gardée sur le site). À la bascule : envoi vers Wix (contacts) et le hub. */
+(function(){
+  var f=document.getElementById('formDemande'),note=document.getElementById('noteForm');
+  var p=new URLSearchParams(location.search),prov=[p.get('utm_source'),p.get('utm_medium'),p.get('utm_campaign')].filter(Boolean).join(' / ')||'site';
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    var manque=[].filter.call(f.querySelectorAll('[required]'),function(i){return !i.value.trim()});
+    if(manque.length){manque[0].focus();note.textContent='Il manque : '+manque.map(function(i){return i.parentNode.firstChild.textContent.trim()}).join(', ')+'.';note.classList.add('erreur');return}
+    var d=new FormData(f),g=function(k){return (d.get(k)||'').trim()};
+    var corps='Organisation : '+g('organisation')+'\nNom : '+g('nom')+'\nCourriel : '+g('courriel')+'\nTéléphone : '+(g('telephone')||'-')+'\nSite : '+g('lieu')+'\nSecteur : '+g('secteur')+'\nIntérêt : '+g('offre')+'\nPour quand : '+g('quand')+'\n\n'+(g('message')||'')+'\n\nProvenance : '+prov;
+    var cc=g('offre').indexOf('Chantier')===0?'&cc=charles%40synoptique.com':'';
+    location.href='mailto:info@georama.ca?subject='+encodeURIComponent('Demande d\'aperçu : '+g('organisation'))+cc+'&body='+encodeURIComponent(corps);
+    note.classList.remove('erreur');note.textContent='Votre courriel s\'est ouvert avec la demande écrite : il ne reste qu\'à l\'envoyer. Rien ne s\'ouvre ? Écrivez à info@georama.ca.';
+  });
+})();
+</script>

@@ -16,6 +16,7 @@
         <label><input type="radio" name="p" value="pleinair"><span>Sommet</span></label>
         <label><input type="radio" name="p" value="ville"><span>Ville</span></label>
         <label><input type="radio" name="p" value="ferme"><span>Ferme</span></label>
+        <label><input type="radio" name="p" value="entreprise"><span>Organisation</span></label>
       </fieldset>
       <div class="ligne-recherche">
         <label for="q" style="position:absolute;left:-9999px">Lieu à chercher</label>
@@ -90,6 +91,21 @@
   </div>
 </section>
 
+<section class="section">
+  <div class="env">
+    <div class="tete">
+      <p class="surtitre">Comment ça marche</p>
+      <h2>Gratuit jusqu'au moment de commander</h2>
+    </div>
+    <ol class="comment3">
+      <li><strong>Cherchez votre lieu</strong><span>Un lot, un lac, une adresse. L'aperçu 3D apparaît en quelques secondes, sans inscription.</span></li>
+      <li><strong>Ajustez-le</strong><span>La zone, les couches, les couleurs et le cadre. Voyez-la sur une table ou au mur.</span></li>
+      <li><strong>Commandez</strong><span>Elle est fabriquée telle que vous la voyez et arrive chez vous en environ 3 semaines.</span></li>
+    </ol>
+    <div class="actions"><a class="btn btn-vert" href="#q" data-suivi="c-comment-chercher">Chercher mon lieu</a></div>
+  </div>
+</section>
+
 <section class="section blanc" id="prix">
   <div class="env">
     <div class="tete">
@@ -120,17 +136,16 @@
     <div class="tete">
       <p class="surtitre">Organisations</p>
       <h2>Sur un plan, votre site est difficile à expliquer. En relief, il se comprend en 10 secondes.</h2>
-      <p>Pourvoiries, municipalités, MRC, stations, industries, musées, promoteurs : trois façons de travailler avec Georama.</p>
+      <p>Pourvoiries, municipalités, MRC, stations, industries, musées, promoteurs. Qu'est-ce qui vous amène ?</p>
     </div>
-    <div class="offres-pro" style="margin-top:0">
-      <div><strong>Maquette grand format</strong><span>Votre site à la taille voulue, avec bâtiments, pistes et sentiers. Dès 549 $.</span></div>
-      <div><strong>Maquette et modèle 3D interactif</strong><span>La même maquette en version numérique, pour votre site web ou vos écrans.</span></div>
-      <div><strong>Chantier en relief</strong><span>La maquette au centre d'une démarche accompagnée par Synoptique Développement.</span></div>
-      <div><strong>Soumission en 24 h</strong><span>Aperçu 3D gratuit d'abord. Rien n'est fabriqué avant votre accord.</span></div>
+    <div class="besoins-pro">
+      <a href="{BASE}organisations/?besoin=1#offres" data-suivi="c-besoin-1"><span class="q">Montrer notre site</span><span class="r">Une maquette grand format pour l'accueil, le bureau ou les salons.</span><span class="f">Dès 549 $ →</span></a>
+      <a href="{BASE}organisations/?besoin=2#offres" data-suivi="c-besoin-2"><span class="q">Le montrer aussi en ligne</span><span class="r">La maquette et son modèle 3D interactif pour votre site web.</span><span class="f">Sur soumission →</span></a>
+      <a href="{BASE}organisations/?besoin=3#offres" data-suivi="c-besoin-3"><span class="q">Faire avancer un projet</span><span class="r">La maquette au centre d'une démarche avec Synoptique Développement.</span><span class="f">Chantier en relief →</span></a>
     </div>
     <div class="actions">
-      <a class="btn btn-vert" href="{BASE}organisations/">Voir les 3 offres</a>
-      <a class="btn btn-ligne" href="{BASE}zone/?p=entreprise">Tester mon site en 3D</a>
+      <a class="btn btn-vert" href="{BASE}organisations/#demande">Recevoir l'aperçu de mon site</a>
+      <a class="btn btn-ligne" href="{BASE}zone/?p=entreprise">Le tester moi-même en 3D</a>
     </div>
   </div>
 </section>
@@ -159,6 +174,22 @@
 </section>
 
 <section class="section blanc">
+  <div class="env coulisses">
+    <img src="{BASE}img/salon-1000.webp" alt="Maquette Georama posée sur une tablette" width="1000" height="750" loading="lazy" style="border-radius:12px;width:100%;aspect-ratio:4/3;object-fit:cover">
+    <div>
+      <p class="surtitre">Derrière Georama</p>
+      <h2>Une petite équipe du Lac-Saint-Jean qui pense en territoire</h2>
+      <p>Georama est une société Synoptique Développement, la firme de services-conseils de Charles Desbiens au Saguenay–Lac-Saint-Jean : marketing, développement de marché, des affaires et du territoire. Synoptique aide les organisations à faire avancer leurs projets ; Georama leur donne un relief que tout le monde regarde en même temps.</p>
+      <ul>
+        <li><strong>Pour vous</strong>Une maquette faite par des gens qui connaissent le terrain.</li>
+        <li><strong>Pour votre organisation</strong>Une maquette, et quelqu'un pour vous aider à faire avancer le projet autour.</li>
+      </ul>
+      <div class="actions"><a class="btn btn-ligne" href="{BASE}synoptique/" data-suivi="c-coulisses-synoptique">Découvrir Synoptique</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
   <div class="env">
     <div class="tete">
       <p class="surtitre">Questions fréquentes</p>
@@ -183,14 +214,30 @@
   </div>
 </section>
 
+<section class="section nuit fin-c">
+  <div class="env">
+    <p class="surtitre">Prêt ?</p>
+    <h2>Votre lieu, en relief, en quelques secondes</h2>
+    <form class="ligne-recherche fin-recherche" action="{BASE}zone/" method="get" role="search" aria-label="Voir mon lieu en 3D (bas de page)">
+      <input type="hidden" name="p" value="proprio">
+      <label for="q2" style="position:absolute;left:-9999px">Lieu à chercher</label>
+      <input id="q2" name="q" type="search" autocomplete="off" placeholder="Numéro de lot, lac, adresse ou sommet" required>
+      <button class="btn btn-vert" type="submit">Voir en 3D</button>
+    </form>
+    <p class="fin-sous">Aperçu gratuit · Satisfait ou remboursé 30 jours · Une organisation ? <a href="{BASE}organisations/#demande">Demandez un aperçu</a></p>
+  </div>
+</section>
+
 </main>
 {DONNEES}
 <script>
 /* Le texte d'aide suit le type choisi */
 (function(){
-  var aides={proprio:"Le numéro de lot est sur votre compte de taxes. Exemple : 4 019 828.",chasse:"Un lac, un chemin, un numéro de lot ou des coordonnées GPS.",peche:"Le nom du lac : l'outil vous dit si la carte du fond existe.",pleinair:"Un sommet, un parc ou un sentier. Votre tracé GPS s'ajoute ensuite.",ville:"Une adresse, une rue ou un quartier.",ferme:"Le numéro de lot de la ferme, une adresse ou un rang."};
+  var aides={proprio:"Le numéro de lot est sur votre compte de taxes. Exemple : 4 019 828.",chasse:"Un lac, un chemin, un numéro de lot ou des coordonnées GPS.",peche:"Le nom du lac : l'outil vous dit si la carte du fond existe.",pleinair:"Un sommet, un parc ou un sentier. Votre tracé GPS s'ajoute ensuite.",ville:"Une adresse, une rue ou un quartier.",ferme:"Le numéro de lot de la ferme, une adresse ou un rang.",entreprise:"Le nom ou l'adresse de votre site. Vous verrez l'aperçu, puis pourrez demander une soumission."};
   var f=document.querySelector('.chercheur'),a=document.getElementById('aide');
   f.addEventListener('change',function(e){if(e.target.name==='p'&&aides[e.target.value])a.textContent=aides[e.target.value]});
+  /* « Chercher mon lieu » remonte au champ de recherche et y place le curseur */
+  document.querySelectorAll('a[href="#q"]').forEach(function(l){l.addEventListener('click',function(e){e.preventDefault();var q=document.getElementById('q');q.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(function(){q.focus({preventScroll:true})},400)})});
 })();
 
 </script>

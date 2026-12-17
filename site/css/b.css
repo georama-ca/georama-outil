@@ -283,3 +283,68 @@ p{margin:0}
 
 /* Ligne Synoptique du pied de page */
 .pied-mere a{color:var(--brume);font-weight:600}
+
+/* v0.6 : tunnel de C (page Organisations) */
+.confiance-org{list-style:none;margin:22px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px;color:var(--doux-nuit)}
+.confiance-org li{padding-left:20px;position:relative}
+.confiance-org li::before{content:"";position:absolute;left:2px;top:6px;width:10px;height:5px;border-left:2px solid var(--vert-nuit);border-bottom:2px solid var(--vert-nuit);transform:rotate(-45deg)}
+.guide{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.choix-besoin{font:inherit;text-align:left;background:var(--surface);border:1px solid var(--bordure);border-radius:12px;padding:20px 22px;cursor:pointer;display:flex;flex-direction:column;gap:6px;color:var(--texte);transition:border-color .15s,box-shadow .15s}
+.choix-besoin:hover{border-color:var(--controle)}
+.choix-besoin[aria-pressed="true"]{border-color:var(--vert-texte);box-shadow:0 0 0 2px var(--vert) inset}
+.choix-besoin .q{font-weight:700;font-size:18px}
+.choix-besoin .r{color:var(--doux);font-size:15px}
+.pour3{font-size:15px;font-weight:600}
+.vedette3 .pour3{color:var(--brume)}
+.deux-vitesses{display:flex;flex-direction:column;align-items:flex-start;gap:12px;margin-top:14px}
+.offre3{transition:opacity .2s,transform .2s,box-shadow .2s}
+.offre3.eteinte{opacity:.7}
+.offre3.allumee{box-shadow:0 0 0 3px var(--vert);transform:translateY(-3px)}
+.roles{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:16px}
+.roles li{display:flex;flex-direction:column;gap:2px;padding-left:16px;border-left:3px solid var(--vert)}
+.roles strong{font-size:17px}
+.roles span{color:var(--doux);font-size:15px}
+.demande-grille{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:start}
+.demande-grille h2{font-size:clamp(28px,3vw,38px);margin:12px 0 14px}
+.sous-demande{color:var(--doux)}
+.form-demande{background:var(--surface);border:1px solid var(--bordure);border-radius:12px;padding:28px;display:flex;flex-direction:column;gap:16px}
+.form-demande label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:15px}
+.form-demande small{font-weight:400;color:var(--doux)}
+.form-demande input,.form-demande select,.form-demande textarea{font:inherit;font-weight:400;font-size:16px;color:var(--texte);background:var(--fond);border:1px solid var(--bordure);border-radius:6px;padding:11px 12px;min-height:46px;width:100%}
+.form-demande input:focus,.form-demande select:focus,.form-demande textarea:focus{outline:2px solid var(--focus);outline-offset:0;border-color:transparent}
+.ligne2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.choix-offre{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.choix-offre legend{font-weight:600;font-size:15px;margin-bottom:6px;padding:0}
+.form-demande .choix-offre label{flex-direction:row;align-items:center;gap:10px;font-weight:400}
+.choix-offre input{width:18px;min-height:0;height:18px;accent-color:var(--vert-texte)}
+.form-demande .btn{align-self:flex-start}
+.note-form{font-size:13px;color:var(--doux)}
+.note-form.erreur{color:#9B3A2E;font-weight:600}
+@media (max-width:900px){.guide{grid-template-columns:1fr}.demande-grille{grid-template-columns:1fr;gap:32px}}
+@media (max-width:560px){.ligne2{grid-template-columns:1fr}.form-demande{padding:20px}}
+
+/* v0.6 : accueil C (aperçu des besoins pro et coulisses Synoptique) */
+.besoins-pro{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:8px}
+.besoins-pro a{display:flex;flex-direction:column;gap:6px;padding:20px 22px;border-radius:12px;background:var(--carte-nuit);border:1px solid var(--ligne-nuit);text-decoration:none;color:var(--brume);transition:border-color .15s}
+.besoins-pro a:hover{border-color:var(--vert-nuit)}
+.besoins-pro .q{font-weight:700;font-size:17px}
+.besoins-pro .r{color:var(--doux-nuit);font-size:14px}
+.besoins-pro .f{margin-top:auto;padding-top:8px;color:var(--vert-nuit);font-weight:700;font-size:14px}
+.coulisses{display:grid;grid-template-columns:1fr 1.1fr;gap:48px;align-items:center}
+.coulisses h2{font-size:clamp(26px,2.8vw,34px);margin:12px 0 14px}
+.coulisses p{color:var(--doux)}
+.coulisses ul{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.coulisses li{padding-left:16px;border-left:3px solid var(--vert);font-size:15px}
+.coulisses li strong{display:block}
+@media (max-width:900px){.besoins-pro{grid-template-columns:1fr}.coulisses{grid-template-columns:1fr;gap:28px}}
+.comment3{list-style:none;margin:0;padding:0;counter-reset:c;display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.comment3 li{display:flex;flex-direction:column;gap:6px;padding:24px;background:var(--surface);border:1px solid var(--bordure);border-radius:12px}
+.comment3 li::before{counter-increment:c;content:counter(c);width:32px;height:32px;border-radius:50%;background:var(--vert);color:var(--charbon);font-weight:700;display:flex;align-items:center;justify-content:center;margin-bottom:6px}
+.comment3 strong{font-size:18px}
+.comment3 span{color:var(--doux);font-size:15px}
+.fin-c{text-align:center}
+.fin-c h2{font-size:clamp(28px,3.4vw,42px);margin:12px auto 24px;max-width:760px}
+.fin-recherche{max-width:640px;margin:0 auto}
+.fin-sous{margin-top:16px;font-size:14px;color:var(--doux-nuit)}
+.fin-sous a{color:var(--brume);font-weight:600}
+@media (max-width:900px){.comment3{grid-template-columns:1fr}}
