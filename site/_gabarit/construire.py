@@ -11,7 +11,7 @@ import json, pathlib, re, html
 ICI = pathlib.Path(__file__).resolve().parent
 SITE = ICI.parent
 BASE = "/site/"
-VERSION = "0.8"
+VERSION = "0.9"
 ESSAI = True  # adresse d'essai : noindex partout
 
 WIX = "https://www.georama.ca"  # pages pas encore refaites : on pointe vers le site actuel
@@ -140,10 +140,13 @@ PIED_B = """<footer class="pied">
 
 # Maquette C (17 déc.) : B + recommandation Synoptique (page Organisations, page Synoptique, ligne de la société mère)
 ENTETE_C = (ENTETE_B.replace("{BASE}b/#organisations", "{BASE}organisations/")
+            .replace("{BASE}b/#prix", "{BASE}c/#prix")
+            .replace('<li class="optionnel"><a href="{WIX}/blog">Blogue</a></li>', '<li class="optionnel"><a href="{WIX}/blog">Blogue</a></li>\n      <li><a href="{BASE}boutique/">Boutique</a></li>')
             .replace('href="{BASE}b/" aria-label="Georama, accueil"', 'href="{BASE}c/" aria-label="Georama, accueil"'))
 PIED_C = (PIED_B.replace("{BASE}b/#organisations", "{BASE}organisations/")
           .replace('<a class="logo" href="{BASE}b/">', '<a class="logo" href="{BASE}c/">')
           .replace('href="mailto:info@georama.ca?subject=Soumission%20Georama">Demander une soumission', 'href="{BASE}organisations/#demande">Demander une soumission')
+          .replace('<li><a href="{WIX}/solutions">À propos</a></li>', '<li><a href="{BASE}boutique/">Boutique</a></li>\n        <li><a href="{BASE}boutique/#parrainage">Parrainage</a></li>\n        <li><a href="{WIX}/solutions">À propos</a></li>')
           .replace('<li><a href="{BASE}organisations/">Projets sur mesure</a></li>',
                    '<li><a href="{BASE}organisations/">Les 3 offres</a></li>\n        <li><a href="{BASE}synoptique/">Synoptique Développement</a></li>')
           .replace('<span>© 2026 Georama</span>',
