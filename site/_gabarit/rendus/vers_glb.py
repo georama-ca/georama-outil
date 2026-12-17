@@ -15,7 +15,10 @@ quoi=sys.argv[1:]
 if "montages" in quoi:
     sauver("montages",[piece(trimesh.load(B+"07-porte-montages-peche/porte-montages-peche.stl"),PIN),piece(trimesh.load(B+"07-porte-montages-peche/porte-montages-peche-logo.stl"),BLEU)])
 if "gabarit" in quoi:
-    g=trimesh.load(B+"01-gabarit-sciage/stencil billot/gabarit_P2x4_10po.stl"); g.apply_transform(np.diag([-1,1,1,1])); g.invert()  # vu comme retourné : les inscriptions découpées se lisent à l'endroit
+    # version INVERSE (demande d'Anne-Marie, 17 déc.)
+    g=trimesh.load(B+"01-gabarit-sciage/stencil billot/inverse/gabarit_INVERSE_P2x4_10po.stl")
+    haut=g.vertices[:,2]>5; g.update_faces(~haut[g.faces].any(axis=1)); g.remove_unreferenced_vertices()  # languette de 4 sommets sans épaisseur (artefact)
+    if "--retourne" in sys.argv: g.apply_transform(trimesh.transformations.rotation_matrix(np.pi,[0,1,0])); g.apply_translation([0,0,-g.bounds[0][2]])
     sauver("gabarit",[piece(g,PIN)])
 if "support" in quoi:
     s=trimesh.load(B+"12-support-plaque/support-plaque-v4-2-socle.stl"); l=trimesh.load(B+"12-support-plaque/support-plaque-v4-2-logo.stl")
