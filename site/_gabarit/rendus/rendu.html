@@ -37,6 +37,7 @@ let D=dist;for(let it=0;it<6;it++){cam.position.copy(cible).addScaledVector(dir,
  const cx=(x0+x1)/2,cy=(y0+y1)/2;const ray=new THREE.Vector3(cx,cy,0.5).unproject(cam).sub(cam.position).normalize();
  const pl=new THREE.Plane().setFromNormalAndCoplanarPoint(dir.clone(),cible);const hit=new THREE.Vector3();new THREE.Ray(cam.position.clone(),ray).intersectPlane(pl,hit);if(hit)cible.copy(hit);
  const ext=Math.max((x1-x0)/2,(y1-y0)/2);console.log("ajuste",it,x0.toFixed(2),x1.toFixed(2),y0.toFixed(2),y1.toFixed(2),D.toFixed(0));D*=ext/(0.86/marge*1);}
+if(q.get('fx')){piv.updateMatrixWorld(true);const f=obj.localToWorld(new THREE.Vector3(+q.get('fx'),+q.get('fy'),+q.get('fz')));cible.copy(f);D/= +(q.get('zoom')||2);}
 cam.position.copy(cible).addScaledVector(dir,D);cam.lookAt(cible);
 r.render(sc,cam);window.FINI=true;
 </script></body></html>

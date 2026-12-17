@@ -431,3 +431,12 @@ p{margin:0}
 .plan-coupe{margin:6px 0 0;display:flex;gap:12px;align-items:center}
 .plan-coupe img{width:110px;height:auto;aspect-ratio:auto;background:#fff;border:1px solid var(--bordure);border-radius:6px;object-fit:contain}
 .plan-coupe figcaption{font-size:13px;color:var(--doux)}
+
+/* Galerie de 3 images par objet */
+.galerie{position:relative;background:#F3F3EF}
+.galerie .gal-principale{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.gal-vignettes{display:flex;gap:6px;padding:6px 8px 8px}
+.gal-v{flex:1;padding:0;border:2px solid transparent;border-radius:6px;background:#fff;cursor:pointer;overflow:hidden;line-height:0}
+.gal-v img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.gal-v[aria-pressed="true"]{border-color:var(--vert-texte)}
+.paquet{font-size:13px;font-weight:700;color:var(--vert-texte);text-transform:uppercase;letter-spacing:.08em;margin-top:-4px}
