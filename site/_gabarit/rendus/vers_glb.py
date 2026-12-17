@@ -38,7 +38,7 @@ if "cribbage" in quoi:
     # couleurs des 4 gammes, d'après config.GAMMES de Georama Production (terrain, arbres, chemins, eau) ; chalet brun, pickup rouge
     # (terrain, arbres, chemins, eau, chalet, pickup) ; demande d'Anne-Marie du 17 déc. pour le chalet et le pickup
     GAM={"boreal":("#009639","#034638","#7F7E83","#8CC8EC","#4F2C1D","#034638"),
-         "sapiniere":("#034638","#009639","#7F7E83","#0086D6","#009639","#009639"),
+         "sapiniere":("#034638","#009639","#7F7E83","#0086D6","#7F7E83","#7F7E83"),
          "terre":("#DBC8B6","#034638","#4F2C1D","#688197","#034638","#034638"),
          "arctique":("#FFFFFF","#7F7E83","#7F7E83","#0086D6","#7F7E83","#7F7E83")}
     sc=trimesh.load(B+"26-cribbage-montagne/cribbage-v3.3mf",force="scene")
