@@ -27,3 +27,7 @@
   document.addEventListener('click',function(e){var el=e.target.closest('[data-suivi]');if(el&&el.tagName!=='FORM')georamaSuivi(el.getAttribute('data-suivi'))});
   document.addEventListener('submit',function(e){var f=e.target;if(f.getAttribute('data-suivi')){var q=f.querySelector('[name=q]');georamaSuivi(f.getAttribute('data-suivi'),{q:q?q.value.slice(0,80):''})}},true);
 })();
+/* Barre d'action collante : apparaît quand le héros (et son champ de recherche) n'est plus à l'écran, disparaît au-dessus du dernier appel. */
+(function(){var b=document.querySelector('.barre-cta'),h=document.querySelector('.heros'),f=document.querySelector('.fin-c');if(!b||!h||!('IntersectionObserver' in window))return;
+var vh=true,vf=false;function maj(){var on=!vh&&!vf;document.body.classList.toggle('barre-visible',on);b.setAttribute('aria-hidden',on?'false':'true');var a=b.querySelector('a');if(a)a.tabIndex=on?0:-1}
+new IntersectionObserver(function(e){vh=e[0].isIntersecting;maj()}).observe(h);if(f)new IntersectionObserver(function(e){vf=e[0].isIntersecting;maj()}).observe(f);})();

@@ -5,6 +5,9 @@ Un seul endroit pour les textes : les pages, les pages d'atterrissage et les don
 SLUG = {"terre": "terre-a-bois", "chasse": "territoire-de-chasse", "peche": "peche-bathymetrie", "sommet": "sommet-et-sentier",
         "ville": "ville-et-quartier", "ferme": "ferme-et-terres-agricoles", "entreprise": "organisations"}
 
+# Segments d'Éditions calculés mais pas encore montrés (ski et golf : pistes et parcours absents de l'aperçu rapide ; attraits : à valider)
+MASQUES_EDITIONS = {"ski", "golf", "attrait"}
+
 # Accessoires de la boutique (ancre dans /boutique/, prix provisoires de la boutique)
 ACC = {
     "support": {"nom": "Support de maquette", "prix": "35 $", "img": "boutique-support-boreal-1-640.webp",

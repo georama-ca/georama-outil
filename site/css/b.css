@@ -606,3 +606,11 @@ body.page-outil .entete{position:relative}
 .ajout-acc{display:flex;align-items:center;gap:8px;margin:2px 0 10px;padding:10px 12px;border:1px dashed var(--controle);border-radius:8px;font-size:14px;cursor:pointer;background:var(--fond)}
 .ajout-acc input{width:18px;height:18px;accent-color:var(--vert-texte);flex:none}
 .ajout-acc span{flex:1}.ajout-acc b{white-space:nowrap}
+/* Barre d'action collante au cellulaire (pages par type et d'atterrissage), visible une fois le héros dépassé */
+.barre-cta{display:none}
+@media (max-width:700px){
+  .barre-cta{display:block;position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(243,243,239,.97);border-top:1px solid var(--bordure);transform:translateY(110%);transition:transform .2s}
+  .barre-cta .btn{width:100%}
+  body.barre-visible .barre-cta{transform:none}
+  body.page-type,body.lp-page{padding-bottom:0}
+}

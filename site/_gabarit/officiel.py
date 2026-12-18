@@ -2,7 +2,7 @@
 à propos, contact, FAQ, livraison et retours, confidentialité, blogue, redirections des anciennes adresses Wix,
 sitemap, robots et llms.txt. Appelé par construire.py ; les textes sont dans contenu.py."""
 import html, json, datetime
-from contenu import SLUG, ACC, ETAPES, FAQ_COMMUNE, TYPES_PAGES, BLOGUE, REDIRECTIONS
+from contenu import SLUG, ACC, ETAPES, FAQ_COMMUNE, TYPES_PAGES, BLOGUE, REDIRECTIONS, MASQUES_EDITIONS
 
 DOMAINE = "https://www.georama.ca/"
 PROFIL = {"terre": "proprio", "chasse": "chasse", "peche": "peche", "sommet": "pleinair", "ville": "ville", "ferme": "ferme"}
@@ -100,7 +100,7 @@ def acc_cartes(cles, titre="Complétez votre maquette", sous="Fabriqués ici, co
 
 
 def editions_cartes(segs, editions, img_ok):
-    ed = [x for x in editions if x["seg"] in segs and img_ok(x["slug"])][:6]
+    ed = [x for x in editions if x["seg"] in segs and x["seg"] not in MASQUES_EDITIONS and img_ok(x["slug"])][:8]
     if not ed:
         return ""
     cartes = "\n".join(f"""      <a class="ed-mini" href="{{BASE}}boutique/#ed-{x['slug']}" data-suivi="edition-{x['slug']}">
@@ -207,6 +207,7 @@ def page_type(k, editions, img_ok):
   </div>
 </section>
 </main>
+<div class="barre-cta" aria-hidden="true"><a class="btn btn-vert" tabindex="-1" href="{{BASE}}zone/?p={PROFIL[k]}" data-suivi="barre-cta-{k}">Voir mon lieu en 3D · gratuit</a></div>
 {produit_ld("Maquette 3D " + NOMS[k].lower() + " Georama", d['description'], url, d['img'])}
 {faq_ld(qr)}"""
     return {"chemin": SLUG[k] + "/index.html", "titre": d["titre"], "description": d["description"], "corps": corps, "image": f"img/{d['img']}-1000.webp"}
@@ -238,7 +239,8 @@ def page_atterrissage(k):
 <section class="section"><div class="env"><div class="tete"><h2>Questions fréquentes</h2></div>{faq_html(qr)}</div></section>
 <section class="section nuit fin-c"><div class="env"><h2>Voyez-la en 3D, gratuitement</h2>
   {chercheur(PROFIL[k], d['placeholder'], "Aperçu gratuit · Satisfait ou remboursé 30 jours", idq="q2", suivi="lp-recherche-bas")}</div></section>
-</main>"""
+</main>
+<div class="barre-cta" aria-hidden="true"><a class="btn btn-vert" tabindex="-1" href="{{BASE}}zone/?p={PROFIL[k]}" data-suivi="barre-cta-{k}">Voir mon lieu en 3D · gratuit</a></div>"""
     return {"chemin": f"lp/{k}/index.html", "titre": d["lp_titre"] + " | Georama", "description": d["description"], "corps": corps,
             "body": "lp-page", "noindex": True, "image": f"img/{d['img']}-1000.webp"}
 

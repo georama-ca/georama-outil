@@ -36,7 +36,7 @@ def carte(e):
           <div class="ed-actions"><button type="button" class="btn btn-vert ajouter" data-ed="{s}">Ajouter au panier</button><a class="lien-perso" data-q="{html.escape(q)}" href="{{BASE}}zone/?{html.escape(q)}">Personnaliser →</a></div>
         </div>
       </article>'''
-MASQUES = {"ski", "golf", "attrait"}   # segments retenus en attendant le OK d'Anne-Marie (rendus faits, pas affichés)
+from contenu import MASQUES_EDITIONS as MASQUES   # segments retenus (rendus faits, pas affichés)
 dispo = [e for e in E if e["seg"] not in MASQUES and (IMG / f'{e["slug"]}-boreal-1-800.webp').exists()]
 segs = [(k, n) for k, n in SEG if any(e["seg"] == k for e in dispo)]
 onglets = "".join(f'<a class="filtre" aria-current="{"true" if i == 0 else "false"}" data-seg="{k}" href="#seg-{k}">{n} <span>{sum(1 for e in dispo if e["seg"] == k)}</span></a>' for i, (k, n) in enumerate(segs))

@@ -10,7 +10,7 @@ import json, pathlib, re, html
 
 ICI = pathlib.Path(__file__).resolve().parent
 SITE = ICI.parent
-VERSION = "0.17"
+VERSION = "0.18"
 # OFFICIEL = False : adresse d'essai (outil.georama.ca/site/, noindex, maquettes A, B et C).
 # OFFICIEL = True : le jour de la bascule. La maquette C devient le site (accueil C à la racine), A et B ne sont plus produites,
 # BASE = "/" et les pages sont indexables. Voir site/_gabarit/BASCULE.md.
@@ -332,7 +332,7 @@ def construire():
         if "{EDITIONS_ACCUEIL}" in corps:
             import officiel as O
             eds = json.loads((ICI / "editions.json").read_text(encoding="utf-8"))
-            choix = ["lac-saint-jean", "vieux-quebec", "mont-tremblant", "fjord-baie-eternite", "zec-des-martres", "zoo-saint-felicien"]
+            choix = ["lac-saint-jean", "vieux-quebec", "fjord-baie-eternite", "zec-des-martres"]
             eds = sorted([x for x in eds if x["slug"] in choix], key=lambda x: choix.index(x["slug"]))
             ok = lambda s: (SITE / "img" / "editions" / f"{s}-boreal-1-800.webp").exists()
             corps = corps.replace("{EDITIONS_ACCUEIL}", O.editions_cartes({x["seg"] for x in eds}, eds, ok).replace("Prêtes à commander", "Pas d'idée de lieu ? Pour offrir ?"))
