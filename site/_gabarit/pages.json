@@ -9,7 +9,7 @@
  {
   "source": "zone.html",
   "chemin": "zone/index.html",
-  "titre": "Voir mon lieu en 3D, gratuitement | Georama",
+  "titre": "Créer ma maquette topographique 3D, aperçu gratuit | Georama",
   "description": "Cherchez votre terrain, votre lac ou votre quartier et voyez votre maquette en 3D, gratuitement et sans inscription.",
   "body": "page-outil",
   "script": "zone.js"

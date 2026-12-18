@@ -11,7 +11,7 @@ import json, pathlib, re, html
 ICI = pathlib.Path(__file__).resolve().parent
 SITE = ICI.parent
 BASE = "/site/"
-VERSION = "0.14"
+VERSION = "0.15"
 ESSAI = True  # adresse d'essai : noindex partout
 
 WIX = "https://www.georama.ca"  # pages pas encore refaites : on pointe vers le site actuel
@@ -48,7 +48,7 @@ ENTETE = """<a class="sauter" href="#contenu">Aller au contenu</a>
       <li class="seul-menu"><a href="{WIX}/cart-page">Panier</a></li>
     </ul>
     <div class="droite">
-      <a class="btn btn-plein btn-petit" href="{BASE}zone/"><span class="cta-long">Voir mon lieu en 3D</span><span class="cta-court">Aperçu 3D</span></a>
+      <a class="btn btn-plein btn-petit" href="{BASE}zone/"><span class="cta-long">Créer ma maquette</span><span class="cta-court">Ma maquette</span></a>
       <a class="panier icone-panier" href="{WIX}/cart-page" aria-label="Panier"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.7a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="17.5" cy="20" r="1.3"/></svg></a>
       <button class="hamburger" type="button" aria-controls="menu" aria-expanded="false" aria-label="Ouvrir le menu" id="btnMenu"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     </div>
@@ -67,7 +67,7 @@ PIED = """<footer class="pied">
 {PIED_TYPES}
       </ul></div>
       <div><h3>Acheter</h3><ul>
-        <li><a href="{BASE}zone/">Voir mon lieu en 3D</a></li>
+        <li><a href="{BASE}zone/">Créer ma maquette</a></li>
         <li><a href="{WIX}/comparer-les-maquettes">Comparer les maquettes</a></li>
         <li><a href="{WIX}/carte-cadeau">Carte-cadeau</a></li>
         <li><a href="{WIX}/cart-page">Panier</a></li>
@@ -102,7 +102,7 @@ ENTETE_B = """<a class="sauter" href="#contenu">Aller au contenu</a>
       <li class="seul-menu"><a href="{WIX}/cart-page">Panier</a></li>
     </ul>
     <div class="droite">
-      <a class="btn btn-vert" href="{BASE}zone/"><span class="cta-long">Voir mon lieu en 3D</span><span class="cta-court">Aperçu 3D</span></a>
+      <a class="btn btn-vert" href="{BASE}zone/"><span class="cta-long">Créer ma maquette</span><span class="cta-court">Ma maquette</span></a>
       <a class="icone icone-panier" href="{WIX}/cart-page" aria-label="Panier"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.7a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="17.5" cy="20" r="1.3"/></svg></a>
       <button class="icone hamburger" type="button" aria-controls="menu" aria-expanded="false" aria-label="Ouvrir le menu" id="btnMenu"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     </div>
@@ -214,7 +214,7 @@ def page(titre, description, corps, chemin, classe_body="", scripts="", image_pa
                    + bout("A", "", variante == "a") + bout("B", "b/", variante == "b") + bout("C", "c/", variante == "c") + '</nav>')
     ent = r(entete)
     # Tunnel B2B (v0.6) : sur les pages pour organisations, le bouton vert de l'en-tête mène à la demande, pas à l'outil des particuliers
-    cta_b2c = f'href="{BASE}zone/"><span class="cta-long">Voir mon lieu en 3D</span><span class="cta-court">Aperçu 3D</span>'
+    cta_b2c = f'href="{BASE}zone/"><span class="cta-long">Créer ma maquette</span><span class="cta-court">Ma maquette</span>'
     if chemin.startswith("organisations/"):
         ent = ent.replace(cta_b2c, 'href="#demande" data-suivi="entete-demande"><span class="cta-long">Demander un aperçu</span><span class="cta-court">Soumission</span>')
     elif chemin.startswith("synoptique/"):
