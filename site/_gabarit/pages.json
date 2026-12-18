@@ -12,7 +12,8 @@
   "titre": "Créer ma maquette topographique 3D, aperçu gratuit | Georama",
   "description": "Cherchez votre terrain, votre lac ou votre quartier et voyez votre maquette en 3D, gratuitement et sans inscription.",
   "body": "page-outil",
-  "script": "zone.js"
+  "script": "zone.js",
+  "variante": "c"
  },
  {
   "source": "accueil-b.html",

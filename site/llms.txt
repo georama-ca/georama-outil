@@ -1,0 +1,26 @@
+# Georama
+
+> Maquettes topographiques 3D de vrais lieux du Québec (terres à bois, lacs avec bathymétrie, territoires de chasse, sommets, quartiers, fermes, sites d'organisations), imprimées en PETG d'après le relief LiDAR public et fabriquées au Lac-Saint-Jean. Aperçu 3D gratuit en ligne. Essentiel 175 $, Signature 250 $ (10 × 12 po), grands formats 995 $ et 1 450 $, livraison 25 $ au Canada, satisfait ou remboursé 30 jours.
+
+## Maquettes
+- [Terre à bois](https://www.georama.ca/terre-a-bois/): Votre terre à bois en maquette 3D : lignes de lot, coteaux, ruisseaux, érablière et chalet, d'après le relief LiDAR du Québec. Aperçu 3D gratuit avec votre numéro de lot, dès 175 $.
+- [Territoire de chasse](https://www.georama.ca/territoire-de-chasse/): Votre territoire de chasse en maquette 3D : relief, lacs, habitat de l'orignal (nourriture, abri, transition), postes et sentiers. Aperçu 3D gratuit, dès 175 $, fabriquée au Lac-Saint-Jean.
+- [Pêche et fond de lac](https://www.georama.ca/peche-bathymetrie/): Le fond de votre lac en maquette 3D : fosses, hauts-fonds et profondeurs en couleur, d'après les relevés bathymétriques. Aperçu 3D gratuit, dès 175 $, fabriquée au Lac-Saint-Jean.
+- [Sommet et sentier](https://www.georama.ca/sommet-et-sentier/): Le sommet que vous avez gravi, en maquette 3D : relief exact, sentiers et votre tracé GPS (GPX). Aperçu 3D gratuit, dès 175 $, fabriquée au Lac-Saint-Jean.
+- [Ville et quartier](https://www.georama.ca/ville-et-quartier/): Votre quartier en maquette 3D : rues, parcs, bâtiments en volume et relief de la ville. Aperçu 3D gratuit avec une adresse, dès 175 $, fabriquée au Lac-Saint-Jean.
+- [Ferme et terres agricoles](https://www.georama.ca/ferme-et-terres-agricoles/): Votre ferme en maquette 3D : champs en relief, drainage, boisés et bâtiments de ferme. Aperçu 3D gratuit, dès 175 $, fabriquée au Lac-Saint-Jean.
+
+## Acheter
+- [Créer ma maquette (outil 3D gratuit)](https://www.georama.ca/zone/)
+- [Prix et comparaison](https://www.georama.ca/prix/)
+- [Carte-cadeau](https://www.georama.ca/carte-cadeau/)
+- [Boutique : accessoires et Éditions](https://www.georama.ca/boutique/)
+- [Organisations (grand format, sur soumission)](https://www.georama.ca/organisations/)
+
+## Georama
+- [À propos](https://www.georama.ca/a-propos/)
+- [Réalisations](https://www.georama.ca/realisations/)
+- [FAQ](https://www.georama.ca/faq/)
+- [Livraison, garantie et retours](https://www.georama.ca/livraison-et-retours/)
+- [Blogue](https://www.georama.ca/blogue/)
+- [Contact](https://www.georama.ca/contact/)

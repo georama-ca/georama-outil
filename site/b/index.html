@@ -7,16 +7,20 @@
 <meta name="description" content="Entrez un numéro de lot, un lac ou une adresse et voyez votre maquette 3D gratuitement. Particuliers dès 175 $ ; organisations : grand format sur mesure, soumission en 24 h.">
 <meta name="robots" content="noindex,nofollow">
 <link rel="canonical" href="https://www.georama.ca/b/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Georama">
+<meta property="og:url" content="https://www.georama.ca/b/">
 <meta property="og:title" content="Georama : votre lieu en relief, pour vous ou pour votre organisation">
 <meta property="og:description" content="Entrez un numéro de lot, un lac ou une adresse et voyez votre maquette 3D gratuitement. Particuliers dès 175 $ ; organisations : grand format sur mesure, soumission en 24 h.">
 <meta property="og:image" content="https://www.georama.ca/img/heros-1600.webp">
 <meta property="og:locale" content="fr_CA">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#F3F3EF">
 <link rel="icon" href="/site/img/symbole-georama.svg" type="image/svg+xml">
 <link rel="preload" href="/site/polices/montserrat-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/site/polices/montserrat-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site/css/b.css?v=0.15">
-<!-- Nouveau site Georama v0.15, construit par site/_gabarit/construire.py : ne pas modifier ce fichier à la main -->
+<link rel="stylesheet" href="/site/css/b.css?v=0.16">
+<!-- Nouveau site Georama v0.16, construit par site/_gabarit/construire.py : ne pas modifier ce fichier à la main -->
 </head>
 <body class="">
 <a class="sauter" href="#contenu">Aller au contenu</a>
@@ -348,7 +352,7 @@
 <nav aria-label="Comparer les maquettes" style="position:fixed;left:12px;bottom:12px;z-index:90;display:flex;gap:4px;padding:4px;background:#0D1110;border:1px solid #4A524B;border-radius:999px;font:600 13px Montserrat,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.3)"><a href="/site/" style="padding:7px 12px;border-radius:999px;text-decoration:none;color:#F3F3EF">Maquette A</a><a href="/site/b/" style="padding:7px 12px;border-radius:999px;text-decoration:none;background:#93AA5F;color:#2A2F2B">Maquette B</a><a href="/site/c/" style="padding:7px 12px;border-radius:999px;text-decoration:none;color:#F3F3EF">Maquette C</a></nav><script>
 /* Menu cellulaire et menu Maquettes au clavier ou au toucher. L'en-tête s'affiche sans ce script. */
 (function(){
-  var e=document.getElementById('entete'),b=document.getElementById('btnMenu'),t=document.getElementById('btnTypes');
+  var e=document.getElementById('entete'),b=document.getElementById('btnMenu'),t=document.getElementById('btnTypes');if(!b||!t)return;
   b.addEventListener('click',function(){var o=e.classList.toggle('menu-ouvert');b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',o?'Fermer le menu':'Ouvrir le menu');document.body.classList.toggle('sans-defil',o)});
   t.addEventListener('click',function(){var li=t.parentNode,o=li.classList.toggle('ouvert');t.setAttribute('aria-expanded',o)});
   document.addEventListener('click',function(ev){if(!t.parentNode.contains(ev.target)){t.parentNode.classList.remove('ouvert');t.setAttribute('aria-expanded','false')}});

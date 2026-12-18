@@ -1,0 +1,29 @@
+/* Georama, site officiel : provenance des visites et suivi des clics.
+   1. Garde la provenance (utm_*, fbclid, gclid) de la première page de la visite (sessionStorage)
+      et la recopie sur les liens et formulaires vers l'outil (zone/) et le panier Wix,
+      pour que le compteur Entonnoir et Meta sachent d'où vient la vente, même si la personne a navigué entre-temps.
+   2. georamaSuivi(nom) : un seul point d'entrée pour les événements (data-suivi="..." sur un lien, un bouton ou un formulaire).
+      Envoie à dataLayer (Google) et au pixel Meta s'ils sont présents et consentis ; sinon ne fait rien. */
+(function(){
+  var CLES=['utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid','gclid'];
+  var prov={};
+  try{prov=JSON.parse(sessionStorage.getItem('georama-utm')||'{}')}catch(e){}
+  var u=new URLSearchParams(location.search),neuf=false;
+  CLES.forEach(function(k){var v=u.get(k);if(v&&!prov[k]){prov[k]=v;neuf=true}});
+  if(!prov.atterrissage){prov.atterrissage=location.pathname;neuf=true}
+  if(neuf){try{sessionStorage.setItem('georama-utm',JSON.stringify(prov))}catch(e){}}
+  function ajoute(url){
+    try{var x=new URL(url,location.href);CLES.forEach(function(k){if(prov[k]&&!x.searchParams.get(k))x.searchParams.set(k,prov[k])});return x.toString()}catch(e){return url}
+  }
+  var cible=/\/zone\/|georama\.ca\/(cart-page|gift-card)/;
+  document.querySelectorAll('a[href]').forEach(function(a){if(cible.test(a.href))a.href=ajoute(a.href)});
+  document.querySelectorAll('form[action]').forEach(function(f){if(!cible.test(f.action))return;
+    CLES.forEach(function(k){if(prov[k]&&!f.querySelector('[name="'+k+'"]')){var i=document.createElement('input');i.type='hidden';i.name=k;i.value=prov[k];f.appendChild(i)}})});
+  window.georamaSuivi=function(nom,d){
+    d=d||{};d.page=location.pathname;
+    try{(window.dataLayer=window.dataLayer||[]).push({event:'georama_'+nom.replace(/-/g,'_'),georama:d})}catch(e){}
+    try{if(window.fbq)fbq('trackCustom','georama_'+nom.replace(/-/g,'_'),d)}catch(e){}
+  };
+  document.addEventListener('click',function(e){var el=e.target.closest('[data-suivi]');if(el&&el.tagName!=='FORM')georamaSuivi(el.getAttribute('data-suivi'))});
+  document.addEventListener('submit',function(e){var f=e.target;if(f.getAttribute('data-suivi')){var q=f.querySelector('[name=q]');georamaSuivi(f.getAttribute('data-suivi'),{q:q?q.value.slice(0,80):''})}},true);
+})();

@@ -1,0 +1,6 @@
+# robots.txt du site officiel Georama (à servir à la racine de www.georama.ca le jour de la bascule)
+User-agent: *
+Allow: /
+Disallow: /lp/
+Disallow: /zone/?*
+Sitemap: https://www.georama.ca/sitemap.xml

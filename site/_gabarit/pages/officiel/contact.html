@@ -1,0 +1,26 @@
+<main id="contenu">
+{FIL:Nous joindre|contact/}
+<section class="section">
+  <div class="env deux-col">
+    <div>
+      <p class="surtitre">Nous joindre</p>
+      <h1>Une question sur votre maquette ?</h1>
+      <p class="intro-sombre">Écrivez-nous ou appelez : une vraie personne vous répond, rapidement.</p>
+      <ul class="contacts">
+        <li><strong>Courriel</strong><a href="mailto:info@georama.ca">info@georama.ca</a></li>
+        <li><strong>Téléphone</strong><a href="tel:+15816838358">581 683-8358</a></li>
+        <li><strong>Atelier</strong>Saint-Félicien, au Lac-Saint-Jean (Québec). Les maquettes sont livrées par Postes Canada.</li>
+      </ul>
+      <p class="petit">Une organisation ? Le <a href="{BASE}organisations/#demande">formulaire de demande d'aperçu</a> vous donne une réponse et une première vue 3D en 24 h.</p>
+    </div>
+    <form class="form-contact" id="formContact">
+      <label>Votre nom<input name="nom" autocomplete="name" required></label>
+      <label>Votre courriel<input name="courriel" type="email" autocomplete="email" required></label>
+      <label>Sujet<select name="sujet"><option>Une question avant de commander</option><option>Ma commande</option><option>Une carte-cadeau</option><option>Un projet d'organisation</option><option>Autre chose</option></select></label>
+      <label>Votre message<textarea name="message" rows="6" required></textarea></label>
+      <button class="btn btn-vert" type="submit" data-suivi="contact-envoyer">Envoyer</button>
+      <p class="petit">Le bouton ouvre votre logiciel de courriel avec le message prêt à partir vers info@georama.ca.</p>
+    </form>
+  </div>
+</section>
+</main>

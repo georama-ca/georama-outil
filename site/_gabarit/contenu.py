@@ -1,0 +1,297 @@
+"""Contenu du site officiel (maquette C) : pages par type, accessoires, ventes croisées, articles du blogue.
+Un seul endroit pour les textes : les pages, les pages d'atterrissage et les données structurées en sont tirées."""
+
+# Adresses officielles (le jour de la bascule, georama.ca/<slug>/). Les anciennes adresses Wix y sont redirigées (REDIRECTIONS).
+SLUG = {"terre": "terre-a-bois", "chasse": "territoire-de-chasse", "peche": "peche-bathymetrie", "sommet": "sommet-et-sentier",
+        "ville": "ville-et-quartier", "ferme": "ferme-et-terres-agricoles", "entreprise": "organisations"}
+
+# Accessoires de la boutique (ancre dans /boutique/, prix provisoires de la boutique)
+ACC = {
+    "support": {"nom": "Support de maquette", "prix": "35 $", "img": "boutique-support-boreal-1-640.webp",
+                "pitch": "Tient la maquette debout sur un bureau, un comptoir ou une tablette."},
+    "cribbage": {"nom": "Planche de cribbage « Le pickup est brisé »", "prix": "49 $", "img": "boutique-cribbage-boreal-640.webp",
+                 "pitch": "Le jeu du chalet, avec un vrai sentier en relief et des pions qui se rangent dedans."},
+    "diffuseur": {"nom": "Diffuseur d'odeur pour la chasse", "prix": "25 $ (paquet de 3)", "img": "boutique-diffuseur-3-640.webp",
+                  "pitch": "Se visse sur une branche près du poste. Imprimé en PETG, résiste au froid."},
+    "montages": {"nom": "Porte-montages de pêche", "prix": "19 $ (paquet de 2)", "img": "boutique-montages-2-640.webp",
+                 "pitch": "Range les montages prêts à pêcher, sans nœuds dans le coffre."},
+    "gabarit": {"nom": "Gabarit de sciage à billots", "prix": "29 $", "img": "boutique-gabarit-orange-1-640.webp",
+                "pitch": "Trace le plan de coupe au bout du billot avant le moulin à scie."},
+}
+
+ETAPES = [
+    ("Cherchez votre lieu", "Numéro de lot, adresse, lac, sommet ou coordonnées GPS. Le cadre se pose tout seul."),
+    ("Voyez-la en 3D", "Ajoutez vos éléments, choisissez les couleurs et le cadre, regardez-la au mur ou sur une table. Gratuit, sans inscription."),
+    ("Recevez-la", "Fabriquée au Lac-Saint-Jean, telle que vous l'avez vue, puis livrée par Postes Canada en environ 3 semaines."),
+]
+
+FAQ_COMMUNE = [
+    ("Est-ce que je peux voir ma maquette avant de l'acheter ?",
+     "Oui. L'outil 3D est gratuit et sans inscription : vous cherchez votre lieu et vous voyez la maquette en 3D, sur une table et au mur. Elle est fabriquée telle que vous la voyez."),
+    ("Combien de temps avant de la recevoir ?",
+     "Environ 3 semaines : environ 2 semaines de fabrication, puis environ 7 jours de livraison par Postes Canada. La livraison coûte 25 $ par commande, partout au Canada."),
+    ("Et si elle ne me plaît pas ?",
+     "Écrivez à info@georama.ca dans les 30 jours suivant l'envoi, avec une photo. Georama vous propose d'abord une solution (ajustement ou nouvelle impression) ; si elle ne vous convient pas, le prix de la maquette vous est remboursé. Les frais de livraison ne sont pas remboursables."),
+    ("D'où viennent les données ?",
+     "Le relief vient des données LiDAR publiques du Québec et du Canada ; les lacs, les rues et les bâtiments, de données ouvertes comme OpenStreetMap ; la forêt, des données forestières du Québec. La maquette est une représentation artistique : elle ne remplace ni le cadastre, ni un certificat de localisation."),
+]
+
+TYPES_PAGES = {
+    "terre": {
+        "titre": "Maquette 3D de terre à bois, d'érablière et de chalet | Georama",
+        "description": "Votre terre à bois en maquette 3D : lignes de lot, coteaux, ruisseaux, érablière et chalet, d'après le relief LiDAR du Québec. Aperçu 3D gratuit avec votre numéro de lot, dès 175 $.",
+        "h1": "Maquette 3D de votre terre à bois",
+        "sous": "Tapez votre numéro de lot : la terre s'encadre toute seule, avec ses lignes de lot, ses coteaux, ses ruisseaux et la vraie hauteur de la forêt.",
+        "placeholder": "Numéro de lot (ex. 4 019 828) ou adresse",
+        "aide": "Le numéro de lot est sur votre compte de taxes municipales. Plusieurs lots : séparez-les par une virgule.",
+        "img": "terre", "alt": "Maquette 3D d'une terre à bois avec ses érablières en rouge, dans un cadre de bois",
+        "couches": [("Lignes de lot", "Le contour de vos lots, tiré du cadastre allégé du Québec."),
+                    ("Relief LiDAR", "Coteaux, vallons et pentes au mètre près, d'après les levés LiDAR publics."),
+                    ("Ruisseaux, même intermittents", "Les ruisseaux que le LiDAR révèle sous la forêt, utiles pour planifier un chemin."),
+                    ("Forêt à sa vraie hauteur", "Arbres en relief, résineux et feuillus, et les érablières en couleur."),
+                    ("Chemins et sentiers", "Vos chemins, ou un tracé GPS importé (fichier GPX)."),
+                    ("Repères 3D", "Chalet, cabane à sucre, camp, pont ou quai, posés d'un clic.")],
+        "usages": [("Planifier", "Voir d'un coup d'œil où passer un chemin, où défricher, où bâtir le chalet."),
+                   ("Parler le même langage", "En famille ou entre associés, tout le monde pointe la même chose."),
+                   ("Garder la terre au mur", "Un souvenir de la terre familiale, pour vous ou pour la relève.")],
+        "faq": [("Où trouver mon numéro de lot ?", "Sur votre compte de taxes municipales ou sur votre acte de vente. Il ressemble à 4 019 828. Vous pouvez aussi chercher par adresse ou cliquer sur la carte."),
+                ("Ma terre a plusieurs lots : est-ce possible ?", "Oui. Entrez les numéros séparés par une virgule : l'outil encadre l'ensemble. Pour une très grande terre, le grand format de 20 × 24 ou 24 × 30 po garde les détails lisibles."),
+                ("Les lignes de lot sont-elles exactes ?", "Elles viennent du cadastre allégé du Québec, à titre indicatif. La maquette est une représentation artistique : elle ne remplace pas un plan d'arpenteur.")],
+        "editions": ["foret"], "acc": ["gabarit", "support", "cribbage"], "blogue": ["notre-aventure-sur-un-lot-forestier", "comment-creer-sa-maquette-en-5-etapes"],
+        "lp_titre": "Votre terre à bois, en relief", "lp_accroche": "Sur une carte, votre terre, c'est plat. En relief, vous voyez enfin les coteaux, les ruisseaux et où passer le chemin.",
+    },
+    "chasse": {
+        "titre": "Maquette 3D de territoire de chasse : habitat de l'orignal | Georama",
+        "description": "Votre territoire de chasse en maquette 3D : relief, lacs, habitat de l'orignal (nourriture, abri, transition), postes et sentiers. Aperçu 3D gratuit, dès 175 $, fabriquée au Lac-Saint-Jean.",
+        "h1": "Maquette 3D de votre territoire de chasse",
+        "sous": "Le relief, les lacs, l'habitat de l'orignal et vos postes, sur le mur du camp. Pour lire le territoire avant même d'y mettre les pieds.",
+        "placeholder": "Lac, chemin, numéro de lot ou coordonnées GPS",
+        "aide": "Exemple : un lac près de votre camp, ou les coordonnées GPS d'un poste.",
+        "img": "chasse", "alt": "Maquette 3D d'un territoire de chasse avec lacs et forêt",
+        "couches": [("Habitat de l'orignal", "Nourriture (jeunes feuillus et mixtes), abri (résineux denses et matures) et zones de transition de 50 m, d'après les données forestières du Québec."),
+                    ("Relief LiDAR", "Crêtes, vallées et coulées où l'orignal passe."),
+                    ("Lacs nommés", "Les lacs avec leur nom officiel, et les rivières."),
+                    ("Postes et camp", "Mirador, cache, saline, camp : de petits repères imprimés à leur place."),
+                    ("Chemins et sentiers", "Chemins forestiers, sentiers de VTT, ou vos traces GPS (GPX)."),
+                    ("Forêt à sa vraie hauteur", "Arbres en relief selon leur hauteur mesurée.")],
+        "usages": [("Lire le territoire", "Repérer les coulées, les crêtes et les zones de transition où l'orignal se déplace."),
+                   ("Placer les postes", "Discuter en gang de l'emplacement des postes, la maquette au milieu de la table."),
+                   ("Le cadeau du chasseur", "Le territoire de la famille, accroché au camp ou au salon.")],
+        "faq": [("Mon territoire est dans une zec ou une pourvoirie : est-ce possible ?", "Oui. Cherchez un lac ou un chemin du secteur et placez le cadre sur la partie qui vous intéresse. Les Éditions Zecs de la boutique sont aussi prêtes à commander."),
+                ("D'où vient l'habitat de l'orignal ?", "Des cartes écoforestières du Québec : la maquette colore la nourriture, l'abri et les zones de transition. C'est un guide pour lire le territoire, pas une garantie de récolte."),
+                ("Puis-je ajouter mes postes ?", "Oui. Dans l'outil, choisissez le type de poste (mirador, cache, saline, camp) et cliquez sur la carte : chacun devient un petit repère imprimé.")],
+        "editions": ["chasse"], "acc": ["diffuseur", "support", "cribbage"], "blogue": ["notre-aventure-sur-un-lot-forestier"],
+        "lp_titre": "Votre territoire de chasse, en relief", "lp_accroche": "Sur une carte, le territoire, c'est des lignes. En relief, vous voyez où l'orignal passe.",
+    },
+    "peche": {
+        "titre": "Maquette 3D de lac et carte bathymétrique en relief | Georama",
+        "description": "Le fond de votre lac en maquette 3D : fosses, hauts-fonds et profondeurs en couleur, d'après les relevés bathymétriques. Aperçu 3D gratuit, dès 175 $, fabriquée au Lac-Saint-Jean.",
+        "h1": "Maquette 3D de votre lac, avec le fond en relief",
+        "sous": "Les fosses, les hauts-fonds et les pentes du fond de votre lac, en couleur. L'outil vous dit tout de suite si une carte bathymétrique existe pour votre lac.",
+        "placeholder": "Nom du lac (ex. lac Kénogami)",
+        "aide": "Tapez le nom du lac ; s'il y a plusieurs lacs du même nom, choisissez la région.",
+        "img": "peche", "alt": "Maquette 3D d'un lac avec son fond en relief, dans un cadre noir",
+        "couches": [("Fond du lac en 3 profondeurs", "Peu profond, moyen et profond, chacun dans sa couleur, d'après les relevés bathymétriques du Québec."),
+                    ("Fosses et hauts-fonds", "Les endroits où le poisson se tient, lisibles du bout des doigts."),
+                    ("Rives en relief", "Le relief LiDAR autour du lac, les baies et les pointes."),
+                    ("Quais et descentes", "Les quais et les descentes de bateau, et vos coins de pêche en repères."),
+                    ("Rivières et décharges", "Les entrées et les sorties d'eau."),
+                    ("Chalets et chemins", "Les bâtiments et les chemins autour du lac.")],
+        "usages": [("Trouver les fosses", "Voir où le fond descend vite et où sont les hauts-fonds, avant de mettre le bateau à l'eau."),
+                   ("Le lac du chalet", "Le lac de la famille, accroché au chalet, avec les bons coins de pêche."),
+                   ("Un cadeau pour le pêcheur", "Celui qui connaît son lac par cœur va enfin le voir en dessous.")],
+        "faq": [("Mon lac a-t-il une carte bathymétrique ?", "L'outil vous le dit dès que vous choisissez le lac. Sans relevé officiel, la maquette montre le lac à plat, avec ses rives en relief."),
+                ("Les profondeurs sont-elles exactes ?", "Elles viennent des relevés publics, en 3 classes de profondeur. C'est une représentation artistique, pas une carte de navigation."),
+                ("Puis-je marquer mes coins de pêche ?", "Oui, avec des repères posés d'un clic dans l'outil. Vous pouvez aussi importer vos points GPS.")],
+        "editions": ["peche"], "acc": ["montages", "support", "cribbage"], "blogue": ["comment-creer-sa-maquette-en-5-etapes"],
+        "lp_titre": "Le fond de votre lac, en relief", "lp_accroche": "Sur une carte, votre lac, c'est une tache bleue. En relief, vous voyez enfin les fosses et les hauts-fonds.",
+    },
+    "sommet": {
+        "titre": "Maquette 3D de montagne, sommet et sentier avec tracé GPS | Georama",
+        "description": "Le sommet que vous avez gravi, en maquette 3D : relief exact, sentiers et votre tracé GPS (GPX). Aperçu 3D gratuit, dès 175 $, fabriquée au Lac-Saint-Jean.",
+        "h1": "Maquette 3D de sommet et de sentier",
+        "sous": "La montagne que vous avez gravie, avec les sentiers et votre propre tracé GPS en relief. Un souvenir de randonnée qu'on touche.",
+        "placeholder": "Nom du sommet ou du parc (ex. mont Albert)",
+        "aide": "Vous pourrez ensuite importer votre tracé GPS (fichier GPX ou KML).",
+        "img": "sommet", "alt": "Maquette 3D d'un sommet avec un tracé GPS",
+        "couches": [("Relief exact", "Le relief LiDAR, du pied de la montagne au sommet."),
+                    ("Sentiers", "Les sentiers balisés et les chemins d'accès."),
+                    ("Votre tracé GPS", "Importez le fichier GPX de votre montre ou de votre téléphone."),
+                    ("Refuges et belvédères", "Des repères imprimés là où vous vous êtes arrêté."),
+                    ("Lacs et rivières", "L'eau vue d'en haut, comme du sommet."),
+                    ("Pistes de ski", "Pour les stations : les pistes en relief.")],
+        "usages": [("Garder le souvenir", "Le premier 1 000 m, la traversée, le défi de l'été."),
+                   ("Offrir la montagne", "À celui qui l'a montée, avec sa trace exacte."),
+                   ("Préparer la prochaine", "Voir le dénivelé avant de partir.")],
+        "faq": [("Quels fichiers GPS sont acceptés ?", "GPX et KML, exportés de Strava, Garmin, Suunto ou d'une application de randonnée."),
+                ("Et si mon sentier est long ?", "Choisissez une largeur de cadre qui le contient ; pour une longue traversée, le grand format garde le tracé lisible."),
+                ("Puis-je faire une station de ski ?", "Oui : les pistes s'ajoutent comme couche. Plusieurs stations sont prêtes à commander dans les Éditions de la boutique.")],
+        "editions": ["sommets", "ski"], "acc": ["support", "cribbage"], "blogue": ["les-plus-beaux-reliefs-du-quebec"],
+        "lp_titre": "Votre sommet, en relief", "lp_accroche": "Sur une carte, la montagne, c'est des lignes de niveau. En relief, vous revoyez chaque montée.",
+    },
+    "ville": {
+        "titre": "Maquette 3D de ville et de quartier : rues et bâtiments | Georama",
+        "description": "Votre quartier en maquette 3D : rues, parcs, bâtiments en volume et relief de la ville. Aperçu 3D gratuit avec une adresse, dès 175 $, fabriquée au Lac-Saint-Jean.",
+        "h1": "Maquette 3D de votre ville ou de votre quartier",
+        "sous": "Les rues, les parcs et les bâtiments en 3D, sur le vrai relief de la ville. Tapez une adresse et voyez votre quartier en quelques secondes.",
+        "placeholder": "Adresse, rue ou quartier",
+        "aide": "Conseil : 2 km de large ou moins garde les bâtiments bien lisibles.",
+        "img": "ville", "alt": "Maquette 3D du Vieux-Québec avec ses bâtiments en volume",
+        "couches": [("Bâtiments en 3D", "Chaque bâtiment à sa hauteur, d'après les données ouvertes."),
+                    ("Rues et parcs", "Le réseau de rues, les parcs et les places."),
+                    ("Relief de la ville", "La falaise, la colline, la pente de la rue où vous avez grandi."),
+                    ("Eau", "Le fleuve, la rivière, le port."),
+                    ("Votre maison", "Un repère pour la maison, l'école ou le bureau."),
+                    ("Arbres", "Les arbres des parcs et des rues.")],
+        "usages": [("La maison familiale", "Le quartier de l'enfance, avec la maison bien marquée."),
+                   ("Un déménagement", "Le cadeau de départ pour ceux qui quittent la ville."),
+                   ("Le bureau", "Le centre-ville vu d'en haut, pour la salle de réunion.")],
+        "faq": [("Tous les bâtiments y sont-ils ?", "La plupart, d'après OpenStreetMap et les données des villes. Si un bâtiment manque, ajoutez un repère ou écrivez-nous avec l'adresse."),
+                ("Quelle largeur choisir ?", "Environ 1 à 2 km de large pour un quartier : les bâtiments restent lisibles. Pour toute une ville, le grand format est préférable."),
+                ("Puis-je marquer ma maison ?", "Oui : un repère se pose d'un clic sur la carte.")],
+        "editions": ["ville", "attrait"], "acc": ["support"], "blogue": [],
+        "lp_titre": "Votre quartier, en relief", "lp_accroche": "Sur une carte, votre quartier, c'est des rues. En relief, vous revoyez la côte, les toits et la maison.",
+    },
+    "ferme": {
+        "titre": "Maquette 3D de ferme et de terres agricoles | Georama",
+        "description": "Votre ferme en maquette 3D : champs en relief, drainage, boisés et bâtiments de ferme. Aperçu 3D gratuit, dès 175 $, fabriquée au Lac-Saint-Jean.",
+        "h1": "Maquette 3D de votre ferme",
+        "sous": "Les champs, le drainage, les boisés et les bâtiments de la ferme, sur le vrai relief de vos terres.",
+        "placeholder": "Numéro de lot ou adresse de la ferme",
+        "aide": "Le numéro de lot est sur votre compte de taxes.",
+        "img": "ferme", "alt": "Maquette 3D de terres agricoles avec champs et boisés",
+        "couches": [("Champs en relief", "Les champs et leurs pentes, d'après le LiDAR."),
+                    ("Champs drainés", "Les parcelles drainées, quand la donnée existe."),
+                    ("Bâtiments de ferme", "Maison, grange, silos, en volume."),
+                    ("Boisés et érablières", "La forêt de la ferme à sa vraie hauteur."),
+                    ("Cours d'eau et fossés", "Les ruisseaux et les fossés."),
+                    ("Lignes de lot", "Le contour des lots de la ferme.")],
+        "usages": [("Planifier les travaux", "Voir les pentes et l'écoulement de l'eau avant de drainer."),
+                   ("La relève", "Montrer la ferme d'un coup d'œil à la génération suivante."),
+                   ("Un anniversaire de ferme", "50 ans, 100 ans : la ferme au mur de la cuisine.")],
+        "faq": [("La donnée de drainage est-elle disponible partout ?", "Non : elle dépend des données publiques de votre région. L'outil vous montre ce qui existe pour vos terres."),
+                ("Puis-je ajouter mes bâtiments ?", "Oui, avec des repères 3D posés d'un clic."),
+                ("Ma ferme est très grande.", "Le grand format de 20 × 24 ou 24 × 30 po garde les détails lisibles.")],
+        "editions": [], "acc": ["support", "gabarit"], "blogue": [],
+        "lp_titre": "Votre ferme, en relief", "lp_accroche": "Sur une carte, vos champs sont plats. En relief, vous voyez les pentes et où l'eau s'en va.",
+    },
+}
+
+# Articles du blogue repris de georama.ca (mis à jour : plus de cueillette, PETG, prix et formats actuels)
+BLOGUE = [
+    {"slug": "comment-creer-sa-maquette-en-5-etapes", "ancien": "comment-créer-sa-maquette-georama-en-5-étapes", "date": "2026-11-21",
+     "titre": "Comment créer sa maquette Georama en 5 étapes", "auteur": "Charles Desbiens", "img": "terre",
+     "resume": "Le parcours de l'outil, étape par étape, avec l'exemple d'une terre à bois : type, lieu, éléments, couleurs, commande.",
+     "corps": """<p>Une maquette Georama se crée en ligne, en quelques minutes. Aucun logiciel à installer, aucune inscription : l'outil montre la maquette en 3D avant la commande. Voici le parcours, avec l'exemple d'une terre à bois.</p>
+<h2>1. Choisir le type de maquette</h2>
+<p>L'outil propose sept types : terre à bois, érablière et chalet ; territoire de chasse ; pêche et fond de lac ; ville et quartier ; sommet et sentier ; ferme et terres agricoles ; et les organisations. Chaque type active les bons éléments : le fond du lac pour la pêche, les bâtiments pour la ville, les lignes de lot pour la terre à bois.</p>
+<h2>2. Trouver son lieu</h2>
+<p>Deux façons d'y arriver. La première : se promener sur la carte et cliquer à l'endroit voulu. La deuxième, plus rapide : un numéro de lot, une adresse ou le nom d'un lac. Le numéro de lot se trouve sur le compte de taxes : une fois entré, la terre s'encadre toute seule. Le cadre orange se déplace, s'agrandit et pivote. Ce qui se trouve dans le cadre devient la maquette.</p>
+<h2>3. Ajouter ses éléments</h2>
+<p>Lacs, rivières et ruisseaux, chemins, arbres en relief, champs, érablières : chaque option s'active d'un clic. Les repères 3D ajoutent la touche personnelle : un chalet, une cabane à sucre, un quai ou un pont. Il est aussi possible de tracer un sentier ou d'importer un tracé GPS.</p>
+<h2>4. Choisir la taille, les couleurs et le cadre, puis voir en 3D</h2>
+<p>Le format classique mesure 10 × 12 po. Les grands formats de 20 × 24 po et de 24 × 30 po sont assemblés de plusieurs plaques. Quatre gammes de couleurs (Boréal, Sapinière, Arctique et Terre) ou Monochrome, la maquette Essentiel à peindre soi-même. Le cadre de bois vient en bois pâle, en noir ou en blanc. La maquette apparaît ensuite sur une table et au mur, et « Voir en 3D » permet de la tourner sous tous ses angles.</p>
+<h2>5. Commander</h2>
+<p>Le résumé affiche le type, le lieu, le format, les ajouts et le total. La maquette est fabriquée telle qu'elle apparaît dans l'outil, au Lac-Saint-Jean, et arrive en environ 3 semaines. Un lien peut aussi être partagé pour montrer la maquette à la famille avant de commander.</p>
+<h2>À votre tour</h2>
+<p>L'aperçu 3D est gratuit, sans inscription ni limite. <a href="{BASE}zone/">Créer ma maquette →</a></p>"""},
+    {"slug": "notre-aventure-sur-un-lot-forestier", "ancien": "idée-d-articles", "date": "2026-05-29",
+     "titre": "Quand la perspective change tout : notre aventure sur un lot forestier", "auteur": "Charles Desbiens", "img": "lots",
+     "resume": "Deux frères, des lots forestiers achetés en février sous la neige, et la maquette qui leur a enfin fait parler le même langage.",
+     "corps": """<p>Il y a quelques années, mon frère et moi avons décidé d'acheter des lots forestiers sur un coup de tête. C'était en février et l'épaisse couche de neige nous empêchait de voir la réalité du terrain. Certaines personnes choisissent de faire le tour de la terre. Nous, nous avons décidé d'en acheter une parcelle.</p>
+<p>La première visite nous a montré son ampleur : des secteurs montagneux, des zones à défricher, des milieux humides, des vallons, et d'anciens chemins que la nature avait tranquillement repris.</p>
+<h2>Google Earth ne suffisait pas</h2>
+<p>Pendant des années, nous avons planifié nos aménagements avec des images aériennes. Il manquait toujours quelque chose : le relief. Et nous avions souvent de la difficulté à nous comprendre quand venait le temps de discuter de nos projets.</p>
+<h2>La maquette a tout changé</h2>
+<p>Le jour où j'ai imprimé notre terrain en trois dimensions, j'ai vu d'un seul coup d'œil toutes ses particularités. Les vallons et les ruisseaux intermittents nous ont aidés à placer nos chemins. Le point culminant est devenu l'emplacement du chalet. Les zones à défricher sont devenues évidentes.</p>
+<p>J'ai aussi mieux compris la nature autour de nous : les couloirs formés par les vallons et les ruisseaux suivent souvent les déplacements des orignaux.</p>
+<p>Le plus grand bénéfice : mon frère et moi parlions enfin le même langage. Nous pouvions toucher le terrain, le pointer du doigt et discuter concrètement de nos idées. Nous avons même parcouru nos lots avec la maquette entre les mains.</p>
+<h2>Essayez avec votre terre</h2>
+<p>Ce que j'ai fait à la main, l'outil de Georama le fait maintenant en quelques secondes. Tapez votre numéro de lot, cochez « Rivières et ruisseaux » et « Arbres en relief » : les ruisseaux intermittents détectés par le LiDAR apparaissent, avec la vraie hauteur de votre forêt et vos lignes de lot. <a href="{BASE}terre-a-bois/">Voir la maquette de terre à bois →</a></p>"""},
+    {"slug": "les-plus-beaux-reliefs-du-quebec", "ancien": "les-plus-beaux-reliefs-du-québec-quand-le-territoire-prend-une-autre-dimension", "date": "2026-08-27",
+     "titre": "Les plus beaux reliefs du Québec : quand le territoire prend une autre dimension", "auteur": "Georama", "img": "sommet",
+     "resume": "Les Chic-Chocs, le fjord du Saguenay, le mont Tremblant, le mont Jacques-Cartier, les monts Valin et le mont Mégantic, vus en trois dimensions.",
+     "corps": """<p>Des rives du Saint-Laurent aux sommets des Laurentides, des falaises du Saguenay aux montagnes de la Gaspésie, le Québec a une diversité de reliefs aussi spectaculaire que fascinante. Vue en trois dimensions, une montagne devient une forme sculptée et une vallée prend de la profondeur.</p>
+<h2>Les Chic-Chocs</h2>
+<p>Sommets arrondis, vallées profondes et vastes plateaux : le mont Albert et son plateau sommital donnent l'impression d'être bien plus au nord. En relief, chaque différence d'altitude devient perceptible. <a href="{BASE}boutique/#ed-chic-chocs">L'Édition Chic-Chocs →</a></p>
+<h2>Le fjord du Saguenay</h2>
+<p>Creusé dans la roche, le fjord dresse ses parois de part et d'autre de la rivière. La relation entre le relief et l'eau saute aux yeux, jusqu'à la baie Éternité. <a href="{BASE}boutique/#ed-fjord-baie-eternite">L'Édition Fjord du Saguenay →</a></p>
+<h2>Le massif du Mont-Tremblant</h2>
+<p>Une succession de collines, de montagnes et de vallées boisées ponctuées de lacs : le relief typique des Laurentides. <a href="{BASE}boutique/#ed-mont-tremblant">L'Édition Mont Tremblant →</a></p>
+<h2>Le mont Jacques-Cartier</h2>
+<p>À 1 268 mètres, c'est l'un des plus hauts sommets du Québec, au cœur du parc national de la Gaspésie. En maquette, le sommet se lit dans son environnement.</p>
+<h2>Les monts Valin</h2>
+<p>Le massif domine le paysage du Saguenay–Lac-Saint-Jean. Pour qui connaît la région, la maquette permet de redécouvrir un paysage familier. <a href="{BASE}boutique/#ed-monts-valin">L'Édition Monts Valin →</a></p>
+<h2>Le mont Mégantic</h2>
+<p>Un relief imposant en Estrie, et l'un des lieux les plus reconnus au Québec pour observer le ciel étoilé. <a href="{BASE}boutique/#ed-mont-megantic">L'Édition Mont Mégantic →</a></p>
+<h2>Et vous, quel relief ?</h2>
+<p>Dans l'outil, tapez le nom de la montagne et voyez-la en 3D, gratuitement. Vous pouvez même ajouter le tracé GPS de votre randonnée. <a href="{BASE}sommet-et-sentier/">Voir la maquette de sommet et de sentier →</a></p>"""},
+    {"slug": "isle-maligne-100-ans-site-industriel-en-relief", "ancien": "isle-maligne-a-100-ans-un-site-industriel-en-relief", "date": "2026-11-08",
+     "titre": "Isle-Maligne a 100 ans : un site industriel en relief", "auteur": "Georama", "img": "entreprise",
+     "resume": "La centrale d'Isle-Maligne, à Alma, a 100 ans. Ce que sa maquette montre, et pourquoi une entreprise voudrait celle de son site.",
+     "corps": """<p>La centrale Isle-Maligne, à Alma, a été mise en service en 1926. Elle a donc 100 ans cette année, et entre dans un grand chantier de modernisation qui s'étend jusqu'en 2032. Un site comme celui-là mérite d'être vu en relief, d'un seul coup d'œil.</p>
+<h2>Un site industriel, c'est d'abord un territoire</h2>
+<p>La centrale, le barrage, la rivière, les ponts, les routes d'accès, les quartiers voisins. Sur un plan, tout reste abstrait. Sur une maquette, le dénivelé saute aux yeux : la chute qui fait tourner les turbines, les berges, la place de chaque bâtiment.</p>
+<h2>Ce que la maquette montre</h2>
+<ul><li>La centrale et le barrage, en volume, au cœur du site.</li><li>Le lit de la rivière en aval, sculpté à partir des données LiDAR.</li><li>Les ponts, les routes et les quartiers d'Alma autour du site.</li><li>La forêt en relief, à sa vraie hauteur.</li></ul>
+<h2>Pourquoi une entreprise voudrait la maquette de son site</h2>
+<ul><li><strong>Accueillir.</strong> À la réception ou dans la salle du conseil, la maquette explique le site en 10 secondes.</li><li><strong>Former.</strong> Un nouvel employé voit les accès, les bâtiments et les zones d'eau avant d'y mettre les pieds.</li><li><strong>Planifier un chantier.</strong> Tout le monde regarde le même portrait.</li><li><strong>Parler avec la communauté.</strong> Une maquette se comprend sans légende ni jargon.</li><li><strong>Souligner un anniversaire.</strong> Un souvenir qui reste au mur, pas dans un tiroir.</li></ul>
+<h2>Comment Georama la fabrique</h2>
+<p>Le relief vient des données LiDAR publiques. Les bâtiments, les routes, les lignes électriques et les cours d'eau s'ajoutent par couches, chacune dans sa couleur. Pour un grand site, la maquette est assemblée en plusieurs plaques, jusqu'à 24 × 30 po, cadre de bois inclus, ou en taille sur mesure.</p>
+<p><a href="{BASE}organisations/">Voir les offres pour les organisations →</a></p>
+<p class="note-rendu">Maquette de démonstration réalisée par Georama à partir de données géographiques publiques. Représentation artistique : elle ne remplace pas un plan d'ingénierie.</p>"""},
+    {"slug": "maquette-essentiel-a-peindre-soi-meme", "ancien": "pourquoi-acheter-une-maquette-essentiel-et-la-peindre-soi-même", "date": "2026-09-27",
+     "titre": "Pourquoi acheter une maquette Essentiel et la peindre soi-même ?", "auteur": "Georama", "img": "relief",
+     "resume": "Le relief de votre territoire en une seule couleur, prêt pour vos pinceaux : un projet créatif, comme la peinture à numéros.",
+     "corps": """<p>Chaque maquette Georama se conçoit en ligne, en couleurs ou en une seule couleur. La maquette Essentiel, monochrome, ouvre un monde de possibilités : plutôt que de recevoir une maquette tout en couleurs, vous lui donnez vous-même vos couleurs.</p>
+<h2>Plus accessible, même relief</h2>
+<p>Le relief de votre territoire reste le même ; c'est à vous d'y ajouter votre touche personnelle. Une belle occasion de transformer la maquette en projet artistique.</p>
+<h2>Regarder son territoire autrement</h2>
+<p>En peignant section par section, on découvre les reliefs et les particularités du terrain : faire ressortir les lacs, les cours d'eau, les zones boisées, les bâtiments ou les sentiers. Avec de petits pinceaux et de la peinture acrylique, on avance tranquillement, comme avec une peinture à numéros, et le territoire prend vie.</p>
+<h2>Il n'y a pas de mauvaise façon</h2>
+<p>Un rendu réaliste ou toute la place à la créativité : votre chalet, votre terre familiale, votre érablière ou votre sentier préféré. Votre territoire existe déjà. Georama lui donne le relief. À vous de lui donner ses couleurs.</p>
+<h2>Comment la commander</h2>
+<p>Dans l'outil, cherchez votre lieu, puis à l'étape des couleurs, choisissez « Monochrome » : c'est la maquette Essentiel, dès 175 $ en 10 × 12 po. <a href="{BASE}zone/">Créer ma maquette →</a></p>"""},
+    {"slug": "maquette-pour-vendre-un-projet-immobilier", "ancien": "comment-innover-dans-la-vente-de-projet-immobilier", "date": "2026-08-09",
+     "titre": "Comment innover dans la vente de projet immobilier ?", "auteur": "Georama", "img": "pro-immobilier",
+     "resume": "Un plan montre où est le projet ; une maquette montre pourquoi il est exceptionnel. Dix raisons d'en avoir une au bureau des ventes.",
+     "corps": """<p>Un plan montre où se trouve votre projet. Une maquette Georama permet de comprendre pourquoi il est exceptionnel. Lots, routes projetées, bâtiments, cours d'eau et éléments naturels : la maquette devient un outil de vente.</p>
+<h2>10 raisons d'avoir une maquette pour vendre un projet</h2>
+<ol><li><strong>Elle rend le projet concret.</strong> On voit tout de suite la forme et l'organisation du projet.</li>
+<li><strong>Elle fait comprendre le relief.</strong> Pentes et dénivelés sont plus faciles à lire qu'une carte.</li>
+<li><strong>Elle aide à se projeter.</strong> L'acheteur imagine son terrain et sa résidence avant la construction.</li>
+<li><strong>Elle montre un grand territoire.</strong> Routes, lots, cours d'eau et boisés d'un coup d'œil.</li>
+<li><strong>Elle met en valeur la nature.</strong> Un point de vue, un lac, une montagne deviennent des arguments évidents.</li>
+<li><strong>Elle se démarque.</strong> Une maquette physique crée un effet « wow » que les rendus numériques n'ont plus.</li>
+<li><strong>Elle lance la discussion.</strong> Les gens se rassemblent autour et posent des questions.</li>
+<li><strong>Elle attire en salon.</strong> Sur un kiosque, elle amorce la conversation.</li>
+<li><strong>Elle renforce la valeur perçue.</strong> Une présentation soignée et tangible fait haut de gamme.</li>
+<li><strong>Elle continue de vendre.</strong> Au bureau des ventes, elle travaille tous les jours.</li></ol>
+<p>Rien à payer pour essayer : cadrez votre terrain dans l'outil, puis demandez votre aperçu. <a href="{BASE}organisations/">Voir les offres pour les organisations →</a></p>"""},
+    {"slug": "les-etapes-de-conception-d-une-maquette", "ancien": "les-étapes-de-conception-d-une-maquette", "date": "2026-06-09",
+     "titre": "Les étapes de conception d'une maquette", "auteur": "Georama", "img": "chalet",
+     "resume": "Du lieu à la livraison : comment une maquette Georama est conçue, avec les prix et les formats.",
+     "corps": """<p>Concevoir une maquette Georama se fait en ligne, en quelques minutes. L'aperçu 3D est gratuit et sans inscription : vous voyez votre maquette avant de payer.</p>
+<h2>1. Le type de maquette</h2><p>Terre à bois, territoire de chasse, lac, ville, sommet, ferme ou organisation : chaque type met en valeur ses propres données.</p>
+<h2>2. Le lieu</h2><p>Numéro de lot, adresse, nom de lac ou coordonnées GPS. Le cadre se place exactement sur le secteur à reproduire.</p>
+<h2>3. Les éléments</h2><p>Lacs, rivières et ruisseaux, chemins, arbres en relief, champs, lignes de lot, repères 3D, tracé GPS. Selon le type : le fond du lac en 3 profondeurs, l'habitat de l'orignal ou les bâtiments en volume.</p>
+<h2>4. Les couleurs, le cadre et la taille</h2><p>Monochrome (Essentiel) ou l'une des gammes Boréal, Sapinière, Terre ou Arctique. Cadre bois pâle, noir ou blanc, ou sans cadre. 10 × 12 po, ou grand format de 20 × 24 ou 24 × 30 po.</p>
+<h2>5. La commande</h2><p>« Commander » place la maquette au panier avec tous vos choix. Ce que vous voyez à l'écran est ce qui est fabriqué. Livraison 25 $ par commande, partout au Canada.</p>
+<h2>Les prix</h2><p>Essentiel 175 $ (10 × 12 po, une couleur), Signature 250 $ en couleurs, cadre +30 $. Grands formats à 995 $ et 1 450 $, cadre inclus. <a href="{BASE}prix/">Comparer les maquettes →</a></p>"""},
+    {"slug": "georama-une-nouvelle-facon-de-decouvrir-son-territoire", "ancien": "georama-une-nouvelle-façon-de-découvrir-et-de-comprendre-son-territoire", "date": "2026-06-17",
+     "titre": "Georama : une nouvelle façon de découvrir et de comprendre son territoire", "auteur": "Georama", "img": "erabliere",
+     "resume": "Le lancement de Georama : la cartographie, la modélisation numérique et l'impression 3D au service des gens qui aiment leur territoire.",
+     "corps": """<p>Saint-Félicien, le 17 juin 2026 – Georama annonce le lancement de ses maquettes topographiques personnalisées. En combinant cartographie, modélisation numérique et impression 3D, Georama transforme un territoire réel en une représentation tangible et unique.</p>
+<p>Propriété forestière, terre agricole, secteur urbain, site touristique ou parcours de plein air : chaque maquette est conçue sur mesure. Plus qu'un objet décoratif, c'est un outil pour mieux comprendre le relief et l'environnement d'un lieu.</p>
+<blockquote>« Nous souhaitons amener les gens à voir leur territoire sous un nouvel angle. En donnant une dimension physique au relief, nous permettons à nos clients de mieux comprendre, planifier et apprécier les espaces qui leur tiennent à cœur. » — Charles Desbiens, cofondateur de Georama</blockquote>
+<p>Mise à jour, novembre 2026 : l'outil en ligne permet maintenant de voir gratuitement, sans inscription, son lac, sa terre, son territoire de chasse ou son quartier en 3D avant de commander. <a href="{BASE}zone/">Créer ma maquette →</a></p>"""},
+]
+
+# Anciennes adresses Wix -> nouvelles (pages de redirection générées, et liste pour la bascule)
+REDIRECTIONS = {
+    "terre-érablière-chalet": "terre-a-bois/", "territoire-de-chasse": None, "pêche-bathymétrie": "peche-bathymetrie/",
+    "terre-érablière-chalet-1": "sommet-et-sentier/", "villeetquartier": "ville-et-quartier/", "entreprisesetinstitutions": "organisations/",
+    "comparer-les-maquettes": "prix/", "blank-1": "prix/", "blank": "organisations/#demande", "blank-2": "realisations/",
+    "solutions": "a-propos/", "blog": "blogue/", "privacy-policy": "politique-de-confidentialite/",
+    "product-page/maquette-professionnel-couleurs": "zone/",
+}

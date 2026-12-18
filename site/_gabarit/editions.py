@@ -6,11 +6,19 @@ from pathlib import Path
 R = Path(__file__).resolve().parent
 IMG = R.parent / "img" / "editions"
 E = json.loads((R / "editions.json").read_text())
-SEG = [("peche", "Pêche"), ("sommets", "Sommets et plein air"), ("ville", "Villes"), ("foret", "Forêts"), ("chasse", "Chasse"), ("ferme", "Fermes")]
+SEG = [("peche", "Pêche"), ("sommets", "Sommets et plein air"), ("ville", "Villes"), ("foret", "Forêts"), ("chasse", "Chasse : zecs"), ("ski", "Stations de ski"), ("golf", "Golfs"), ("attrait", "Attraits touristiques")]
+ENTREPRISES = {"ski", "golf", "attrait"}
 PAL = [("boreal", "Boréal", ["#009639", "#7F7E83", "#8CC8EC", "#000000"]), ("sapiniere", "Sapinière", ["#034638", "#7F7E83", "#0086D6", "#4F2C1D"]),
        ("arctique", "Arctique", ["#FFFFFF", "#0086D6", "#7F7E83"]), ("terre", "Terre", ["#DBC8B6", "#4F2C1D", "#688197"])]
 PRIX = "250 $"
 V = "?v=2"
+AJOUTS = {"peche": ("montages", "Porte-montages de pêche (paquet de 2)", 19), "chasse": ("diffuseur", "Diffuseurs d'odeur (paquet de 3)", 25)}
+def ajout(seg):
+    """Vente croisée : l'accessoire qui va avec le segment, à cocher ; le support de maquette pour les autres."""
+    k, nom, prix = AJOUTS.get(seg, ("support", "Support de maquette", 35))
+    return f'<label class="ajout-acc"><input type="checkbox" data-acc="{k}" data-prix="{prix}"> <span>Ajouter : <a href="#{k}">{nom}</a></span> <b>+{prix} $</b></label>'
+
+
 def carte(e):
     s = e["slug"]; nom = html.escape(e["nom"]); q = e["lien"].split("?", 1)[1]
     img = lambda g, k: f'{{BASE}}img/editions/{s}-{g}-{k}-800.webp{V}'
@@ -23,16 +31,17 @@ def carte(e):
           <h3>{nom}</h3>
           <p class="paquet">Signature · 10 × 12 po</p>
           <div class="choix-groupe"><span class="choix-titre">Vos couleurs</span><div class="choix-liste" role="radiogroup" aria-label="Couleurs" data-cible="ed-{s}">{choix}</div></div>
-          <p class="produit-bas"><span class="prix-p">{PRIX}</span><span class="note-prix">même prix que le sur mesure</span></p>
+          <p class="produit-bas"><span class="prix-p" data-base="250">{PRIX}</span><span class="note-prix">même prix que le sur mesure</span></p>
+          {ajout(e["seg"])}
           <div class="ed-actions"><button type="button" class="btn btn-vert ajouter" data-ed="{s}">Ajouter au panier</button><a class="lien-perso" data-q="{html.escape(q)}" href="{{BASE}}zone/?{html.escape(q)}">Personnaliser →</a></div>
         </div>
       </article>'''
-MASQUES = {"chasse", "ferme"}   # segments retenus en attendant le OK d'Anne-Marie (rendus faits, pas affichés)
+MASQUES = set()   # segments retenus en attendant le OK d'Anne-Marie (rendus faits, pas affichés)
 dispo = [e for e in E if e["seg"] not in MASQUES and (IMG / f'{e["slug"]}-boreal-1-800.webp').exists()]
 segs = [(k, n) for k, n in SEG if any(e["seg"] == k for e in dispo)]
 onglets = "".join(f'<a class="filtre" aria-current="{"true" if i == 0 else "false"}" data-seg="{k}" href="#seg-{k}">{n} <span>{sum(1 for e in dispo if e["seg"] == k)}</span></a>' for i, (k, n) in enumerate(segs))
 groupes = "\n".join(f'''    <div class="ed-groupe" id="seg-{k}" data-seg="{k}">
-      <h3 class="ed-seg">{n} <span>{sum(1 for e in dispo if e["seg"] == k)}</span></h3>
+      <h3 class="ed-seg">{n} <span>{sum(1 for e in dispo if e["seg"] == k)}</span></h3>{'<p class="ed-note">Maquettes du relief et des lieux, sans logo. Georama n’est pas affiliée aux entreprises qui exploitent ces sites.</p>' if k in ENTREPRISES else ''}
       <div class="produits editions-grille">
 {chr(10).join(carte(e) for e in dispo if e["seg"] == k)}
       </div>
