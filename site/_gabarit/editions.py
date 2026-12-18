@@ -10,7 +10,7 @@ SEG = [("peche", "Pêche"), ("sommets", "Sommets et plein air"), ("ville", "Vill
 PAL = [("boreal", "Boréal", ["#009639", "#7F7E83", "#8CC8EC", "#000000"]), ("sapiniere", "Sapinière", ["#034638", "#7F7E83", "#0086D6", "#4F2C1D"]),
        ("arctique", "Arctique", ["#FFFFFF", "#0086D6", "#7F7E83"]), ("terre", "Terre", ["#DBC8B6", "#4F2C1D", "#688197"])]
 PRIX = "250 $"
-V = "?v=1"
+V = "?v=2"
 def carte(e):
     s = e["slug"]; nom = html.escape(e["nom"]); q = e["lien"].split("?", 1)[1]
     img = lambda g, k: f'{{BASE}}img/editions/{s}-{g}-{k}-800.webp{V}'
@@ -18,7 +18,7 @@ def carte(e):
     vign = "".join(f'<button type="button" class="gal-v" aria-pressed="{"true" if k == 1 else "false"}" data-src="{img("boreal", k)}" data-alt="{nom}, {alts[k-1]}" aria-label="Image {k} : {alts[k-1]}"><img src="{img("boreal", k)}" alt="" width="800" height="600" loading="lazy"></button>' for k in (1, 2, 3))
     choix = "".join(f'<button type="button" role="radio" aria-checked="{"true" if g == "boreal" else "false"}" class="choix{" actif" if g == "boreal" else ""}" data-g="{g}"><span class="pastilles">{"".join(f"<i style=\"background:{c}\"></i>" for c in cs)}</span><span>{n}<small>même prix</small></span></button>' for g, n, cs in PAL)
     return f'''      <article class="produit edition-p" data-seg="{e["seg"]}" id="ed-{s}">
-        <div class="galerie"><img class="gal-principale" src="{img("boreal", 1)}" alt="{nom}, {alts[0]}" width="800" height="600" loading="lazy"><div class="gal-vignettes">{vign}</div></div>
+        <div class="galerie"><img class="gal-principale" data-grand="1" src="{img("boreal", 1)}" alt="{nom}, {alts[0]}" width="800" height="600" loading="lazy"><div class="gal-vignettes">{vign}</div></div>
         <div class="produit-corps">
           <h3>{nom}</h3>
           <p class="paquet">Signature · 10 × 12 po</p>
@@ -27,8 +27,16 @@ def carte(e):
           <div class="ed-actions"><button type="button" class="btn btn-vert ajouter" data-ed="{s}">Ajouter au panier</button><a class="lien-perso" data-q="{html.escape(q)}" href="{{BASE}}zone/?{html.escape(q)}">Personnaliser →</a></div>
         </div>
       </article>'''
-dispo = [e for e in E if (IMG / f'{e["slug"]}-boreal-1-800.webp').exists()]
-onglets = "".join(f'<button type="button" class="filtre" aria-pressed="{"true" if i == 0 else "false"}" data-seg="{k}">{n} <span>{sum(1 for e in dispo if e["seg"] == k)}</span></button>' for i, (k, n) in enumerate(SEG) if any(e["seg"] == k for e in dispo))
+MASQUES = {"chasse", "ferme"}   # segments retenus en attendant le OK d'Anne-Marie (rendus faits, pas affichés)
+dispo = [e for e in E if e["seg"] not in MASQUES and (IMG / f'{e["slug"]}-boreal-1-800.webp').exists()]
+segs = [(k, n) for k, n in SEG if any(e["seg"] == k for e in dispo)]
+onglets = "".join(f'<a class="filtre" aria-current="{"true" if i == 0 else "false"}" data-seg="{k}" href="#seg-{k}">{n} <span>{sum(1 for e in dispo if e["seg"] == k)}</span></a>' for i, (k, n) in enumerate(segs))
+groupes = "\n".join(f'''    <div class="ed-groupe" id="seg-{k}" data-seg="{k}">
+      <h3 class="ed-seg">{n} <span>{sum(1 for e in dispo if e["seg"] == k)}</span></h3>
+      <div class="produits editions-grille">
+{chr(10).join(carte(e) for e in dispo if e["seg"] == k)}
+      </div>
+    </div>''' for k, n in segs)
 bloc = f'''<!-- EDITIONS DEBUT -->
 <section class="section blanc" id="editions">
   <div class="env">
@@ -38,10 +46,8 @@ bloc = f'''<!-- EDITIONS DEBUT -->
       <p>Des lieux connus du Québec, déjà cadrés en maquette 10 × 12 po, au même prix que le sur mesure. Choisissez vos couleurs et commandez telle quelle, ou personnalisez-la dans l'outil à partir de ce point.</p>
       <p class="note-rendu">Images : rendus 3D des fichiers d'impression.</p>
     </div>
-    <div class="filtres" role="group" aria-label="Choisir un segment">{onglets}</div>
-    <div class="produits editions-grille">
-{chr(10).join(carte(e) for e in dispo)}
-    </div>
+    <nav class="filtres ed-nav" aria-label="Aller à un segment">{onglets}</nav>
+{groupes}
     <p class="note-panier" id="notePanier" hidden>Sur cette adresse d'essai, la caisse n'est pas encore branchée : elle le sera au lancement du nouveau site.</p>
   </div>
 </section>

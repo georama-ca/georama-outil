@@ -180,7 +180,7 @@
  {
   "seg": "sommets",
   "slug": "rocher-perce",
-  "nom": "Rocher Percé et île Bonaventure",
+  "nom": "Percé et l'île Bonaventure",
   "p": "pleinair",
   "lat": 48.51,
   "lon": -64.19,
@@ -387,7 +387,8 @@
   "lon": -70.965,
   "l": 30,
   "fm": "304.8x254",
-  "lien": "https://www.georama.ca/zone?p=ferme&lat=46.935&lon=-70.965&l=30&f=rect&r=0&fm=304.8x254&g=boreal&cd=aucun"
+  "lien": "https://www.georama.ca/zone?p=ferme&lat=46.935&lon=-70.965&l=30&f=rect&r=0&c=rliozcDd&fm=304.8x254&g=boreal&cd=aucun",
+  "c": "rliozcDd"
  },
  {
   "seg": "ferme",
@@ -397,7 +398,8 @@
   "lat": 47.565,
   "lon": -69.87,
   "l": 10,
-  "lien": "https://www.georama.ca/zone?p=ferme&lat=47.565&lon=-69.87&l=10&f=rect&r=0&fm=254x304.8&g=boreal&cd=aucun"
+  "lien": "https://www.georama.ca/zone?p=ferme&lat=47.565&lon=-69.87&l=10&f=rect&r=0&c=rliozcDd&fm=254x304.8&g=boreal&cd=aucun",
+  "c": "rliozcDd"
  },
  {
   "seg": "ferme",
@@ -407,7 +409,8 @@
   "lat": 48.88,
   "lon": -72.53,
   "l": 15,
-  "lien": "https://www.georama.ca/zone?p=ferme&lat=48.88&lon=-72.53&l=15&f=rect&r=0&fm=254x304.8&g=boreal&cd=aucun"
+  "lien": "https://www.georama.ca/zone?p=ferme&lat=48.88&lon=-72.53&l=15&f=rect&r=0&c=rliozcDd&fm=254x304.8&g=boreal&cd=aucun",
+  "c": "rliozcDd"
  },
  {
   "seg": "foret",
