@@ -3,6 +3,16 @@ import json, base64, sys, numpy as np, trimesh
 src, out = sys.argv[1], sys.argv[2]
 d = json.load(open(src))
 pal = np.array(d["palette"], dtype=np.uint8); W, H = d["W"], d["H"]
+# --gamme g [--profil p] : recolore d'après config.GAMMES de Georama Production (même logique que la production)
+if "--gamme" in sys.argv:
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("gconfig", "/home/claude/rendus/prod/gconfig.py"); C = importlib.util.module_from_spec(spec); spec.loader.exec_module(C)
+    gam = sys.argv[sys.argv.index("--gamme")+1]; prof = sys.argv[sys.argv.index("--profil")+1] if "--profil" in sys.argv else ""
+    G = dict(C.GAMMES[gam]); G["rivieres"] = C.RIVIERES_GAMMES[gam]
+    if prof == "ville": G.update(C.VILLE_COULEURS.get(gam, {}))
+    hexrgb = lambda h: [int(h.lstrip("#")[i:i+2], 16) for i in (0, 2, 4)]
+    pal = np.array([hexrgb(G[k]) if k in G else list(pal[i]) for i, k in enumerate(d["cles"])], dtype=np.uint8)
+    d["socle"] = d["cles"].index("socle") if "socle" in d["cles"] else d["socle"]
 b64 = lambda s, dt: np.frombuffer(base64.b64decode(s), dtype=dt)
 t = d["terrain"]; nx, ny = t["nx"], t["ny"]
 Z = b64(t["z"], "<f4").reshape(ny, nx).astype(np.float64); C = b64(t["c"], np.uint8).reshape(ny, nx)

@@ -39,5 +39,16 @@ let D=dist;for(let it=0;it<6;it++){cam.position.copy(cible).addScaledVector(dir,
  const ext=Math.max((x1-x0)/2,(y1-y0)/2);console.log("ajuste",it,x0.toFixed(2),x1.toFixed(2),y0.toFixed(2),y1.toFixed(2),D.toFixed(0));D*=ext/(0.86/marge*1);}
 if(q.get('fx')){piv.updateMatrixWorld(true);const f=obj.localToWorld(new THREE.Vector3(+q.get('fx'),+q.get('fy'),+q.get('fz')));cible.copy(f);D/= +(q.get('zoom')||2);}
 cam.position.copy(cible).addScaledVector(dir,D);cam.lookAt(cible);
-r.render(sc,cam);window.FINI=true;
+r.render(sc,cam);
+if(q.get('angles')){window.IMAGES=[];const ang=q.get('angles').split(';').map(x=>x.split(',').map(Number));
+ for(const [el,az] of ang){const e2=el*Math.PI/180,a2=az*Math.PI/180;const d2=new THREE.Vector3(Math.cos(e2)*Math.sin(a2),Math.sin(e2),Math.cos(e2)*Math.cos(a2));
+  let D2=dist,c2=new THREE.Vector3(0,sz.y*0.42,0);
+  for(let it=0;it<6;it++){cam.position.copy(c2).addScaledVector(d2,D2);cam.lookAt(c2);cam.updateMatrixWorld();
+   let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const p of coins){const v=p.clone().project(cam);x0=Math.min(x0,v.x);x1=Math.max(x1,v.x);y0=Math.min(y0,v.y);y1=Math.max(y1,v.y);}
+   const ray=new THREE.Vector3((x0+x1)/2,(y0+y1)/2,0.5).unproject(cam).sub(cam.position).normalize();const pl=new THREE.Plane().setFromNormalAndCoplanarPoint(d2.clone(),c2);const hit=new THREE.Vector3();if(new THREE.Ray(cam.position.clone(),ray).intersectPlane(pl,hit))c2.copy(hit);
+   D2*=Math.max((x1-x0)/2,(y1-y0)/2)/(0.86/marge);}
+  cam.position.copy(c2).addScaledVector(d2,D2);cam.lookAt(c2);
+  key.position.copy(c2).add(new THREE.Vector3(-R*1.6,R*3.2,R*2.2).applyAxisAngle(new THREE.Vector3(0,1,0),a2));
+  r.render(sc,cam);window.IMAGES.push(r.domElement.toDataURL('image/png'));}}
+window.FINI=true;
 </script></body></html>
