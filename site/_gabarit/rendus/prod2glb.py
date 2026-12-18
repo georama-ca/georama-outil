@@ -13,6 +13,9 @@ if "--gamme" in sys.argv:
     hexrgb = lambda h: [int(h.lstrip("#")[i:i+2], 16) for i in (0, 2, 4)]
     pal = np.array([hexrgb(G[k]) if k in G else list(pal[i]) for i, k in enumerate(d["cles"])], dtype=np.uint8)
     d["socle"] = d["cles"].index("socle") if "socle" in d["cles"] else d["socle"]
+    # Côtés (socle) des rendus de la boutique : couleur principale de la gamme (1re pastille de « Vos couleurs »), demande d'Anne-Marie du 17 déc.
+    PRINC = {"boreal": "#009639", "sapiniere": "#034638", "arctique": "#FFFFFF", "terre": "#DBC8B6"}
+    if gam in PRINC: pal[d["socle"]] = hexrgb(PRINC[gam])
 b64 = lambda s, dt: np.frombuffer(base64.b64decode(s), dtype=dt)
 t = d["terrain"]; nx, ny = t["nx"], t["ny"]
 Z = b64(t["z"], "<f4").reshape(ny, nx).astype(np.float64); C = b64(t["c"], np.uint8).reshape(ny, nx)

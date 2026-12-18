@@ -13,7 +13,8 @@ async def m():
                 await pg.wait_for_function("window.FINI===true",timeout=300000)
                 imgs=await pg.evaluate("window.IMAGES")
                 for data,out in zip(imgs,j["sorties"]):
-                    im=Image.open(io.BytesIO(base64.b64decode(data.split(",")[1]))).convert("RGB").resize((800,600),Image.LANCZOS); im.save(out,quality=80)
+                    im=Image.open(io.BytesIO(base64.b64decode(data.split(",")[1]))).convert("RGB")
+                    im.save(out.replace("-800.webp","-1200.webp"),quality=82); im.resize((800,600),Image.LANCZOS).save(out,quality=80)
                 print(j["m"],"ok",flush=True)
             except Exception as ex: print(j["m"],"échec",ex,flush=True)
         await b.close()
