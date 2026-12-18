@@ -11,7 +11,7 @@ ENTREPRISES = {"ski", "golf", "attrait"}
 PAL = [("boreal", "Boréal", ["#009639", "#7F7E83", "#8CC8EC", "#000000"]), ("sapiniere", "Sapinière", ["#034638", "#7F7E83", "#0086D6", "#4F2C1D"]),
        ("arctique", "Arctique", ["#FFFFFF", "#0086D6", "#7F7E83"]), ("terre", "Terre", ["#DBC8B6", "#4F2C1D", "#688197"])]
 PRIX = "250 $"
-V = "?v=2"
+V = "?v=3"
 AJOUTS = {"peche": ("montages", "Porte-montages de pêche (paquet de 2)", 19), "chasse": ("diffuseur", "Diffuseurs d'odeur (paquet de 3)", 25)}
 def ajout(seg):
     """Vente croisée : l'accessoire qui va avec le segment, à cocher ; le support de maquette pour les autres."""
@@ -36,7 +36,7 @@ def carte(e):
           <div class="ed-actions"><button type="button" class="btn btn-vert ajouter" data-ed="{s}">Ajouter au panier</button><a class="lien-perso" data-q="{html.escape(q)}" href="{{BASE}}zone/?{html.escape(q)}">Personnaliser →</a></div>
         </div>
       </article>'''
-MASQUES = set()   # segments retenus en attendant le OK d'Anne-Marie (rendus faits, pas affichés)
+MASQUES = {"ski", "golf", "attrait"}   # segments retenus en attendant le OK d'Anne-Marie (rendus faits, pas affichés)
 dispo = [e for e in E if e["seg"] not in MASQUES and (IMG / f'{e["slug"]}-boreal-1-800.webp').exists()]
 segs = [(k, n) for k, n in SEG if any(e["seg"] == k for e in dispo)]
 onglets = "".join(f'<a class="filtre" aria-current="{"true" if i == 0 else "false"}" data-seg="{k}" href="#seg-{k}">{n} <span>{sum(1 for e in dispo if e["seg"] == k)}</span></a>' for i, (k, n) in enumerate(segs))
