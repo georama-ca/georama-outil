@@ -440,3 +440,15 @@ p{margin:0}
 .gal-v img{width:100%;aspect-ratio:4/3;object-fit:cover}
 .gal-v[aria-pressed="true"]{border-color:var(--vert-texte)}
 .paquet{font-size:13px;font-weight:700;color:var(--vert-texte);text-transform:uppercase;letter-spacing:.08em;margin-top:-4px}
+
+/* Vos couleurs : même sélecteur que l'outil client (thème clair) */
+.choix-groupe{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.choix-titre{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#5a7432}
+.choix-liste{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.choix{display:flex;align-items:center;gap:7px;padding:6px 10px;background:#fdfdfd;color:#2a2f2b;border:2px solid #d9ddd6;border-radius:8px;font:inherit;font-weight:500;font-size:13.5px;line-height:1.15;text-align:left;cursor:pointer}
+.choix:hover{border-color:#97b265}
+.choix.actif{background:#eef2e6;border-color:#5a7432;box-shadow:0 0 0 1px #5a7432}
+.choix small{display:block;font-size:11.5px;color:#5f665f;font-weight:400}
+.choix.actif small{color:#5a7432}
+.choix .pastilles{display:flex;gap:2px}
+.choix .pastilles i{width:11px;height:20px;border-radius:3px;box-shadow:inset 0 0 0 1px #0000002e}

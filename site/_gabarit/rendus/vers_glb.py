@@ -15,11 +15,15 @@ quoi=sys.argv[1:]
 if "montages" in quoi:
     sauver("montages",[piece(trimesh.load(B+"07-porte-montages-peche/porte-montages-peche.stl"),PIN),piece(trimesh.load(B+"07-porte-montages-peche/porte-montages-peche-logo.stl"),BLEU)])
 if "gabarit" in quoi:
-    # version INVERSE (demande d'Anne-Marie, 17 déc.)
+    # version INVERSE en PETG Basic orange (décision d'Anne-Marie, 17 déc.) ; la bande du haut du STL est debout (0,6 à 81,6 mm) :
+    # elle est remise à plat dans le prolongement du cercle, comme sur le gabarit imprimé (photo du moulin à scie)
     g=trimesh.load(B+"01-gabarit-sciage/stencil billot/inverse/gabarit_INVERSE_P2x4_10po.stl")
-    # bande du haut gardée (poignée de 50 × 4 × 80 mm) ; vu en miroir pour que les inscriptions se lisent, bande en haut
+    v=g.vertices.copy(); bande=np.where(v[:,2]>5)[0]
+    haut=v[:,2]>5; fb=haut[g.faces].any(axis=1); g.update_faces(~fb); g.remove_unreferenced_vertices()
+    tab=trimesh.creation.box(extents=[50,81,1.6]); tab.apply_translation([0,127+40.5,0.8])
+    g=trimesh.util.concatenate([g,tab])
     if "--miroir" in sys.argv: g.apply_transform(np.diag([-1,1,1,1])); g.invert()
-    sauver("gabarit",[piece(g,PIN)])
+    sauver("gabarit",[piece(g,"#FF671F")])
 if "support" in quoi:
     s=trimesh.load(B+"12-support-plaque/support-plaque-v4-2-socle.stl"); l=trimesh.load(B+"12-support-plaque/support-plaque-v4-2-logo.stl")
     br=trimesh.load(B+"12-support-plaque/support-plaque-v4-2-bras.stl")
