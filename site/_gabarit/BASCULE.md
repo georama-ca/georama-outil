@@ -1,5 +1,7 @@
 # Bascule de georama.ca vers le nouveau site (maquette C)
 
+> **18 déc. 2026 : voie recommandée = migration Wix Headless (option A)**, plan complet et risques SEO dans le doc https://claude.ai/artifact/GWALWjGoWD5q2KJ6EbyoN9. Wix héberge le nouveau site sur le même compte et le même domaine : pas de DNS à changer, SEO et statistiques suivent, 301 dans le gestionnaire de redirections Wix (pas les pages de redirection générées ici), bouton « Switch back ». Le code Velo (panier avec signature, compteur Entonnoir) est à refaire en points d'accès du projet Wix. Ce qui suit décrit l'option B (hébergement hors Wix), gardée en réserve.
+
 Préparé le 18 déc. 2026. La maquette C est le site officiel. Rien ici ne se fait sans le go d'Anne-Marie.
 
 ## Ce qui est prêt (adresse d'essai https://outil.georama.ca/site/c/)
