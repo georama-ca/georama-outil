@@ -4,7 +4,10 @@ Projet Astro géré par Wix (option A du plan « Georama : passage de georama.ca
 Les pages viennent du générateur du dépôt (branche `main`, dossier `site/_gabarit`, mode OFFICIEL). Ce projet ne fait que :
 - servir ces pages aux mêmes adresses que sur l'adresse d'essai (`src/pages/[...chemin].astro`, mises en cache) ;
 - brancher Wix : « Commander » de l'outil → panier Wix → paiement hébergé par Wix (`src/scripts/georama-wix.ts`),
-  page `/panier/`, page `/merci/`, compteur Entonnoir (`src/pages/api/compteur.ts`, remplace le Velo).
+  page `/panier/`, page `/merci/`, Éditions de la boutique au panier, compteur Entonnoir (`src/pages/api/compteur.ts`, remplace le Velo).
+
+Pas de carte-cadeau sur le site officiel (décision d'Anne-Marie, 18 déc. 2026) : Wix Headless n'a pas de page d'achat /gift-card.
+Pas d'accessoires en vente (pas encore dans Wix Stores) : la case « Ajouter : … » des Éditions est retirée.
 
 ## Identifiants (publics, pas des secrets)
 - Site migré (le « parent », georama.ca) : `6cc4ffd6-5a4b-4c0b-a31c-da167dc6820a`
@@ -45,7 +48,7 @@ pris en compte au démarrage d'une session).
 ## Le jour J (Phase 4 du plan)
 `.agents/skills/wix-headless-kit/guides/migration.md`, section « Completing the migration » : Complete Migration dans Wix
 (ou prepare-commit), puis mise en ligne vers le parent (wix.config.json → appId `b1e0cce3-…`, siteId `6cc4ffd6-…`).
-Juste après : importer `site/_gabarit/redirections-wix.csv` (branche main) dans le gestionnaire de redirections de Wix.
+Juste après : importer `site/_gabarit/redirections-wix.csv` (branche main, 27 redirections) dans le gestionnaire de redirections de Wix.
 
 ## Variantes de la maquette
 `src/lib/variantes-maquette.json` : les 300 variantes de « Maquette Georama » (type × couleurs × cadre × format), lues le

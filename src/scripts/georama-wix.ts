@@ -29,6 +29,7 @@ const GAMMES: Record<string, string> = {
 };
 const CADRES: Record<string, string> = {
   sans: "Sans cadre",
+  aucun: "Sans cadre", // Éditions de la boutique (cd=aucun)
   bois: "Cadre bois pâle",
   noir: "Cadre noir",
   blanc: "Cadre blanc",
@@ -182,6 +183,8 @@ async function commander(d: Commande) {
   }
 }
 window.addEventListener("georama-commander", (e) => commander((e as CustomEvent<Commande>).detail || {}));
+// La boutique (Éditions) envoie le même événement ; ce drapeau lui dit que la caisse Wix est branchée.
+(window as any).georamaCaisse = true;
 
 // ---------- Page /panier/ ----------
 async function pagePanier(boite: HTMLElement) {

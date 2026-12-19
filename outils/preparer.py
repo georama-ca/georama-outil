@@ -24,19 +24,24 @@ def construire(site_depot: pathlib.Path) -> pathlib.Path:
     shutil.copytree(site_depot, tmp / "site", ignore=shutil.ignore_patterns("b", "c"))
     (tmp / "site" / "index.html").unlink(missing_ok=True)
     env = dict(os.environ, GEORAMA_OFFICIEL="1")
+    ecrits = set()
     for script in ("editions.py", "construire.py"):
         r = subprocess.run([sys.executable, str(tmp / "site" / "_gabarit" / script)], env=env, capture_output=True, text=True)
         if r.returncode:
             sys.exit(f"{script} a échoué :\n{r.stdout[-2000:]}\n{r.stderr[-2000:]}")
-    return tmp / "site"
+        # Seules les pages écrites par CETTE construction comptent (la copie contient aussi les pages de l'adresse d'essai).
+        ecrits |= {m.group(1) for m in re.finditer(r"écrit site/(\S+\.html)", r.stdout)}
+    return tmp / "site", ecrits
 
 
-def pages_officielles(site: pathlib.Path):
+def pages_officielles(site: pathlib.Path, ecrits: set):
     sys.path.insert(0, str(site / "_gabarit"))
     from contenu import REDIRECTIONS, BLOGUE  # noqa
     exclus = {a for a, n in REDIRECTIONS.items() if n} | {"post", "b", "c", "_gabarit"}
     for f in sorted(site.rglob("index.html")):
         rel = f.relative_to(site)
+        if rel.as_posix() not in ecrits:
+            continue
         if rel.parts[0] in exclus or "/".join(rel.parts[:-1]) in exclus:
             continue
         yield rel, f
@@ -94,13 +99,13 @@ def copier_ressources(site: pathlib.Path, corpus: str):
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
-    site = construire(pathlib.Path(sys.argv[1]).resolve())
+    site, ecrits = construire(pathlib.Path(sys.argv[1]).resolve())
     for d in (CONTENU, PUBLIC / "img", PUBLIC / "css", PUBLIC / "js", PUBLIC / "polices"):
         shutil.rmtree(d, ignore_errors=True)
     CONTENU.mkdir(parents=True)
     corpus = ""
     pages = []
-    for rel, f in pages_officielles(site):
+    for rel, f in pages_officielles(site, ecrits):
         html = adapter(f.read_text(encoding="utf-8"), rel)
         if 'content="noindex' in html and not str(rel).startswith(("lp/", "404", "panier/", "merci/")):
             sys.exit(f"{rel} est en noindex : le mode OFFICIEL n'a pas été appliqué")
