@@ -47,13 +47,15 @@ def remplir(corps):
     return corps
 
 
-def tout(page, ecrire, BASE, WIX, ESSAI):
+def tout(page, ecrire, BASE, WIX, ESSAI, CARTE_CADEAU=True):
     chemins_publics = ["c/index.html", "zone/index.html", "organisations/index.html", "synoptique/index.html", "boutique/index.html"]
     editions = json.loads((ICI / "editions.json").read_text(encoding="utf-8"))
     img_ok = lambda slug: (SITE / "img" / "editions" / f"{slug}-boreal-1-800.webp").exists()
 
     # Pages simples
     for src, chemin, titre, desc, script in STATIQUES:
+        if chemin.startswith("carte-cadeau/") and not CARTE_CADEAU:
+            continue  # carte-cadeau retirée du site officiel (18 déc. 2026)
         corps = remplir((ICI / "pages" / "officiel" / src).read_text(encoding="utf-8"))
         if chemin.startswith("contact/"):
             corps += O.ld({"@type": "LocalBusiness", "@id": O.DOMAINE + "#organisation", "name": "Georama", "url": O.DOMAINE, "email": "info@georama.ca",
@@ -78,7 +80,7 @@ def tout(page, ecrire, BASE, WIX, ESSAI):
         chemins_publics.append(d["chemin"])
 
     # Pages d'atterrissage (campagnes) : noindex, sans menu
-    for d in [O.page_atterrissage(k) for k in TYPES_PAGES] + [O.page_lp_cadeau()]:
+    for d in [O.page_atterrissage(k) for k in TYPES_PAGES] + ([O.page_lp_cadeau()] if CARTE_CADEAU else []):
         ecrire(d["chemin"], page(d["titre"], d["description"], d["corps"], d["chemin"], d["body"], "", image_partage=d["image"], variante="c", noindex=True))
 
     # Blogue

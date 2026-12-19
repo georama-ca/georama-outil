@@ -650,7 +650,11 @@ document.querySelectorAll('.galerie').forEach(function(gal){var p=gal.querySelec
   window.addEventListener('scroll',function(){if(!tic){tic=true;requestAnimationFrame(espion)}},{passive:true});espion();
   cartes.forEach(function(c){var a=c.querySelector('.lien-perso');
     c.querySelectorAll('.choix').forEach(function(b){b.addEventListener('click',function(){var u=new URLSearchParams(a.dataset.q);u.set('g',b.dataset.g);a.href=a.getAttribute('href').split('?')[0]+'?'+u.toString()})});
-    c.querySelector('.ajouter').addEventListener('click',function(){var n=document.getElementById('notePanier');n.hidden=false;n.scrollIntoView({behavior:'smooth',block:'center'});if(window.georamaSuivi)georamaSuivi('edition-panier',{edition:c.id,accessoire:(c.querySelector('.ajout-acc input:checked')||{dataset:{}}).dataset.acc||''})});
+    c.querySelector('.ajouter').addEventListener('click',function(){if(window.georamaSuivi)georamaSuivi('edition-panier',{edition:c.id,accessoire:(c.querySelector('.ajout-acc input:checked')||{dataset:{}}).dataset.acc||''});
+      /* Site officiel (Wix) : l'Édition va au panier comme une maquette de l'outil (même lien, même variante) ; voir georama-wix.ts */
+      if(window.georamaCaisse){var u=new URL(a.href,location.href).searchParams,l=parseFloat(u.get('l'))||99,p=u.get('p')||'';
+        window.dispatchEvent(new CustomEvent('georama-commander',{detail:{segment:p,gamme:u.get('g')||'boreal',cadre:u.get('cd')||'aucun',texture:(u.get('c')||'').indexOf('z')>=0&&l<=(p==='peche'?10:5),link:'https://www.georama.ca/zone/?'+u.toString(),edition:c.id}}));return}
+      var n=document.getElementById('notePanier');n.hidden=false;n.scrollIntoView({behavior:'smooth',block:'center'})});
     var cb=c.querySelector('.ajout-acc input'),px=c.querySelector('.prix-p');if(cb&&px)cb.addEventListener('change',function(){var t=+px.dataset.base+(cb.checked?+cb.dataset.prix:0);px.textContent=t.toLocaleString('fr-CA')+' $';if(cb.checked&&window.georamaSuivi)georamaSuivi('vente-croisee-coche',{edition:c.id,accessoire:cb.dataset.acc})});});
 })();
 /* Agrandir : clic sur l'image principale d'un objet ou d'une Édition → plein écran, flèches, clic pour zoomer */

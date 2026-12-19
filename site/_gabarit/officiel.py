@@ -194,7 +194,7 @@ def page_type(k, editions, img_ok):
 
 <section class="section cadeau-bande">
   <div class="env">
-    <p><strong>Pour offrir ?</strong> La personne n'a pas besoin de vous dire où est son coin de pays : la <a href="{{BASE}}carte-cadeau/">carte-cadeau de 275 $</a> lui laisse choisir son lieu. Une organisation ? <a href="{{BASE}}organisations/">Voir les offres →</a></p>
+    <p><strong>Pour offrir ?</strong> <!--CC-->La personne n'a pas besoin de vous dire où est son coin de pays : la <a href="{{BASE}}carte-cadeau/">carte-cadeau de 275 $</a> lui laisse choisir son lieu.<!--/CC--><!--SANS-CC-->Pas d'idée de lieu&nbsp;? Les <a href="{{BASE}}boutique/#editions">Éditions</a> sont des lieux connus du Québec, prêts à commander.<!--/SANS-CC--> Une organisation ? <a href="{{BASE}}organisations/">Voir les offres →</a></p>
     <ul class="autres-types">{autres}</ul>
   </div>
 </section>
@@ -346,7 +346,7 @@ def llms():
     lignes = ["# Georama", "", "> Maquettes topographiques 3D de vrais lieux du Québec (terres à bois, lacs avec bathymétrie, territoires de chasse, sommets, quartiers, fermes, sites d'organisations), imprimées en PETG d'après le relief LiDAR public et fabriquées au Lac-Saint-Jean. Aperçu 3D gratuit en ligne. Essentiel 175 $, Signature 250 $ (10 × 12 po), grands formats 995 $ et 1 450 $, livraison 25 $ au Canada, satisfait ou remboursé 30 jours.", "",
               "## Maquettes"]
     lignes += [f"- [{NOMS[k]}]({DOMAINE}{SLUG[k]}/): {TYPES_PAGES[k]['description']}" for k in NOMS]
-    lignes += ["", "## Acheter", f"- [Créer ma maquette (outil 3D gratuit)]({DOMAINE}zone/)", f"- [Prix et comparaison]({DOMAINE}prix/)", f"- [Carte-cadeau]({DOMAINE}carte-cadeau/)",
+    lignes += ["", "## Acheter", f"- [Créer ma maquette (outil 3D gratuit)]({DOMAINE}zone/)", f"- [Prix et comparaison]({DOMAINE}prix/)",
                f"- [Boutique : accessoires et Éditions]({DOMAINE}boutique/)", f"- [Organisations (grand format, sur soumission)]({DOMAINE}organisations/)",
                "", "## Georama", f"- [À propos]({DOMAINE}a-propos/)", f"- [Réalisations]({DOMAINE}realisations/)", f"- [FAQ]({DOMAINE}faq/)", f"- [Livraison, garantie et retours]({DOMAINE}livraison-et-retours/)", f"- [Blogue]({DOMAINE}blogue/)", f"- [Contact]({DOMAINE}contact/)"]
     return "\n".join(lignes) + "\n"

@@ -10,7 +10,7 @@ import json, pathlib, re, html, os
 
 ICI = pathlib.Path(__file__).resolve().parent
 SITE = ICI.parent
-VERSION = "0.20"
+VERSION = "0.21"
 # OFFICIEL = False : adresse d'essai (outil.georama.ca/site/, noindex, maquettes A, B et C).
 # OFFICIEL = True : le jour de la bascule. La maquette C devient le site (accueil C à la racine), A et B ne sont plus produites,
 # BASE = "/" et les pages sont indexables. Voir site/_gabarit/BASCULE.md.
@@ -18,6 +18,21 @@ OFFICIEL = os.environ.get("GEORAMA_OFFICIEL") == "1"  # 1 = construction du site
 BASE = "/" if OFFICIEL else "/site/"
 ESSAI = not OFFICIEL  # adresse d'essai : noindex partout
 ACCUEIL_C = "" if OFFICIEL else "c/"
+# Carte-cadeau : retirée du site officiel (décision d'Anne-Marie, 18 déc. 2026) tant qu'il n'y a pas de vente automatique
+# en Wix Headless (pas de page /gift-card). <!--CC-->…<!--/CC--> : seulement avec la carte ; <!--SANS-CC-->…<!--/SANS-CC--> : seulement sans.
+CARTE_CADEAU = not OFFICIEL
+# Accessoires de la boutique : pas encore dans Wix Stores (après Noël). Sur le site officiel, la case « Ajouter : … » des Éditions
+# est retirée pour ne pas annoncer un total que le panier ne fera pas.
+ACCESSOIRES_EN_VENTE = not OFFICIEL
+
+
+def filtre_cc(texte):
+    garde, retire = ("CC", "SANS-CC") if CARTE_CADEAU else ("SANS-CC", "CC")
+    texte = re.sub(r"<!--" + retire + r"-->.*?<!--/" + retire + r"-->", "", texte, flags=re.S)
+    texte = texte.replace("<!--" + garde + "-->", "").replace("<!--/" + garde + "-->", "")
+    if not ACCESSOIRES_EN_VENTE:
+        texte = re.sub(r'\s*<label class="ajout-acc">.*?</label>', "", texte, flags=re.S)
+    return texte
 
 WIX = "https://www.georama.ca"  # pages pas encore refaites : on pointe vers le site actuel
 
@@ -152,8 +167,8 @@ ENTETE_C = """<a class="sauter" href="#contenu">Aller au contenu</a>
       <li><button type="button" aria-haspopup="true" aria-expanded="false" id="btnTypes">Maquettes <svg class="fleche" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
         <ul class="sous" aria-label="Maquettes pour les particuliers">
 {MENU_TYPES_C}
-          <li><a href="{BASE}carte-cadeau/">Carte-cadeau<small>Pour offrir son coin de pays</small></a></li>
-        </ul></li>
+<!--CC-->          <li><a href="{BASE}carte-cadeau/">Carte-cadeau<small>Pour offrir son coin de pays</small></a></li>
+<!--/CC-->        </ul></li>
       <li><a class="porte-pro" href="{BASE}organisations/">Organisations</a></li>
       <li><a href="{BASE}boutique/">Boutique</a></li>
       <li><a href="{BASE}prix/">Prix</a></li>
@@ -181,8 +196,8 @@ PIED_C = """<footer class="pied">
       </div>
       <div><h3>Maquettes</h3><ul>
 {PIED_TYPES_C}
-        <li><a href="{BASE}carte-cadeau/">Carte-cadeau</a></li>
-      </ul></div>
+<!--CC-->        <li><a href="{BASE}carte-cadeau/">Carte-cadeau</a></li>
+<!--/CC-->      </ul></div>
       <div><h3>Acheter</h3><ul>
         <li><a href="{BASE}zone/">Créer ma maquette</a></li>
         <li><a href="{BASE}prix/">Prix et comparaison</a></li>
@@ -304,7 +319,7 @@ def page(titre, description, corps, chemin, classe_body="", scripts="", image_pa
     elif chemin.startswith("synoptique/"):
         ent = cta.sub('href="#contact"><span class="cta-long">Jaser d\'un projet</span><span class="cta-court">Contact</span>', ent)
     commun = f'\n<script src="{BASE}js/commun.js?v={VERSION}" defer></script>' if c else ""
-    return tete + ent + "\n" + r(corps) + "\n" + pied + "\n" + bascule + SCRIPT + scripts + commun + "\n</body>\n</html>\n"
+    return filtre_cc(tete + ent + "\n" + r(corps) + "\n" + pied + "\n" + bascule + SCRIPT + scripts + commun + "\n</body>\n</html>\n")
 
 
 def chemin_sortie(chemin):
@@ -341,7 +356,7 @@ def construire():
             scripts += "\n<script>\n" + (ICI / "pages" / p["script"]).read_text(encoding="utf-8") + "</script>"
         ecrire(chemin_sortie(p["chemin"]), page(p["titre"], p["description"], corps, p["chemin"], p.get("body", ""), scripts, variante=p.get("variante", "a"), tete_extra=tete_extra))
     import officiel_construire
-    officiel_construire.tout(page, ecrire, BASE, WIX, ESSAI)
+    officiel_construire.tout(page, ecrire, BASE, WIX, ESSAI, CARTE_CADEAU)
 
 
 def ecrire(chemin, texte):
