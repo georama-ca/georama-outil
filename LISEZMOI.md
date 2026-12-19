@@ -37,12 +37,23 @@ WIX_CLIENT_INSTANCE_ID=construction WIX_CLIENT_PUBLIC_KEY=construction WIX_CLIEN
 Les trois variables « construction » servent seulement à la construction (`/_wix/pages.json`) : ce sont des secrets lus
 au moment de la requête par l'hébergement Wix, jamais écrits dans le build. Ne pas mettre de vraies valeurs ici.
 
+## Adresses sans barre finale (18 déc. 2026)
+L'hébergement Wix retire la barre finale (301 `/prix/` → `/prix`). La forme canonique du site officiel est donc SANS barre :
+`outils/preparer.py` réécrit les liens internes, les formulaires, les adresses canoniques et les données structurées, et la route
+`[...chemin].astro` sert la page sans jamais rediriger vers la forme avec barre (sinon : boucle de redirections, vue au premier aperçu).
+Le fichier des redirections Wix (branche main, `site/_gabarit/redirections-wix.csv`) doit viser les adresses sans barre.
+
+Node 24 requis (`.nvmrc`). Dans une session qui n'a que Node 22 : `npm install node@24` dans un dossier à part, puis mettre son `node_modules/.bin` en tête du PATH.
+
 ## Mettre en ligne l'aperçu (sans Wix CLI)
 Il faut que la session puisse joindre Amazon S3 (`*.amazonaws.com` dans les domaines autorisés de claude.ai, réglage
 pris en compte au démarrage d'une session).
 1. `zip -qr build.zip .wix dist`
 2. Outil Wix `UploadHeadlessWebsiteFiles` : `{ siteId: 5cbdb11f-…, prepare: true, size: <taille du zip> }`, puis les commandes `curl` renvoyées,
    puis le second appel avec `uploadKey`.
+   Si le réseau de la session refuse S3 (hôte `s3-buckets-headless-templates-us-east-1.s3.us-east-1.amazonaws.com`) : déposer le zip sur
+   l'ordi d'Anne-Marie (Téléchargements) et lui faire lancer `curl.exe -X PUT -H "content-type: application/zip" --data-binary "@$HOME\Downloads\build.zip" "<adresse>"`
+   dans PowerShell (fait le 18 déc.), puis le second appel.
 3. Tester l'aperçu (liste dans claude/georama-liens-de-test.md du projet, plus : panier, paiement, compteur).
 
 ## Le jour J (Phase 4 du plan)

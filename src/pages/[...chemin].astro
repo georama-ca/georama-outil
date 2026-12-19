@@ -9,11 +9,11 @@ export const prerender = false;
 const fichiers = import.meta.glob("../contenu/**/index.html", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
 const PAGES = new Map(Object.entries(fichiers).map(([chemin, html]) => [chemin.replace("../contenu/", "").replace(/index\.html$/, ""), html]));
 
-// Adresse demandée → page. /terre-a-bois et /terre-a-bois/ donnent la même page ; sans barre finale, redirection 301 vers la forme canonique.
+// Adresse demandée → page. La forme canonique est SANS barre finale (/terre-a-bois) : l'hébergement Wix redirige lui-même
+// /terre-a-bois/ vers /terre-a-bois (301). Ne jamais rediriger ici vers la forme avec barre : boucle de redirections (vu le 18 déc. 2026).
 const demande = (Astro.params.chemin ?? "").replace(/^\/+|\/+$/g, "");
 const cle = demande ? demande + "/" : "";
 let html = PAGES.get(cle);
-if (html && demande && !Astro.url.pathname.endsWith("/")) return Astro.redirect("/" + cle + Astro.url.search, 301);
 if (!html) { html = page404; Astro.response.status = 404; }
 const p = decouper(html);
 ---

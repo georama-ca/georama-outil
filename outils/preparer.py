@@ -64,12 +64,21 @@ def adapter(html: str, rel: pathlib.Path) -> str:
             "    }\n"
             "    // Relais vers le script Wix du site (panier, compteur Entonnoir) : georama-commander, georama-etape, georama-pret…\n"
             "    if(typeof e.data.type==='string'&&/^georama-[a-z-]+$/.test(e.data.type))window.dispatchEvent(new CustomEvent(e.data.type,{detail:e.data}));\n")
+    # L'hébergement Wix retire la barre finale des adresses (301 /prix/ → /prix) : liens internes, formulaires,
+    # adresses canoniques et données structurées prennent la même forme, sans quoi chaque clic fait un détour.
+    html = re.sub(r'((?:href|action)=")(/[^"?#]*[^"?#/])/(?=["?#])', r"\1\2", html)
+    html = re.sub(r"(https://www\.georama\.ca/[A-Za-z0-9_/-]*[A-Za-z0-9_-])/(?=[\"?#<\\])", r"\1", html)
     return html
 
 
 def copier_ressources(site: pathlib.Path, corpus: str):
     for d in ("css", "js", "polices"):
         shutil.copytree(site / d, PUBLIC / d, dirs_exist_ok=True)
+    commun = PUBLIC / "js" / "commun.js"
+    js = commun.read_text(encoding="utf-8")
+    if r"/\/zone\/|" not in js:
+        sys.exit("commun.js : motif des liens vers l'outil introuvable")
+    commun.write_text(js.replace(r"/\/zone\/|", r"/\/zone(\/|\?|#|$)|"), encoding="utf-8")
     for d in ("css", "js"):
         for f in (site / d).glob("*"):
             corpus += f.read_text(encoding="utf-8", errors="ignore")

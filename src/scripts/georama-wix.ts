@@ -93,7 +93,9 @@ function compter(etape: string, extra: { segment?: string; page?: string; zone?:
 }
 
 const PAGES_VISITE: Record<string, string> = { "/panier/": "cart-page", "/merci/": "thank-you-page", "/carte-cadeau/": "carte-cadeau", "/lp/cadeau/": "carte-cadeau" };
-if (PAGES_VISITE[location.pathname]) compter("visite", { page: PAGES_VISITE[location.pathname] });
+// Les adresses du site n'ont pas de barre finale (hébergement Wix) ; CHEMIN la remet pour comparer.
+const CHEMIN = location.pathname.replace(/\/*$/, "/");
+if (PAGES_VISITE[CHEMIN]) compter("visite", { page: PAGES_VISITE[CHEMIN] });
 window.addEventListener("georama-pret", (e) => compter("outil", { segment: (e as CustomEvent).detail?.segment }));
 window.addEventListener("georama-etape", (e) => {
   const d = (e as CustomEvent).detail || {};
@@ -107,7 +109,7 @@ document.addEventListener("click", (e) => {
 // ---------- compteur de l'icône du panier ----------
 function afficherNombre(n: number) {
   try { localStorage.setItem(CLE_NB, String(n)); } catch { /* stockage indisponible */ }
-  document.querySelectorAll<HTMLAnchorElement>('a[href="/panier/"]').forEach((a) => {
+  document.querySelectorAll<HTMLAnchorElement>('a[href="/panier"],a[href="/panier/"]').forEach((a) => {
     let b = a.querySelector<HTMLElement>(".compteur-panier");
     if (n > 0) {
       if (!b) { b = document.createElement("span"); b.className = "compteur-panier"; a.appendChild(b); }
@@ -176,7 +178,7 @@ async function commander(d: Commande) {
     suivi("ajout-panier", { segment: d.segment, gamme: d.gamme, cadre: d.cadre, texture: !!d.texture });
     compter("ajout-panier", { segment: d.segment });
     try { (window as any).fbq?.("track", "AddToCart", { content_type: "product", currency: "CAD" }); } catch { /* rien */ }
-    location.href = "/panier/";
+    location.href = "/panier";
   } catch (e) {
     commandeEnCours = false;
     echec(d, e instanceof Error ? e.message : String(e));
@@ -195,7 +197,7 @@ async function pagePanier(boite: HTMLElement) {
     afficherNombre(c.itemCount);
     const err = erreur ? `<p class="panier-erreur" role="alert">${esc(erreur)}</p>` : "";
     if (!c.lines.length) {
-      boite.innerHTML = `${err}<p class="panier-vide">Votre panier est vide.</p><p><a class="btn btn-vert" href="/zone/">Créer ma maquette</a></p><p><a href="/boutique/">Voir la boutique</a> · <a href="/carte-cadeau/">Offrir une carte-cadeau</a></p>`;
+      boite.innerHTML = `${err}<p class="panier-vide">Votre panier est vide.</p><p><a class="btn btn-vert" href="/zone">Créer ma maquette</a></p><p><a href="/boutique">Voir la boutique</a></p>`;
       return;
     }
     const lignes = c.lines.map((l) => {
@@ -273,7 +275,7 @@ async function paiement(cartMod: typeof import("../wix/storefront/cart")): Promi
   const o = location.origin;
   const s = await wixModule(redirects).createRedirectSession({
     ecomCheckout: { checkoutId: id },
-    callbacks: { postFlowUrl: `${o}/panier/`, thankYouPageUrl: `${o}/merci/` },
+    callbacks: { postFlowUrl: `${o}/panier`, thankYouPageUrl: `${o}/merci` },
   });
   const url = s?.redirectSession?.fullUrl;
   if (!url) throw new Error("aucune adresse de paiement");
@@ -282,4 +284,4 @@ async function paiement(cartMod: typeof import("../wix/storefront/cart")): Promi
 
 const boite = document.getElementById("panier");
 if (boite) pagePanier(boite);
-if (location.pathname === "/merci/") afficherNombre(0);
+if (CHEMIN === "/merci/") afficherNombre(0);
