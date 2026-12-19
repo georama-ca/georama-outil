@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.wix/
+.astro/
+.env*
+npm-install.log
+.install-exit
+# Produits par outils/preparer.py à partir du dépôt (branche main, dossier site/)
+src/contenu/
+public/img/
+public/css/
+public/js/
+public/polices/
+public/llms.txt
+*.zip
+.agents/
+.gemini/

@@ -1,0 +1,30 @@
+---
+// Toutes les pages du site officiel Georama : HTML complet produit par le générateur du dépôt georama-outil
+// (site/_gabarit, mode OFFICIEL), copié dans src/contenu/ par outils/preparer.py. Une page par adresse, rendue par le serveur de Wix et gardée en cache (routeRules dans astro.config.mjs).
+import { decouper } from "../lib/page-brute";
+import page404 from "../contenu/404.html?raw";
+
+export const prerender = false;
+
+const fichiers = import.meta.glob("../contenu/**/index.html", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
+const PAGES = new Map(Object.entries(fichiers).map(([chemin, html]) => [chemin.replace("../contenu/", "").replace(/index\.html$/, ""), html]));
+
+// Adresse demandée → page. /terre-a-bois et /terre-a-bois/ donnent la même page ; sans barre finale, redirection 301 vers la forme canonique.
+const demande = (Astro.params.chemin ?? "").replace(/^\/+|\/+$/g, "");
+const cle = demande ? demande + "/" : "";
+let html = PAGES.get(cle);
+if (html && demande && !Astro.url.pathname.endsWith("/")) return Astro.redirect("/" + cle + Astro.url.search, 301);
+if (!html) { html = page404; Astro.response.status = 404; }
+const p = decouper(html);
+---
+<html lang={p.lang}>
+<head>
+<Fragment set:html={p.tete} />
+</head>
+<body class={p.classe || undefined}>
+<Fragment set:html={p.corps} />
+<script>
+  import "../scripts/georama-wix.ts";
+</script>
+</body>
+</html>
