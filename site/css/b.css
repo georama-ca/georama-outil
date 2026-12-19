@@ -614,3 +614,26 @@ body.page-outil .entete{position:relative}
   body.barre-visible .barre-cta{transform:none}
   body.page-type,body.lp-page{padding-bottom:0}
 }
+
+/* Panier (site officiel sur Wix Headless, v0.20) : lignes du panier Wix, total, bouton vers le paiement Wix */
+.panier{margin:24px 0 16px}
+.panier-attente,.panier-vide{color:var(--doux)}
+.panier-ligne{display:grid;grid-template-columns:1fr auto;gap:4px 16px;padding:16px 0;border-bottom:1px solid var(--bordure)}
+.panier-ligne:first-child{border-top:1px solid var(--bordure)}
+.panier-nom{font-weight:700}
+.panier-prix{font-weight:700;text-align:right;white-space:nowrap}
+.panier-details{grid-column:1/-1;margin:0;padding:0;list-style:none;font-size:14px;color:var(--doux);overflow-wrap:anywhere}
+.panier-actions{grid-column:1/-1;display:flex;align-items:center;gap:12px;font-size:14px}
+.panier-actions label{display:flex;align-items:center;gap:6px}
+.panier-actions select{font:inherit;padding:4px 6px;border:1px solid var(--controle);border-radius:6px;background:var(--surface)}
+.panier-retirer{background:none;border:0;padding:0;font:inherit;color:var(--vert-texte);text-decoration:underline;cursor:pointer}
+.panier-total{display:flex;justify-content:space-between;align-items:baseline;margin:20px 0 4px;font-size:20px;font-weight:700}
+.panier-taxes{margin:0 0 20px;font-size:14px;color:var(--doux)}
+.panier .btn{width:100%}
+.panier-erreur{margin:12px 0;padding:12px 16px;border-left:4px solid #B42318;background:var(--surface);border-radius:0 8px 8px 0}
+.panier-note{font-size:14px;color:var(--doux)}
+.compteur-panier{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;margin-left:2px;border-radius:9px;background:var(--vert);color:var(--charbon);font-size:11px;font-weight:700;line-height:1;vertical-align:top}
+.commande-attente{position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(13,17,16,.72)}
+.commande-attente[hidden]{display:none}
+.commande-attente>div{max-width:420px;padding:24px;border-radius:10px;background:var(--surface);text-align:center}
+.commande-attente .btn{margin-top:12px}

@@ -64,6 +64,13 @@ def tout(page, ecrire, BASE, WIX, ESSAI):
         ecrire(chemin, page(titre, desc, corps, chemin, "", scripts, variante="c"))
         chemins_publics.append(chemin)
 
+    # Panier (site officiel sur Wix Headless) : rempli par le script du projet Wix, non indexé, hors sitemap ; seulement en mode OFFICIEL
+    if not ESSAI:
+        corps = remplir((ICI / "pages" / "officiel" / "panier.html").read_text(encoding="utf-8"))
+        ecrire("panier/index.html", page("Panier | Georama", "Votre panier Georama.", corps, "panier/index.html", "page-panier", "", variante="c", noindex=True))
+        corps = remplir((ICI / "pages" / "officiel" / "merci.html").read_text(encoding="utf-8"))
+        ecrire("merci/index.html", page("Merci pour votre commande | Georama", "Votre commande Georama est reçue.", corps, "merci/index.html", "", "", variante="c", noindex=True))
+
     # Pages par type
     for k in TYPES_PAGES:
         d = O.page_type(k, editions, img_ok)

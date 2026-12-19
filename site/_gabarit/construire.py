@@ -6,15 +6,15 @@ Usage : python3 site/_gabarit/construire.py
 - Chaque page = un fichier de contenu dans _gabarit/pages/ ; l'en-tête et le pied sont ajoutés ici,
   donc ils sont identiques partout et dessinés une seule fois (pas de menu qui saute).
 """
-import json, pathlib, re, html
+import json, pathlib, re, html, os
 
 ICI = pathlib.Path(__file__).resolve().parent
 SITE = ICI.parent
-VERSION = "0.19"
+VERSION = "0.20"
 # OFFICIEL = False : adresse d'essai (outil.georama.ca/site/, noindex, maquettes A, B et C).
 # OFFICIEL = True : le jour de la bascule. La maquette C devient le site (accueil C à la racine), A et B ne sont plus produites,
 # BASE = "/" et les pages sont indexables. Voir site/_gabarit/BASCULE.md.
-OFFICIEL = False
+OFFICIEL = os.environ.get("GEORAMA_OFFICIEL") == "1"  # 1 = construction du site officiel (projet Wix Headless)
 BASE = "/" if OFFICIEL else "/site/"
 ESSAI = not OFFICIEL  # adresse d'essai : noindex partout
 ACCUEIL_C = "" if OFFICIEL else "c/"
