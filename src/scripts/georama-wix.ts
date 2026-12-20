@@ -213,10 +213,11 @@ async function pagePanier(boite: HTMLElement) {
         <div class="panier-actions"><label>Quantité <select data-qte>${opts}</select></label><button type="button" class="panier-retirer" data-retirer>Retirer</button></div>
       </div>`;
     }).join("");
-    const taxes = c.taxes.length ? c.taxes.map((t) => `${esc(t.name)} ${esc(t.amount)}`).join(" · ") : "Taxes calculées au paiement";
+    // Georama ne perçoit aucune taxe (pas inscrite) : une ligne de taxes ne s'affiche que si Wix en calcule une un jour.
+    const taxes = c.taxes.length ? c.taxes.map((t) => `${esc(t.name)} ${esc(t.amount)}`).join(" · ") + ". " : "";
     boite.innerHTML = `${err}${lignes}
       <p class="panier-total"><span>Sous-total</span><span>${esc(c.subtotal || c.total)}</span></p>
-      <p class="panier-taxes">${taxes}. Livraison choisie au paiement.</p>
+      <p class="panier-taxes">${taxes}Livraison par Postes Canada : 25 $, ajoutée au paiement.</p>
       <button class="btn btn-vert btn-grand" type="button" data-payer>Passer au paiement</button>`;
   };
 

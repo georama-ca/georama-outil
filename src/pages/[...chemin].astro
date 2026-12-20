@@ -1,7 +1,8 @@
 ---
-// Toutes les pages du site officiel Georama : HTML complet produit par le générateur du dépôt georama-outil
-// (site/_gabarit, mode OFFICIEL), copié dans src/contenu/ par outils/preparer.py. Une page par adresse, rendue par le serveur de Wix et gardée en cache (routeRules dans astro.config.mjs).
-import { decouper } from "../lib/page-brute";
+// Route attrape-tout : pages hors plan du site (pages d'atterrissage /lp/, /panier, /merci, en noindex) et page 404.
+// Les pages indexables ont chacune leur route, écrite par outils/preparer.py : Wix bâtit son plan du site (pages-sitemap.xml)
+// à partir de /_wix/pages.json, qui ne liste que les routes sans paramètre.
+import PageGeorama from "../layouts/PageGeorama.astro";
 import page404 from "../contenu/404.html?raw";
 
 export const prerender = false;
@@ -9,22 +10,10 @@ export const prerender = false;
 const fichiers = import.meta.glob("../contenu/**/index.html", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
 const PAGES = new Map(Object.entries(fichiers).map(([chemin, html]) => [chemin.replace("../contenu/", "").replace(/index\.html$/, ""), html]));
 
-// Adresse demandée → page. La forme canonique est SANS barre finale (/terre-a-bois) : l'hébergement Wix redirige lui-même
-// /terre-a-bois/ vers /terre-a-bois (301). Ne jamais rediriger ici vers la forme avec barre : boucle de redirections (vu le 18 déc. 2026).
+// La forme canonique est SANS barre finale (/lp/terre) : l'hébergement Wix redirige lui-même /lp/terre/ vers /lp/terre (301).
+// Ne jamais rediriger ici vers la forme avec barre : boucle de redirections (vu le 18 déc. 2026).
 const demande = (Astro.params.chemin ?? "").replace(/^\/+|\/+$/g, "");
-const cle = demande ? demande + "/" : "";
-let html = PAGES.get(cle);
+let html = PAGES.get(demande ? demande + "/" : "");
 if (!html) { html = page404; Astro.response.status = 404; }
-const p = decouper(html);
 ---
-<html lang={p.lang}>
-<head>
-<Fragment set:html={p.tete} />
-</head>
-<body class={p.classe || undefined}>
-<Fragment set:html={p.corps} />
-<script>
-  import "../scripts/georama-wix.ts";
-</script>
-</body>
-</html>
+<PageGeorama html={html} />

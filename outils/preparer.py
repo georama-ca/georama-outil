@@ -64,6 +64,17 @@ def adapter(html: str, rel: pathlib.Path) -> str:
             "    }\n"
             "    // Relais vers le script Wix du site (panier, compteur Entonnoir) : georama-commander, georama-etape, georama-pret…\n"
             "    if(typeof e.data.type==='string'&&/^georama-[a-z-]+$/.test(e.data.type))window.dispatchEvent(new CustomEvent(e.data.type,{detail:e.data}));\n")
+    if str(rel) == "merci/index.html":
+        # Wix envoie son courriel à l'achat ; la confirmation de Georama part du hub dans les 24 h (Anne-Marie, 19 déc. 2026).
+        for avant, apres in (
+            ("Un courriel de confirmation arrive dans les prochaines minutes (vérifiez les courriels indésirables au besoin).",
+             "Un premier courriel confirme votre paiement dans les prochaines minutes (vérifiez les courriels indésirables au besoin). La confirmation de Georama, avec les détails de votre maquette, suit dans les 24 heures."),
+            ("fabriquée au Lac-Saint-Jean en environ 2 semaines, puis expédiée par Postes Canada avec un numéro de suivi.",
+             "fabriquée au Lac-Saint-Jean, puis expédiée par Postes Canada avec un numéro de suivi. Comptez environ 3 semaines en tout."),
+        ):
+            if avant not in html:
+                sys.exit("merci/index.html : texte à remplacer introuvable : " + avant[:50])
+            html = html.replace(avant, apres)
     # L'hébergement Wix retire la barre finale des adresses (301 /prix/ → /prix) : liens internes, formulaires,
     # adresses canoniques et données structurées prennent la même forme, sans quoi chaque clic fait un détour.
     html = re.sub(r'((?:href|action)=")(/[^"?#]*[^"?#/])/(?=["?#])', r"\1\2", html)
@@ -105,6 +116,53 @@ def copier_ressources(site: pathlib.Path, corpus: str):
     return n, taille, manquantes
 
 
+MARQUE = "// ROUTE ÉCRITE PAR outils/preparer.py : ne pas modifier à la main."
+
+
+def ecrire_routes(pages):
+    """Une route Astro par page indexable : /_wix/pages.json les liste, donc le plan du site de Wix aussi.
+    Les pages en noindex (/lp/, /panier, /merci) et la 404 restent à la route attrape-tout."""
+    racine = PROJET / "src" / "pages"
+    for f in racine.rglob("*.astro"):
+        if MARQUE in f.read_text(encoding="utf-8"):
+            f.unlink()
+    for d in sorted((d for d in racine.rglob("*") if d.is_dir()), reverse=True):
+        if not any(d.iterdir()):
+            d.rmdir()
+    chemins = []
+    for rel, html in pages:
+        if rel == "404.html" or 'content="noindex' in html:
+            continue
+        chemin = rel[: -len("index.html")].strip("/")          # "" (accueil), "prix", "blogue/xyz"
+        dest = racine / ((chemin or "index") + ".astro")
+        haut = "../" * (len(dest.relative_to(racine).parts))
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(
+            "---\n" + MARQUE + "\n"
+            f'import PageGeorama from "{haut}layouts/PageGeorama.astro";\n'
+            f'import html from "{haut}contenu/{rel}?raw";\n'
+            "export const prerender = false;\n---\n<PageGeorama html={html} />\n", encoding="utf-8")
+        chemins.append("/" + chemin)
+    (PROJET / "src" / "routes-pages.json").write_text(json.dumps(sorted(chemins), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return chemins
+
+
+def ecrire_redirections(site: pathlib.Path):
+    """Fichier à importer dans le gestionnaire de redirections de Wix au jour J : mêmes lignes que
+    site/_gabarit/redirections-wix.csv (branche main), mais vers les adresses SANS barre finale."""
+    lignes = (site / "_gabarit" / "redirections-wix.csv").read_text(encoding="utf-8").splitlines()
+    sortie = [lignes[0]]
+    for l in lignes[1:]:
+        if not l.strip():
+            continue
+        ancienne, nouvelle = l.rsplit(",", 1)
+        if not nouvelle.rstrip("/").endswith("georama.ca"):
+            nouvelle = nouvelle.rstrip("/")
+        sortie.append(ancienne + "," + nouvelle)
+    (PROJET / "redirections-wix.csv").write_text("\n".join(sortie) + "\n", encoding="utf-8")
+    return len(sortie) - 1
+
+
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
@@ -114,6 +172,7 @@ def main():
     CONTENU.mkdir(parents=True)
     corpus = ""
     pages = []
+    htmls = []
     for rel, f in pages_officielles(site, ecrits):
         html = adapter(f.read_text(encoding="utf-8"), rel)
         if 'content="noindex' in html and not str(rel).startswith(("lp/", "404", "panier/", "merci/")):
@@ -123,8 +182,12 @@ def main():
         dest.write_text(html, encoding="utf-8")
         corpus += html
         pages.append(str(rel))
+        htmls.append((rel.as_posix(), html))
     n, taille, manquantes = copier_ressources(site, corpus)
     shutil.copy2(site / "llms.txt", PUBLIC / "llms.txt")
+    routes = ecrire_routes(htmls)
+    redirections = ecrire_redirections(site)
+    print(json.dumps({"routes_au_plan_du_site": len(routes), "redirections": redirections}))
     print(json.dumps({"pages": len(pages), "images": n, "Mo_images": round(taille / 1e6, 1), "images_manquantes": manquantes[:20], "liste": pages}, ensure_ascii=False, indent=1))
     shutil.rmtree(site.parent, ignore_errors=True)
 

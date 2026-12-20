@@ -1,0 +1,18 @@
+---
+// Rend une page complète du générateur Georama (HTML produit par site/_gabarit en mode OFFICIEL, copié dans src/contenu/).
+// Utilisé par les routes écrites par outils/preparer.py (une par page, pour le plan du site de Wix) et par la route attrape-tout.
+import { decouper } from "../lib/page-brute";
+interface Props { html: string }
+const p = decouper(Astro.props.html);
+---
+<html lang={p.lang}>
+<head>
+<Fragment set:html={p.tete} />
+</head>
+<body class={p.classe || undefined}>
+<Fragment set:html={p.corps} />
+<script>
+  import "../scripts/georama-wix.ts";
+</script>
+</body>
+</html>

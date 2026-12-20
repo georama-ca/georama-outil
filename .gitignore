@@ -12,6 +12,11 @@ public/css/
 public/js/
 public/polices/
 public/llms.txt
+src/routes-pages.json
+src/pages/**
+!src/pages/[[]...chemin].astro
+!src/pages/api/
+!src/pages/api/**
 *.zip
 .agents/
 .gemini/

@@ -1,3 +1,4 @@
+import routesPages from "./src/routes-pages.json" with { type: "json" };
 import cacheWix from "@wix/astro-wix-hosting-adapter/cache";
 import tailwindcss from "@tailwindcss/vite";
 // @ts-check
@@ -12,9 +13,8 @@ import wixHostingAdapter from "@wix/astro-wix-hosting-adapter";
 export default defineConfig({
   cache: { provider: cacheWix() },
   // Pages du site : rien de propre au visiteur dans le rendu serveur (le panier se lit dans le navigateur), donc en cache.
-  routeRules: {
-    "/[...chemin]": { "maxAge": 3600 },
-  },
+  // Une règle par route : la route attrape-tout et chaque page écrite par outils/preparer.py (src/routes-pages.json).
+  routeRules: Object.fromEntries(["/[...chemin]", ...routesPages].map((r) => [r, { maxAge: 3600 }])),
   vite: { plugins: [tailwindcss()] },
   integrations: [wix(), wixPages(), react()],
   security: { checkOrigin: false },
