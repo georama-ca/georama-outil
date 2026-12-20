@@ -253,7 +253,7 @@ def page_secteur(k):
     image = f"""<img {{SLOT}}src="{{BASE}}img/{d['img']}-1000.webp" srcset="{{BASE}}img/{d['img']}-640.webp 640w, {{BASE}}img/{d['img']}-1000.webp 1000w" sizes="(max-width:900px) 100vw, 560px" alt="{e(d['alt'])}" width="1000" height="750" fetchpriority="high">"""
     if d.get("modele"):
         # L'image reste l'affiche : elle s'affiche tout de suite, le modèle 3D la remplace quand il est chargé.
-        visuel = f"""<model-viewer class="maquette3d" src="{{BASE}}modeles/{d['modele']}.glb?v={{VERSION_MODELE}}" alt="{e(d['alt'])}" camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="600" rotation-per-second="10deg" interaction-prompt="none" camera-orbit="-35deg 58deg auto" min-camera-orbit="auto 15deg auto" max-camera-orbit="auto 86deg auto" shadow-intensity="0.7" shadow-softness="0.9" exposure="1.05" tone-mapping="neutral" loading="eager" reveal="auto">
+        visuel = f"""<model-viewer class="maquette3d" src="{{BASE}}modeles/{d['modele']}.glb?v={{VERSION_MODELE}}" alt="{e(d['alt'])}" camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="600" rotation-per-second="10deg" interaction-prompt="none" camera-orbit="-35deg 58deg 76%" min-camera-orbit="auto 15deg auto" max-camera-orbit="auto 86deg auto" shadow-intensity="0.7" shadow-softness="0.9" exposure="1.05" tone-mapping="neutral" loading="eager" reveal="auto">
         {image.replace("{SLOT}", 'slot="poster" ')}
       </model-viewer>
       <p class="maquette3d-aide" aria-hidden="true">Glissez pour tourner · molette ou pincement pour zoomer</p>"""
