@@ -11,6 +11,7 @@ public/img/
 public/css/
 public/js/
 public/polices/
+public/modeles/
 public/llms.txt
 src/routes-pages.json
 src/pages/**
