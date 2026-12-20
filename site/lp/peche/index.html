@@ -19,8 +19,8 @@
 <link rel="icon" href="/site/img/symbole-georama.svg" type="image/svg+xml">
 <link rel="preload" href="/site/polices/montserrat-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/site/polices/montserrat-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site/css/b.css?v=0.22">
-<!-- Nouveau site Georama v0.22, construit par site/_gabarit/construire.py : ne pas modifier ce fichier à la main -->
+<link rel="stylesheet" href="/site/css/b.css?v=0.23">
+<!-- Nouveau site Georama v0.23, construit par site/_gabarit/construire.py : ne pas modifier ce fichier à la main -->
 </head>
 <body class="lp-page">
 <header class="entete entete-lp" id="entete">
@@ -94,15 +94,17 @@
 <div class="barre-cta" aria-hidden="true"><a class="btn btn-vert" tabindex="-1" href="/site/zone/?p=peche" data-suivi="barre-cta-peche">Voir mon lieu en 3D · gratuit</a></div>
 <footer class="pied pied-lp"><div class="env"><div class="pied-bas"><span>© 2026 Georama · Fabriquée au Lac-Saint-Jean · <a href="mailto:info@georama.ca">info@georama.ca</a></span><span><a href="/site/livraison-et-retours/">Livraison et retours</a> · <a href="/site/politique-de-confidentialite/">Confidentialité</a></span></div></div></footer>
 <script>
-/* Menu cellulaire et menu Maquettes au clavier ou au toucher. L'en-tête s'affiche sans ce script. */
+/* Menu cellulaire et menus déroulants (Particuliers, Organisations) au clavier ou au toucher. L'en-tête s'affiche sans ce script. */
 (function(){
-  var e=document.getElementById('entete'),b=document.getElementById('btnMenu'),t=document.getElementById('btnTypes');if(!b||!t)return;
+  var e=document.getElementById('entete'),b=document.getElementById('btnMenu');if(!e||!b)return;
+  var ts=[].slice.call(e.querySelectorAll('.menu>li>button[aria-haspopup]'));
+  function fermer(sauf){ts.forEach(function(t){if(t!==sauf){t.parentNode.classList.remove('ouvert');t.setAttribute('aria-expanded','false')}})}
   b.addEventListener('click',function(){var o=e.classList.toggle('menu-ouvert');b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',o?'Fermer le menu':'Ouvrir le menu');document.body.classList.toggle('sans-defil',o)});
-  t.addEventListener('click',function(){var li=t.parentNode,o=li.classList.toggle('ouvert');t.setAttribute('aria-expanded',o)});
-  document.addEventListener('click',function(ev){if(!t.parentNode.contains(ev.target)){t.parentNode.classList.remove('ouvert');t.setAttribute('aria-expanded','false')}});
-  document.addEventListener('keydown',function(ev){if(ev.key==='Escape'){t.parentNode.classList.remove('ouvert');if(e.classList.contains('menu-ouvert'))b.click()}});
+  ts.forEach(function(t){t.addEventListener('click',function(){fermer(t);var o=t.parentNode.classList.toggle('ouvert');t.setAttribute('aria-expanded',o)})});
+  document.addEventListener('click',function(ev){ts.forEach(function(t){if(!t.parentNode.contains(ev.target)){t.parentNode.classList.remove('ouvert');t.setAttribute('aria-expanded','false')}})});
+  document.addEventListener('keydown',function(ev){if(ev.key==='Escape'){fermer();if(e.classList.contains('menu-ouvert'))b.click()}});
 })();
 </script>
-<script src="/site/js/commun.js?v=0.22" defer></script>
+<script src="/site/js/commun.js?v=0.23" defer></script>
 </body>
 </html>

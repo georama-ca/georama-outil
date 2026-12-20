@@ -1,7 +1,7 @@
 """Construit les pages officielles (maquette C) : appelé à la fin de construire.py."""
 import json, re, pathlib
 import officiel as O
-from contenu import SLUG, TYPES_PAGES, BLOGUE, REDIRECTIONS
+from contenu import SLUG, TYPES_PAGES, BLOGUE, REDIRECTIONS, SECTEURS
 
 ICI = pathlib.Path(__file__).resolve().parent
 SITE = ICI.parent
@@ -77,6 +77,12 @@ def tout(page, ecrire, BASE, WIX, ESSAI, CARTE_CADEAU=True):
     for k in TYPES_PAGES:
         d = O.page_type(k, editions, img_ok)
         ecrire(d["chemin"], page(d["titre"], d["description"], d["corps"], d["chemin"], "page-type", "", image_partage=d["image"], variante="c"))
+        chemins_publics.append(d["chemin"])
+
+    # Pages par secteur (organisations)
+    for k in SECTEURS:
+        d = O.page_secteur(k)
+        ecrire(d["chemin"], page(d["titre"], d["description"], d["corps"], d["chemin"], "page-secteur", "", image_partage=d["image"], variante="c"))
         chemins_publics.append(d["chemin"])
 
     # Pages d'atterrissage (campagnes) : noindex, sans menu

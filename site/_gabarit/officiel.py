@@ -2,7 +2,7 @@
 à propos, contact, FAQ, livraison et retours, confidentialité, blogue, redirections des anciennes adresses Wix,
 sitemap, robots et llms.txt. Appelé par construire.py ; les textes sont dans contenu.py."""
 import html, json, datetime
-from contenu import SLUG, ACC, ETAPES, FAQ_COMMUNE, TYPES_PAGES, BLOGUE, REDIRECTIONS, MASQUES_EDITIONS
+from contenu import SLUG, ACC, ETAPES, FAQ_COMMUNE, TYPES_PAGES, BLOGUE, REDIRECTIONS, MASQUES_EDITIONS, SECTEURS
 
 DOMAINE = "https://www.georama.ca/"
 PROFIL = {"terre": "proprio", "chasse": "chasse", "peche": "peche", "sommet": "pleinair", "ville": "ville", "ferme": "ferme"}
@@ -211,6 +211,119 @@ def page_type(k, editions, img_ok):
 {produit_ld("Maquette 3D " + NOMS[k].lower() + " Georama", d['description'], url, d['img'])}
 {faq_ld(qr)}"""
     return {"chemin": SLUG[k] + "/index.html", "titre": d["titre"], "description": d["description"], "corps": corps, "image": f"img/{d['img']}-1000.webp"}
+
+
+def page_secteur(k):
+    """Page d'un secteur d'organisations (v0.23) : même tunnel que /organisations/, avec les mots du secteur."""
+    d = SECTEURS[k]
+    chemin = f"organisations/{d['slug']}/"
+    demande = f"{{BASE}}organisations/?secteur={k}#demande"
+    montre = "".join(f"<li><strong>{e(t)}</strong><span>{e(p)}</span></li>" for t, p in d["montre"])
+    usages = "".join(f"<li><strong>{e(t)}</strong><span>{e(p)}</span></li>" for t, p in d["usages"])
+    autres = "".join(f'<li><a href="{{BASE}}organisations/{x["slug"]}/">{e(x["menu"])}</a></li>' for c, x in SECTEURS.items() if c != k)
+    autres_bloc = f'<ul class="autres-types">{autres}</ul>' if autres else ""
+    corps = f"""<main id="contenu">
+{fil(("Organisations", "organisations/"), (d["menu"], chemin))}
+<section class="section nuit org-heros">
+  <div class="env org-heros-in">
+    <div>
+      <p class="surtitre">{e(d['surtitre'])}</p>
+      <h1>{e(d['h1'])}</h1>
+      <p class="intro">{e(d['intro'])}</p>
+      <div class="actions">
+        <a class="btn btn-vert" href="{demande}" data-suivi="secteur-{k}-demande">Recevoir l'aperçu de mon site</a>
+        <a class="btn btn-ligne" href="{{BASE}}zone/?p=entreprise" data-suivi="secteur-{k}-outil">Le tester moi-même en 3D</a>
+      </div>
+      <ul class="confiance-org">
+        <li>Aperçu 3D gratuit, sans engagement</li>
+        <li>Soumission détaillée en 24 h</li>
+        <li>Fabriquée au Lac-Saint-Jean</li>
+      </ul>
+    </div>
+    <figure class="secteur-fig">
+      <img src="{{BASE}}img/{d['img']}-1000.webp" srcset="{{BASE}}img/{d['img']}-640.webp 640w, {{BASE}}img/{d['img']}-1000.webp 1000w" sizes="(max-width:900px) 100vw, 560px" alt="{e(d['alt'])}" width="1000" height="750" fetchpriority="high">
+      <figcaption>{e(d['legende'])} <a href="{{BASE}}zone/?{d['lien_test']}" data-suivi="secteur-{k}-demo">La faire tourner en 3D →</a></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section">
+  <div class="env">
+    <div class="tete"><p class="surtitre">Sur votre maquette</p><h2>{e(d['montre_titre'])}</h2></div>
+    <ul class="secteurs secteurs-clair">{montre}</ul>
+  </div>
+</section>
+
+<section class="section blanc">
+  <div class="env">
+    <div class="tete"><p class="surtitre">À quoi elle sert</p><h2>{e(d['usages_titre'])}</h2></div>
+    <ul class="roles roles-grille">{usages}</ul>
+  </div>
+</section>
+
+<section class="section">
+  <div class="env">
+    <div class="tete"><p class="surtitre">Trois offres</p><h2>De la maquette au projet qui avance</h2><p>{e(d['offre_note'])}</p></div>
+    <div class="offres3">
+      <article class="offre3">
+        <p class="surtitre">Offre 1</p><h3>Maquette grand format</h3><p class="prix3">Dès 549 $</p>
+        <ul><li>20 × 24 po : 995 $ · 24 × 30 po : 1 450 $, cadre inclus</li><li>Plus grand : plusieurs plaques assemblées, sur soumission</li></ul>
+        <div class="deux-vitesses"><a class="btn btn-vert" href="{{BASE}}organisations/?secteur={k}&besoin=1#demande">Demander une soumission</a></div>
+      </article>
+      <article class="offre3">
+        <p class="surtitre">Offre 2</p><h3>Maquette et modèle 3D interactif</h3><p class="prix3">Sur soumission</p>
+        <ul><li>La maquette grand format</li><li>Sa version numérique, pour votre site web et vos écrans</li></ul>
+        <div class="deux-vitesses"><a class="btn btn-charbon" href="{{BASE}}organisations/?secteur={k}&besoin=2#demande">Demander une soumission</a></div>
+      </article>
+      <article class="offre3 vedette3">
+        <p class="surtitre">Offre 3 · avec Synoptique Développement</p><h3>Chantier en relief</h3><p class="prix3">Sur soumission</p>
+        <ul><li>La maquette comme outil de concertation avec vos partenaires</li><li>Portrait, atelier, plan d'action, mise en œuvre</li></ul>
+        <div class="deux-vitesses"><a class="btn btn-vert" href="{{BASE}}organisations/?secteur={k}&besoin=3#demande">Jaser d'un projet</a></div>
+      </article>
+    </div>
+    <p class="actions"><a href="{{BASE}}organisations/#offres">Le détail des trois offres →</a></p>
+  </div>
+</section>
+
+<section class="section blanc">
+  <div class="env">
+    <div class="tete"><p class="surtitre">Comment ça marche</p><h2>De votre demande à la maquette</h2></div>
+    <ol class="etapes-clair">
+      <li><strong>Vous indiquez où est votre site</strong><span>Une adresse ou un nom de lieu suffit.</span></li>
+      <li><strong>Vous recevez l'aperçu 3D et la soumission en 24 h</strong><span>Gratuit, sans engagement. Vous voyez la maquette avant de décider.</span></li>
+      <li><strong>Vous approuvez, Georama fabrique</strong><span>La fabrication commence après votre approbation écrite de l'aperçu. Fabriquée au Lac-Saint-Jean, livrée chez vous.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section">
+  <div class="env">
+    <div class="tete"><p class="surtitre">Questions fréquentes</p><h2>Avant de demander un aperçu</h2></div>
+    {faq_html(d['faq'])}
+    {autres_bloc}
+  </div>
+</section>
+
+<section class="section nuit fin-c">
+  <div class="env">
+    <p class="surtitre">Prêt ?</p>
+    <h2>Votre site en relief, aperçu gratuit en 24 h</h2>
+    <p class="actions" style="justify-content:center"><a class="btn btn-vert" href="{demande}" data-suivi="secteur-{k}-demande-bas">Recevoir l'aperçu de mon site</a> <a class="btn btn-ligne" href="{{BASE}}zone/?p=entreprise">Le tester moi-même en 3D</a></p>
+  </div>
+</section>
+</main>
+{ld({"@type": "Service", "name": "Maquette topographique 3D : " + d["menu"].lower(), "serviceType": "Maquette topographique 3D sur mesure", "provider": {"@id": DOMAINE + "#organisation"}, "areaServed": {"@type": "Country", "name": "Canada"}, "url": DOMAINE + chemin, "description": d["description"], "image": DOMAINE + "img/" + d["img"] + "-1000.webp", "offers": {"@type": "Offer", "priceCurrency": "CAD", "price": "549", "priceSpecification": {"@type": "PriceSpecification", "minPrice": "549", "priceCurrency": "CAD"}}})}
+{faq_ld(d['faq'])}"""
+    return {"chemin": chemin + "index.html", "titre": d["titre"], "description": d["description"], "corps": corps, "image": f"img/{d['img']}-1000.webp"}
+
+
+def menu_secteurs():
+    """Lignes du menu déroulant Organisations (en-tête de la maquette C)."""
+    return "\n".join(f'          <li><a href="{{BASE}}organisations/{d["slug"]}/">{e(d["menu"])}<small>{e(d["menu_sous"])}</small></a></li>' for d in SECTEURS.values())
+
+
+def pied_secteurs():
+    return "\n".join(f'        <li><a href="{{BASE}}organisations/{d["slug"]}/">{e(d["menu"])}</a></li>' for d in SECTEURS.values())
 
 
 def page_atterrissage(k):

@@ -19,8 +19,8 @@
 <link rel="icon" href="/site/img/symbole-georama.svg" type="image/svg+xml">
 <link rel="preload" href="/site/polices/montserrat-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/site/polices/montserrat-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site/css/b.css?v=0.22">
-<!-- Nouveau site Georama v0.22, construit par site/_gabarit/construire.py : ne pas modifier ce fichier à la main -->
+<link rel="stylesheet" href="/site/css/b.css?v=0.23">
+<!-- Nouveau site Georama v0.23, construit par site/_gabarit/construire.py : ne pas modifier ce fichier à la main -->
 </head>
 <body class="">
 <a class="sauter" href="#contenu">Aller au contenu</a>
@@ -28,7 +28,7 @@
   <div class="entete-in">
     <a class="logo" href="/site/c/" aria-label="Georama, accueil"><img src="/site/img/logo-georama-compact-fonce.svg?v=0.8" alt="Georama, maquette topographique" width="218" height="44"></a>
     <ul class="menu" id="menu">
-      <li><button type="button" aria-haspopup="true" aria-expanded="false" id="btnTypes">Maquettes <svg class="fleche" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
+      <li><button type="button" aria-haspopup="true" aria-expanded="false" id="btnTypes">Particuliers <svg class="fleche" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
         <ul class="sous" aria-label="Maquettes pour les particuliers">
           <li><a href="/site/terre-a-bois/">Terre à bois<small>Érablière, chalet, lignes de lot</small></a></li>
           <li><a href="/site/territoire-de-chasse/">Territoire de chasse<small>Habitat de l'orignal, postes</small></a></li>
@@ -38,7 +38,11 @@
           <li><a href="/site/ferme-et-terres-agricoles/">Ferme et terres agricoles<small>Champs, drainage, bâtiments</small></a></li>
           <li><a href="/site/carte-cadeau/">Carte-cadeau<small>Pour offrir son coin de pays</small></a></li>
         </ul></li>
-      <li><a class="porte-pro" href="/site/organisations/">Organisations</a></li>
+      <li><button type="button" class="porte-pro" aria-haspopup="true" aria-expanded="false" id="btnOrg">Organisations <svg class="fleche" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
+        <ul class="sous" aria-label="Maquettes pour les organisations">
+          <li><a href="/site/organisations/">Toutes les organisations<small>Les trois offres, de la maquette au projet</small></a></li>
+          <li><a href="/site/organisations/stations-de-ski/">Stations de ski<small>Pistes, remontées et versants</small></a></li>
+        </ul></li>
       <li><a href="/site/boutique/">Boutique</a></li>
       <li><a href="/site/prix/">Prix</a></li>
       <li class="optionnel"><a href="/site/realisations/">Réalisations</a></li>
@@ -111,7 +115,7 @@
         <p>Maquettes topographiques 3D de vrais lieux du Québec, fabriquées au Lac-Saint-Jean. Pour les particuliers et les organisations.</p>
         <p style="margin-top:10px"><a href="mailto:info@georama.ca">info@georama.ca</a> · <a href="tel:+15816838358">581 683-8358</a></p>
       </div>
-      <div><h3>Maquettes</h3><ul>
+      <div><h3>Particuliers</h3><ul>
         <li><a href="/site/terre-a-bois/">Terre à bois</a></li>
         <li><a href="/site/territoire-de-chasse/">Territoire de chasse</a></li>
         <li><a href="/site/peche-bathymetrie/">Pêche et fond de lac</a></li>
@@ -130,6 +134,7 @@
       </ul></div>
       <div><h3>Organisations</h3><ul>
         <li><a href="/site/organisations/">Les 3 offres</a></li>
+        <li><a href="/site/organisations/stations-de-ski/">Stations de ski</a></li>
         <li><a href="/site/zone/?p=entreprise">Tester mon site en 3D</a></li>
         <li><a href="/site/organisations/#demande">Demander une soumission</a></li>
         <li><a href="/site/synoptique/">Synoptique Développement</a></li>
@@ -147,15 +152,17 @@
   </div>
 </footer>
 <script>
-/* Menu cellulaire et menu Maquettes au clavier ou au toucher. L'en-tête s'affiche sans ce script. */
+/* Menu cellulaire et menus déroulants (Particuliers, Organisations) au clavier ou au toucher. L'en-tête s'affiche sans ce script. */
 (function(){
-  var e=document.getElementById('entete'),b=document.getElementById('btnMenu'),t=document.getElementById('btnTypes');if(!b||!t)return;
+  var e=document.getElementById('entete'),b=document.getElementById('btnMenu');if(!e||!b)return;
+  var ts=[].slice.call(e.querySelectorAll('.menu>li>button[aria-haspopup]'));
+  function fermer(sauf){ts.forEach(function(t){if(t!==sauf){t.parentNode.classList.remove('ouvert');t.setAttribute('aria-expanded','false')}})}
   b.addEventListener('click',function(){var o=e.classList.toggle('menu-ouvert');b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',o?'Fermer le menu':'Ouvrir le menu');document.body.classList.toggle('sans-defil',o)});
-  t.addEventListener('click',function(){var li=t.parentNode,o=li.classList.toggle('ouvert');t.setAttribute('aria-expanded',o)});
-  document.addEventListener('click',function(ev){if(!t.parentNode.contains(ev.target)){t.parentNode.classList.remove('ouvert');t.setAttribute('aria-expanded','false')}});
-  document.addEventListener('keydown',function(ev){if(ev.key==='Escape'){t.parentNode.classList.remove('ouvert');if(e.classList.contains('menu-ouvert'))b.click()}});
+  ts.forEach(function(t){t.addEventListener('click',function(){fermer(t);var o=t.parentNode.classList.toggle('ouvert');t.setAttribute('aria-expanded',o)})});
+  document.addEventListener('click',function(ev){ts.forEach(function(t){if(!t.parentNode.contains(ev.target)){t.parentNode.classList.remove('ouvert');t.setAttribute('aria-expanded','false')}})});
+  document.addEventListener('keydown',function(ev){if(ev.key==='Escape'){fermer();if(e.classList.contains('menu-ouvert'))b.click()}});
 })();
 </script>
-<script src="/site/js/commun.js?v=0.22" defer></script>
+<script src="/site/js/commun.js?v=0.23" defer></script>
 </body>
 </html>

@@ -10,7 +10,7 @@ import json, pathlib, re, html, os
 
 ICI = pathlib.Path(__file__).resolve().parent
 SITE = ICI.parent
-VERSION = "0.22"
+VERSION = "0.23"
 # OFFICIEL = False : adresse d'essai (outil.georama.ca/site/, noindex, maquettes A, B et C).
 # OFFICIEL = True : le jour de la bascule. La maquette C devient le site (accueil C à la racine), A et B ne sont plus produites,
 # BASE = "/" et les pages sont indexables. Voir site/_gabarit/BASCULE.md.
@@ -164,12 +164,16 @@ ENTETE_C = """<a class="sauter" href="#contenu">Aller au contenu</a>
   <div class="entete-in">
     <a class="logo" href="{BASE}{ACCUEIL_C}" aria-label="Georama, accueil"><img src="{BASE}img/logo-georama-compact-fonce.svg?v=0.8" alt="Georama, maquette topographique" width="218" height="44"></a>
     <ul class="menu" id="menu">
-      <li><button type="button" aria-haspopup="true" aria-expanded="false" id="btnTypes">Maquettes <svg class="fleche" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
+      <li><button type="button" aria-haspopup="true" aria-expanded="false" id="btnTypes">Particuliers <svg class="fleche" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
         <ul class="sous" aria-label="Maquettes pour les particuliers">
 {MENU_TYPES_C}
 <!--CC-->          <li><a href="{BASE}carte-cadeau/">Carte-cadeau<small>Pour offrir son coin de pays</small></a></li>
 <!--/CC-->        </ul></li>
-      <li><a class="porte-pro" href="{BASE}organisations/">Organisations</a></li>
+      <li><button type="button" class="porte-pro" aria-haspopup="true" aria-expanded="false" id="btnOrg">Organisations <svg class="fleche" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
+        <ul class="sous" aria-label="Maquettes pour les organisations">
+          <li><a href="{BASE}organisations/">Toutes les organisations<small>Les trois offres, de la maquette au projet</small></a></li>
+{MENU_SECTEURS_C}
+        </ul></li>
       <li><a href="{BASE}boutique/">Boutique</a></li>
       <li><a href="{BASE}prix/">Prix</a></li>
       <li class="optionnel"><a href="{BASE}realisations/">Réalisations</a></li>
@@ -194,7 +198,7 @@ PIED_C = """<footer class="pied">
         <p>Maquettes topographiques 3D de vrais lieux du Québec, fabriquées au Lac-Saint-Jean. Pour les particuliers et les organisations.</p>
         <p style="margin-top:10px"><a href="mailto:info@georama.ca">info@georama.ca</a> · <a href="tel:+15816838358">581 683-8358</a></p>
       </div>
-      <div><h3>Maquettes</h3><ul>
+      <div><h3>Particuliers</h3><ul>
 {PIED_TYPES_C}
 <!--CC-->        <li><a href="{BASE}carte-cadeau/">Carte-cadeau</a></li>
 <!--/CC-->      </ul></div>
@@ -208,6 +212,7 @@ PIED_C = """<footer class="pied">
       </ul></div>
       <div><h3>Organisations</h3><ul>
         <li><a href="{BASE}organisations/">Les 3 offres</a></li>
+{PIED_SECTEURS_C}
         <li><a href="{BASE}zone/?p=entreprise">Tester mon site en 3D</a></li>
         <li><a href="{BASE}organisations/#demande">Demander une soumission</a></li>
         <li><a href="{BASE}synoptique/">Synoptique Développement</a></li>
@@ -235,13 +240,15 @@ ENTETE_LP = """<header class="entete entete-lp" id="entete">
 PIED_LP = """<footer class="pied pied-lp"><div class="env"><div class="pied-bas"><span>© 2026 Georama · Fabriquée au Lac-Saint-Jean · <a href="mailto:info@georama.ca">info@georama.ca</a></span><span><a href="{BASE}livraison-et-retours/">Livraison et retours</a> · <a href="{BASE}politique-de-confidentialite/">Confidentialité</a></span></div></div></footer>"""
 
 SCRIPT = """<script>
-/* Menu cellulaire et menu Maquettes au clavier ou au toucher. L'en-tête s'affiche sans ce script. */
+/* Menu cellulaire et menus déroulants (Particuliers, Organisations) au clavier ou au toucher. L'en-tête s'affiche sans ce script. */
 (function(){
-  var e=document.getElementById('entete'),b=document.getElementById('btnMenu'),t=document.getElementById('btnTypes');if(!b||!t)return;
+  var e=document.getElementById('entete'),b=document.getElementById('btnMenu');if(!e||!b)return;
+  var ts=[].slice.call(e.querySelectorAll('.menu>li>button[aria-haspopup]'));
+  function fermer(sauf){ts.forEach(function(t){if(t!==sauf){t.parentNode.classList.remove('ouvert');t.setAttribute('aria-expanded','false')}})}
   b.addEventListener('click',function(){var o=e.classList.toggle('menu-ouvert');b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',o?'Fermer le menu':'Ouvrir le menu');document.body.classList.toggle('sans-defil',o)});
-  t.addEventListener('click',function(){var li=t.parentNode,o=li.classList.toggle('ouvert');t.setAttribute('aria-expanded',o)});
-  document.addEventListener('click',function(ev){if(!t.parentNode.contains(ev.target)){t.parentNode.classList.remove('ouvert');t.setAttribute('aria-expanded','false')}});
-  document.addEventListener('keydown',function(ev){if(ev.key==='Escape'){t.parentNode.classList.remove('ouvert');if(e.classList.contains('menu-ouvert'))b.click()}});
+  ts.forEach(function(t){t.addEventListener('click',function(){fermer(t);var o=t.parentNode.classList.toggle('ouvert');t.setAttribute('aria-expanded',o)})});
+  document.addEventListener('click',function(ev){ts.forEach(function(t){if(!t.parentNode.contains(ev.target)){t.parentNode.classList.remove('ouvert');t.setAttribute('aria-expanded','false')}})});
+  document.addEventListener('keydown',function(ev){if(ev.key==='Escape'){fermer();if(e.classList.contains('menu-ouvert'))b.click()}});
 })();
 </script>"""
 
@@ -282,6 +289,7 @@ def page(titre, description, corps, chemin, classe_body="", scripts="", image_pa
 </head>
 <body class="{classe_body}">
 """
+    import officiel
     remp = {
         "{BASE}": BASE,
         "{WIX}": WIX,
@@ -291,7 +299,8 @@ def page(titre, description, corps, chemin, classe_body="", scripts="", image_pa
         "{MENU_TYPES_B2C}": "\n".join(f'          <li><a href="{lien_type(t)}">{t["nom"]}<small>{t["court"]}</small></a></li>' for t in TYPES if t["id"] != "entreprise"),
         "{PIED_TYPES_B2C}": "\n".join(f'        <li><a href="{lien_type(t)}">{t["nom"]}</a></li>' for t in TYPES if t["id"] != "entreprise"),
         "{MENU_TYPES_C}": "\n".join(f'          <li><a href="{lien_type_c(t)}">{t["nom"]}<small>{t["court"]}</small></a></li>' for t in TYPES if t["id"] != "entreprise"),
-        "{PIED_TYPES_C}": "\n".join(f'        <li><a href="{lien_type_c(t)}">{t["nom"]}</a></li>' for t in TYPES if t["id"] != "entreprise"),
+        "{PIED_TYPES_C}": "\n".join(f'        <li><a href="{lien_type_c(t)}">{t["nom"]}</a></li>' for t in TYPES if t["id"] != "entreprise"),        "{MENU_SECTEURS_C}": officiel.menu_secteurs().replace("{BASE}", BASE),
+        "{PIED_SECTEURS_C}": officiel.pied_secteurs().replace("{BASE}", BASE),
     }
     def r(s):
         for k, v in remp.items():
@@ -314,8 +323,12 @@ def page(titre, description, corps, chemin, classe_body="", scripts="", image_pa
     ent = r(entete)
     # Tunnel B2B (v0.6) : sur les pages pour organisations, le bouton vert de l'en-tête mène à la demande, pas à l'outil des particuliers
     cta = re.compile(r'href="' + re.escape(BASE) + r'zone/"( data-suivi="entete-cta")?><span class="cta-long">Créer ma maquette</span><span class="cta-court">Ma maquette</span>')
-    if chemin.startswith("organisations/"):
+    if chemin == "organisations/index.html":
         ent = cta.sub('href="#demande" data-suivi="entete-demande"><span class="cta-long">Demander un aperçu</span><span class="cta-court">Soumission</span>', ent)
+    elif chemin.startswith("organisations/"):
+        # Page d'un secteur : la demande est sur la page Organisations, avec le secteur déjà choisi
+        cle = next((k for k, d in officiel.SECTEURS.items() if chemin == f"organisations/{d['slug']}/index.html"), "")
+        ent = cta.sub(f'href="{BASE}organisations/?secteur={cle}#demande" data-suivi="entete-demande"><span class="cta-long">Demander un aperçu</span><span class="cta-court">Soumission</span>', ent)
     elif chemin.startswith("synoptique/"):
         ent = cta.sub('href="#contact"><span class="cta-long">Jaser d\'un projet</span><span class="cta-court">Contact</span>', ent)
     commun = f'\n<script src="{BASE}js/commun.js?v={VERSION}" defer></script>' if c else ""
@@ -335,6 +348,9 @@ def construire():
         if OFFICIEL and p.get("variante", "a") != "c" and p["chemin"] != "zone/index.html":
             continue
         corps = (ICI / "pages" / p["source"]).read_text(encoding="utf-8")
+        if "{SECTEURS_OPTIONS}" in corps:
+            import contenu
+            corps = corps.replace("{SECTEURS_OPTIONS}", json.dumps({k: d["option"] for k, d in contenu.SECTEURS.items()}, ensure_ascii=False))
         tete_extra = ""
         if p.get("brut"):
             corps, tete_extra = page_brute(corps)

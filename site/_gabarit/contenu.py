@@ -298,3 +298,46 @@ REDIRECTIONS = {
     "solutions": "a-propos/", "blog": "blogue/", "privacy-policy": "politique-de-confidentialite/",
     "product-page/maquette-professionnel-couleurs": "zone/",
 }
+
+
+# ---------- Pages par secteur (organisations), depuis la v0.23 (19 déc. 2026) ----------
+# Une page par secteur qui gère un territoire. Ordre = ordre du menu Organisations.
+# img : rendu de l'aperçu 3D de l'outil (démonstration à partir de données publiques, jamais une commande du lieu montré).
+SECTEURS = {
+    "ski": {
+        "slug": "stations-de-ski", "menu": "Stations de ski", "menu_sous": "Pistes, remontées et versants",
+        "option": "Station de ski ou golf",
+        "titre": "Maquette 3D de station de ski : pistes et remontées en relief | Georama",
+        "description": "Votre montagne en maquette topographique 3D : pistes, remontées, chalets et forêt en relief, d'après le LiDAR public. Aperçu 3D gratuit, soumission en 24 h. Fabriquée au Lac-Saint-Jean.",
+        "surtitre": "Organisations · Stations de ski",
+        "h1": "Votre montagne, comprise d'un seul coup d'œil.",
+        "intro": "Pistes, remontées, chalets et sous-bois : toute la station en relief, à l'échelle. Les skieurs y trouvent leur descente, les partenaires y voient vos projets.",
+        "img": "secteur-ski", "alt": "Aperçu 3D d'une station de ski en maquette : pistes blanches, remontées et forêt en relief dans un cadre de bois",
+        "legende": "Aperçu 3D de démonstration, produit par l'outil Georama à partir de données publiques (relief LiDAR, OpenStreetMap).",
+        "montre_titre": "Ce qui apparaît sur la maquette",
+        "montre": [
+            ("Les pistes", "Chaque descente tracée en blanc dans la forêt, bordée de la couleur de son niveau de difficulté."),
+            ("Les remontées", "Télésièges, téléskis et leurs pylônes, de la base au sommet."),
+            ("Le relief réel", "Dénivelé, versants et sommets d'après le LiDAR public, à l'échelle."),
+            ("La forêt", "Les arbres en relief entre les pistes : les sous-bois se voient tout de suite."),
+            ("La base et les accès", "Chalets, stationnements, routes et sentiers d'hiver."),
+            ("Lacs et rivières", "Les plans d'eau du secteur, avec leur nom gravé."),
+        ],
+        "usages_titre": "Où elle travaille pour vous",
+        "usages": [
+            ("Au chalet d'accueil", "Les skieurs repèrent leur descente et le point de rencontre avant de monter. Un plan des pistes qui se lit sans le déplier."),
+            ("À l'école de glisse", "Le moniteur montre le parcours de la journée du bout du doigt. Les parents comprennent où sont leurs enfants."),
+            ("Devant le conseil et les partenaires", "Nouvelle piste, remontée à remplacer, secteur à ouvrir : tout le monde regarde le même versant et la discussion avance."),
+            ("Pour la patrouille et les opérations", "Secteurs, accès et points d'évacuation, lisibles pour une équipe qui change chaque saison."),
+        ],
+        "offre_note": "Une station tient bien sur un grand format de 20 × 24 po ou de 24 × 30 po. Un domaine plus étendu se fait en plusieurs plaques assemblées.",
+        "faq": [
+            ("D'où viennent les pistes et les remontées ?", "Des données ouvertes d'OpenStreetMap, posées sur le relief LiDAR public du Québec. Vous validez l'aperçu avant la fabrication : une piste manquante ou renommée se corrige à cette étape."),
+            ("Peut-on montrer un projet qui n'existe pas encore ?", "Oui. Une piste à ouvrir, une remontée prévue ou un futur bâtiment s'ajoutent à partir de vos plans. Dites-le dans votre demande : la soumission en tient compte."),
+            ("Quelle taille choisir pour une station ?", "Le format de 20 × 24 po (995 $) convient à la plupart des stations. Le 24 × 30 po (1 450 $) donne plus de détail aux pistes. Les deux prix incluent le cadre. Plus grand : plusieurs plaques assemblées, sur soumission."),
+            ("Combien de temps faut-il ?", "L'aperçu 3D et la soumission arrivent en 24 h. Le délai de fabrication dépend de la taille : il est confirmé dans la soumission."),
+            ("La maquette peut-elle aussi aller sur notre site web ?", "Oui, c'est l'offre « Maquette et modèle 3D interactif » : la même maquette en version numérique, que vos visiteurs font tourner du bout des doigts."),
+        ],
+        "lien_test": "p=entreprise&lat=46.93485&lon=-71.29578&l=1.56&f=rect&r=259&c=rlozndsjwyq&g=boreal&cd=bois",
+    },
+}
