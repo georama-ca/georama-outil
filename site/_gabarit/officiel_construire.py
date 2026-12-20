@@ -82,7 +82,7 @@ def tout(page, ecrire, BASE, WIX, ESSAI, CARTE_CADEAU=True):
     # Pages par secteur (organisations)
     for k in SECTEURS:
         d = O.page_secteur(k)
-        ecrire(d["chemin"], page(d["titre"], d["description"], d["corps"], d["chemin"], "page-secteur", "", image_partage=d["image"], variante="c"))
+        ecrire(d["chemin"], page(d["titre"], d["description"], d["corps"], d["chemin"], "page-secteur", d["scripts"].replace("{BASE}", BASE), image_partage=d["image"], variante="c"))
         chemins_publics.append(d["chemin"])
 
     # Pages d'atterrissage (campagnes) : noindex, sans menu

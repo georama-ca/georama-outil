@@ -303,6 +303,8 @@ REDIRECTIONS = {
 # ---------- Pages par secteur (organisations), depuis la v0.23 (19 déc. 2026) ----------
 # Une page par secteur qui gère un territoire. Ordre = ordre du menu Organisations.
 # img : rendu de l'aperçu 3D de l'outil (démonstration à partir de données publiques, jamais une commande du lieu montré).
+# modele : même maquette en 3D, que le visiteur fait tourner (l'image sert d'affiche pendant le chargement).
+# montre et usages : (pictogramme, titre, texte) ; pictogrammes dans officiel.PICTOS.
 SECTEURS = {
     "ski": {
         "slug": "stations-de-ski", "menu": "Stations de ski", "menu_sous": "Pistes, remontées et versants",
@@ -312,23 +314,24 @@ SECTEURS = {
         "surtitre": "Organisations · Stations de ski",
         "h1": "Votre montagne, comprise d'un seul coup d'œil.",
         "intro": "Pistes, remontées, chalets et sous-bois : toute la station en relief, à l'échelle. Les skieurs y trouvent leur descente, les partenaires y voient vos projets.",
+        "modele": "ski",   # site/modeles/ski.glb : maillage de la vue 3D de l'outil (rendus/vers_glb_outil.py)
         "img": "secteur-ski", "alt": "Aperçu 3D d'une station de ski en maquette : pistes blanches, remontées et forêt en relief dans un cadre de bois",
-        "legende": "Aperçu 3D de démonstration, produit par l'outil Georama à partir de données publiques (relief LiDAR, OpenStreetMap).",
+        "legende": "Maquette de démonstration, calculée par l'outil Georama à partir de données publiques (relief LiDAR, OpenStreetMap).",
         "montre_titre": "Ce qui apparaît sur la maquette",
         "montre": [
-            ("Les pistes", "Chaque descente tracée en blanc dans la forêt, bordée de la couleur de son niveau de difficulté."),
-            ("Les remontées", "Télésièges, téléskis et leurs pylônes, de la base au sommet."),
-            ("Le relief réel", "Dénivelé, versants et sommets d'après le LiDAR public, à l'échelle."),
-            ("La forêt", "Les arbres en relief entre les pistes : les sous-bois se voient tout de suite."),
-            ("La base et les accès", "Chalets, stationnements, routes et sentiers d'hiver."),
-            ("Lacs et rivières", "Les plans d'eau du secteur, avec leur nom gravé."),
+            ("piste", "Les pistes", "Chaque descente tracée en blanc dans la forêt, bordée de la couleur de son niveau de difficulté."),
+            ("remontee", "Les remontées", "Télésièges, téléskis et leurs pylônes, de la base au sommet."),
+            ("relief", "Le relief réel", "Dénivelé, versants et sommets d'après le LiDAR public, à l'échelle."),
+            ("foret", "La forêt", "Les arbres en relief entre les pistes : les sous-bois se voient tout de suite."),
+            ("batiment", "La base et les accès", "Chalets, stationnements, routes et sentiers d'hiver."),
+            ("eau", "Lacs et rivières", "Les plans d'eau du secteur, avec leur nom gravé."),
         ],
         "usages_titre": "Où elle travaille pour vous",
         "usages": [
-            ("Au chalet d'accueil", "Les skieurs repèrent leur descente et le point de rencontre avant de monter. Un plan des pistes qui se lit sans le déplier."),
-            ("À l'école de glisse", "Le moniteur montre le parcours de la journée du bout du doigt. Les parents comprennent où sont leurs enfants."),
-            ("Devant le conseil et les partenaires", "Nouvelle piste, remontée à remplacer, secteur à ouvrir : tout le monde regarde le même versant et la discussion avance."),
-            ("Pour la patrouille et les opérations", "Secteurs, accès et points d'évacuation, lisibles pour une équipe qui change chaque saison."),
+            ("accueil", "Au chalet d'accueil", "Les skieurs repèrent leur descente et le point de rencontre avant de monter. Un plan des pistes qui se lit sans le déplier."),
+            ("ecole", "À l'école de glisse", "Le moniteur montre le parcours de la journée du bout du doigt. Les parents comprennent où sont leurs enfants."),
+            ("conseil", "Devant le conseil et les partenaires", "Nouvelle piste, remontée à remplacer, secteur à ouvrir : tout le monde regarde le même versant et la discussion avance."),
+            ("securite", "Pour la patrouille et les opérations", "Secteurs, accès et points d'évacuation, lisibles pour une équipe qui change chaque saison."),
         ],
         "offre_note": "Une station tient bien sur un grand format de 20 × 24 po ou de 24 × 30 po. Un domaine plus étendu se fait en plusieurs plaques assemblées.",
         "faq": [

@@ -10,7 +10,7 @@ import json, pathlib, re, html, os
 
 ICI = pathlib.Path(__file__).resolve().parent
 SITE = ICI.parent
-VERSION = "0.23"
+VERSION = "0.24"
 # OFFICIEL = False : adresse d'essai (outil.georama.ca/site/, noindex, maquettes A, B et C).
 # OFFICIEL = True : le jour de la bascule. La maquette C devient le site (accueil C à la racine), A et B ne sont plus produites,
 # BASE = "/" et les pages sont indexables. Voir site/_gabarit/BASCULE.md.
@@ -248,7 +248,7 @@ SCRIPT = """<script>
   b.addEventListener('click',function(){var o=e.classList.toggle('menu-ouvert');b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',o?'Fermer le menu':'Ouvrir le menu');document.body.classList.toggle('sans-defil',o)});
   ts.forEach(function(t){t.addEventListener('click',function(){fermer(t);var o=t.parentNode.classList.toggle('ouvert');t.setAttribute('aria-expanded',o)})});
   document.addEventListener('click',function(ev){ts.forEach(function(t){if(!t.parentNode.contains(ev.target)){t.parentNode.classList.remove('ouvert');t.setAttribute('aria-expanded','false')}})});
-  document.addEventListener('keydown',function(ev){if(ev.key==='Escape'){fermer();if(e.classList.contains('menu-ouvert'))b.click()}});
+  document.addEventListener('keydown',function(ev){if(ev.key==='Escape'){fermer();if(document.activeElement&&e.contains(document.activeElement))document.activeElement.blur();if(e.classList.contains('menu-ouvert'))b.click()}});
 })();
 </script>"""
 

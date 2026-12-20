@@ -213,13 +213,52 @@ def page_type(k, editions, img_ok):
     return {"chemin": SLUG[k] + "/index.html", "titre": d["titre"], "description": d["description"], "corps": corps, "image": f"img/{d['img']}-1000.webp"}
 
 
+# Pictogrammes au trait (24 × 24, couleur du texte courant). Clés utilisées par SECTEURS (contenu.py).
+PICTOS = {
+    "piste": '<path d="M5 3c5 2 9 3 9 6s-8 3-8 6 5 4 13 6"/><path d="M17 4v5M15 6l2-2 2 2"/>',
+    "remontee": '<path d="M2 7l20-4"/><path d="M12 5v4"/><rect x="8" y="9" width="8" height="7" rx="2"/><path d="M8 13h8"/><path d="M4 21h16"/>',
+    "relief": '<path d="M2 20l7-12 4 6 2-3 7 9z"/><path d="M9 8l-1.5 3.5 2 .5 1.5-1.5"/>',
+    "foret": '<path d="M8 3l-4 7h2l-3 5h10l-3-5h2z"/><path d="M8 15v6"/><path d="M17 8l-3 5h1.500l-2 3.500h7l-2-3.500H20z"/><path d="M17 16.500V21"/>',
+    "batiment": '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+    "eau": '<path d="M2 8c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M2 13c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M2 18c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/>',
+    "accueil": '<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.500"/>',
+    "ecole": '<circle cx="8" cy="5" r="2"/><path d="M8 8v6l-3 6M8 14l3 6M5 10l3-1 4 2"/><path d="M17 4v16M17 5l4 2-4 2"/>',
+    "conseil": '<circle cx="6" cy="8" r="2.200"/><circle cx="18" cy="8" r="2.200"/><circle cx="12" cy="6" r="2.200"/><path d="M2 19c0-3 2-5 4-5s2.500 1 3 2M22 19c0-3-2-5-4-5s-2.500 1-3 2M8 20c0-3.500 2-6 4-6s4 2.500 4 6"/>',
+    "securite": '<path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/><path d="M12 8.500v7M8.500 12h7"/>',
+    "sentier": '<path d="M6 21c0-4 6-4 6-8s-6-4-6-8"/><circle cx="6" cy="4" r="1.500"/><path d="M15 21l3-6 3 6"/>',
+    "quai": '<path d="M3 9h18M6 9v9M12 9v9M18 9v9"/><path d="M2 20c2-1.500 4-1.500 6 0s4 1.500 6 0 4-1.500 6 0"/>',
+    "golf": '<path d="M8 21V3l9 3.500-9 3.500"/><path d="M4 21c2-1.500 6-2 10-2s6 .500 8 2"/>',
+    "usine": '<path d="M3 21V10l6 4v-4l6 4V5h4v16z"/><path d="M7 17h2M12 17h2M17 17h1"/>',
+    "energie": '<path d="M13 2L5 13h6l-1 9 8-11h-6z"/>',
+    "carte": '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',
+    "citoyens": '<circle cx="9" cy="7" r="3"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6"/><path d="M17 4.500a3 3 0 0 1 0 5.500M18 14.500c2 .500 3 2.500 3 5.500"/>',
+    "projet": '<path d="M4 20h16"/><path d="M6 20V9l6-5 6 5v11"/><path d="M9 20v-5h6v5"/><path d="M16 3h4v4"/>',
+    "faune": '<path d="M5 4v5c0 2 1.500 3 3 3M5 6H3M5 8H3.500M19 4v5c0 2-1.500 3-3 3M19 6h2M19 8h1.500"/><path d="M8 12c0-1.500 2-2.500 4-2.500s4 1 4 2.500-1 4-1.500 6-1.500 3-2.500 3-2-1-2.500-3S8 13.500 8 12z"/>',
+    "tente": '<path d="M12 4L2 20h20z"/><path d="M12 4v16M12 13l-3 7M12 13l3 7"/>',
+}
+
+
+def picto(cle):
+    d = PICTOS.get(cle)
+    return f'<svg class="picto" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{d}</svg>' if d else ""
+
+
 def page_secteur(k):
     """Page d'un secteur d'organisations (v0.23) : même tunnel que /organisations/, avec les mots du secteur."""
     d = SECTEURS[k]
     chemin = f"organisations/{d['slug']}/"
     demande = f"{{BASE}}organisations/?secteur={k}#demande"
-    montre = "".join(f"<li><strong>{e(t)}</strong><span>{e(p)}</span></li>" for t, p in d["montre"])
-    usages = "".join(f"<li><strong>{e(t)}</strong><span>{e(p)}</span></li>" for t, p in d["usages"])
+    montre = "".join(f"<li>{picto(i)}<strong>{e(t)}</strong><span>{e(p)}</span></li>" for i, t, p in d["montre"])
+    usages = "".join(f"<li>{picto(i)}<div><strong>{e(t)}</strong><span>{e(p)}</span></div></li>" for i, t, p in d["usages"])
+    image = f"""<img {{SLOT}}src="{{BASE}}img/{d['img']}-1000.webp" srcset="{{BASE}}img/{d['img']}-640.webp 640w, {{BASE}}img/{d['img']}-1000.webp 1000w" sizes="(max-width:900px) 100vw, 560px" alt="{e(d['alt'])}" width="1000" height="750" fetchpriority="high">"""
+    if d.get("modele"):
+        # L'image reste l'affiche : elle s'affiche tout de suite, le modèle 3D la remplace quand il est chargé.
+        visuel = f"""<model-viewer class="maquette3d" src="{{BASE}}modeles/{d['modele']}.glb?v={{VERSION_MODELE}}" alt="{e(d['alt'])}" camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="600" rotation-per-second="10deg" interaction-prompt="none" camera-orbit="-35deg 58deg auto" min-camera-orbit="auto 15deg auto" max-camera-orbit="auto 86deg auto" shadow-intensity="0.7" shadow-softness="0.9" exposure="1.05" tone-mapping="neutral" loading="eager" reveal="auto">
+        {image.replace("{SLOT}", 'slot="poster" ')}
+      </model-viewer>
+      <p class="maquette3d-aide" aria-hidden="true">Glissez pour tourner · molette ou pincement pour zoomer</p>"""
+    else:
+        visuel = image.replace("{SLOT}", "")
     autres = "".join(f'<li><a href="{{BASE}}organisations/{x["slug"]}/">{e(x["menu"])}</a></li>' for c, x in SECTEURS.items() if c != k)
     autres_bloc = f'<ul class="autres-types">{autres}</ul>' if autres else ""
     corps = f"""<main id="contenu">
@@ -241,8 +280,8 @@ def page_secteur(k):
       </ul>
     </div>
     <figure class="secteur-fig">
-      <img src="{{BASE}}img/{d['img']}-1000.webp" srcset="{{BASE}}img/{d['img']}-640.webp 640w, {{BASE}}img/{d['img']}-1000.webp 1000w" sizes="(max-width:900px) 100vw, 560px" alt="{e(d['alt'])}" width="1000" height="750" fetchpriority="high">
-      <figcaption>{e(d['legende'])} <a href="{{BASE}}zone/?{d['lien_test']}" data-suivi="secteur-{k}-demo">La faire tourner en 3D →</a></figcaption>
+      {visuel}
+      <figcaption>{e(d['legende'])} <a href="{{BASE}}zone/?{d['lien_test']}" data-suivi="secteur-{k}-demo">L'ouvrir dans l'outil →</a></figcaption>
     </figure>
   </div>
 </section>
@@ -250,14 +289,14 @@ def page_secteur(k):
 <section class="section">
   <div class="env">
     <div class="tete"><p class="surtitre">Sur votre maquette</p><h2>{e(d['montre_titre'])}</h2></div>
-    <ul class="secteurs secteurs-clair">{montre}</ul>
+    <ul class="secteurs secteurs-clair avec-pictos">{montre}</ul>
   </div>
 </section>
 
 <section class="section blanc">
   <div class="env">
     <div class="tete"><p class="surtitre">À quoi elle sert</p><h2>{e(d['usages_titre'])}</h2></div>
-    <ul class="roles roles-grille">{usages}</ul>
+    <ul class="roles roles-grille avec-pictos">{usages}</ul>
   </div>
 </section>
 
@@ -314,7 +353,13 @@ def page_secteur(k):
 </main>
 {ld({"@type": "Service", "name": "Maquette topographique 3D : " + d["menu"].lower(), "serviceType": "Maquette topographique 3D sur mesure", "provider": {"@id": DOMAINE + "#organisation"}, "areaServed": {"@type": "Country", "name": "Canada"}, "url": DOMAINE + chemin, "description": d["description"], "image": DOMAINE + "img/" + d["img"] + "-1000.webp", "offers": {"@type": "Offer", "priceCurrency": "CAD", "price": "549", "priceSpecification": {"@type": "PriceSpecification", "minPrice": "549", "priceCurrency": "CAD"}}})}
 {faq_ld(d['faq'])}"""
-    return {"chemin": chemin + "index.html", "titre": d["titre"], "description": d["description"], "corps": corps, "image": f"img/{d['img']}-1000.webp"}
+    scripts = ""
+    if d.get("modele"):
+        # Afficheur 3D copié dans le dépôt (model-viewer 4.4.0, Apache 2.0 ; décodeur meshoptimizer, MIT) : aucun appel à un serveur tiers.
+        scripts = """
+<script>self.ModelViewerElement=self.ModelViewerElement||{};self.ModelViewerElement.meshoptDecoderLocation="{BASE}js/meshopt_decoder.js";</script>
+<script type="module" src="{BASE}js/model-viewer.min.js?v=4.4.0"></script>"""
+    return {"chemin": chemin + "index.html", "titre": d["titre"], "description": d["description"], "corps": corps.replace("{VERSION_MODELE}", "1"), "image": f"img/{d['img']}-1000.webp", "scripts": scripts}
 
 
 def menu_secteurs():

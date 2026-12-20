@@ -647,3 +647,17 @@ body.page-outil .entete{position:relative}
 .page-secteur .offre3 ul{margin-bottom:18px}
 .page-secteur .autres-types{margin-top:28px}
 @media (max-width:700px){.roles-grille{grid-template-columns:1fr}}
+
+/* v0.24 : pictogrammes des pages par secteur, maquette 3D à faire tourner */
+.picto{flex:none;color:var(--vert-texte)}
+.secteurs.avec-pictos li{display:grid;grid-template-columns:40px 1fr;gap:2px 12px;align-items:start}
+.secteurs.avec-pictos .picto{grid-row:1/3;width:40px;height:40px;padding:8px;border-radius:10px;background:rgba(147,170,95,.16)}
+.secteurs.avec-pictos strong{margin:0;align-self:end}
+.roles.avec-pictos li{flex-direction:row;gap:14px;padding-left:0;border-left:0;align-items:flex-start}
+.roles.avec-pictos .picto{width:44px;height:44px;padding:9px;border-radius:50%;background:var(--vert);color:var(--charbon,#2A2F2B)}
+.roles.avec-pictos li>div{display:flex;flex-direction:column;gap:2px}
+.maquette3d{display:block;width:100%;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:radial-gradient(circle at 50% 40%,#3a413b 0%,#1a1e1b 75%);--poster-color:transparent;--progress-bar-color:#93AA5F;cursor:grab}
+.maquette3d:active{cursor:grabbing}
+.maquette3d img[slot=poster]{width:100%;height:100%;object-fit:cover;border-radius:12px}
+.maquette3d-aide{margin:8px 0 0;font-size:12px;letter-spacing:.04em;color:var(--doux-nuit)}
+@media (prefers-reduced-motion:reduce){.maquette3d{--rotation:0}}
