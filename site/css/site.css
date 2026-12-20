@@ -36,7 +36,7 @@ p{margin:0}
 .entete{position:sticky;top:0;z-index:50;background:rgba(243,243,239,.96);backdrop-filter:blur(6px);color:var(--texte);border-bottom:1px solid var(--ligne)}
 .entete-in{max-width:1320px;margin:0 auto;height:var(--entete);padding:0 20px;display:flex;align-items:center;gap:28px}
 .logo{flex:none;display:flex;align-items:center}
-.logo img{height:44px;width:auto}
+.logo img{height:33px;width:auto}
 .menu{display:flex;align-items:center;gap:4px;margin:0;padding:0;list-style:none;flex:1}
 .menu>li{position:relative}
 .menu a,.menu button{display:flex;align-items:center;gap:6px;height:42px;padding:0 12px;border-radius:6px;font:inherit;font-size:15px;font-weight:600;color:var(--texte);text-decoration:none;background:none;border:0;cursor:pointer;white-space:nowrap}
