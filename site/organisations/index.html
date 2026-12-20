@@ -19,8 +19,8 @@
 <link rel="icon" href="/site/img/symbole-georama.svg" type="image/svg+xml">
 <link rel="preload" href="/site/polices/montserrat-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/site/polices/montserrat-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site/css/b.css?v=0.26">
-<!-- Nouveau site Georama v0.26, construit par site/_gabarit/construire.py : ne pas modifier ce fichier à la main -->
+<link rel="stylesheet" href="/site/css/b.css?v=0.27">
+<!-- Nouveau site Georama v0.27, construit par site/_gabarit/construire.py : ne pas modifier ce fichier à la main -->
 </head>
 <body class="">
 <a class="sauter" href="#contenu">Aller au contenu</a>
@@ -42,6 +42,14 @@
         <ul class="sous" aria-label="Maquettes pour les organisations">
           <li><a href="/site/organisations/">Toutes les organisations<small>Les trois offres, de la maquette au projet</small></a></li>
           <li><a href="/site/organisations/stations-de-ski/">Stations de ski<small>Pistes, remontées et versants</small></a></li>
+          <li><a href="/site/organisations/clubs-de-golf/">Clubs de golf<small>Allées, verts et plans d&#x27;eau</small></a></li>
+          <li><a href="/site/organisations/pourvoiries/">Pourvoiries<small>Lacs, chalets et territoire</small></a></li>
+          <li><a href="/site/organisations/mines-et-carrieres/">Mines et carrières<small>Fosses, haldes et installations</small></a></li>
+          <li><a href="/site/organisations/barrages-et-centrales/">Barrages et centrales<small>Ouvrages, rivière et lignes</small></a></li>
+          <li><a href="/site/organisations/attraits-touristiques/">Attraits touristiques<small>Sites, sentiers et points de vue</small></a></li>
+          <li><a href="/site/organisations/parcs/">Parcs<small>Sommets, vallées et sentiers</small></a></li>
+          <li><a href="/site/organisations/mrc/">MRC<small>Tout le territoire, d&#x27;un coup d&#x27;œil</small></a></li>
+          <li><a href="/site/organisations/municipalites/">Municipalités<small>Rues, bâtiments et paysage</small></a></li>
         </ul></li>
       <li><a href="/site/boutique/">Boutique</a></li>
       <li><a href="/site/prix/">Prix</a></li>
@@ -300,7 +308,7 @@
   /* Arrivée depuis l'accueil avec un besoin choisi (?besoin=1, 2 ou 3) */
   var b=new URLSearchParams(location.search).get('besoin');if(/^[123]$/.test(b))allumer(b,false);
   /* Arrivée depuis la page d'un secteur (?secteur=ski) : le secteur est déjà choisi dans la demande */
-  var sec={"ski": "Station de ski ou golf"}[new URLSearchParams(location.search).get('secteur')],sel=document.querySelector('select[name=secteur]');
+  var sec={"ski": "Station de ski ou golf", "golf": "Station de ski ou golf", "pourvoirie": "Pourvoirie ou plein air", "mine": "Industrie, mine ou énergie", "barrage": "Industrie, mine ou énergie", "attrait": "Musée ou attrait", "parc": "Pourvoirie ou plein air", "mrc": "Municipalité ou MRC", "municipalite": "Municipalité ou MRC"}[new URLSearchParams(location.search).get('secteur')],sel=document.querySelector('select[name=secteur]');
   if(sec&&sel)[].forEach.call(sel.options,function(o){if(o.text===sec)sel.value=o.value});
   document.querySelectorAll('[data-choisir]').forEach(function(a){a.addEventListener('click',function(){var n=a.dataset.choisir;if(radios[n-1])radios[n-1].checked=true})});
 })();
@@ -349,6 +357,14 @@
       <div><h3>Organisations</h3><ul>
         <li><a href="/site/organisations/">Les 3 offres</a></li>
         <li><a href="/site/organisations/stations-de-ski/">Stations de ski</a></li>
+        <li><a href="/site/organisations/clubs-de-golf/">Clubs de golf</a></li>
+        <li><a href="/site/organisations/pourvoiries/">Pourvoiries</a></li>
+        <li><a href="/site/organisations/mines-et-carrieres/">Mines et carrières</a></li>
+        <li><a href="/site/organisations/barrages-et-centrales/">Barrages et centrales</a></li>
+        <li><a href="/site/organisations/attraits-touristiques/">Attraits touristiques</a></li>
+        <li><a href="/site/organisations/parcs/">Parcs</a></li>
+        <li><a href="/site/organisations/mrc/">MRC</a></li>
+        <li><a href="/site/organisations/municipalites/">Municipalités</a></li>
         <li><a href="/site/zone/?p=entreprise">Tester mon site en 3D</a></li>
         <li><a href="/site/organisations/#demande">Demander une soumission</a></li>
         <li><a href="/site/synoptique/">Synoptique Développement</a></li>
@@ -377,6 +393,6 @@
   document.addEventListener('keydown',function(ev){if(ev.key==='Escape'){fermer();if(document.activeElement&&e.contains(document.activeElement))document.activeElement.blur();if(e.classList.contains('menu-ouvert'))b.click()}});
 })();
 </script>
-<script src="/site/js/commun.js?v=0.26" defer></script>
+<script src="/site/js/commun.js?v=0.27" defer></script>
 </body>
 </html>

@@ -661,3 +661,8 @@ body.page-outil .entete{position:relative}
 .maquette3d img[slot=poster]{width:100%;height:100%;object-fit:cover;border-radius:12px}
 .maquette3d-aide{margin:8px 0 0;font-size:12px;letter-spacing:.04em;color:var(--doux-nuit)}
 @media (prefers-reduced-motion:reduce){.maquette3d{--rotation:0}}
+/* v0.27 : menu Organisations sur deux colonnes (neuf secteurs) */
+@media (min-width:901px){
+  #btnOrg + .sous{display:grid;grid-template-columns:1fr 1fr;min-width:560px;column-gap:4px}
+  #btnOrg + .sous li:first-child{grid-column:1/-1;border-bottom:1px solid var(--bordure);margin-bottom:4px;padding-bottom:4px}
+}
