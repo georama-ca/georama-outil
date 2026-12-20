@@ -10,7 +10,7 @@ import json, pathlib, re, html, os
 
 ICI = pathlib.Path(__file__).resolve().parent
 SITE = ICI.parent
-VERSION = "0.27"
+VERSION = "0.28"
 # OFFICIEL = False : adresse d'essai (outil.georama.ca/site/, noindex, maquettes A, B et C).
 # OFFICIEL = True : le jour de la bascule. La maquette C devient le site (accueil C à la racine), A et B ne sont plus produites,
 # BASE = "/" et les pages sont indexables. Voir site/_gabarit/BASCULE.md.
@@ -331,7 +331,7 @@ def page(titre, description, corps, chemin, classe_body="", scripts="", image_pa
         ent = cta.sub(f'href="{BASE}organisations/?secteur={cle}#demande" data-suivi="entete-demande"><span class="cta-long">Demander un aperçu</span><span class="cta-court">Soumission</span>', ent)
     elif chemin.startswith("synoptique/"):
         ent = cta.sub('href="#contact"><span class="cta-long">Jaser d\'un projet</span><span class="cta-court">Contact</span>', ent)
-    commun = f'\n<script src="{BASE}js/commun.js?v={VERSION}" defer></script>' if c else ""
+    commun = f'\n<script src="{BASE}js/commun.js?v={VERSION}" defer></script>\n<script src="{BASE}js/suggestions.js?v={VERSION}" defer></script>' if c else ""
     return filtre_cc(tete + ent + "\n" + r(corps) + "\n" + pied + "\n" + bascule + SCRIPT + scripts + commun + "\n</body>\n</html>\n")
 
 

@@ -666,3 +666,11 @@ body.page-outil .entete{position:relative}
   #btnOrg + .sous{display:grid;grid-template-columns:1fr 1fr;min-width:560px;column-gap:4px}
   #btnOrg + .sous li:first-child{grid-column:1/-1;border-bottom:1px solid var(--bordure);margin-bottom:4px;padding-bottom:4px}
 }
+/* v0.28 : suggestions de lieux sous les barres de recherche */
+.sugg-hote{position:relative}
+.sugg{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:40;background:#fff;color:var(--texte);border:1px solid var(--bordure);border-radius:10px;box-shadow:0 14px 34px rgba(13,17,16,.22);padding:6px;max-height:340px;overflow:auto;text-align:left}
+.sugg-item{display:flex;flex-direction:column;gap:1px;width:100%;padding:9px 12px;border:0;border-radius:7px;background:none;font:inherit;text-align:left;color:inherit;cursor:pointer}
+.sugg-item b{font-weight:600;font-size:16px}
+.sugg-item span{font-size:13px;color:var(--doux)}
+.sugg-item:hover,.sugg-item.actif{background:#EEF2E4}
+.sugg-note{padding:10px 12px;font-size:14px;color:var(--doux)}
