@@ -18,7 +18,7 @@ Le modèle vient de la vue « Voir en 3D » de l'outil client (pas de Production
 Afficheur : js/model-viewer.min.js (4.4.0, Apache 2.0) et js/meshopt_decoder.js (meshoptimizer, MIT), copiés dans le dépôt.
 
 ### Lot de plusieurs lieux en une seule capture (19 déc. 2026, v0.27)
-Dans une seule page de l'outil : `window.postMessage({type:'georama-ouvrir', p, lat, lon, l, r, c, f:'rect', g:'boreal', cd:'bois', vue:'3d'}, '*')` ouvre chaque lieu directement en 3D, sans recharger.
+Dans une seule page de l'outil : `window.postMessage({type:'georama-ouvrir', p, lat, lon, l, r, c, f:'rect', g:'boreal', cd:'aucun', vue:'3d'}, '*')` ouvre chaque lieu directement en 3D, sans recharger.
 Après environ 45 s par lieu, quantifier le maillage (positions Int16 sur ± 0,8, normales Int8, couleurs Uint8 + drapeau « dessus ») et le garder en mémoire ;
 à la fin, un seul téléchargement (en-tête JSON de 4 096 octets, puis les blocs), converti par `vers_glb_lot.py lot.bin dossier`, puis `gltf-transform meshopt` sur chaque fichier.
 Lieux du 19 déc. (non nommés sur le site) : golf lat 48.44872 lon -71.17418 l 1.8 ; pourvoirie 47.5321, -73.5752, l 5 ; mine 45.7705, -71.9530, l 3.6 ; barrage 48.58007, -71.64270, l 1.89, r 311 ;

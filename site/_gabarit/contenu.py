@@ -341,7 +341,7 @@ SECTEURS = {
             ("Combien de temps faut-il ?", "L'aperçu 3D et la soumission arrivent en 24 h. Le délai de fabrication dépend de la taille : il est confirmé dans la soumission."),
             ("La maquette peut-elle aussi aller sur notre site web ?", "Oui, c'est l'offre « Maquette et modèle 3D interactif » : la même maquette en version numérique, que vos visiteurs font tourner du bout des doigts."),
         ],
-        "lien_test": "p=entreprise&lat=46.93485&lon=-71.29578&l=1.56&f=rect&r=259&c=rlozndsjwyq&g=boreal&cd=bois",
+        "lien_test": "p=entreprise&lat=46.93485&lon=-71.29578&l=1.56&f=rect&r=259&c=rlozndsjwyq&g=boreal&cd=aucun",
     },
 }
 
@@ -350,7 +350,7 @@ FAQ_SECTEUR = [
     ("Combien de temps faut-il ?", "L'aperçu 3D et la soumission arrivent en 24 h. Le délai de fabrication dépend de la taille : il est confirmé dans la soumission."),
     ("La maquette peut-elle aussi aller sur notre site web ?", "Oui, c'est l'offre « Maquette et modèle 3D interactif » : la même maquette en version numérique, que vos visiteurs font tourner du bout des doigts."),
 ]
-_ZONE = "f=rect&g=boreal&cd=bois"
+_ZONE = "f=rect&g=boreal&cd=aucun"
 _LEGENDE = "Maquette de démonstration, calculée par l'outil Georama à partir de données publiques (relief LiDAR, OpenStreetMap)."
 
 SECTEURS.update({
