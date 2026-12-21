@@ -68,9 +68,7 @@ def adapter(html: str, rel: pathlib.Path) -> str:
         # Wix envoie son courriel à l'achat ; la confirmation de Georama part du hub dans les 24 h (Anne-Marie, 19 déc. 2026).
         for avant, apres in (
             ("Un courriel de confirmation arrive dans les prochaines minutes (vérifiez les courriels indésirables au besoin).",
-             "Un premier courriel confirme votre paiement dans les prochaines minutes (vérifiez les courriels indésirables au besoin). La confirmation de Georama, avec les détails de votre maquette, suit dans les 24 heures."),
-            ("fabriquée au Lac-Saint-Jean en environ 2 semaines, puis expédiée par Postes Canada avec un numéro de suivi.",
-             "fabriquée au Lac-Saint-Jean, puis expédiée par Postes Canada avec un numéro de suivi. Comptez environ 3 semaines en tout."),
+             "Un premier courriel confirme votre paiement dans les prochaines minutes (vérifiez les courriels indésirables au besoin). La confirmation de Georama, avec les détails de votre maquette, suit dans les 24 heures ouvrables."),
         ):
             if avant not in html:
                 sys.exit("merci/index.html : texte à remplacer introuvable : " + avant[:50])

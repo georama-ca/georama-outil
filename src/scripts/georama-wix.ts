@@ -220,7 +220,7 @@ async function pagePanier(boite: HTMLElement) {
     const taxes = c.taxes.length ? c.taxes.map((t) => `${esc(t.name)} ${esc(t.amount)}`).join(" · ") + ". " : "";
     boite.innerHTML = `${err}${lignes}
       <p class="panier-total"><span>Sous-total</span><span>${esc(c.subtotal || c.total)}</span></p>
-      <p class="panier-taxes">${taxes}Livraison par Postes Canada incluse, partout au Canada.</p>
+      <p class="panier-taxes">${taxes}Livraison incluse partout au Québec.</p>
       <button class="btn btn-vert btn-grand" type="button" data-payer>Passer au paiement</button>`;
   };
 
