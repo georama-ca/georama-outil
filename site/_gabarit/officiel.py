@@ -50,30 +50,30 @@ def chercheur(profil, placeholder, aide, idq="q", sombre=True, bouton="Voir en 3
 
 CONFIANCE = """<ul class="confiance">
       <li>Aperçu 3D gratuit</li>
-      <li>Dès 200 $, prix final</li>
-      <li>Satisfait ou remboursé 30 jours</li>
+      <li>Dès 200 $, livraison incluse</li>
+      <li>Garantie de qualité 30 jours</li>
       <li>Fabriquée au Lac-Saint-Jean</li>
     </ul>"""
 
 
-def bloc_prix(titre="Le prix affiché est le prix final"):
+def bloc_prix(titre="Des prix clairs, livraison incluse"):
     return f"""<section class="section blanc" id="prix">
   <div class="env">
-    <div class="tete"><p class="surtitre">Prix</p><h2>{titre}</h2><p>Livraison par Postes Canada incluse, partout au Canada.</p></div>
+    <div class="tete"><p class="surtitre">Prix</p><h2>{titre}</h2><p>Livraison incluse partout au Québec.</p></div>
     <table class="grille-prix">
       <thead><tr><th>Maquette</th><th>Ce qu'elle comprend</th><th>Prix</th></tr></thead>
       <tbody>
-        <tr><td><strong>Essentiel</strong> · 10 × 12 po</td><td>Une couleur : le relief se lit par l'ombre et la lumière. À garder telle quelle ou à peindre.<small>Cadre de bois, noir ou blanc : +30 $</small></td><td class="montant">200 $</td></tr>
-        <tr><td><strong>Signature</strong> · 10 × 12 po</td><td>Jusqu'à 7 couleurs : forêt, eau et chemins chacun dans sa couleur.<small>4 palettes : Boréal, Sapinière, Arctique, Terre. Cadre : +30 $</small></td><td class="montant">275 $</td></tr>
-        <tr><td><strong>Grand format</strong> · 20 × 24 po</td><td>4 plaques assemblées, palette de couleurs.<small>Cadre en option : +120 $</small></td><td class="montant">1 020 $</td></tr>
-        <tr><td><strong>Grand format</strong> · 24 × 30 po</td><td>6 plaques assemblées, palette de couleurs.<small>Cadre en option : +180 $</small></td><td class="montant">1 475 $</td></tr>
+        <tr><td><strong>Essentiel</strong> · 10 × 12 po</td><td>Une couleur : le relief se lit par l'ombre et la lumière. À garder telle quelle ou à peindre.<small>Cadre de bois, noir ou blanc : +30 $</small></td><td class="montant">200 $<small>livraison incluse</small></td></tr>
+        <tr><td><strong>Signature</strong> · 10 × 12 po</td><td>Jusqu'à 7 couleurs : forêt, eau et chemins chacun dans sa couleur.<small>4 palettes : Boréal, Sapinière, Arctique, Terre. Cadre : +30 $</small></td><td class="montant">275 $<small>livraison incluse</small></td></tr>
+        <tr><td><strong>Grand format</strong> · 20 × 24 po</td><td>4 plaques assemblées, palette de couleurs.<small>Cadre en option : +120 $</small></td><td class="montant">1 020 $<small>livraison incluse</small></td></tr>
+        <tr><td><strong>Grand format</strong> · 24 × 30 po</td><td>6 plaques assemblées, palette de couleurs.<small>Cadre en option : +180 $</small></td><td class="montant">1 475 $<small>livraison incluse</small></td></tr>
       </tbody>
     </table>
     <div class="garanties">
       <div><strong>Aperçu gratuit</strong>Vous voyez votre maquette en 3D avant de payer.</div>
-      <div><strong>Satisfait ou remboursé</strong>30 jours après l'envoi.</div>
-      <div><strong>Environ 3 semaines</strong>2 semaines de fabrication, 7 jours de livraison.</div>
-      <div><strong>Fabriquée ici</strong>Au Lac-Saint-Jean, en PETG robuste.</div>
+      <div><strong>Garantie de qualité Georama</strong>30 jours après l'envoi : bris ou erreur de notre part, réimpression sans frais.</div>
+      <div><strong>Environ 1 mois</strong>3 semaines de fabrication, 7 jours de livraison.</div>
+      <div><strong>Fabriquée au Québec</strong>Par une entreprise familiale du Lac-Saint-Jean, en PETG robuste.</div>
     </div>
   </div>
 </section>"""
@@ -84,7 +84,7 @@ def etapes_html():
     return f'<ol class="etapes3">{li}</ol>'
 
 
-def acc_cartes(cles, titre="Complétez votre maquette", sous="Fabriqués ici, comme votre maquette. Ajoutez-les à la même commande : une seule livraison."):
+def acc_cartes(cles, titre="Complétez votre maquette", sous="Aussi fabriqués dans nos locaux, comme votre maquette. Ajoutez-les à la même commande : une seule livraison."):
     cartes = "\n".join(f"""      <a class="acc-carte" href="{{BASE}}boutique/#{k}" data-suivi="vente-croisee-{k}">
         <img src="{{BASE}}img/{ACC[k]['img']}" alt="{e(ACC[k]['nom'])}" width="640" height="480" loading="lazy">
         <span class="acc-corps"><strong>{e(ACC[k]['nom'])}</strong><span>{e(ACC[k]['pitch'])}</span><span class="acc-prix">{e(ACC[k]['prix'])}</span></span>
@@ -132,8 +132,8 @@ def produit_ld(nom, description, url, img):
                "offers": {"@type": "AggregateOffer", "priceCurrency": "CAD", "lowPrice": "200", "highPrice": "1475", "offerCount": "4",
                           "availability": "https://schema.org/InStock", "url": url,
                           "shippingDetails": {"@type": "OfferShippingDetails", "shippingRate": {"@type": "MonetaryAmount", "value": "0", "currency": "CAD"},
-                                              "shippingDestination": {"@type": "DefinedRegion", "addressCountry": "CA"},
-                                              "deliveryTime": {"@type": "ShippingDeliveryTime", "handlingTime": {"@type": "QuantitativeValue", "minValue": 10, "maxValue": 14, "unitCode": "DAY"},
+                                              "shippingDestination": {"@type": "DefinedRegion", "addressCountry": "CA", "addressRegion": "QC"},
+                                              "deliveryTime": {"@type": "ShippingDeliveryTime", "handlingTime": {"@type": "QuantitativeValue", "minValue": 15, "maxValue": 21, "unitCode": "DAY"},
                                                                "transitTime": {"@type": "QuantitativeValue", "minValue": 3, "maxValue": 7, "unitCode": "DAY"}}},
                           "hasMerchantReturnPolicy": {"@type": "MerchantReturnPolicy", "applicableCountry": "CA", "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow", "merchantReturnDays": 30}}})
 
@@ -141,7 +141,7 @@ def produit_ld(nom, description, url, img):
 def page_type(k, editions, img_ok):
     d = TYPES_PAGES[k]
     url = DOMAINE + SLUG[k] + "/"
-    couches = "".join(f"<li><strong>{e(t)}</strong><span>{e(p)}</span></li>" for t, p in d["couches"])
+    couches = "".join(f"<li>{picto(picto_couche(t))}<div><strong>{e(t)}</strong><span>{e(p)}</span></div></li>" for t, p in d["couches"])
     usages = "".join(f'<div class="usage"><h3>{e(t)}</h3><p>{e(p)}</p></div>' for t, p in d["usages"])
     qr = d["faq"] + FAQ_COMMUNE
     autres = "".join(f'<li><a href="{{BASE}}{SLUG[x]}/">{NOMS[x]}</a></li>' for x in NOMS if x != k)
@@ -163,7 +163,8 @@ def page_type(k, editions, img_ok):
     <div>
       <p class="surtitre">Sur votre maquette</p>
       <h2>Ce qui apparaît en relief</h2>
-      <ul class="couches-liste">{couches}</ul>
+      <ul class="secteurs secteurs-clair avec-pictos couches-pictos">{couches}</ul>
+      <p class="dessiner">Dans l'outil, dessinez aussi vos propres chemins et posez vos repères : ils sortent en relief sur la maquette.</p>
     </div>
     <div class="usages">{usages}</div>
   </div>
@@ -203,7 +204,7 @@ def page_type(k, editions, img_ok):
   <div class="env">
     <p class="surtitre">Prêt ?</p>
     <h2>{e(d['lp_titre'])}, en quelques secondes</h2>
-    {chercheur(PROFIL[k], d['placeholder'], "Aperçu gratuit · Satisfait ou remboursé 30 jours", idq="q2", suivi="recherche-bas")}
+    {chercheur(PROFIL[k], d['placeholder'], "Aperçu gratuit · Garantie de qualité 30 jours", idq="q2", suivi="recherche-bas")}
   </div>
 </section>
 </main>
@@ -234,8 +235,35 @@ PICTOS = {
     "citoyens": '<circle cx="9" cy="7" r="3"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6"/><path d="M17 4.500a3 3 0 0 1 0 5.500M18 14.500c2 .500 3 2.500 3 5.500"/>',
     "projet": '<path d="M4 20h16"/><path d="M6 20V9l6-5 6 5v11"/><path d="M9 20v-5h6v5"/><path d="M16 3h4v4"/>',
     "faune": '<path d="M5 4v5c0 2 1.500 3 3 3M5 6H3M5 8H3.500M19 4v5c0 2-1.500 3-3 3M19 6h2M19 8h1.500"/><path d="M8 12c0-1.500 2-2.500 4-2.500s4 1 4 2.500-1 4-1.500 6-1.500 3-2.500 3-2-1-2.500-3S8 13.500 8 12z"/>',
+    "lot": '<path d="M4 4h16v16H4z" stroke-dasharray="3 2.5"/><path d="M9 9h6v6H9z"/>',
+    "gps": '<path d="M4 19c3-1 3-6 7-6s3-6 9-8"/><circle cx="4" cy="19" r="1.600"/><circle cx="20" cy="5" r="1.600"/>',
+    "champ": '<path d="M3 20l4-14M9 20l2-14M15 20l-2-14M21 20l-4-14"/><path d="M2 20h20"/>',
+    "drain": '<path d="M3 6h18M3 12h18M3 18h18"/><path d="M8 6v12M16 6v12" stroke-dasharray="2 2"/>',
+    "maison": '<path d="M3 11l9-7 9 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-5h4v5"/>',
+    "rue": '<path d="M7 3l-3 18M17 3l3 18"/><path d="M12 4v3M12 10v3M12 16v3"/>',
     "tente": '<path d="M12 4L2 20h20z"/><path d="M12 4v16M12 13l-3 7M12 13l3 7"/>',
 }
+
+
+def picto_couche(titre):
+    """Picto d'une couche des pages Particuliers, d'après son titre."""
+    t = titre.lower()
+    for mots, cle in [(("lot",), "lot"), (("gps",), "gps"), (("repère",), "accueil"), (("culture", "champs en"), "champ"),
+                      (("drain",), "drain"), (("maison",), "maison"), (("rues",), "rue"), (("orignal",), "faune"),
+                      (("sentier", "chemin", "tracé"), "sentier"), (("quai",), "quai"), (("ski",), "piste"),
+                      (("forêt", "arbre"), "foret"), (("bâtiment", "camp", "refuge", "postes"), "batiment"),
+                      (("relief", "rives", "fosses"), "relief"), (("lac", "eau", "ruisseau", "rivière", "fossé", "fond"), "eau")]:
+        if any(m in t for m in mots):
+            return cle
+    return "relief"
+
+
+def types_org():
+    """Les types de maquettes pour organisations, avec un lien vers chaque page de secteur."""
+    ic = {"ski": "piste", "golf": "golf", "pourvoirie": "faune", "mine": "usine", "barrage": "energie", "attrait": "accueil",
+          "parc": "sentier", "mrc": "carte", "municipalite": "citoyens", "enseignement": "ecole"}
+    return "\n".join(f'      <li><a href="{{BASE}}organisations/{d["slug"]}/" data-suivi="org-type-{k}">{picto(ic.get(k, "relief"))}'
+                     f'<div><strong>{e(d["menu"])}</strong><span>{e(d.get("menu_sous", ""))}</span></div></a></li>' for k, d in SECTEURS.items())
 
 
 def picto(cle):
@@ -288,7 +316,7 @@ def page_secteur(k):
       </div>
       <ul class="confiance-org">
         <li>Aperçu 3D gratuit, sans engagement</li>
-        <li>Soumission détaillée en 24 h</li>
+        <li>Soumission détaillée en 24 h ouvrables</li>
         <li>Fabriquée au Lac-Saint-Jean</li>
       </ul>
     </div>
@@ -319,12 +347,12 @@ def page_secteur(k):
     <div class="tete"><p class="surtitre">Trois offres</p><h2>De la maquette au projet qui avance</h2><p>{e(d['offre_note'])}</p></div>
     <div class="offres3">
       <article class="offre3">
-        <p class="surtitre">Offre 1</p><h3>Maquette grand format</h3><p class="prix3">Dès 549 $</p>
+        <p class="surtitre">Offre 1</p><h3>Maquette topographique physique</h3><p class="prix3">Dès 549 $</p>
         <ul><li>20 × 24 po : 1 020 $ · 24 × 30 po : 1 475 $, cadre en option</li><li>Plus grand : plusieurs plaques assemblées, sur soumission</li></ul>
         <div class="deux-vitesses"><a class="btn btn-vert" href="{{BASE}}organisations/?secteur={k}&besoin=1#demande">Demander une soumission</a></div>
       </article>
       <article class="offre3">
-        <p class="surtitre">Offre 2</p><h3>Maquette et modèle 3D interactif</h3><p class="prix3">Sur soumission</p>
+        <p class="surtitre">Offre 2</p><h3>Maquette topographique numérique</h3><p class="prix3">Sur soumission</p>
         <ul><li>La maquette grand format</li><li>Sa version numérique, pour votre site web et vos écrans</li></ul>
         <div class="deux-vitesses"><a class="btn btn-charbon" href="{{BASE}}organisations/?secteur={k}&besoin=2#demande">Demander une soumission</a></div>
       </article>
@@ -343,7 +371,7 @@ def page_secteur(k):
     <div class="tete"><p class="surtitre">Comment ça marche</p><h2>De votre demande à la maquette</h2></div>
     <ol class="etapes-clair">
       <li><strong>Vous indiquez où est votre site</strong><span>Une adresse ou un nom de lieu suffit.</span></li>
-      <li><strong>Vous recevez l'aperçu 3D et la soumission en 24 h</strong><span>Gratuit, sans engagement. Vous voyez la maquette avant de décider.</span></li>
+      <li><strong>Vous recevez l'aperçu 3D et la soumission en 24 h ouvrables</strong><span>Gratuit, sans engagement. Vous voyez la maquette avant de décider.</span></li>
       <li><strong>Vous approuvez, Georama fabrique</strong><span>La fabrication commence après votre approbation écrite de l'aperçu. Fabriquée au Lac-Saint-Jean, livrée chez vous.</span></li>
     </ol>
   </div>
@@ -360,7 +388,7 @@ def page_secteur(k):
 <section class="section nuit fin-c">
   <div class="env">
     <p class="surtitre">Prêt ?</p>
-    <h2>Votre site en relief, aperçu gratuit en 24 h</h2>
+    <h2>Votre site en relief, aperçu gratuit en 24 h ouvrables</h2>
     <p class="actions" style="justify-content:center"><a class="btn btn-vert" href="{demande}" data-suivi="secteur-{k}-demande-bas">Recevoir l'aperçu de mon site</a> <a class="btn btn-ligne" href="{{BASE}}zone/?p=entreprise">Le tester moi-même en 3D</a></p>
   </div>
 </section>
@@ -407,10 +435,10 @@ def page_atterrissage(k):
     <div>{etapes_html()}</div>
   </div>
 </section>
-{bloc_prix("Dès 200 $, livraison incluse partout au Canada")}
+{bloc_prix("Dès 200 $, livraison incluse partout au Québec")}
 <section class="section"><div class="env"><div class="tete"><h2>Questions fréquentes</h2></div>{faq_html(qr)}</div></section>
 <section class="section nuit fin-c"><div class="env"><h2>Voyez-la en 3D, gratuitement</h2>
-  {chercheur(PROFIL[k], d['placeholder'], "Aperçu gratuit · Satisfait ou remboursé 30 jours", idq="q2", suivi="lp-recherche-bas")}</div></section>
+  {chercheur(PROFIL[k], d['placeholder'], "Aperçu gratuit · Garantie de qualité 30 jours", idq="q2", suivi="lp-recherche-bas")}</div></section>
 </main>
 <div class="barre-cta" aria-hidden="true"><a class="btn btn-vert" tabindex="-1" href="{{BASE}}zone/?p={PROFIL[k]}" data-suivi="barre-cta-{k}">Voir mon lieu en 3D · gratuit</a></div>"""
     return {"chemin": f"lp/{k}/index.html", "titre": d["lp_titre"] + " | Georama", "description": d["description"], "corps": corps,
@@ -432,7 +460,7 @@ def page_lp_cadeau():
 <section class="section"><div class="env"><div class="tete"><h2>Comment ça marche</h2></div>
 <ol class="etapes3"><li><span class="num">1</span><strong>Vous l'offrez</strong><p>Paiement en ligne ; la carte arrive par courriel, prête à imprimer ou à transférer.</p></li>
 <li><span class="num">2</span><strong>La personne choisit son lieu</strong><p>Sa terre, son lac, son territoire de chasse ou son quartier, et ses couleurs, dans l'outil 3D.</p></li>
-<li><span class="num">3</span><strong>Elle la reçoit chez elle</strong><p>Fabriquée au Lac-Saint-Jean et livrée par Postes Canada, sans frais de livraison.</p></li></ol></div></section>
+<li><span class="num">3</span><strong>Elle la reçoit chez elle</strong><p>Fabriquée au Lac-Saint-Jean et livrée chez elle, sans frais de livraison.</p></li></ol></div></section>
 </main>"""
     return {"chemin": "lp/cadeau/index.html", "titre": "Carte-cadeau Georama : offrez son coin de pays en relief", "description": "Carte-cadeau numérique de 275 $ : une maquette Georama Signature 10 × 12 po, livrée. La personne choisit son lieu.",
             "corps": corps, "body": "lp-page", "noindex": True, "image": "img/cadre-face-1000.webp"}

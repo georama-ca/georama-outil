@@ -10,7 +10,7 @@ import json, pathlib, re, html, os
 
 ICI = pathlib.Path(__file__).resolve().parent
 SITE = ICI.parent
-VERSION = "0.58"
+VERSION = "0.59"
 # OFFICIEL = False : adresse d'essai (outil.georama.ca/site/, noindex, maquettes A, B et C).
 # OFFICIEL = True : le jour de la bascule. La maquette C devient le site (accueil C à la racine), A et B ne sont plus produites,
 # BASE = "/" et les pages sont indexables. Voir site/_gabarit/BASCULE.md.
@@ -20,13 +20,13 @@ ESSAI = not OFFICIEL  # adresse d'essai : noindex partout
 ACCUEIL_C = "" if OFFICIEL else "c/"
 # Carte-cadeau : retirée du site officiel (décision d'Anne-Marie, 18 déc. 2026) tant qu'il n'y a pas de vente automatique
 # en Wix Headless (pas de page /gift-card). <!--CC-->…<!--/CC--> : seulement avec la carte ; <!--SANS-CC-->…<!--/SANS-CC--> : seulement sans.
-CARTE_CADEAU = not OFFICIEL
+CARTE_CADEAU = False  # vague 1 (21 déc., 16 h 41) : retirée partout
 # Accessoires de la boutique : pas encore dans Wix Stores (après Noël). Sur le site officiel, la case « Ajouter : … » des Éditions
 # est retirée pour ne pas annoncer un total que le panier ne fera pas.
 ACCESSOIRES_EN_VENTE = not OFFICIEL
 # Synoptique Développement (décision d'Anne-Marie, 21 déc.) : visible sur la maquette C de l'adresse d'essai, cachée sur le site officiel
 # jusqu'à nouvel ordre. <!--SYN-->…<!--/SYN--> : seulement avec Synoptique ; <!--SANS-SYN-->…<!--/SANS-SYN--> : seulement sans. Pour l'afficher : SYNOPTIQUE = True.
-SYNOPTIQUE = not OFFICIEL
+SYNOPTIQUE = False  # vague 1 (21 déc., 16 h 41) : plus de mention de Synoptique, même sur la maquette C
 
 
 def filtre_cc(texte):
@@ -354,9 +354,12 @@ def construire():
     for p in pages:
         if OFFICIEL and p.get("variante", "a") != "c" and p["chemin"] != "zone/index.html":
             continue
-        if not SYNOPTIQUE and p["chemin"].startswith("synoptique/"):
+        if OFFICIEL and not SYNOPTIQUE and p["chemin"].startswith("synoptique/"):
             continue
         corps = filtre_cc((ICI / "pages" / p["source"]).read_text(encoding="utf-8"))   # avant les données structurées, tirées du texte
+        if "{TYPES_ORG}" in corps:
+            import officiel as O
+            corps = corps.replace("{TYPES_ORG}", O.types_org())
         if "{SECTEURS_OPTIONS}" in corps:
             import contenu
             corps = corps.replace("{SECTEURS_OPTIONS}", json.dumps({k: d["option"] for k, d in contenu.SECTEURS.items()}, ensure_ascii=False))
@@ -424,12 +427,12 @@ def donnees_structurees(p, corps):
     produit = {
         "@type": "Product", "@id": "https://www.georama.ca/#maquette", "name": "Maquette topographique 3D Georama",
         "brand": {"@id": "https://www.georama.ca/#organisation"},
-        "description": "Maquette imprimée en 3D (PETG) d'un lieu choisi par le client : relief, eau, forêt, chemins, bâtiments, fond des lacs ou lignes de lot. Aperçu 3D gratuit avant l'achat. Satisfait ou remboursé 30 jours.",
+        "description": "Maquette imprimée en 3D (PETG) d'un lieu choisi par le client : relief, eau, forêt, chemins, bâtiments, fond des lacs ou lignes de lot. Aperçu 3D gratuit avant l'achat. Garantie de qualité 30 jours.",
         "material": "PETG",
         "offers": {"@type": "AggregateOffer", "priceCurrency": "CAD", "lowPrice": "200", "highPrice": "1475", "offerCount": "4",
                    "availability": "https://schema.org/InStock",
                    "shippingDetails": {"@type": "OfferShippingDetails", "shippingRate": {"@type": "MonetaryAmount", "value": "0", "currency": "CAD"},
-                                       "shippingDestination": {"@type": "DefinedRegion", "addressCountry": "CA"}}},
+                                       "shippingDestination": {"@type": "DefinedRegion", "addressCountry": "CA", "addressRegion": "QC"}}},
     }
     if 'id="avis-clients"' in corps:
         import officiel as O
@@ -440,9 +443,9 @@ def donnees_structurees(p, corps):
     if p.get("donnees") == "organisations":
         services = [
             {"@type": "Service", "name": "Maquette topographique grand format", "provider": {"@id": "https://www.georama.ca/#organisation"},
-             "description": "Maquette 3D sur mesure du site d'une organisation : relief LiDAR, bâtiments, pistes, sentiers et installations. Aperçu 3D gratuit, soumission en 24 h.",
+             "description": "Maquette 3D sur mesure du site d'une organisation : relief LiDAR, bâtiments, pistes, sentiers et installations. Aperçu 3D gratuit, soumission en 24 h ouvrables.",
              "offers": {"@type": "Offer", "priceCurrency": "CAD", "price": "549", "priceSpecification": {"@type": "PriceSpecification", "minPrice": "549", "priceCurrency": "CAD"}}},
-            {"@type": "Service", "name": "Maquette et modèle 3D interactif", "provider": {"@id": "https://www.georama.ca/#organisation"},
+            {"@type": "Service", "name": "Maquette topographique numérique", "provider": {"@id": "https://www.georama.ca/#organisation"},
              "description": "La maquette grand format et sa version numérique interactive, pour le site web ou les écrans d'accueil de l'organisation."},
             {"@type": "Service", "name": "Chantier en relief", "provider": [{"@id": "https://www.georama.ca/#organisation"}] + ([{"@type": "Organization", "name": "Synoptique Développement"}] if SYNOPTIQUE else []),
              "description": "Maquette du territoire et accompagnement" + (" Synoptique Développement" if SYNOPTIQUE else "") + " : portrait, atelier de concertation autour de la maquette, plan d'action priorisé, mise en œuvre."},

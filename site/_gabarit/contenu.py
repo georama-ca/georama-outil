@@ -24,17 +24,17 @@ ACC = {
 
 ETAPES = [
     ("Cherchez votre lieu", "Numéro de lot, adresse, lac, sommet ou coordonnées GPS. Le cadre se pose tout seul."),
-    ("Voyez-la en 3D", "Ajoutez vos éléments, choisissez les couleurs et le cadre, regardez-la au mur ou sur une table. Gratuit, sans inscription."),
-    ("Recevez-la", "Fabriquée au Lac-Saint-Jean, telle que vous l'avez vue, puis livrée par Postes Canada en environ 3 semaines."),
+    ("Voyez-la en 3D", "Ajoutez vos éléments, choisissez les couleurs et le cadre, regardez-la au mur ou sur une table. Dans l'outil, dessinez aussi vos propres chemins et posez vos repères."),
+    ("Recevez-la", "Fabriquée au Lac-Saint-Jean, telle que vous l'avez vue, puis livrée en environ 1 mois : 3 semaines de fabrication, 7 jours de livraison."),
 ]
 
 FAQ_COMMUNE = [
     ("Est-ce que je peux voir ma maquette avant de l'acheter ?",
      "Oui. L'outil 3D est gratuit et sans inscription : vous cherchez votre lieu et vous voyez la maquette en 3D, sur une table et au mur. Elle est fabriquée telle que vous la voyez."),
     ("Combien de temps avant de la recevoir ?",
-     "Environ 3 semaines : environ 2 semaines de fabrication, puis environ 7 jours de livraison par Postes Canada. La livraison est incluse dans le prix, partout au Canada."),
-    ("Et si elle ne me plaît pas ?",
-     "Écrivez à info@georama.ca dans les 30 jours suivant l'envoi, avec une photo. Georama vous propose d'abord une solution (ajustement ou nouvelle impression) ; si elle ne vous convient pas, le prix de la maquette vous est remboursé. Les frais de livraison ne sont pas remboursables."),
+     "Environ 1 mois : environ 3 semaines de fabrication, puis environ 7 jours de livraison. La livraison est incluse dans le prix, partout au Québec."),
+    ("Garantie de qualité Georama",
+     "30 jours après l'envoi. Un bris ou une erreur de notre côté : la maquette est réimprimée sans frais. Pour toute autre déception, écrivez à info@georama.ca avec une photo : Georama vous propose une solution (ajustement ou nouvelle impression) et, si elle ne vous convient pas, vous rembourse le prix de la maquette."),
     ("D'où viennent les données ?",
      "Le relief vient des données LiDAR publiques du Québec et du Canada ; les lacs, les rues et les bâtiments, de données ouvertes comme OpenStreetMap ; la forêt, des données forestières du Québec. La maquette est une représentation artistique : elle ne remplace ni le cadastre, ni un certificat de localisation."),
 ]
@@ -44,7 +44,7 @@ TYPES_PAGES = {
         "titre": "Maquette 3D de terre à bois, d'érablière et de chalet | Georama",
         "description": "Votre terre à bois en maquette 3D : lignes de lot, coteaux, ruisseaux, érablière et chalet, d'après le relief LiDAR du Québec. Aperçu 3D gratuit avec votre numéro de lot, dès 200 $.",
         "h1": "Maquette 3D de votre terre à bois",
-        "sous": "Tapez votre numéro de lot : la terre s'encadre toute seule, avec ses lignes de lot, ses coteaux, ses ruisseaux et la vraie hauteur de la forêt.",
+        "sous": "Votre terre s'affiche toute seule en écrivant votre numéro de lot, avec ses lignes de lot, ses coteaux, ses ruisseaux et la vraie hauteur de la forêt.",
         "placeholder": "Numéro de lot (ex. 4 019 828) ou adresse",
         "aide": "Le numéro de lot est sur votre compte de taxes municipales. Plusieurs lots : séparez-les par une virgule.",
         "img": "terre", "alt": "Maquette 3D d'une terre à bois avec ses érablières en rouge, dans un cadre de bois",
@@ -57,7 +57,7 @@ TYPES_PAGES = {
         "usages": [("Planifier", "Voir d'un coup d'œil où passer un chemin, où défricher, où bâtir le chalet."),
                    ("Parler le même langage", "En famille ou entre associés, tout le monde pointe la même chose."),
                    ("Garder la terre au mur", "Un souvenir de la terre familiale, pour vous ou pour la relève.")],
-        "faq": [("Où trouver mon numéro de lot ?", "Sur votre compte de taxes municipales ou sur votre acte de vente. Il ressemble à 4 019 828. Vous pouvez aussi chercher par adresse ou cliquer sur la carte."),
+        "faq": [("Où trouver mon numéro de lot ?", "Sur votre compte de taxes municipales ou sur votre acte de vente. C'est un nombre à 7 chiffres. Vous pouvez aussi chercher par adresse ou cliquer sur la carte."),
                 ("Ma terre a plusieurs lots : est-ce possible ?", "Oui. Entrez les numéros séparés par une virgule : l'outil encadre l'ensemble. Pour une très grande terre, le grand format de 20 × 24 ou 24 × 30 po garde les détails lisibles."),
                 ("Les lignes de lot sont-elles exactes ?", "Elles viennent du cadastre allégé du Québec, à titre indicatif. La maquette est une représentation artistique : elle ne remplace pas un plan d'arpenteur.")],
         "editions": ["foret"], "acc": ["gabarit", "support", "cribbage"], "blogue": ["notre-aventure-sur-un-lot-forestier", "comment-creer-sa-maquette-en-5-etapes"],
@@ -70,7 +70,7 @@ TYPES_PAGES = {
         "sous": "Le relief, les lacs, l'habitat de l'orignal et vos postes, sur le mur du camp. Pour lire le territoire avant même d'y mettre les pieds.",
         "placeholder": "Lac, chemin, numéro de lot ou coordonnées GPS",
         "aide": "Exemple : un lac près de votre camp, ou les coordonnées GPS d'un poste.",
-        "img": "chasse", "alt": "Maquette 3D d'un territoire de chasse avec lacs et forêt",
+        "img": "chasse-mur", "alt": "Maquette 3D d'un territoire de chasse accrochée au mur d'un chalet",
         "couches": [("Habitat de l'orignal", "Nourriture (jeunes feuillus et mixtes), abri (résineux denses et matures) et zones de transition de 50 m, d'après les données forestières du Québec."),
                     ("Relief LiDAR", "Crêtes, vallées et coulées où l'orignal passe."),
                     ("Lacs nommés", "Les lacs avec leur nom officiel, et les rivières."),
@@ -140,7 +140,7 @@ TYPES_PAGES = {
         "placeholder": "Adresse, rue ou quartier",
         "aide": "Conseil : 2 km de large ou moins garde les bâtiments bien lisibles.",
         "img": "ville", "alt": "Maquette 3D du Vieux-Québec avec ses bâtiments en volume",
-        "couches": [("Bâtiments en 3D", "Chaque bâtiment à sa hauteur, d'après les données ouvertes."),
+        "couches": [("Bâtiments en 3D", "Chaque bâtiment affiche une hauteur proportionnelle, d'après les données ouvertes."),
                     ("Rues et parcs", "Le réseau de rues, les parcs et les places."),
                     ("Relief de la ville", "La falaise, la colline, la pente de la rue où vous avez grandi."),
                     ("Eau", "Le fleuve, la rivière, le port."),
@@ -157,22 +157,22 @@ TYPES_PAGES = {
     },
     "ferme": {
         "titre": "Maquette 3D de ferme et de terres agricoles | Georama",
-        "description": "Votre ferme en maquette 3D : champs en relief, drainage, boisés et bâtiments de ferme. Aperçu 3D gratuit, dès 200 $, fabriquée au Lac-Saint-Jean.",
+        "description": "Votre ferme en maquette 3D : champs en relief, types de cultures, drainage et bâtiments de ferme. Aperçu 3D gratuit, dès 200 $, fabriquée au Lac-Saint-Jean.",
         "h1": "Maquette 3D de votre ferme",
-        "sous": "Les champs, le drainage, les boisés et les bâtiments de la ferme, sur le vrai relief de vos terres.",
+        "sous": "Les champs et leurs cultures, le drainage et les bâtiments de la ferme, sur le vrai relief de vos terres.",
         "placeholder": "Numéro de lot ou adresse de la ferme",
         "aide": "Le numéro de lot est sur votre compte de taxes.",
         "img": "ferme", "alt": "Maquette 3D de terres agricoles avec champs et boisés",
         "couches": [("Champs en relief", "Les champs et leurs pentes, d'après le LiDAR."),
                     ("Champs drainés", "Les parcelles drainées, quand la donnée existe."),
                     ("Bâtiments de ferme", "Maison, grange, silos, en volume."),
-                    ("Boisés et érablières", "La forêt de la ferme à sa vraie hauteur."),
+                    ("Types de cultures", "Céréales, fourrage, légumes ou fruits : chaque culture dans sa couleur, lorsque la donnée est à jour."),
                     ("Cours d'eau et fossés", "Les ruisseaux et les fossés."),
                     ("Lignes de lot", "Le contour des lots de la ferme.")],
         "usages": [("Planifier les travaux", "Voir les pentes et l'écoulement de l'eau avant de drainer."),
                    ("La relève", "Montrer la ferme d'un coup d'œil à la génération suivante."),
                    ("Un anniversaire de ferme", "50 ans, 100 ans : la ferme au mur de la cuisine.")],
-        "faq": [("La donnée de drainage est-elle disponible partout ?", "Non : elle dépend des données publiques de votre région. L'outil vous montre ce qui existe pour vos terres."),
+        "faq": [("La donnée de drainage est-elle disponible partout ?", "Non : elle dépend des données publiques de votre région. Notre outil vous montre ce qui existe pour vos terres."),
                 ("Puis-je ajouter mes bâtiments ?", "Oui, avec des repères 3D posés d'un clic."),
                 ("Ma ferme est très grande.", "Le grand format de 20 × 24 ou 24 × 30 po garde les détails lisibles.")],
         "editions": [], "acc": ["support", "gabarit"], "blogue": [],
@@ -195,7 +195,7 @@ BLOGUE = [
 <h2>4. Choisir la taille, les couleurs et le cadre, puis voir en 3D</h2>
 <p>Le format classique mesure 10 × 12 po. Les grands formats de 20 × 24 po et de 24 × 30 po sont assemblés de plusieurs plaques. Quatre gammes de couleurs (Boréal, Sapinière, Arctique et Terre) ou Monochrome, la maquette Essentiel à peindre soi-même. Le cadre de bois vient en bois pâle, en noir ou en blanc. La maquette apparaît ensuite sur une table et au mur, et « Voir en 3D » permet de la tourner sous tous ses angles.</p>
 <h2>5. Commander</h2>
-<p>Le résumé affiche le type, le lieu, le format, les ajouts et le total. La maquette est fabriquée telle qu'elle apparaît dans l'outil, au Lac-Saint-Jean, et arrive en environ 3 semaines. Un lien peut aussi être partagé pour montrer la maquette à la famille avant de commander.</p>
+<p>Le résumé affiche le type, le lieu, le format, les ajouts et le total. La maquette est fabriquée telle qu'elle apparaît dans l'outil, au Lac-Saint-Jean, et arrive en environ 1 mois. Un lien peut aussi être partagé pour montrer la maquette à la famille avant de commander.</p>
 <h2>À votre tour</h2>
 <p>L'aperçu 3D est gratuit, sans inscription ni limite. <a href="{BASE}zone/">Créer ma maquette →</a></p>"""},
     {"slug": "notre-aventure-sur-un-lot-forestier", "ancien": "idée-d-articles", "date": "2026-05-29",
@@ -238,7 +238,7 @@ BLOGUE = [
 <h2>Ce que la maquette montre</h2>
 <ul><li>La centrale et le barrage, en volume, au cœur du site.</li><li>Le lit de la rivière en aval, sculpté à partir des données LiDAR.</li><li>Les ponts, les routes et les quartiers d'Alma autour du site.</li><li>La forêt en relief, à sa vraie hauteur.</li></ul>
 <h2>Pourquoi une entreprise voudrait la maquette de son site</h2>
-<ul><li><strong>Accueillir.</strong> À la réception ou dans la salle du conseil, la maquette explique le site en 10 secondes.</li><li><strong>Former.</strong> Un nouvel employé voit les accès, les bâtiments et les zones d'eau avant d'y mettre les pieds.</li><li><strong>Planifier un chantier.</strong> Tout le monde regarde le même portrait.</li><li><strong>Parler avec la communauté.</strong> Une maquette se comprend sans légende ni jargon.</li><li><strong>Souligner un anniversaire.</strong> Un souvenir qui reste au mur, pas dans un tiroir.</li></ul>
+<ul><li><strong>Accueillir.</strong> À la réception ou dans la salle du conseil, la maquette explique le site d'un coup d'œil.</li><li><strong>Former.</strong> Un nouvel employé voit les accès, les bâtiments et les zones d'eau avant d'y mettre les pieds.</li><li><strong>Planifier un chantier.</strong> Tout le monde regarde le même portrait.</li><li><strong>Parler avec la communauté.</strong> Une maquette se comprend sans légende ni jargon.</li><li><strong>Souligner un anniversaire.</strong> Un souvenir qui reste au mur, pas dans un tiroir.</li></ul>
 <h2>Comment Georama la fabrique</h2>
 <p>Le relief vient des données LiDAR publiques. Les bâtiments, les routes, les lignes électriques et les cours d'eau s'ajoutent par couches, chacune dans sa couleur. Pour un grand site, la maquette est assemblée en plusieurs plaques, jusqu'à 24 × 30 po, cadre de bois inclus, ou en taille sur mesure.</p>
 <p><a href="{BASE}organisations/">Voir les offres pour les organisations →</a></p>
@@ -279,7 +279,7 @@ BLOGUE = [
 <h2>2. Le lieu</h2><p>Numéro de lot, adresse, nom de lac ou coordonnées GPS. Le cadre se place exactement sur le secteur à reproduire.</p>
 <h2>3. Les éléments</h2><p>Lacs, rivières et ruisseaux, chemins, arbres en relief, champs, lignes de lot, repères 3D, tracé GPS. Selon le type : le fond du lac en 3 profondeurs, l'habitat de l'orignal ou les bâtiments en volume.</p>
 <h2>4. Les couleurs, le cadre et la taille</h2><p>Monochrome (Essentiel) ou l'une des gammes Boréal, Sapinière, Terre ou Arctique. Cadre bois pâle, noir ou blanc, ou sans cadre. 10 × 12 po, ou grand format de 20 × 24 ou 24 × 30 po.</p>
-<h2>5. La commande</h2><p>« Commander » place la maquette au panier avec tous vos choix. Ce que vous voyez à l'écran est ce qui est fabriqué. Livraison incluse, partout au Canada.</p>
+<h2>5. La commande</h2><p>« Commander » place la maquette au panier avec tous vos choix. Ce que vous voyez à l'écran est ce qui est fabriqué. Livraison incluse, partout au Québec.</p>
 <h2>Les prix</h2><p>Essentiel 200 $ (10 × 12 po, une couleur), Signature 275 $ en couleurs, cadre +30 $. Grands formats à 1 020 $ et 1 475 $, cadre en option. <a href="{BASE}prix/">Comparer les maquettes →</a></p>"""},
     {"slug": "georama-une-nouvelle-facon-de-decouvrir-son-territoire", "ancien": "georama-une-nouvelle-façon-de-découvrir-et-de-comprendre-son-territoire", "date": "2026-06-17",
      "titre": "Georama : une nouvelle façon de découvrir et de comprendre son territoire", "auteur": "Charles Desbiens", "cat": "Récits", "photos": [('salon', 'Une maquette sur une tablette, à la maison.')], "img": "erabliere",
@@ -310,23 +310,23 @@ SECTEURS = {
         "slug": "stations-de-ski", "menu": "Stations de ski", "menu_sous": "Pistes, remontées et versants",
         "option": "Station de ski ou golf",
         "titre": "Maquette 3D de station de ski : pistes et remontées en relief | Georama",
-        "description": "Votre montagne en maquette topographique 3D : pistes, remontées, chalets et forêt en relief, d'après le LiDAR public. Aperçu 3D gratuit, soumission en 24 h. Fabriquée au Lac-Saint-Jean.",
+        "description": "Votre montagne en maquette topographique 3D : pistes, remontées, chalets et forêt en relief, d'après le LiDAR public. Aperçu 3D gratuit, soumission en 24 h ouvrables. Fabriquée au Lac-Saint-Jean.",
         "surtitre": "Organisations · Stations de ski",
         "h1": "Votre montagne, comprise d'un seul coup d'œil.",
-        "intro": "Pistes, remontées, chalets et sous-bois : toute la station en relief, à l'échelle. Les skieurs y trouvent leur descente, les partenaires y voient vos projets.",
+        "intro": "Pistes, remontées, chalets et sous-bois : toute la station en relief, à l'échelle. Les skieurs y trouvent leur descente, et votre équipe peut plus facilement l'expliquer.",
         "modele": "ski",   # site/modeles/ski.glb : maillage de la vue 3D de l'outil (rendus/vers_glb_outil.py)
         "img": "secteur-ski", "alt": "Aperçu 3D d'une station de ski en maquette : pistes blanches, remontées et forêt en relief",
         "legende": "Maquette de démonstration, calculée par l'outil Georama à partir de données publiques (relief LiDAR, OpenStreetMap).",
         "montre_titre": "Ce qui apparaît sur la maquette",
         "montre": [
-            ("piste", "Les pistes", "Chaque descente tracée en blanc dans la forêt, bordée de la couleur de son niveau de difficulté."),
+            ("piste", "Les pistes", "Chaque descente tracée d'une couleur distinctive dans la forêt."),
             ("remontee", "Les remontées", "Télésièges, téléskis et leurs pylônes, de la base au sommet."),
             ("relief", "Le relief réel", "Dénivelé, versants et sommets d'après le LiDAR public, à l'échelle."),
             ("foret", "La forêt", "Les arbres en relief entre les pistes : les sous-bois se voient tout de suite."),
             ("batiment", "La base et les accès", "Chalets, stationnements, routes et sentiers d'hiver."),
             ("eau", "Lacs et rivières", "Les plans d'eau du secteur, avec leur nom gravé."),
         ],
-        "usages_titre": "Où elle travaille pour vous",
+        "usages_titre": "Dans quel contexte l'utiliser",
         "usages": [
             ("accueil", "Au chalet d'accueil", "Les skieurs repèrent leur descente et le point de rencontre avant de monter. Un plan des pistes qui se lit sans le déplier."),
             ("ecole", "À l'école de glisse", "Le moniteur montre le parcours de la journée du bout du doigt. Les parents comprennent où sont leurs enfants."),
@@ -338,8 +338,9 @@ SECTEURS = {
             ("D'où viennent les pistes et les remontées ?", "Des données ouvertes d'OpenStreetMap, posées sur le relief LiDAR public du Québec. Vous validez l'aperçu avant la fabrication : une piste manquante ou renommée se corrige à cette étape."),
             ("Peut-on montrer un projet qui n'existe pas encore ?", "Oui. Une piste à ouvrir, une remontée prévue ou un futur bâtiment s'ajoutent à partir de vos plans. Dites-le dans votre demande : la soumission en tient compte."),
             ("Quelle taille choisir pour une station ?", "Le format de 20 × 24 po (1 020 $) convient à la plupart des stations. Le 24 × 30 po (1 475 $) donne plus de détail aux pistes. Le cadre est en option. Plus grand : plusieurs plaques assemblées, sur soumission."),
-            ("Combien de temps faut-il ?", "L'aperçu 3D et la soumission arrivent en 24 h. Le délai de fabrication dépend de la taille : il est confirmé dans la soumission."),
-            ("La maquette peut-elle aussi aller sur notre site web ?", "Oui, c'est l'offre « Maquette et modèle 3D interactif » : la même maquette en version numérique, que vos visiteurs font tourner du bout des doigts."),
+            ("Combien de temps faut-il ?", "L'aperçu 3D et la soumission arrivent en 24 h ouvrables. Le délai de fabrication dépend de la taille : il est confirmé dans la soumission."),
+            ("La maquette peut-elle aussi aller sur notre site web ?", "Oui, c'est l'offre « Maquette topographique numérique » : la même maquette en version numérique, que vos visiteurs font tourner du bout des doigts."),
+            ("Peut-on placer nos éléments ensemble ?", "Oui. Une visioconférence peut être organisée pour placer avec vous les éléments personnalisés : bâtiments, pistes, sentiers et repères."),
         ],
         "lien_test": "p=entreprise&lat=46.93485&lon=-71.29578&l=1.56&f=rect&r=259&c=rlozndsjwyq&g=boreal&cd=aucun",
     },
@@ -347,8 +348,9 @@ SECTEURS = {
 
 # Questions communes à toutes les pages de secteur (après les questions propres au secteur)
 FAQ_SECTEUR = [
-    ("Combien de temps faut-il ?", "L'aperçu 3D et la soumission arrivent en 24 h. Le délai de fabrication dépend de la taille : il est confirmé dans la soumission."),
-    ("La maquette peut-elle aussi aller sur notre site web ?", "Oui, c'est l'offre « Maquette et modèle 3D interactif » : la même maquette en version numérique, que vos visiteurs font tourner du bout des doigts."),
+    ("Peut-on placer nos éléments ensemble ?", "Oui. Une visioconférence peut être organisée pour placer avec vous les éléments personnalisés : bâtiments, pistes, sentiers et repères."),
+    ("Combien de temps faut-il ?", "L'aperçu 3D et la soumission arrivent en 24 h ouvrables. Le délai de fabrication dépend de la taille : il est confirmé dans la soumission."),
+    ("La maquette peut-elle aussi aller sur notre site web ?", "Oui, c'est l'offre « Maquette topographique numérique » : la même maquette en version numérique, que vos visiteurs font tourner du bout des doigts."),
 ]
 _ZONE = "f=rect&g=boreal&cd=aucun"
 _LEGENDE = "Maquette de démonstration, calculée par l'outil Georama à partir de données publiques (relief LiDAR, OpenStreetMap)."
@@ -358,7 +360,7 @@ SECTEURS.update({
         "slug": "clubs-de-golf", "menu": "Clubs de golf", "menu_sous": "Allées, verts et plans d'eau",
         "option": "Station de ski ou golf",
         "titre": "Maquette 3D de terrain de golf : allées et verts en relief | Georama",
-        "description": "Votre parcours en maquette topographique 3D : allées, verts, fosses de sable, boisés et plans d'eau en relief. Aperçu 3D gratuit, soumission en 24 h. Fabriquée au Lac-Saint-Jean.",
+        "description": "Votre parcours en maquette topographique 3D : allées, verts, fosses de sable, boisés et plans d'eau en relief. Aperçu 3D gratuit, soumission en 24 h ouvrables. Fabriquée au Lac-Saint-Jean.",
         "surtitre": "Organisations · Clubs de golf",
         "h1": "Vos dix-huit trous, d'un seul regard.",
         "intro": "Allées, verts, fosses de sable et boisés : le parcours complet en relief, à l'échelle. Les membres y refont leur ronde, les visiteurs comprennent le terrain avant le premier départ.",
@@ -373,7 +375,7 @@ SECTEURS.update({
             ("foret", "Les boisés", "Les arbres en relief dessinent les corridors de jeu."),
             ("batiment", "Le pavillon et les accès", "Pavillon, stationnement, chemins de voiturettes et routes."),
         ],
-        "usages_titre": "Où elle travaille pour vous",
+        "usages_titre": "Dans quel contexte l'utiliser",
         "usages": [
             ("accueil", "Au pavillon", "Une pièce qui attire les regards à l'accueil et lance la conversation sur le parcours."),
             ("conseil", "Devant le conseil d'administration", "Réaménagement d'un trou, drainage, nouveau bâtiment : tout le monde regarde le même terrain."),
@@ -391,7 +393,7 @@ SECTEURS.update({
         "slug": "pourvoiries", "menu": "Pourvoiries", "menu_sous": "Lacs, chalets et territoire",
         "option": "Pourvoirie ou plein air",
         "titre": "Maquette 3D de pourvoirie : lacs, chalets et territoire en relief | Georama",
-        "description": "Votre territoire de pourvoirie en maquette topographique 3D : lacs nommés, chalets, chemins et relief. Au pavillon d'accueil ou en salon. Aperçu 3D gratuit, soumission en 24 h.",
+        "description": "Votre territoire de pourvoirie en maquette topographique 3D : lacs nommés, chalets, chemins et relief. Au pavillon d'accueil ou en salon. Aperçu 3D gratuit, soumission en 24 h ouvrables.",
         "surtitre": "Organisations · Pourvoiries",
         "h1": "Votre territoire, expliqué avant même d'y entrer.",
         "intro": "Lacs, chalets, chemins et montagnes : tout le territoire en relief sur le comptoir du pavillon. Vos clients repèrent leur lac et leur chalet en arrivant.",
@@ -406,7 +408,7 @@ SECTEURS.update({
             ("foret", "La forêt", "Les arbres en relief, à leur hauteur réelle, sur les territoires de 5 km et moins."),
             ("quai", "Les quais et les repères", "Quais, mises à l'eau et camps, marqués par de petits repères 3D."),
         ],
-        "usages_titre": "Où elle travaille pour vous",
+        "usages_titre": "Dans quel contexte l'utiliser",
         "usages": [
             ("accueil", "Au pavillon d'accueil", "Le client voit où est son chalet, son lac et le chemin pour s'y rendre. Moins d'explications, moins de clients égarés."),
             ("tente", "En salon", "Sur votre kiosque, le territoire attire les passants et montre d'un coup ce que vous offrez."),
@@ -424,9 +426,9 @@ SECTEURS.update({
         "slug": "mines-et-carrieres", "menu": "Mines et carrières", "menu_sous": "Fosses, haldes et installations",
         "option": "Industrie, mine ou énergie",
         "titre": "Maquette 3D de mine ou de carrière : fosse et installations en relief | Georama",
-        "description": "Votre site minier en maquette topographique 3D : fosse et paliers, haldes, bâtiments, routes et milieu voisin. Pour les visiteurs, les investisseurs et les citoyens. Soumission en 24 h.",
+        "description": "Votre site minier en maquette topographique 3D : fosse et paliers, haldes, bâtiments, routes et milieu voisin. Pour les visiteurs, les investisseurs et les citoyens. Soumission en 24 h ouvrables.",
         "surtitre": "Organisations · Mines et carrières",
-        "h1": "Votre site, compris par ceux qui n'y descendront jamais.",
+        "h1": "Votre site, compris en un coup d'œil.",
         "intro": "La fosse et ses paliers, les haldes, les installations et la ville voisine : l'ampleur du site se saisit en quelques secondes, sans lire un plan.",
         "modele": "mine", "img": "secteur-mine", "alt": "Aperçu 3D d'une mine à ciel ouvert en maquette : fosse en paliers, haldes, bâtiments et ville voisine",
         "legende": _LEGENDE,
@@ -439,11 +441,11 @@ SECTEURS.update({
             ("eau", "L'eau", "Lacs, bassins et cours d'eau du secteur."),
             ("citoyens", "Le milieu voisin", "Quartiers, routes et forêt autour du site : la cohabitation se voit."),
         ],
-        "usages_titre": "Où elle travaille pour vous",
+        "usages_titre": "Dans quel contexte l'utiliser",
         "usages": [
             ("citoyens", "En consultation publique", "Les citoyens situent leur maison par rapport au site. Les échanges partent d'une image commune."),
             ("conseil", "Devant les investisseurs et les partenaires", "L'ampleur du gisement et l'avancement de la fosse, expliqués sans jargon."),
-            ("accueil", "À l'accueil des visiteurs", "La visite commence par une vue d'ensemble, avant de mettre le casque."),
+            ("accueil", "À l'accueil des visiteurs et des entrepreneurs", "La visite commence par une vue d'ensemble, avant de mettre le casque."),
             ("securite", "Pour l'intégration des équipes", "Circulation, zones et accès, compris dès la première journée."),
         ],
         "offre_note": "Une fosse et ses installations tiennent sur un grand format. Un complexe étendu se fait en plusieurs plaques assemblées.",
@@ -457,7 +459,7 @@ SECTEURS.update({
         "slug": "barrages-et-centrales", "menu": "Barrages et centrales", "menu_sous": "Ouvrages, rivière et lignes",
         "option": "Industrie, mine ou énergie",
         "titre": "Maquette 3D de barrage ou de centrale : ouvrage et rivière en relief | Georama",
-        "description": "Votre aménagement hydroélectrique en maquette topographique 3D : barrage, centrale, rivière, ponts et lignes électriques en relief. Aperçu 3D gratuit, soumission en 24 h.",
+        "description": "Votre aménagement hydroélectrique en maquette topographique 3D : barrage, centrale, rivière, ponts et lignes électriques en relief. Aperçu 3D gratuit, soumission en 24 h ouvrables.",
         "surtitre": "Organisations · Barrages et centrales",
         "h1": "L'ouvrage et sa rivière, dans la même main.",
         "intro": "Barrage, centrale, évacuateurs, ponts et lignes : l'aménagement complet en relief, avec la rivière qui le traverse. Une histoire d'ingénierie qui se raconte toute seule.",
@@ -472,7 +474,7 @@ SECTEURS.update({
             ("relief", "Le relief réel", "Berges, escarpements et vallée d'après le LiDAR public, à l'échelle."),
             ("citoyens", "Le milieu voisin", "Quartiers, bâtiments et forêt autour de l'aménagement."),
         ],
-        "usages_titre": "Où elle travaille pour vous",
+        "usages_titre": "Dans quel contexte l'utiliser",
         "usages": [
             ("accueil", "Au centre d'interprétation", "Les visiteurs comprennent le parcours de l'eau avant d'entrer dans la centrale."),
             ("citoyens", "Auprès de la communauté", "Travaux, niveaux d'eau, sécurité près des ouvrages : les explications partent du terrain réel."),
@@ -490,7 +492,7 @@ SECTEURS.update({
         "slug": "attraits-touristiques", "menu": "Attraits touristiques", "menu_sous": "Sites, sentiers et points de vue",
         "option": "Musée ou attrait",
         "titre": "Maquette 3D d'attrait touristique : votre site en relief | Georama",
-        "description": "Votre attrait en maquette topographique 3D : chute, falaise, sentiers, bâtiments et points de vue en relief. À l'accueil, à la billetterie ou en boutique. Soumission en 24 h.",
+        "description": "Votre attrait en maquette topographique 3D : chute, falaise, sentiers, bâtiments et points de vue en relief. À l'accueil, à la billetterie ou en boutique. Soumission en 24 h ouvrables.",
         "surtitre": "Organisations · Attraits touristiques",
         "h1": "Le site au complet, avant la première photo.",
         "intro": "Chute, falaise, sentiers, belvédères et bâtiments : le visiteur voit tout le site en relief et choisit son parcours en arrivant.",
@@ -505,7 +507,7 @@ SECTEURS.update({
             ("batiment", "Les bâtiments", "Accueil, manoir, boutique et services en relief."),
             ("foret", "La forêt et les parcs", "Les arbres en relief encadrent les points de vue."),
         ],
-        "usages_titre": "Où elle travaille pour vous",
+        "usages_titre": "Dans quel contexte l'utiliser",
         "usages": [
             ("accueil", "À l'accueil et à la billetterie", "Le visiteur comprend le site et planifie sa visite en une minute."),
             ("ecole", "En animation", "Le guide raconte l'histoire du lieu en montrant le terrain du doigt."),
@@ -523,7 +525,7 @@ SECTEURS.update({
         "slug": "parcs", "menu": "Parcs", "menu_sous": "Sommets, vallées et sentiers",
         "option": "Pourvoirie ou plein air",
         "titre": "Maquette 3D de parc : sommets, vallées et sentiers en relief | Georama",
-        "description": "Votre parc en maquette topographique 3D : sommets, vallées, rivières et sentiers en relief, d'après le LiDAR public. Au centre de découverte ou au poste d'accueil. Soumission en 24 h.",
+        "description": "Votre parc en maquette topographique 3D : sommets, vallées, rivières et sentiers en relief, d'après le LiDAR public. Au centre de découverte ou au poste d'accueil. Soumission en 24 h ouvrables.",
         "surtitre": "Organisations · Parcs",
         "h1": "Le relief qui fait venir les gens, enfin à portée de main.",
         "intro": "Sommets, parois, vallées et rivières : le visiteur mesure le dénivelé de sa randonnée avant de lacer ses bottes.",
@@ -538,7 +540,7 @@ SECTEURS.update({
             ("batiment", "Les services", "Centre de découverte, refuges, campings et stationnements."),
             ("carte", "Les repères", "Belvédères, départs de sentier et points d'intérêt, marqués sur la maquette."),
         ],
-        "usages_titre": "Où elle travaille pour vous",
+        "usages_titre": "Dans quel contexte l'utiliser",
         "usages": [
             ("accueil", "Au centre de découverte", "Le visiteur choisit son sentier en voyant la pente. Les conseils du personnel deviennent concrets."),
             ("securite", "Pour la sécurité", "Dénivelés, secteurs isolés et points d'évacuation, compris avant le départ."),
@@ -556,7 +558,7 @@ SECTEURS.update({
         "slug": "mrc", "menu": "MRC", "menu_sous": "Tout le territoire, d'un coup d'œil",
         "option": "Municipalité ou MRC",
         "titre": "Maquette 3D de MRC : tout le territoire en relief | Georama",
-        "description": "Le territoire de votre MRC en maquette topographique 3D : relief, lacs, rivières et réseau routier. Pour le conseil, la planification et la concertation. Soumission en 24 h.",
+        "description": "Le territoire de votre MRC en maquette topographique 3D : relief, lacs, rivières et réseau routier. Pour le conseil, la planification et la concertation. Soumission en 24 h ouvrables.",
         "surtitre": "Organisations · MRC",
         "h1": "Tout le territoire sur la table du conseil.",
         "intro": "Montagnes, vallées, lacs, rivières et routes : la géographie qui explique vos enjeux, visible par tous les élus en même temps.",
@@ -571,7 +573,7 @@ SECTEURS.update({
             ("carte", "Les repères", "Sommets, lieux d'intérêt et points de service, marqués à votre demande."),
             ("projet", "Vos projets", "Un parc régional, un tracé ou un site à l'étude s'ajoutent à partir de vos plans."),
         ],
-        "usages_titre": "Où elle travaille pour vous",
+        "usages_titre": "Dans quel contexte l'utiliser",
         "usages": [
             ("conseil", "À la table du conseil", "Schéma d'aménagement, voirie, zones inondables : les élus discutent devant le même territoire."),
             ("citoyens", "En consultation publique", "Les citoyens situent leur municipalité et comprennent l'enjeu régional."),
@@ -589,7 +591,7 @@ SECTEURS.update({
         "slug": "municipalites", "menu": "Municipalités", "menu_sous": "Rues, bâtiments et paysage",
         "option": "Municipalité ou MRC",
         "titre": "Maquette 3D de municipalité : rues, bâtiments et paysage en relief | Georama",
-        "description": "Votre municipalité en maquette topographique 3D : rues, bâtiments, parcs, cours d'eau et relief. Pour l'hôtel de ville, l'urbanisme et les consultations. Soumission en 24 h.",
+        "description": "Votre municipalité en maquette topographique 3D : rues, bâtiments, parcs, cours d'eau et relief. Pour l'hôtel de ville, l'urbanisme et les consultations. Soumission en 24 h ouvrables.",
         "surtitre": "Organisations · Municipalités",
         "h1": "Votre municipalité, vue comme jamais de l'hôtel de ville.",
         "intro": "Rues, bâtiments, parcs, rivière et relief : les citoyens retrouvent leur maison, les élus voient leurs projets dans le vrai paysage.",
@@ -604,7 +606,7 @@ SECTEURS.update({
             ("foret", "Les parcs et les boisés", "Les arbres en relief et les espaces verts."),
             ("projet", "Vos projets", "Un bâtiment à venir, un quartier ou un parc s'ajoutent à partir de vos plans."),
         ],
-        "usages_titre": "Où elle travaille pour vous",
+        "usages_titre": "Dans quel contexte l'utiliser",
         "usages": [
             ("accueil", "À l'hôtel de ville", "Une pièce de fierté à l'accueil, que les citoyens et les visiteurs viennent regarder."),
             ("citoyens", "En consultation publique", "Un projet expliqué dans son vrai terrain : les questions deviennent précises."),
@@ -622,7 +624,7 @@ SECTEURS.update({
         "slug": "enseignement", "menu": "Enseignement", "menu_sous": "Écoles, cégeps et universités",
         "option": "École, cégep, université ou centre de formation",
         "titre": "Maquette 3D pour l'enseignement : bassins versants, forêt et géographie en relief | Georama",
-        "description": "Une maquette topographique 3D comme outil d'enseignement : bassins versants, aménagement forestier, géographie et lecture de carte, d'après le relief LiDAR du Québec. Aperçu 3D gratuit, soumission en 24 h.",
+        "description": "Une maquette topographique 3D comme outil d'enseignement : bassins versants, aménagement forestier, géographie et lecture de carte, d'après le relief LiDAR du Québec. Aperçu 3D gratuit, soumission en 24 h ouvrables.",
         "surtitre": "Organisations · Enseignement",
         "h1": "Le territoire s'apprend mieux quand toute la classe le voit en relief.",
         "intro": "Bassin versant, aménagement forestier, lecture de carte : une maquette que les élèves entourent, touchent et commentent, d'après les vraies données du Québec.",
@@ -659,7 +661,7 @@ SECTEURS.update({
             ("Quelle taille choisir pour une classe ?", "Le 20 × 24 po (1 020 $) se regarde à plusieurs autour d'une table ; le 24 × 30 po (1 475 $) montre plus de détails. Le 10 × 12 po (275 $) convient au travail en équipe. Le cadre est en option."),
             ("Supporte-t-elle d'être manipulée par une classe ?", "Oui. La maquette se manipule et se nettoie facilement : elle passe de main en main, d'une table à l'autre et d'un groupe au suivant."),
             ("D'où viennent les données ?", "Le relief vient du LiDAR public du Québec. Les lacs, les rivières, les chemins et les bâtiments viennent d'OpenStreetMap ; les érablières, des données forestières du Québec."),
-            ("Peut-on aussi la montrer à l'écran, en classe ?", "Oui, c'est l'offre « Maquette et modèle 3D interactif » : la même maquette en version numérique, à faire tourner sur un écran ou un tableau interactif."),
+            ("Peut-on aussi la montrer à l'écran, en classe ?", "Oui, c'est l'offre « Maquette topographique numérique » : la même maquette en version numérique, à faire tourner sur un écran ou un tableau interactif."),
         ],
         "lien_test": "p=entreprise&lat=47.3225&lon=-71.1472&l=5&r=0&c=rliozndsjwyq&" + _ZONE,
     },

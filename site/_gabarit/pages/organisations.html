@@ -4,7 +4,7 @@
   <div class="env org-heros-in">
     <div>
       <p class="surtitre">Organisations</p>
-      <h1>Votre territoire, compris en 10 secondes.</h1>
+      <h1>Votre territoire, compris en un coup d'œil.</h1>
       <p class="intro">Pourvoiries, municipalités, MRC, stations, industries, musées, promoteurs : votre site en relief, que tout le monde regarde en même temps. Au comptoir d'accueil, en consultation publique ou autour de la table du conseil.</p>
       <div class="actions">
         <a class="btn btn-vert" href="#demande" data-suivi="org-heros-demande">Recevoir l'aperçu de mon site</a>
@@ -12,7 +12,7 @@
       </div>
       <ul class="confiance-org">
         <li>Aperçu 3D gratuit, sans engagement</li>
-        <li>Soumission détaillée en 24 h</li>
+        <li>Soumission détaillée en 24 h ouvrables</li>
         <li>Fabriquée au Lac-Saint-Jean</li>
       </ul>
     </div>
@@ -23,24 +23,13 @@
 <section class="section" id="besoin">
   <div class="env">
     <div class="tete">
-      <p class="surtitre">Par où commencer</p>
-      <h2>Quel est votre besoin ?</h2>
-      <p>Choisissez ce qui vous ressemble : l'offre qui y répond s'allume plus bas.</p>
+      <p class="surtitre">Types de maquettes</p>
+      <h2>Une maquette pour chaque organisation</h2>
+      <p>Choisissez votre secteur : la page montre ce qui apparaît sur la maquette et à quoi elle sert chez vous.</p>
     </div>
-    <div class="guide" role="group" aria-label="Choisir mon besoin">
-      <button type="button" class="choix-besoin" data-offre="1" aria-pressed="false">
-        <span class="q">« Je veux montrer notre site »</span>
-        <span class="r">À l'accueil, au bureau, en salon. Une pièce qui reste.</span>
-      </button>
-      <button type="button" class="choix-besoin" data-offre="2" aria-pressed="false">
-        <span class="q">« Je veux le montrer aussi en ligne »</span>
-        <span class="r">Sur notre site web, nos écrans, nos présentations.</span>
-      </button>
-      <button type="button" class="choix-besoin" data-offre="3" aria-pressed="false">
-        <span class="q">« Je veux faire avancer un projet »</span>
-        <span class="r">Rallier des partenaires, décider ensemble, passer à l'action.</span>
-      </button>
-    </div>
+    <ul class="secteurs secteurs-clair avec-pictos types-org">
+{TYPES_ORG}
+    </ul>
   </div>
 </section>
 
@@ -53,7 +42,7 @@
     <div class="offres3">
       <article class="offre3" id="offre-1" data-offre="1">
         <p class="surtitre">Offre 1</p>
-        <h3>Maquette grand format</h3>
+        <h3>Maquette topographique physique</h3>
         <p class="prix3">Dès 549 $</p>
         <p class="pour3">Pour vous si : vous voulez qu'on comprenne votre site du premier coup d'œil.</p>
         <ul>
@@ -68,7 +57,7 @@
       </article>
       <article class="offre3" id="offre-2" data-offre="2">
         <p class="surtitre">Offre 2</p>
-        <h3>Maquette et modèle 3D interactif</h3>
+        <h3>Maquette topographique numérique</h3>
         <p class="prix3">Sur soumission</p>
         <p class="pour3">Pour vous si : vos visiteurs vous découvrent d'abord en ligne.</p>
         <ul>
@@ -108,7 +97,7 @@
         <h2>Ce que la maquette change, selon qui la regarde</h2>
       </div>
       <ul class="roles">
-        <li><strong>La direction</strong><span>Un projet expliqué en 10 secondes plutôt qu'en 10 diapositives.</span></li>
+        <li><strong>La direction</strong><span>Un projet expliqué d'un coup d'œil plutôt qu'en 10 diapositives.</span></li>
         <li><strong>Le conseil ou les partenaires</strong><span>Tout le monde regarde la même chose : les décisions avancent.</span></li>
         <li><strong>Les citoyens et les clients</strong><span>Une pièce qu'on touche et qu'on montre du doigt, à l'accueil ou en consultation.</span></li>
         <li><strong>Les équipes terrain</strong><span>Le site, les accès et les installations, lisibles sans lire un plan.</span></li>
@@ -116,27 +105,24 @@
     </div>
     <figure class="pro-photos" style="margin:0">
       <img src="{BASE}img/pro-plaques-640.webp" alt="Plaques d'une maquette grand format tenues dans une main" width="640" height="480" loading="lazy" style="grid-column:1/-1;aspect-ratio:16/10">
-      <img src="{BASE}img/pro-immobilier-640.webp" alt="Maquette d'un terrain avec bâtiments, pour un projet" width="640" height="480" loading="lazy" style="aspect-ratio:4/3">
+      <img src="{BASE}img/pro-barrage-640.webp" alt="Gros plan de la maquette de démonstration du barrage d'Isle-Maligne" width="640" height="480" loading="lazy" style="aspect-ratio:4/3">
       <img src="{BASE}img/riviere-640.webp" alt="Rivière et terres en relief dans un cadre de bois" width="640" height="480" loading="lazy" style="aspect-ratio:4/3">
     </figure>
   </div>
 </section>
 
-<section class="section blanc">
-  <div class="env">
-    <div class="tete">
-      <p class="surtitre">Pour qui</p>
-      <h2>Là où un plan ne suffit pas</h2>
+<section class="section blanc" id="batiments">
+  <div class="env batiments-grille">
+    <div>
+      <p class="surtitre">Sur mesure</p>
+      <h2>Vos bâtiments, modélisés tels qu'ils sont</h2>
+      <p>Les bâtiments connus sont déjà en 3D dans l'aperçu. Pour vos bâtiments importants, Georama les modélise sur mesure, à partir de vos plans, de photos ou d'une visite virtuelle : la centrale, le pavillon d'accueil, l'usine, le projet à venir.</p>
+      <ul class="coche"><li>Forme, toit et proportions fidèles</li><li>Projets futurs ajoutés à partir de vos plans</li><li>Une visioconférence pour placer avec vous les éléments personnalisés</li></ul>
     </div>
-    <ul class="secteurs secteurs-clair">
-      <li><strong>Pourvoiries et plein air</strong><span>Le territoire, les lacs et les chalets, au pavillon d'accueil.</span></li>
-      <li><strong>Municipalités et MRC</strong><span>Un projet expliqué en consultation, une fierté à l'hôtel de ville.</span></li>
-      <li><strong>Stations de ski et golfs</strong><span>Pistes, trous et remontées, lisibles du premier coup d'œil. <a href="{BASE}organisations/stations-de-ski/">Stations de ski →</a></span></li>
-      <li><strong>Industries, mines et énergie</strong><span>Le site, la rivière, le barrage : pour les visiteurs et les investisseurs.</span></li>
-      <li><strong>Musées et attraits</strong><span>Une maquette qui se touche. Version tactile, pour l'accessibilité, en préparation.</span></li>
-      <li><strong>Enseignement</strong><span>Bassins versants, forêt et géographie, compris en relief par toute la classe. <a href="{BASE}organisations/enseignement/">Enseignement →</a></span></li>
-      <li><strong>Immobilier et institutions</strong><span>Le projet dans son vrai terrain, avant la première pelletée.</span></li>
-    </ul>
+    <figure class="batiments-photos" style="margin:0">
+      <img src="{BASE}img/batiment-centrale-640.webp" alt="Gros plan d'une centrale et de son barrage modélisés sur mesure" width="640" height="480" loading="lazy">
+      <img src="{BASE}img/batiment-ville-640.webp" alt="Gros plan de bâtiments d'une ville en relief, à leur hauteur proportionnelle" width="640" height="480" loading="lazy">
+    </figure>
   </div>
 </section>
 
@@ -145,10 +131,10 @@
     <div>
       <p class="surtitre">Demande d'aperçu et de soumission</p>
       <h2>Recevez l'aperçu 3D de votre site</h2>
-      <p class="sous-demande">Dites-nous où est votre site et ce que vous voulez en faire. Vous recevez un aperçu et une soumission détaillée en 24 h. Rien n'est fabriqué avant votre accord.</p>
+      <p class="sous-demande">Dites-nous où est votre site et ce que vous voulez en faire. Vous recevez un aperçu et une soumission détaillée en 24 h ouvrables. Rien n'est fabriqué avant votre accord.</p>
       <ol class="etapes-clair" style="margin-top:28px">
-        <li><strong>Votre demande</strong><span>Deux minutes, ici.</span></li>
-        <li><strong>Aperçu et soumission</strong><span>En 24 h, avec le prix.</span></li>
+        <li><strong>Votre demande</strong><span>Complétez le formulaire ou écrivez-nous à info@georama.ca.</span></li>
+        <li><strong>Aperçu et soumission</strong><span>En 24 h ouvrables, avec le prix.</span></li>
         <li><strong>Votre maquette</strong><span>Fabriquée en environ 3 semaines après votre accord.</span></li>
       </ol>
     </div>
@@ -176,8 +162,8 @@
       </label>
       <fieldset class="choix-offre">
         <legend>Ce qui vous intéresse</legend>
-        <label><input type="radio" name="offre" value="Maquette grand format" checked> Maquette grand format</label>
-        <label><input type="radio" name="offre" value="Maquette et modèle 3D interactif"> Maquette et modèle 3D interactif</label>
+        <label><input type="radio" name="offre" value="Maquette topographique physique" checked> Maquette topographique physique</label>
+        <label><input type="radio" name="offre" value="Maquette topographique numérique"> Maquette topographique numérique</label>
         <label><input type="radio" name="offre" value="Chantier en relief"> Chantier en relief<!--SYN-->, avec Synoptique<!--/SYN--></label>
         <label><input type="radio" name="offre" value="Je ne sais pas encore"> Je ne sais pas encore</label>
       </fieldset>
@@ -204,8 +190,10 @@
     <div class="faq2" style="grid-template-columns:1fr">
       <div>
         <details><summary>Quelle taille peut-on faire ?</summary><p>Les formats de 20 × 24 et 24 × 30 po se commandent aussi en ligne. Pour un site plus grand, la maquette est assemblée de plusieurs plaques, à la taille voulue. Vous recevez une soumission avec un aperçu 3D avant toute fabrication.</p></details>
-        <details><summary>Combien coûte un projet ?</summary><p>Les projets commencent à 549 $. Le format 20 × 24 po coûte 1 020 $ et le 24 × 30 po, 1 475 $, cadre en option. Au-delà, le prix dépend de la taille, des couches et des bâtiments à modéliser ; la soumission détaillée arrive en 24 h.</p></details>
+        <details><summary>Combien coûte un projet ?</summary><p>Les projets commencent à 549 $. Le format 20 × 24 po coûte 1 020 $ et le 24 × 30 po, 1 475 $, cadre en option. Au-delà, le prix dépend de la taille, de la hauteur du relief, des couches et des bâtiments à modéliser ; la soumission détaillée arrive en 24 h ouvrables.</p></details>
         <details><summary>Pouvez-vous ajouter nos bâtiments, pistes et installations ?</summary><p>Oui. Les bâtiments connus d'OpenStreetMap sont déjà en 3D dans l'aperçu ; vous ajoutez vos pistes, sentiers et repères. Georama peut aussi modéliser vos vrais bâtiments : précisez-le dans votre demande.</p></details>
+        <details><summary>Peut-on placer nos éléments ensemble ?</summary><p>Oui. Une visioconférence peut être organisée pour placer avec vous les éléments personnalisés : bâtiments, pistes, sentiers et repères.</p></details>
+        <details><summary>Faites-vous de petits formats en plus grand nombre ?</summary><p>Oui. Pour un volume plus élevé, Georama fabrique de petits formats sur mesure, par exemple comme outil promotionnel. Le prix dépend de la quantité, de la taille et des couches : demandez une soumission.</p></details>
         <details><summary>Qu'est-ce que le Chantier en relief ?</summary><p>Une démarche d'accompagnement<!--SYN-->, menée avec Synoptique Développement<!--/SYN--> : un portrait du projet, un atelier de concertation autour de la maquette avec vos partenaires, un plan d'action priorisé, puis la mise en œuvre. La maquette reste chez vous ensuite, pour vos rencontres et vos présentations.</p></details>
       </div>
     </div>

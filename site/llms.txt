@@ -8,7 +8,7 @@
 - [Pêche et fond de lac](https://www.georama.ca/peche-bathymetrie/): Le fond de votre lac en maquette 3D : fosses, hauts-fonds et profondeurs en couleur, d'après les relevés bathymétriques. Aperçu 3D gratuit, dès 200 $, fabriquée au Lac-Saint-Jean.
 - [Sommet et sentier](https://www.georama.ca/sommet-et-sentier/): Le sommet que vous avez gravi, en maquette 3D : relief exact, sentiers et votre tracé GPS (GPX). Aperçu 3D gratuit, dès 200 $, fabriquée au Lac-Saint-Jean.
 - [Ville et quartier](https://www.georama.ca/ville-et-quartier/): Votre quartier en maquette 3D : rues, parcs, bâtiments en volume et relief de la ville. Aperçu 3D gratuit avec une adresse, dès 200 $, fabriquée au Lac-Saint-Jean.
-- [Ferme et terres agricoles](https://www.georama.ca/ferme-et-terres-agricoles/): Votre ferme en maquette 3D : champs en relief, drainage, boisés et bâtiments de ferme. Aperçu 3D gratuit, dès 200 $, fabriquée au Lac-Saint-Jean.
+- [Ferme et terres agricoles](https://www.georama.ca/ferme-et-terres-agricoles/): Votre ferme en maquette 3D : champs en relief, types de cultures, drainage et bâtiments de ferme. Aperçu 3D gratuit, dès 200 $, fabriquée au Lac-Saint-Jean.
 
 ## Acheter
 - [Créer ma maquette (outil 3D gratuit)](https://www.georama.ca/zone/)
