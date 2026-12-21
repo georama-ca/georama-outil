@@ -711,3 +711,6 @@ body.page-outil .entete{position:relative}
 .commentaires h2{font-size:24px;margin:0 0 8px}.commentaires p{margin:0 0 14px;color:var(--doux)}
 .btn-contour{background:transparent;border-color:var(--charbon,#2A2F2B);color:inherit}.btn-contour:hover{background:rgba(42,47,43,.06)}
 .article .h-autres{margin:10px 0 18px}
+.article-corps .avatar,.signature .avatar{color:#fff}
+@media (min-width:901px){.entete .btn:has(.cta-promo:not([hidden])){padding-left:14px;padding-right:14px}}
+@media (min-width:901px) and (max-width:1160px){.entete:has(.cta-promo:not([hidden])) .menu .optionnel{display:none}}
