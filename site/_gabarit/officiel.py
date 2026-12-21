@@ -262,8 +262,9 @@ def types_org():
     """Les types de maquettes pour organisations, avec un lien vers chaque page de secteur."""
     ic = {"ski": "piste", "golf": "golf", "pourvoirie": "faune", "mine": "usine", "barrage": "energie", "attrait": "accueil",
           "parc": "sentier", "mrc": "carte", "municipalite": "citoyens", "enseignement": "ecole"}
-    return "\n".join(f'      <li><a href="{{BASE}}organisations/{d["slug"]}/" data-suivi="org-type-{k}">{picto(ic.get(k, "relief"))}'
-                     f'<div><strong>{e(d["menu"])}</strong><span>{e(d.get("menu_sous", ""))}</span></div></a></li>' for k, d in SECTEURS.items())
+    return "\n".join(f'      <li><a href="{{BASE}}organisations/{d["slug"]}/" data-suivi="org-type-{k}">'
+                     f'<img src="{{BASE}}img/{d["img"]}-640.webp" alt="" width="640" height="480" loading="lazy">'
+                     f'<span class="type-org-txt">{picto(ic.get(k, "relief"))}<span><strong>{e(d["menu"])}</strong><small>{e(d.get("menu_sous", ""))}</small></span></span></a></li>' for k, d in SECTEURS.items())
 
 
 def picto(cle):
