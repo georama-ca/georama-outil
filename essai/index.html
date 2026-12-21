@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<!-- Outil Georama v4.39 (2026-12-19) -->
+<!-- Outil Georama v4.40 (2026-12-21) -->
+<!-- v4.40 (essai) : Georama Entreprise, maquette découpée selon une MRC ou une municipalité (contour, TNO, périmètres d’urbanisation automatiques, relief jusqu’à 50 mm), comme Georama Production v5.36 à v5.40 ; lien mrc=, mun=, tno=, pu= -->
 <!-- v4.39 (essai) : côtés de la maquette de la couleur principale de la gamme, aussi en Ville ; légende sur plaque de la même couleur, comme Georama Production v5.27 -->
 <!-- v4.37 (essai) : aperçu 3D aligné sur Georama Production v5.26 : pylônes à 4 pattes, bâtiments gris ou bruns, relief d'Entreprise et de Ville (×1,35 à ×2,5), côtés, feuillus, pistes, golf, zones industrielles, champs beiges, repères de 5 mm, plan de ville (sol beige, artères), zones forestières peintes en 3D ; options jamais imprimées retirées ; un lien avec vue=3d n'affiche plus la maquette en orange -->
 <!-- v4.36 (essai) : cellulaire, carte plus grande et panneau des étapes plus compact, comme la v4.35 en ligne -->
@@ -466,7 +467,7 @@ body.mode-apercu .g-app #zoneCarte{min-height:100vh}
 </div>
 <p class="g-rassure" id="gRassure" hidden>Satisfait ou remboursé 30 jours · Chez vous en environ 3 semaines · Livraison 25 $ ou récupération gratuite</p>
 <p class="g-noel" id="gNoel" hidden>Commandée d’ici le 1er décembre : reçue pour Noël</p>
-<p class="g-version">Outil Georama v4.39 · 2026-12-19</p>
+<p class="g-version">Outil Georama v4.40 · 2026-12-21</p>
 </div>
 </aside>
 </div>
@@ -4170,6 +4171,7 @@ V70V9|EauxMortes|Eaux Mortes, Lac des|92|47.5365,-70.8509,47.5407,-70.8342,47.53
   }
   function masqueRoutes(ll, TW, TH) {
     if (!(typeof coucheVue === "function" && coucheVue("routes"))) return Promise.resolve(null);
+    if (window.georamaTerritoire && georamaTerritoire.actif()) return Promise.resolve(null);   // v4.40 : territoire, pas de chemins forestiers (Production v5.38)
     return masqueWMS(ll, TW, TH, COUCHE_ROUTES, 1536);
   }
   // v4.10 : mêmes données que Georama Production — lits d'écoulement LiDAR (MRNF), lus par l'adresse
@@ -4220,7 +4222,7 @@ V70V9|EauxMortes|Eaux Mortes, Lac des|92|47.5365,-70.8509,47.5407,-70.8342,47.53
     let s = 90, w = 180, n = -90, e = -180;
     for (let k = 0; k < ll.length; k += 2) { const a = ll[k], b = ll[k + 1]; if (a < s) s = a; if (a > n) n = a; if (b < w) w = b; if (b > e) e = b; }
     const o = await Promise.race([GT.objets([s, w, n, e], ["transportation"], 14), new Promise((_, ko) => setTimeout(() => ko(new Error("délai")), 15000))]);
-    const ART = /^(motorway|trunk|primary|secondary|tertiary)$/, AUTRES = /^(minor|track|service|path)$/;
+    const ART = /^(motorway|trunk|primary|secondary|tertiary)$/, AUTRES = window.georamaTerritoire && georamaTerritoire.actif() ? /^$/ : /^(minor|track|service|path)$/;   // v4.40 : territoire, artères seulement
     const cv = document.createElement("canvas"); cv.width = TW; cv.height = TH;
     const g = cv.getContext("2d", { willReadFrequently: true });
     g.strokeStyle = "#000"; g.lineCap = g.lineJoin = "round";
@@ -9361,6 +9363,319 @@ window.addEventListener("message", function (e) {
     if (typeof avant === "function") return avant.apply(this, arguments);
   };
   ["hab", "era", "vmb", "mh"].forEach((id) => { const c = $(id); if (c) c.addEventListener("change", () => { if (v3.donnees) planifier(); }); });
+})();
+</script>
+<script>
+/* v4.40 (essai) : Georama Entreprise, maquette découpée selon une MRC ou une municipalité (comme Georama Production v5.36 à v5.40).
+   Contours : Découpage administratif du Québec (MRNF, licence ouverte). Périmètres d'urbanisation : INSPQ (données du MAMH, CC-BY 4.0)
+   et centres de population de Statistique Canada (licence du gouvernement ouvert). Lien : mrc=, mun=, tno=0, pu=0. */
+(function () {
+  const SDA = "https://servicescarto.mrnf.gouv.qc.ca/pes/rest/services/Territoire/SDA_WMS/MapServer";
+  const STATCAN = "https://geo.statcan.gc.ca/geo_wa/rest/services/2021/Cartographic_boundary_files/MapServer/7/query";
+  const PU_INSPQ = "/donnees/pu_inspq.json";
+  const MARGE_MM = 6, LARG_MM = 254, TNO = "NO";
+  const $id = (i) => document.getElementById(i);
+  const T = window.georamaTerritoire = { sorte: "rect", nom: "", tno: true, pu: true, munis: null, couche: null, couchePu: null };
+  const actif = () => typeof profilActif !== "undefined" && profilActif === "entreprise" && T.sorte !== "rect" && T.munis && T.munis.length;
+  T.actif = actif;
+
+  /* ---------- Panneau (étape 2, sous la recherche) ---------- */
+  const box = document.createElement("div");
+  box.id = "gTerr";
+  box.hidden = true;
+  box.innerHTML =
+    '<div class="g-terr-titre">Organisation : maquette découpée selon un territoire</div>' +
+    '<div class="g-terr-choix" role="radiogroup">' +
+    '<button type="button" data-s="rect" class="actif">Rectangle</button>' +
+    '<button type="button" data-s="mrc">MRC</button>' +
+    '<button type="button" data-s="mun">Municipalité</button></div>' +
+    '<div id="gTerrChamp" hidden><input id="gTerrNom" list="gTerrListe" autocomplete="off" placeholder="">' +
+    '<datalist id="gTerrListe"></datalist>' +
+    '<label class="chk" id="gTerrTnoL"><input type="checkbox" id="gTerrTno" checked> Inclure les territoires non organisés (TNO)</label>' +
+    '<label class="chk"><input type="checkbox" id="gTerrPu" checked> Périmètres d’urbanisation (automatiques)</label>' +
+    '<p class="g-aide" id="gTerrInfo"></p></div>';
+  const st = document.createElement("style");
+  st.textContent = "#gTerr{margin:10px 0;padding:10px 12px;border:1px solid var(--trait);border-radius:8px}" +
+    ".g-terr-titre{font-weight:600;margin-bottom:6px}.g-terr-choix{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}" +
+    ".g-terr-choix button{background:var(--champ);color:var(--encre);border-color:var(--trait);font-weight:500;padding:6px 12px}" +
+    ".g-terr-choix button.actif{border-color:var(--foret);box-shadow:0 0 0 1px var(--foret) inset;font-weight:600}" +
+    "#gTerrNom{width:100%;margin-bottom:6px}#gTerr .chk{margin:2px 0}#gTerrInfo{margin:6px 0 0}" +
+    "html.theme-clair .g-terr-choix button{background:#fdfdfd;color:#2a2f2b}";
+  document.head.appendChild(st);
+  const ancre = $id("lotInfo");
+  if (ancre) ancre.after(box);
+  const info = (t) => { $id("gTerrInfo").textContent = t || ""; };
+
+  /* ---------- Noms (MRC et municipalités) ---------- */
+  let nomsMrc = null, nomsMun = null;
+  async function getJson(url) {
+    try { const r = await fetch(url); if (!r.ok) throw 0; return await r.json(); }
+    catch (e) { if (typeof jsonp === "function") return await jsonp(url); throw e; }
+  }
+  const q = (couche, p) => SDA + "/" + couche + "/query?" + new URLSearchParams(Object.assign({ f: "json" }, p)).toString();
+  async function chargerNoms() {
+    if (T.sorte === "mrc" && !nomsMrc) {
+      const d = await getJson(q(1, { where: "1=1", outFields: "MRS_NM_MRC", returnGeometry: "false" }));
+      nomsMrc = [...new Set((d.features || []).map((f) => f.attributes.MRS_NM_MRC).filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr"));
+    }
+    if (T.sorte === "mun" && !nomsMun) {
+      const d = await getJson(q(2, { where: "1=1", outFields: "MUS_NM_MUN,MUS_NM_MRC", returnGeometry: "false" }));
+      const p = (d.features || []).map((f) => [f.attributes.MUS_NM_MUN || "", f.attributes.MUS_NM_MRC || ""]).filter((x) => x[0]);
+      const n = {}; p.forEach(([m]) => { n[m] = (n[m] || 0) + 1; });
+      nomsMun = [...new Set(p.map(([m, r]) => (n[m] > 1 && r ? m + " (" + r + ")" : m)))].sort((a, b) => a.localeCompare(b, "fr"));
+    }
+    const l = T.sorte === "mrc" ? nomsMrc : nomsMun;
+    $id("gTerrListe").innerHTML = (l || []).map((x) => '<option value="' + x.replace(/"/g, "&quot;") + '">').join("");
+  }
+
+  /* ---------- Contour du territoire ---------- */
+  const echap = (s) => s.replace(/'/g, "''");
+  async function chargerContour() {
+    const nom = ($id("gTerrNom").value || "").trim();
+    T.nom = nom;
+    if (!nom) { T.munis = null; dessiner(); return; }
+    let where;
+    if (T.sorte === "mrc") {
+      if (nomsMrc && !nomsMrc.includes(nom)) { info("Choisissez une MRC dans la liste."); return; }
+      where = "MUS_NM_MRC = '" + echap(nom) + "'";
+    } else {
+      const m = nom.match(/^(.*?)\s*\(([^()]+)\)\s*$/);
+      where = "MUS_NM_MUN = '" + echap(m ? m[1].trim() : nom) + "'" + (m ? " AND MUS_NM_MRC = '" + echap(m[2].trim()) + "'" : "");
+    }
+    info("Chargement du contour…");
+    try {
+      const d = await getJson(q(2, { where, outFields: "MUS_NM_MUN,MUS_CO_DES,MUS_NM_MRC", returnGeometry: "true", outSR: 4326,
+        maxAllowableOffset: T.sorte === "mrc" ? 0.002 : 0.0005, geometryPrecision: 5 }));
+      const munis = (d.features || []).filter((f) => f.geometry).map((f) => ({
+        nom: f.attributes.MUS_NM_MUN, des: f.attributes.MUS_CO_DES, mrc: f.attributes.MUS_NM_MRC,
+        anneaux: f.geometry.rings.map((r) => r.map(([x, y]) => [y, x])) }));
+      if (!munis.length) { T.munis = null; info("Territoire introuvable : vérifiez l’orthographe."); dessiner(); return; }
+      if (T.sorte === "mun" && new Set(munis.map((m) => m.mrc)).size > 1) {
+        T.munis = null; dessiner();
+        info("Ce nom existe dans plusieurs MRC : choisissez « Nom (MRC) » dans la liste."); return;
+      }
+      T.tous = munis;
+      appliquerTno();
+      cadrer();
+      chargerPu();
+    } catch (e) { info("Le contour n’a pas pu être chargé (service du gouvernement). Réessayez dans un moment."); }
+  }
+  function appliquerTno() {
+    if (!T.tous) return;
+    T.munis = T.sorte === "mrc" && !T.tno ? T.tous.filter((m) => m.des !== TNO) : T.tous;
+    const tno = T.tous.filter((m) => m.des === TNO).map((m) => m.nom);
+    $id("gTerrTnoL").hidden = T.sorte !== "mrc" || !tno.length;
+    const n = T.munis.length;
+    info(T.sorte === "mrc"
+      ? "MRC " + (T.munis[0] && T.munis[0].mrc) + " : " + n + " municipalité" + (n > 1 ? "s" : "") +
+        (tno.length ? (T.tno ? ", TNO compris (" + tno.join(", ") + ")" : ", sans TNO") : "") +
+        ". La maquette suit le contour exact, relief jusqu’à 50 mm."
+      : (T.munis[0] ? T.munis[0].nom + " (MRC " + T.munis[0].mrc + ")" : "") + ". La maquette suit le contour exact, relief jusqu’à 50 mm.");
+    dessiner();
+  }
+  function dessiner() {
+    if (T.couche) { map.removeLayer(T.couche); T.couche = null; }
+    if (actif()) {
+      T.couche = L.featureGroup();
+      T.munis.forEach((m) => L.polygon(m.anneaux, { color: "#2a2f2b", weight: 1, opacity: 0.6, fill: false, interactive: false }).addTo(T.couche));
+      contourExterieur().forEach((r) => L.polyline(r, { color: "#000", weight: 3, interactive: false }).addTo(T.couche));
+      T.couche.addTo(map);
+    }
+    dessinerPu();
+    try { update(false); } catch (e) {}
+    if (v3pret()) try { ouvrir3D(); } catch (e) {}
+  }
+  // Contour extérieur : arêtes qui n'appartiennent qu'à une municipalité (les limites partagées disparaissent)
+  function contourExterieur() {
+    const cle = (a, b) => a[0].toFixed(5) + "," + a[1].toFixed(5) + "|" + b[0].toFixed(5) + "," + b[1].toFixed(5);
+    const n = new Map();
+    const ar = [];
+    T.munis.forEach((m) => m.anneaux.forEach((r) => { for (let i = 0; i + 1 < r.length; i++) ar.push([r[i], r[i + 1]]); }));
+    ar.forEach(([a, b]) => { const k1 = cle(a, b), k2 = cle(b, a); n.set(k1, (n.get(k1) || 0) + 1); n.set(k2, (n.get(k2) || 0) + 1); });
+    const seg = ar.filter(([a, b]) => n.get(cle(a, b)) === 1);
+    return seg.map(([a, b]) => [a, b]);
+  }
+  // Cadre comme Production (territoire.ajuster_zone) : nord en haut, le côté le plus serré décide, 6 mm de marge
+  function cadrer() {
+    if (!actif()) return;
+    let la0 = 90, la1 = -90, lo0 = 180, lo1 = -180;
+    T.munis.forEach((m) => m.anneaux.forEach((r) => r.forEach(([a, o]) => {
+      la0 = Math.min(la0, a); la1 = Math.max(la1, a); lo0 = Math.min(lo0, o); lo1 = Math.max(lo1, o); })));
+    const lat = (la0 + la1) / 2, lon = (lo0 + lo1) / 2, { kLat, kLon } = facteurs(lat);
+    const wkm = (lo1 - lo0) * kLon, hkm = (la1 - la0) * kLat;
+    $id("shape").value = "rect";
+    const H = LARG_MM * 2 * demiHauteur(1, "rect");
+    const larg = Math.max(wkm / (LARG_MM - 2 * MARGE_MM), hkm / (H - 2 * MARGE_MM)) * LARG_MM;
+    const l = Math.round(larg * 10) / 10;
+    angle = 0;
+    try { $id("rot").value = 0; } catch (e) {}
+    choisirLargeur(l);
+    setCenter(lat, lon, true, T.sorte === "mrc" ? "MRC " + T.nom : T.nom);
+  }
+
+  /* ---------- Périmètres d'urbanisation (carte) ---------- */
+  let puInspq = null;
+  async function chargerPu() {
+    T.puZones = [];
+    if (!actif() || !T.pu) { dessinerPu(); return; }
+    let la0 = 90, la1 = -90, lo0 = 180, lo1 = -180;
+    T.munis.forEach((m) => m.anneaux.forEach((r) => r.forEach(([a, o]) => {
+      la0 = Math.min(la0, a); la1 = Math.max(la1, a); lo0 = Math.min(lo0, o); lo1 = Math.max(lo1, o); })));
+    const z = [];
+    try {
+      if (!puInspq) puInspq = await getJson(PU_INSPQ);
+      puInspq.forEach((r) => { const [a, o] = r[0]; if (a >= la0 && a <= la1 && o >= lo0 && o <= lo1) z.push(r); });
+    } catch (e) {}
+    try {
+      const d = await getJson(STATCAN + "?" + new URLSearchParams({ where: "1=1", geometry: [lo0, la0, lo1, la1].join(","),
+        geometryType: "esriGeometryEnvelope", inSR: 4326, spatialRel: "esriSpatialRelIntersects", outFields: "PCNAME",
+        returnGeometry: "true", outSR: 4326, maxAllowableOffset: 0.0003, geometryPrecision: 5, f: "json" }).toString());
+      (d.features || []).forEach((f) => (f.geometry ? f.geometry.rings : []).forEach((r) => z.push(r.map(([x, y]) => [y, x]))));
+    } catch (e) {}
+    T.puZones = z;
+    dessinerPu();
+  }
+  function dessinerPu() {
+    if (T.couchePu) { map.removeLayer(T.couchePu); T.couchePu = null; }
+    if (!actif() || !T.pu || !(T.puZones || []).length) return;
+    T.couchePu = L.featureGroup();
+    T.puZones.forEach((r) => L.polygon(r, { color: "#8a6d3b", weight: 1, fillColor: "#d9c3a0", fillOpacity: 0.55, interactive: false }).addTo(T.couchePu));
+    T.couchePu.addTo(map);
+  }
+
+  /* ---------- Interactions ---------- */
+  box.querySelectorAll(".g-terr-choix button").forEach((b) => b.addEventListener("click", () => choisirSorte(b.dataset.s)));
+  function choisirSorte(s, garderNom) {
+    T.sorte = s;
+    box.querySelectorAll(".g-terr-choix button").forEach((b) => b.classList.toggle("actif", b.dataset.s === s));
+    $id("gTerrChamp").hidden = s === "rect";
+    $id("gTerrNom").placeholder = s === "mrc" ? "Nom de la MRC, ex. Le Domaine-du-Roy" : "Nom de la municipalité, ex. Roberval";
+    $id("gTerrTnoL").hidden = s !== "mrc";
+    if (!garderNom) { $id("gTerrNom").value = ""; T.munis = null; T.tous = null; T.puZones = []; info(""); }
+    if (s !== "rect") chargerNoms().catch(() => info("La liste des noms n’a pas pu être chargée."));
+    dessiner();
+  }
+  $id("gTerrNom").addEventListener("change", chargerContour);
+  $id("gTerrNom").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); chargerContour(); } });
+  $id("gTerrTno").addEventListener("change", () => { T.tno = $id("gTerrTno").checked; appliquerTno(); cadrer(); chargerPu(); });
+  $id("gTerrPu").addEventListener("change", () => { T.pu = $id("gTerrPu").checked; chargerPu(); try { update(false); } catch (e) {} });
+
+  const montrer = () => { box.hidden = typeof profilActif === "undefined" || profilActif !== "entreprise"; if (box.hidden && T.couche) dessiner(); };
+  if (typeof appliquerProfil === "function") {
+    const _ap = appliquerProfil;
+    appliquerProfil = function () { const r = _ap.apply(this, arguments); try { montrer(); } catch (e) {} return r; };
+  }
+  montrer();
+  try { $id("profil").addEventListener("change", montrer); } catch (e) {}
+
+  /* ---------- Lien de commande : mrc=, mun=, tno=0, pu=0 ---------- */
+  function lienTerritoire() {
+    const r = $id("res");
+    if (!r || !r.value) return;
+    let v = r.value.replace(/&(mrc|mun|tno|pu)=[^&]*/g, "");
+    if (actif()) {
+      let s = (T.sorte === "mrc" ? "&mrc=" : "&mun=") + encodeURIComponent(T.nom);
+      if (T.sorte === "mrc" && !T.tno) s += "&tno=0";
+      if (!T.pu) s += "&pu=0";
+      v = /&g=/.test(v) ? v.replace("&g=", s + "&g=") : v + s;
+    }
+    r.value = v;
+  }
+  const _up = update;
+  update = function () { const r = _up.apply(this, arguments); try { lienTerritoire(); } catch (e) {} return r; };
+
+  // Lien ouvert (paramètres de l'adresse ou message « georama-ouvrir »)
+  function ouvrirTerritoire(e) {
+    if (!e || !(e.mrc || e.mun)) return;
+    T.tno = !/^(0|non|false)$/i.test(String(e.tno == null ? "1" : e.tno));
+    T.pu = !/^(0|non|false)$/i.test(String(e.pu == null ? "1" : e.pu));
+    $id("gTerrTno").checked = T.tno; $id("gTerrPu").checked = T.pu;
+    choisirSorte(e.mun ? "mun" : "mrc");
+    $id("gTerrNom").value = e.mun || e.mrc;
+    chargerContour();
+  }
+  const _oz = ouvrirZone;
+  ouvrirZone = function (e) { const r = _oz.apply(this, arguments); try { setTimeout(() => ouvrirTerritoire(e), 400); } catch (er) {} return r; };
+  try {
+    const p = {}; new URLSearchParams(location.search).forEach((v, k) => { p[k] = v; });
+    if ((p.mrc || p.mun) && (p.p === "entreprise" || p.profil === "entreprise")) setTimeout(() => ouvrirTerritoire(p), 1200);
+  } catch (e) {}
+
+  /* ---------- Aperçu 3D : relief jusqu'à 50 mm, maquette découpée selon le territoire ---------- */
+  const v3pret = () => { try { return !!(v3 && v3.donnees && !$id("vueMur").hidden); } catch (e) { return false; } };
+  const _exa = georamaExaAuto;
+  georamaExaAuto = function (w, t) {
+    if (!actif()) return _exa.apply(this, arguments);
+    const n = (LARG_MM * t) / w;                           // relief à l'échelle réelle, en mm
+    return Math.max(1, Math.min(40, (50 - 1 - 5) / Math.max(n, 1e-6)));
+  };
+  // Cases de la grille dans le territoire (dessin des municipalités sur un petit canevas)
+  function masque(d) {
+    const z = d.zone, { kLat, kLon } = facteurs(z.lat0);
+    const c = Math.cos((z.deg * Math.PI) / 180), s = Math.sin((z.deg * Math.PI) / 180);
+    const N = d.N, M = d.M, cv = document.createElement("canvas");
+    cv.width = N; cv.height = M;
+    const g = cv.getContext("2d");
+    g.fillStyle = "#fff";
+    T.munis.forEach((m) => {
+      g.beginPath();
+      m.anneaux.forEach((r) => r.forEach(([lat, lon], i) => {
+        const gx = (lon - z.lon0) * kLon, gy = (lat - z.lat0) * kLat;
+        const x = gx * c - gy * s, y = gx * s + gy * c;
+        const px = ((x + d.w / 2) / d.w) * N, py = ((d.hh - y) / (2 * d.hh)) * M;
+        i ? g.lineTo(px, py) : g.moveTo(px, py);
+      }));
+      g.fill("evenodd");
+    });
+    const px = g.getImageData(0, 0, N, M).data;
+    return (x, y) => {
+      const i = Math.floor(((x + d.w / 2) / d.w) * N), j = Math.floor(((d.hh - y) / (2 * d.hh)) * M);
+      return i >= 0 && j >= 0 && i < N && j < M && px[4 * (j * N + i) + 3] > 127;
+    };
+  }
+  const _mail = v3Maillage;
+  v3Maillage = function (d, pal, exa, cadre) {
+    if (!actif() || !d || !d.zone || !d.U) return _mail.apply(this, arguments);
+    const d2 = Object.assign({}, d, { contour: [] });
+    const r = _mail.call(this, d2, pal, exa, false);
+    try {
+      const N = d.N, M = d.M, W = N + 1, dedans = masque(d);
+      const garde = new Uint8Array(N * M);
+      for (let P = 0; P < M; P++) for (let E = 0; E < N; E++) {
+        const k = [P * W + E, P * W + E + 1, (P + 1) * W + E + 1, (P + 1) * W + E];
+        const x = (d.U[k[0]] + d.U[k[1]] + d.U[k[2]] + d.U[k[3]]) / 4, y = (d.V[k[0]] + d.V[k[1]] + d.V[k[2]] + d.V[k[3]]) / 4;
+        garde[P * N + E] = dedans(x, y) ? 1 : 0;
+      }
+      const nTop = 6 * N * M, P0 = r.P, N0 = r.N, C0 = r.C;
+      const P = [], Nn = [], C = [];
+      const socle = hexRVB((pal && pal.socle) || "#2a2f2b");
+      const tri = (a, b, c, nn) => { P.push(...a, ...b, ...c); Nn.push(...nn, ...nn, ...nn); C.push(...socle, ...socle, ...socle); };
+      for (let qd = 0; qd < N * M; qd++) {
+        if (!garde[qd]) continue;
+        for (let v = 0; v < 6; v++) { const o = 3 * (6 * qd + v); P.push(P0[o], P0[o + 1], P0[o + 2]); Nn.push(N0[o], N0[o + 1], N0[o + 2]); C.push(C0[o], C0[o + 1], C0[o + 2]); }
+      }
+      // Côtés et dessous des cases au bord du territoire
+      const sommet = (qd, v) => { const o = 3 * (6 * qd + v); return [P0[o], P0[o + 1], P0[o + 2]]; };
+      for (let Pr = 0; Pr < M; Pr++) for (let E = 0; E < N; E++) {
+        const qd = Pr * N + E;
+        if (!garde[qd]) continue;
+        const R0 = sommet(qd, 0), R1 = sommet(qd, 1), R2 = sommet(qd, 2), R3 = sommet(qd, 5);
+        const cx = (R0[0] + R2[0]) / 2, cz = (R0[2] + R2[2]) / 2;
+        const cotes = [[R0, R1, Pr > 0 && garde[qd - N]], [R1, R2, E < N - 1 && garde[qd + 1]], [R2, R3, Pr < M - 1 && garde[qd + N]], [R3, R0, E > 0 && garde[qd - 1]]];
+        cotes.forEach(([a, b, voisin]) => {
+          if (voisin) return;
+          let nx = (a[0] + b[0]) / 2 - cx, nz = (a[2] + b[2]) / 2 - cz; const l = Math.hypot(nx, nz) || 1; nx /= l; nz /= l;
+          const nn = [nx, 0, nz], a0 = [a[0], 0, a[2]], b0 = [b[0], 0, b[2]];
+          tri(a0, b0, b, nn); tri(a0, b, a, nn);
+        });
+        const nb = [0, -1, 0];
+        tri([R0[0], 0, R0[2]], [R2[0], 0, R2[2]], [R1[0], 0, R1[2]], nb); tri([R0[0], 0, R0[2]], [R3[0], 0, R3[2]], [R2[0], 0, R2[2]], nb);
+      }
+      // Le reste (repères, bâtiments, traits) tel quel
+      for (let o = 3 * nTop; o < P0.length; o++) { P.push(P0[o]); Nn.push(N0[o]); C.push(C0[o]); }
+      return Object.assign({}, r, { P: new Float32Array(P), N: new Float32Array(Nn), C: new Float32Array(C) });
+    } catch (e) { console.warn("territoire 3D", e); return r; }
+  };
 })();
 </script>
 </body>
