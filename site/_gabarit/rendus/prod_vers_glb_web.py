@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """apercu3d.json de Georama Production → GLB léger pour les pages du site (model-viewer).
-Usage : python3 prod_vers_glb_web.py apercu3d.json sortie-brut.glb [--pas 4] [--arbres 3] [--socle #009639]
+Usage : python3 prod_vers_glb_web.py apercu3d.json sortie-brut.glb [--pas 4] [--arbres 3] [--socle #009639] [--couleur eau=#8CC8EC]
 Terrain allégé (1 point sur --pas) avec ses couleurs en texture pleine résolution ; socle, arbres (1 sur --arbres,
 en pyramides) et repères en couleur par sommet. Ensuite : gltf-transform meshopt."""
 import json, base64, sys, io, struct
@@ -10,6 +10,10 @@ src, dst = sys.argv[1:3]
 opt = lambda k, d: sys.argv[sys.argv.index(k) + 1] if k in sys.argv else d
 pas, ka, socle_hex = int(opt("--pas", 4)), int(opt("--arbres", 3)), opt("--socle", "")
 d = json.load(open(src)); pal = np.array(d["palette"], dtype=np.uint8); W, H = d["W"], d["H"]
+pal = pal.copy()
+for i, arg in enumerate(sys.argv):                    # --couleur eau=#8CC8EC (répétable) : remplace une couleur de la palette
+    if arg == "--couleur":
+        cle, hx = sys.argv[i + 1].split("="); pal[d["cles"].index(cle)] = [int(hx.lstrip("#")[j:j + 2], 16) for j in (0, 2, 4)]
 b64 = lambda s, dt: np.frombuffer(base64.b64decode(s), dtype=dt)
 t = d["terrain"]; nx, ny = t["nx"], t["ny"]
 Z = b64(t["z"], "<f4").reshape(ny, nx).astype(np.float64); C = b64(t["c"], np.uint8).reshape(ny, nx)
