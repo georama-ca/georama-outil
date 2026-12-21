@@ -18,7 +18,7 @@ ACC = {
                   "pitch": "Se visse sur une branche près du poste. Imprimé en PETG, résiste au froid."},
     "montages": {"nom": "Porte-montages de pêche", "prix": "8 $ (paquet de 2)", "img": "boutique-montages-2-640.webp",
                  "pitch": "Range les montages prêts à pêcher, sans nœuds dans le coffre."},
-    "gabarit": {"nom": "Gabarit de sciage à billots", "prix": "17 $", "img": "boutique-gabarit-orange-1-640.webp",
+    "gabarit": {"nom": "Gabarit de sciage à billots", "prix": "17 $", "img": "boutique-gabarit-pin-1-640.webp",
                 "pitch": "Trace le plan de coupe au bout du billot avant le moulin à scie."},
 }
 
