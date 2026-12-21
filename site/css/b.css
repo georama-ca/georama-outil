@@ -664,7 +664,8 @@ body.page-outil .entete{position:relative}
 /* v0.27 : menu Organisations sur deux colonnes (neuf secteurs) */
 @media (min-width:901px){
   #btnOrg + .sous{display:grid;grid-template-columns:1fr 1fr;min-width:560px;column-gap:4px}
-  #btnOrg + .sous li:first-child{grid-column:1/-1;border-bottom:1px solid var(--bordure);margin-bottom:4px;padding-bottom:4px}
+  #btnOrg + .sous li:first-child{grid-column:1/-1}
+  #btnOrg + .sous li.sous-synoptique{grid-column:1/-1;border-bottom:1px solid var(--bordure);margin-bottom:4px;padding-bottom:4px}
 }
 /* v0.28 : suggestions de lieux sous les barres de recherche */
 .sugg-hote{position:relative}
