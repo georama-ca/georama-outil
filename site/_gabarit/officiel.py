@@ -50,7 +50,7 @@ def chercheur(profil, placeholder, aide, idq="q", sombre=True, bouton="Voir en 3
 
 CONFIANCE = """<ul class="confiance">
       <li>Aperçu 3D gratuit</li>
-      <li>Dès 175 $, prix final</li>
+      <li>Dès 200 $, prix final</li>
       <li>Satisfait ou remboursé 30 jours</li>
       <li>Fabriquée au Lac-Saint-Jean</li>
     </ul>"""
@@ -59,14 +59,14 @@ CONFIANCE = """<ul class="confiance">
 def bloc_prix(titre="Le prix affiché est le prix final"):
     return f"""<section class="section blanc" id="prix">
   <div class="env">
-    <div class="tete"><p class="surtitre">Prix</p><h2>{titre}</h2><p>Livraison par Postes Canada : 25 $ par commande, partout au Canada.</p></div>
+    <div class="tete"><p class="surtitre">Prix</p><h2>{titre}</h2><p>Livraison par Postes Canada incluse, partout au Canada.</p></div>
     <table class="grille-prix">
       <thead><tr><th>Maquette</th><th>Ce qu'elle comprend</th><th>Prix</th></tr></thead>
       <tbody>
-        <tr><td><strong>Essentiel</strong> · 10 × 12 po</td><td>Une couleur : le relief se lit par l'ombre et la lumière. À garder telle quelle ou à peindre.<small>Cadre de bois, noir ou blanc : +30 $</small></td><td class="montant">175 $</td></tr>
-        <tr><td><strong>Signature</strong> · 10 × 12 po</td><td>Jusqu'à 7 couleurs : forêt, eau et chemins chacun dans sa couleur.<small>4 palettes : Boréal, Sapinière, Arctique, Terre. Cadre : +30 $</small></td><td class="montant">250 $</td></tr>
-        <tr><td><strong>Grand format</strong> · 20 × 24 po</td><td>4 plaques assemblées, palette de couleurs.<small>Cadre inclus</small></td><td class="montant">995 $</td></tr>
-        <tr><td><strong>Grand format</strong> · 24 × 30 po</td><td>6 plaques assemblées, palette de couleurs.<small>Cadre inclus</small></td><td class="montant">1 450 $</td></tr>
+        <tr><td><strong>Essentiel</strong> · 10 × 12 po</td><td>Une couleur : le relief se lit par l'ombre et la lumière. À garder telle quelle ou à peindre.<small>Cadre de bois, noir ou blanc : +30 $</small></td><td class="montant">200 $</td></tr>
+        <tr><td><strong>Signature</strong> · 10 × 12 po</td><td>Jusqu'à 7 couleurs : forêt, eau et chemins chacun dans sa couleur.<small>4 palettes : Boréal, Sapinière, Arctique, Terre. Cadre : +30 $</small></td><td class="montant">275 $</td></tr>
+        <tr><td><strong>Grand format</strong> · 20 × 24 po</td><td>4 plaques assemblées, palette de couleurs.<small>Cadre en option</small></td><td class="montant">1 020 $</td></tr>
+        <tr><td><strong>Grand format</strong> · 24 × 30 po</td><td>6 plaques assemblées, palette de couleurs.<small>Cadre en option</small></td><td class="montant">1 475 $</td></tr>
       </tbody>
     </table>
     <div class="garanties">
@@ -105,7 +105,7 @@ def editions_cartes(segs, editions, img_ok):
         return ""
     cartes = "\n".join(f"""      <a class="ed-mini" href="{{BASE}}boutique/#ed-{x['slug']}" data-suivi="edition-{x['slug']}">
         <img src="{{BASE}}img/editions/{x['slug']}-boreal-1-800.webp" alt="Maquette Édition {e(x['nom'])}, rendu 3D" width="800" height="600" loading="lazy">
-        <strong>{e(x['nom'])}</strong><span>Signature 10 × 12 po · 250 $</span>
+        <strong>{e(x['nom'])}</strong><span>Signature 10 × 12 po · 275 $</span>
       </a>""" for x in ed)
     return f"""<section class="section blanc" id="editions">
   <div class="env">
@@ -129,9 +129,9 @@ def blogue_liens(slugs):
 def produit_ld(nom, description, url, img):
     return ld({"@type": "Product", "name": nom, "description": description, "image": DOMAINE + "img/" + img + "-1000.webp", "url": url,
                "brand": {"@type": "Brand", "name": "Georama"}, "material": "PETG",
-               "offers": {"@type": "AggregateOffer", "priceCurrency": "CAD", "lowPrice": "175", "highPrice": "1450", "offerCount": "4",
+               "offers": {"@type": "AggregateOffer", "priceCurrency": "CAD", "lowPrice": "200", "highPrice": "1475", "offerCount": "4",
                           "availability": "https://schema.org/InStock", "url": url,
-                          "shippingDetails": {"@type": "OfferShippingDetails", "shippingRate": {"@type": "MonetaryAmount", "value": "25", "currency": "CAD"},
+                          "shippingDetails": {"@type": "OfferShippingDetails", "shippingRate": {"@type": "MonetaryAmount", "value": "0", "currency": "CAD"},
                                               "shippingDestination": {"@type": "DefinedRegion", "addressCountry": "CA"},
                                               "deliveryTime": {"@type": "ShippingDeliveryTime", "handlingTime": {"@type": "QuantitativeValue", "minValue": 10, "maxValue": 14, "unitCode": "DAY"},
                                                                "transitTime": {"@type": "QuantitativeValue", "minValue": 3, "maxValue": 7, "unitCode": "DAY"}}},
@@ -306,7 +306,7 @@ def page_secteur(k):
     <div class="offres3">
       <article class="offre3">
         <p class="surtitre">Offre 1</p><h3>Maquette grand format</h3><p class="prix3">Dès 549 $</p>
-        <ul><li>20 × 24 po : 995 $ · 24 × 30 po : 1 450 $, cadre inclus</li><li>Plus grand : plusieurs plaques assemblées, sur soumission</li></ul>
+        <ul><li>20 × 24 po : 1 020 $ · 24 × 30 po : 1 475 $, cadre en option</li><li>Plus grand : plusieurs plaques assemblées, sur soumission</li></ul>
         <div class="deux-vitesses"><a class="btn btn-vert" href="{{BASE}}organisations/?secteur={k}&besoin=1#demande">Demander une soumission</a></div>
       </article>
       <article class="offre3">
@@ -393,7 +393,7 @@ def page_atterrissage(k):
     <div>{etapes_html()}</div>
   </div>
 </section>
-{bloc_prix("Dès 175 $, livraison 25 $ partout au Canada")}
+{bloc_prix("Dès 200 $, livraison incluse partout au Canada")}
 <section class="section"><div class="env"><div class="tete"><h2>Questions fréquentes</h2></div>{faq_html(qr)}</div></section>
 <section class="section nuit fin-c"><div class="env"><h2>Voyez-la en 3D, gratuitement</h2>
   {chercheur(PROFIL[k], d['placeholder'], "Aperçu gratuit · Satisfait ou remboursé 30 jours", idq="q2", suivi="lp-recherche-bas")}</div></section>
@@ -501,7 +501,7 @@ Sitemap: https://www.georama.ca/sitemap.xml
 
 
 def llms():
-    lignes = ["# Georama", "", "> Maquettes topographiques 3D de vrais lieux du Québec (terres à bois, lacs avec bathymétrie, territoires de chasse, sommets, quartiers, fermes, sites d'organisations), imprimées en PETG d'après le relief LiDAR public et fabriquées au Lac-Saint-Jean. Aperçu 3D gratuit en ligne. Essentiel 175 $, Signature 250 $ (10 × 12 po), grands formats 995 $ et 1 450 $, livraison 25 $ au Canada, satisfait ou remboursé 30 jours.", "",
+    lignes = ["# Georama", "", "> Maquettes topographiques 3D de vrais lieux du Québec (terres à bois, lacs avec bathymétrie, territoires de chasse, sommets, quartiers, fermes, sites d'organisations), imprimées en PETG d'après le relief LiDAR public et fabriquées au Lac-Saint-Jean. Aperçu 3D gratuit en ligne. Essentiel 200 $, Signature 275 $ (10 × 12 po), grands formats 1 020 $ et 1 475 $, livraison incluse au Canada, satisfait ou remboursé 30 jours.", "",
               "## Maquettes"]
     lignes += [f"- [{NOMS[k]}]({DOMAINE}{SLUG[k]}/): {TYPES_PAGES[k]['description']}" for k in NOMS]
     lignes += ["", "## Acheter", f"- [Créer ma maquette (outil 3D gratuit)]({DOMAINE}zone/)", f"- [Prix et comparaison]({DOMAINE}prix/)",

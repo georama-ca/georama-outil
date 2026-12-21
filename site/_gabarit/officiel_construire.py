@@ -9,7 +9,7 @@ SITE = ICI.parent
 STATIQUES = [
     # source, chemin, titre, description, script
     ("prix.html", "prix/index.html", "Prix des maquettes 3D : Essentiel, Signature et grand format | Georama",
-     "Combien coûte une maquette topographique 3D ? Essentiel 175 $, Signature 250 $ en couleurs, grands formats 995 $ et 1 450 $. Livraison 25 $ au Canada, aperçu 3D gratuit.", None),
+     "Combien coûte une maquette topographique 3D ? Essentiel 200 $, Signature 275 $ en couleurs, grands formats 1 020 $ et 1 475 $. Livraison incluse au Canada, aperçu 3D gratuit.", None),
     ("carte-cadeau.html", "carte-cadeau/index.html", "Carte-cadeau Georama : offrez son coin de pays en relief",
      "Carte-cadeau numérique de 275 $ : une maquette Georama Signature 10 × 12 po, livrée. La personne choisit son lac, sa terre ou sa montagne. Envoyée par courriel.", None),
     ("realisations.html", "realisations/index.html", "Réalisations : maquettes topographiques 3D au Québec | Georama",
@@ -21,7 +21,7 @@ STATIQUES = [
     ("faq.html", "faq/index.html", "Questions fréquentes sur les maquettes 3D | Georama",
      "Aperçu gratuit, données LiDAR, Essentiel ou Signature, cadre, livraison, garantie satisfait ou remboursé : les réponses aux questions sur les maquettes Georama.", None),
     ("livraison-et-retours.html", "livraison-et-retours/index.html", "Livraison, garantie et retours | Georama",
-     "Livraison 25 $ partout au Canada par Postes Canada, environ 3 semaines, satisfait ou remboursé 30 jours après l'envoi.", None),
+     "Livraison incluse partout au Canada par Postes Canada, environ 3 semaines, satisfait ou remboursé 30 jours après l'envoi.", None),
     ("politique-de-confidentialite.html", "politique-de-confidentialite/index.html", "Politique de confidentialité | Georama",
      "Comment Georama recueille, utilise et protège vos renseignements personnels, conformément à la Loi 25.", None),
 ]

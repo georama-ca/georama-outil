@@ -32,7 +32,7 @@ FAQ_COMMUNE = [
     ("Est-ce que je peux voir ma maquette avant de l'acheter ?",
      "Oui. L'outil 3D est gratuit et sans inscription : vous cherchez votre lieu et vous voyez la maquette en 3D, sur une table et au mur. Elle est fabriquée telle que vous la voyez."),
     ("Combien de temps avant de la recevoir ?",
-     "Environ 3 semaines : environ 2 semaines de fabrication, puis environ 7 jours de livraison par Postes Canada. La livraison coûte 25 $ par commande, partout au Canada."),
+     "Environ 3 semaines : environ 2 semaines de fabrication, puis environ 7 jours de livraison par Postes Canada. La livraison est incluse dans le prix, partout au Canada."),
     ("Et si elle ne me plaît pas ?",
      "Écrivez à info@georama.ca dans les 30 jours suivant l'envoi, avec une photo. Georama vous propose d'abord une solution (ajustement ou nouvelle impression) ; si elle ne vous convient pas, le prix de la maquette vous est remboursé. Les frais de livraison ne sont pas remboursables."),
     ("D'où viennent les données ?",
@@ -42,7 +42,7 @@ FAQ_COMMUNE = [
 TYPES_PAGES = {
     "terre": {
         "titre": "Maquette 3D de terre à bois, d'érablière et de chalet | Georama",
-        "description": "Votre terre à bois en maquette 3D : lignes de lot, coteaux, ruisseaux, érablière et chalet, d'après le relief LiDAR du Québec. Aperçu 3D gratuit avec votre numéro de lot, dès 175 $.",
+        "description": "Votre terre à bois en maquette 3D : lignes de lot, coteaux, ruisseaux, érablière et chalet, d'après le relief LiDAR du Québec. Aperçu 3D gratuit avec votre numéro de lot, dès 200 $.",
         "h1": "Maquette 3D de votre terre à bois",
         "sous": "Tapez votre numéro de lot : la terre s'encadre toute seule, avec ses lignes de lot, ses coteaux, ses ruisseaux et la vraie hauteur de la forêt.",
         "placeholder": "Numéro de lot (ex. 4 019 828) ou adresse",
@@ -65,7 +65,7 @@ TYPES_PAGES = {
     },
     "chasse": {
         "titre": "Maquette 3D de territoire de chasse : habitat de l'orignal | Georama",
-        "description": "Votre territoire de chasse en maquette 3D : relief, lacs, habitat de l'orignal (nourriture, abri, transition), postes et sentiers. Aperçu 3D gratuit, dès 175 $, fabriquée au Lac-Saint-Jean.",
+        "description": "Votre territoire de chasse en maquette 3D : relief, lacs, habitat de l'orignal (nourriture, abri, transition), postes et sentiers. Aperçu 3D gratuit, dès 200 $, fabriquée au Lac-Saint-Jean.",
         "h1": "Maquette 3D de votre territoire de chasse",
         "sous": "Le relief, les lacs, l'habitat de l'orignal et vos postes, sur le mur du camp. Pour lire le territoire avant même d'y mettre les pieds.",
         "placeholder": "Lac, chemin, numéro de lot ou coordonnées GPS",
@@ -88,7 +88,7 @@ TYPES_PAGES = {
     },
     "peche": {
         "titre": "Maquette 3D de lac et carte bathymétrique en relief | Georama",
-        "description": "Le fond de votre lac en maquette 3D : fosses, hauts-fonds et profondeurs en couleur, d'après les relevés bathymétriques. Aperçu 3D gratuit, dès 175 $, fabriquée au Lac-Saint-Jean.",
+        "description": "Le fond de votre lac en maquette 3D : fosses, hauts-fonds et profondeurs en couleur, d'après les relevés bathymétriques. Aperçu 3D gratuit, dès 200 $, fabriquée au Lac-Saint-Jean.",
         "h1": "Maquette 3D de votre lac, avec le fond en relief",
         "sous": "Les fosses, les hauts-fonds et les pentes du fond de votre lac, en couleur. L'outil vous dit tout de suite si une carte bathymétrique existe pour votre lac.",
         "placeholder": "Nom du lac (ex. lac Kénogami)",
@@ -111,7 +111,7 @@ TYPES_PAGES = {
     },
     "sommet": {
         "titre": "Maquette 3D de montagne, sommet et sentier avec tracé GPS | Georama",
-        "description": "Le sommet que vous avez gravi, en maquette 3D : relief exact, sentiers et votre tracé GPS (GPX). Aperçu 3D gratuit, dès 175 $, fabriquée au Lac-Saint-Jean.",
+        "description": "Le sommet que vous avez gravi, en maquette 3D : relief exact, sentiers et votre tracé GPS (GPX). Aperçu 3D gratuit, dès 200 $, fabriquée au Lac-Saint-Jean.",
         "h1": "Maquette 3D de sommet et de sentier",
         "sous": "La montagne que vous avez gravie, avec les sentiers et votre propre tracé GPS en relief. Un souvenir de randonnée qu'on touche.",
         "placeholder": "Nom du sommet ou du parc (ex. mont Albert)",
@@ -134,7 +134,7 @@ TYPES_PAGES = {
     },
     "ville": {
         "titre": "Maquette 3D de ville et de quartier : rues et bâtiments | Georama",
-        "description": "Votre quartier en maquette 3D : rues, parcs, bâtiments en volume et relief de la ville. Aperçu 3D gratuit avec une adresse, dès 175 $, fabriquée au Lac-Saint-Jean.",
+        "description": "Votre quartier en maquette 3D : rues, parcs, bâtiments en volume et relief de la ville. Aperçu 3D gratuit avec une adresse, dès 200 $, fabriquée au Lac-Saint-Jean.",
         "h1": "Maquette 3D de votre ville ou de votre quartier",
         "sous": "Les rues, les parcs et les bâtiments en 3D, sur le vrai relief de la ville. Tapez une adresse et voyez votre quartier en quelques secondes.",
         "placeholder": "Adresse, rue ou quartier",
@@ -157,7 +157,7 @@ TYPES_PAGES = {
     },
     "ferme": {
         "titre": "Maquette 3D de ferme et de terres agricoles | Georama",
-        "description": "Votre ferme en maquette 3D : champs en relief, drainage, boisés et bâtiments de ferme. Aperçu 3D gratuit, dès 175 $, fabriquée au Lac-Saint-Jean.",
+        "description": "Votre ferme en maquette 3D : champs en relief, drainage, boisés et bâtiments de ferme. Aperçu 3D gratuit, dès 200 $, fabriquée au Lac-Saint-Jean.",
         "h1": "Maquette 3D de votre ferme",
         "sous": "Les champs, le drainage, les boisés et les bâtiments de la ferme, sur le vrai relief de vos terres.",
         "placeholder": "Numéro de lot ou adresse de la ferme",
@@ -254,7 +254,7 @@ BLOGUE = [
 <h2>Il n'y a pas de mauvaise façon</h2>
 <p>Un rendu réaliste ou toute la place à la créativité : votre chalet, votre terre familiale, votre érablière ou votre sentier préféré. Votre territoire existe déjà. Georama lui donne le relief. À vous de lui donner ses couleurs.</p>
 <h2>Comment la commander</h2>
-<p>Dans l'outil, cherchez votre lieu, puis à l'étape des couleurs, choisissez « Monochrome » : c'est la maquette Essentiel, dès 175 $ en 10 × 12 po. <a href="{BASE}zone/">Créer ma maquette →</a></p>"""},
+<p>Dans l'outil, cherchez votre lieu, puis à l'étape des couleurs, choisissez « Monochrome » : c'est la maquette Essentiel, dès 200 $ en 10 × 12 po. <a href="{BASE}zone/">Créer ma maquette →</a></p>"""},
     {"slug": "maquette-pour-vendre-un-projet-immobilier", "ancien": "comment-innover-dans-la-vente-de-projet-immobilier", "date": "2026-08-09",
      "titre": "Comment innover dans la vente de projet immobilier ?", "auteur": "Georama", "img": "pro-immobilier",
      "resume": "Un plan montre où est le projet ; une maquette montre pourquoi il est exceptionnel. Dix raisons d'en avoir une au bureau des ventes.",
@@ -279,8 +279,8 @@ BLOGUE = [
 <h2>2. Le lieu</h2><p>Numéro de lot, adresse, nom de lac ou coordonnées GPS. Le cadre se place exactement sur le secteur à reproduire.</p>
 <h2>3. Les éléments</h2><p>Lacs, rivières et ruisseaux, chemins, arbres en relief, champs, lignes de lot, repères 3D, tracé GPS. Selon le type : le fond du lac en 3 profondeurs, l'habitat de l'orignal ou les bâtiments en volume.</p>
 <h2>4. Les couleurs, le cadre et la taille</h2><p>Monochrome (Essentiel) ou l'une des gammes Boréal, Sapinière, Terre ou Arctique. Cadre bois pâle, noir ou blanc, ou sans cadre. 10 × 12 po, ou grand format de 20 × 24 ou 24 × 30 po.</p>
-<h2>5. La commande</h2><p>« Commander » place la maquette au panier avec tous vos choix. Ce que vous voyez à l'écran est ce qui est fabriqué. Livraison 25 $ par commande, partout au Canada.</p>
-<h2>Les prix</h2><p>Essentiel 175 $ (10 × 12 po, une couleur), Signature 250 $ en couleurs, cadre +30 $. Grands formats à 995 $ et 1 450 $, cadre inclus. <a href="{BASE}prix/">Comparer les maquettes →</a></p>"""},
+<h2>5. La commande</h2><p>« Commander » place la maquette au panier avec tous vos choix. Ce que vous voyez à l'écran est ce qui est fabriqué. Livraison incluse, partout au Canada.</p>
+<h2>Les prix</h2><p>Essentiel 200 $ (10 × 12 po, une couleur), Signature 275 $ en couleurs, cadre +30 $. Grands formats à 1 020 $ et 1 475 $, cadre en option. <a href="{BASE}prix/">Comparer les maquettes →</a></p>"""},
     {"slug": "georama-une-nouvelle-facon-de-decouvrir-son-territoire", "ancien": "georama-une-nouvelle-façon-de-découvrir-et-de-comprendre-son-territoire", "date": "2026-06-17",
      "titre": "Georama : une nouvelle façon de découvrir et de comprendre son territoire", "auteur": "Georama", "img": "erabliere",
      "resume": "Le lancement de Georama : la cartographie, la modélisation numérique et l'impression 3D au service des gens qui aiment leur territoire.",
@@ -337,7 +337,7 @@ SECTEURS = {
         "faq": [
             ("D'où viennent les pistes et les remontées ?", "Des données ouvertes d'OpenStreetMap, posées sur le relief LiDAR public du Québec. Vous validez l'aperçu avant la fabrication : une piste manquante ou renommée se corrige à cette étape."),
             ("Peut-on montrer un projet qui n'existe pas encore ?", "Oui. Une piste à ouvrir, une remontée prévue ou un futur bâtiment s'ajoutent à partir de vos plans. Dites-le dans votre demande : la soumission en tient compte."),
-            ("Quelle taille choisir pour une station ?", "Le format de 20 × 24 po (995 $) convient à la plupart des stations. Le 24 × 30 po (1 450 $) donne plus de détail aux pistes. Les deux prix incluent le cadre. Plus grand : plusieurs plaques assemblées, sur soumission."),
+            ("Quelle taille choisir pour une station ?", "Le format de 20 × 24 po (1 020 $) convient à la plupart des stations. Le 24 × 30 po (1 475 $) donne plus de détail aux pistes. Le cadre est en option. Plus grand : plusieurs plaques assemblées, sur soumission."),
             ("Combien de temps faut-il ?", "L'aperçu 3D et la soumission arrivent en 24 h. Le délai de fabrication dépend de la taille : il est confirmé dans la soumission."),
             ("La maquette peut-elle aussi aller sur notre site web ?", "Oui, c'est l'offre « Maquette et modèle 3D interactif » : la même maquette en version numérique, que vos visiteurs font tourner du bout des doigts."),
         ],
@@ -383,7 +383,7 @@ SECTEURS.update({
         "offre_note": "Un parcours de dix-huit trous tient bien sur un grand format de 20 × 24 po ou de 24 × 30 po.",
         "faq": [
             ("D'où vient le tracé des trous ?", "Des données ouvertes d'OpenStreetMap, posées sur le relief LiDAR public du Québec. Vous validez l'aperçu avant la fabrication : une allée ou une fosse manquante se corrige à cette étape."),
-            ("Quelle taille choisir pour un parcours ?", "Le format de 20 × 24 po (995 $) convient à la plupart des parcours. Le 24 × 30 po (1 450 $) donne plus de détail aux verts. Les deux prix incluent le cadre."),
+            ("Quelle taille choisir pour un parcours ?", "Le format de 20 × 24 po (1 020 $) convient à la plupart des parcours. Le 24 × 30 po (1 475 $) donne plus de détail aux verts. Le cadre est en option."),
         ],
         "lien_test": "p=entreprise&lat=48.44872&lon=-71.17418&l=1.8&r=0&c=rlozndsjwyq&" + _ZONE,
     },

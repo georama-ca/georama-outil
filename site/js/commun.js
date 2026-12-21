@@ -31,3 +31,15 @@
 (function(){var b=document.querySelector('.barre-cta'),h=document.querySelector('.heros'),f=document.querySelector('.fin-c');if(!b||!h||!('IntersectionObserver' in window))return;
 var vh=true,vf=false;function maj(){var on=!vh&&!vf;document.body.classList.toggle('barre-visible',on);b.setAttribute('aria-hidden',on?'false':'true');var a=b.querySelector('a');if(a)a.tabIndex=on?0:-1}
 new IntersectionObserver(function(e){vh=e[0].isIntersecting;maj()}).observe(h);if(f)new IntersectionObserver(function(e){vf=e[0].isIntersecting;maj()}).observe(f);})();
+
+/* Promo datée (Boxing Day) : la mention s'affiche jusqu'à sa fin, puis disparaît toute seule. */
+(function(){
+  var n=Date.now();
+  [].forEach.call(document.querySelectorAll('[data-promo-fin]'),function(e){
+    var fin=Date.parse(e.getAttribute('data-promo-fin')),deb=Date.parse(e.getAttribute('data-promo-debut'));
+    if(!(n<fin))return;
+    var d=e.querySelector('[data-promo-dates]');
+    if(d&&n>=deb)d.textContent=' · jusqu\u2019au 31 déc.';
+    e.hidden=false;
+  });
+})();

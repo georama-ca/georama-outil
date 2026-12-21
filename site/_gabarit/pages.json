@@ -3,7 +3,7 @@
   "source": "accueil.html",
   "chemin": "index.html",
   "titre": "Maquettes topographiques 3D de votre terre, lac ou quartier | Georama",
-  "description": "Votre coin du Québec en relief : terre à bois, lac, territoire de chasse, sommet ou quartier. Aperçu 3D gratuit en ligne, maquette fabriquée au Lac-Saint-Jean dès 175 $.",
+  "description": "Votre coin du Québec en relief : terre à bois, lac, territoire de chasse, sommet ou quartier. Aperçu 3D gratuit en ligne, maquette fabriquée au Lac-Saint-Jean dès 200 $.",
   "donnees": true
  },
  {
@@ -21,7 +21,7 @@
   "variante": "b",
   "donnees": true,
   "titre": "Georama : votre lieu en relief, pour vous ou pour votre organisation",
-  "description": "Entrez un numéro de lot, un lac ou une adresse et voyez votre maquette 3D gratuitement. Particuliers dès 175 $ ; organisations : grand format sur mesure, soumission en 24 h."
+  "description": "Entrez un numéro de lot, un lac ou une adresse et voyez votre maquette 3D gratuitement. Particuliers dès 200 $ ; organisations : grand format sur mesure, soumission en 24 h."
  },
  {
   "source": "accueil-c.html",
@@ -29,7 +29,7 @@
   "variante": "c",
   "donnees": true,
   "titre": "Georama : votre lieu en relief, pour vous ou pour votre organisation",
-  "description": "Entrez un numéro de lot, un lac ou une adresse et voyez votre maquette 3D gratuitement. Particuliers dès 175 $ ; organisations : maquette grand format, modèle 3D interactif et Chantier en relief."
+  "description": "Entrez un numéro de lot, un lac ou une adresse et voyez votre maquette 3D gratuitement. Particuliers dès 200 $ ; organisations : maquette grand format, modèle 3D interactif et Chantier en relief."
  },
  {
   "source": "organisations.html",
