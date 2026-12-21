@@ -681,7 +681,7 @@ body.page-outil .entete{position:relative}
 .promo-pastille b{background:#2A2F2B;color:#fff;border-radius:999px;padding:5px 9px;font-size:12.5px;letter-spacing:.01em}
 .promo-pastille small{font-size:inherit;font-weight:500;opacity:.8}
 .promo-pastille:hover{background:rgba(147,170,95,.14)}
-.promo-note{margin:14px auto 0;max-width:720px;padding:12px 16px;border:1px solid var(--lichen,#93AA5F);border-radius:12px;background:rgba(147,170,95,.12);font-size:15px}
-@media (max-width:1180px){.promo-pastille small{display:none}}
-@media (max-width:700px){.promo-pastille{padding:3px;border:0}.promo-pastille span{display:none}}
+.promo-note{margin:14px 0 0;max-width:720px;padding:12px 16px;border:1px solid var(--lichen,#93AA5F);border-radius:12px;background:rgba(147,170,95,.12);font-size:15px}
+@media (max-width:1360px){.promo-pastille small{display:none}}
+@media (max-width:1220px){.promo-pastille{padding:3px;border:0}.promo-pastille span{display:none}}
 @media (max-width:350px){.promo-pastille{display:none}}
