@@ -28,3 +28,5 @@ attrait 46.8898, -71.1485, l 1.5 ; parc 47.915, -70.495, l 5 ; MRC 47.58, -70.42
 
 21 déc. : pourvoirie = zone de Georama Production `zone-e4d7d64a-v2` (apercu3d.json converti par `prod_vers_glb_web.py --socle "#009639" --arbres 4`, puis gltf-transform meshopt ; 609,6 × 980 mm, repères compris) ; municipalité = La Tuque, 47.4400, -72.7850, l 5, c rliozndsjwyq, capturée dans l'outil v4.38 sans cadre.
 - enseignement (21 déc.) : 47.3225, -71.1472, l 5, c rliozndsjwyq, outil v4.38 sans cadre.
+
+21 déc. (v0.53) : porte-montages de pêche v2, une seule couleur, logo gravé en creux (0,6 mm). `montages_v2.py` assemble les trois scènes depuis `porte-montages-peche-v2-1couleur.stl`, rendues avec `elev=46&marge=0.98`.
