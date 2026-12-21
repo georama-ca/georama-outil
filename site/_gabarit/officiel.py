@@ -259,6 +259,17 @@ def page_secteur(k):
       <p class="maquette3d-aide" aria-hidden="true">Glissez pour tourner · molette ou pincement pour zoomer</p>"""
     else:
         visuel = image.replace("{SLOT}", "")
+    activites = ""
+    if d.get("activites"):
+        cartes_act = "".join(f'<li><b>{i}</b><div><strong>{e(ti)}</strong><span>{e(tx)}</span></div></li>' for i, (ti, tx) in enumerate(d["activites"], 1))
+        activites = f"""
+<section class="section">
+  <div class="env">
+    <div class="tete"><p class="surtitre">En classe</p><h2>{e(d['activites_titre'])}</h2></div>
+    <ol class="activites">{cartes_act}</ol>
+  </div>
+</section>
+"""
     autres = "".join(f'<li><a href="{{BASE}}organisations/{x["slug"]}/">{e(x["menu"])}</a></li>' for c, x in SECTEURS.items() if c != k)
     autres_bloc = f'<ul class="autres-types">{autres}</ul>' if autres else ""
     corps = f"""<main id="contenu">
@@ -300,7 +311,8 @@ def page_secteur(k):
   </div>
 </section>
 
-<section class="section">
+{activites}
+<section class="section{' blanc' if activites else ''}">
   <div class="env">
     <div class="tete"><p class="surtitre">Trois offres</p><h2>De la maquette au projet qui avance</h2><p>{e(d['offre_note'])}</p></div>
     <div class="offres3">

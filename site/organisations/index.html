@@ -19,8 +19,8 @@
 <link rel="icon" href="/site/img/symbole-georama.svg" type="image/svg+xml">
 <link rel="preload" href="/site/polices/montserrat-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/site/polices/montserrat-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site/css/b.css?v=0.45">
-<!-- Nouveau site Georama v0.45, construit par site/_gabarit/construire.py : ne pas modifier ce fichier à la main -->
+<link rel="stylesheet" href="/site/css/b.css?v=0.46">
+<!-- Nouveau site Georama v0.46, construit par site/_gabarit/construire.py : ne pas modifier ce fichier à la main -->
 </head>
 <body class="">
 <a class="sauter" href="#contenu">Aller au contenu</a>
@@ -50,6 +50,7 @@
           <li><a href="/site/organisations/parcs/">Parcs<small>Sommets, vallées et sentiers</small></a></li>
           <li><a href="/site/organisations/mrc/">MRC<small>Tout le territoire, d&#x27;un coup d&#x27;œil</small></a></li>
           <li><a href="/site/organisations/municipalites/">Municipalités<small>Rues, bâtiments et paysage</small></a></li>
+          <li><a href="/site/organisations/enseignement/">Enseignement<small>Écoles, cégeps et universités</small></a></li>
           <li class="sous-synoptique"><a href="/site/synoptique/" data-suivi="menu-synoptique">Synoptique Développement<small>Services-conseils : portrait, concertation et plan d'action</small></a></li>
         </ul></li>
       <li><a href="/site/boutique/">Boutique</a></li>
@@ -203,6 +204,7 @@
       <li><strong>Stations de ski et golfs</strong><span>Pistes, trous et remontées, lisibles du premier coup d'œil. <a href="/site/organisations/stations-de-ski/">Stations de ski →</a></span></li>
       <li><strong>Industries, mines et énergie</strong><span>Le site, la rivière, le barrage : pour les visiteurs et les investisseurs.</span></li>
       <li><strong>Musées et attraits</strong><span>Une maquette qui se touche. Version tactile, pour l'accessibilité, en préparation.</span></li>
+      <li><strong>Enseignement</strong><span>Bassins versants, forêt et géographie, compris en relief par toute la classe. <a href="/site/organisations/enseignement/">Enseignement →</a></span></li>
       <li><strong>Immobilier et institutions</strong><span>Le projet dans son vrai terrain, avant la première pelletée.</span></li>
     </ul>
   </div>
@@ -237,6 +239,7 @@
           <option>Station de ski ou golf</option>
           <option>Industrie, mine ou énergie</option>
           <option>Musée ou attrait</option>
+          <option>École, cégep, université ou centre de formation</option>
           <option>Immobilier ou institution</option>
           <option>Autre</option>
         </select>
@@ -309,7 +312,7 @@
   /* Arrivée depuis l'accueil avec un besoin choisi (?besoin=1, 2 ou 3) */
   var b=new URLSearchParams(location.search).get('besoin');if(/^[123]$/.test(b))allumer(b,false);
   /* Arrivée depuis la page d'un secteur (?secteur=ski) : le secteur est déjà choisi dans la demande */
-  var sec={"ski": "Station de ski ou golf", "golf": "Station de ski ou golf", "pourvoirie": "Pourvoirie ou plein air", "mine": "Industrie, mine ou énergie", "barrage": "Industrie, mine ou énergie", "attrait": "Musée ou attrait", "parc": "Pourvoirie ou plein air", "mrc": "Municipalité ou MRC", "municipalite": "Municipalité ou MRC"}[new URLSearchParams(location.search).get('secteur')],sel=document.querySelector('select[name=secteur]');
+  var sec={"ski": "Station de ski ou golf", "golf": "Station de ski ou golf", "pourvoirie": "Pourvoirie ou plein air", "mine": "Industrie, mine ou énergie", "barrage": "Industrie, mine ou énergie", "attrait": "Musée ou attrait", "parc": "Pourvoirie ou plein air", "mrc": "Municipalité ou MRC", "municipalite": "Municipalité ou MRC", "enseignement": "École, cégep, université ou centre de formation"}[new URLSearchParams(location.search).get('secteur')],sel=document.querySelector('select[name=secteur]');
   if(sec&&sel)[].forEach.call(sel.options,function(o){if(o.text===sec)sel.value=o.value});
   document.querySelectorAll('[data-choisir]').forEach(function(a){a.addEventListener('click',function(){var n=a.dataset.choisir;if(radios[n-1])radios[n-1].checked=true})});
 })();
@@ -366,6 +369,7 @@
         <li><a href="/site/organisations/parcs/">Parcs</a></li>
         <li><a href="/site/organisations/mrc/">MRC</a></li>
         <li><a href="/site/organisations/municipalites/">Municipalités</a></li>
+        <li><a href="/site/organisations/enseignement/">Enseignement</a></li>
         <li><a href="/site/zone/?p=entreprise">Tester mon site en 3D</a></li>
         <li><a href="/site/organisations/#demande">Demander une soumission</a></li>
         <li><a href="/site/synoptique/">Synoptique Développement</a></li>
@@ -394,7 +398,7 @@
   document.addEventListener('keydown',function(ev){if(ev.key==='Escape'){fermer();if(document.activeElement&&e.contains(document.activeElement))document.activeElement.blur();if(e.classList.contains('menu-ouvert'))b.click()}});
 })();
 </script>
-<script src="/site/js/commun.js?v=0.45" defer></script>
-<script src="/site/js/suggestions.js?v=0.45" defer></script>
+<script src="/site/js/commun.js?v=0.46" defer></script>
+<script src="/site/js/suggestions.js?v=0.46" defer></script>
 </body>
 </html>
