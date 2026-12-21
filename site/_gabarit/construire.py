@@ -10,7 +10,7 @@ import json, pathlib, re, html, os
 
 ICI = pathlib.Path(__file__).resolve().parent
 SITE = ICI.parent
-VERSION = "0.38"
+VERSION = "0.39"
 # OFFICIEL = False : adresse d'essai (outil.georama.ca/site/, noindex, maquettes A, B et C).
 # OFFICIEL = True : le jour de la bascule. La maquette C devient le site (accueil C à la racine), A et B ne sont plus produites,
 # BASE = "/" et les pages sont indexables. Voir site/_gabarit/BASCULE.md.
@@ -171,9 +171,9 @@ ENTETE_C = """<a class="sauter" href="#contenu">Aller au contenu</a>
 <!--/CC-->        </ul></li>
       <li><button type="button" class="porte-pro" aria-haspopup="true" aria-expanded="false" id="btnOrg">Organisations <svg class="fleche" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
         <ul class="sous" aria-label="Maquettes pour les organisations">
-          <li><a href="{BASE}organisations/">Toutes les organisations<small>Les trois offres, de la maquette au projet</small></a></li>
-          <li class="sous-synoptique"><a href="{BASE}synoptique/" data-suivi="menu-synoptique">Synoptique Développement<small>Services-conseils : portrait, concertation et plan d'action</small></a></li>
+          <li><a href="{BASE}organisations/">Maquettes pour organisations<small>Les trois offres, de la maquette au projet</small></a></li>
 {MENU_SECTEURS_C}
+          <li class="sous-synoptique"><a href="{BASE}synoptique/" data-suivi="menu-synoptique">Synoptique Développement<small>Services-conseils : portrait, concertation et plan d'action</small></a></li>
         </ul></li>
       <li><a href="{BASE}boutique/">Boutique</a></li>
       <li><a href="{BASE}prix/">Prix</a></li>
