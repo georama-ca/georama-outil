@@ -183,7 +183,7 @@ TYPES_PAGES = {
 # Articles du blogue repris de georama.ca (mis à jour : plus de cueillette, PETG, prix et formats actuels)
 BLOGUE = [
     {"slug": "comment-creer-sa-maquette-en-5-etapes", "ancien": "comment-créer-sa-maquette-georama-en-5-étapes", "date": "2026-11-21",
-     "titre": "Comment créer sa maquette Georama en 5 étapes", "auteur": "Charles Desbiens", "img": "terre",
+     "titre": "Comment créer sa maquette Georama en 5 étapes", "auteur": "Charles Desbiens", "cat": "Guides", "photos": [('dos', "Le dos de la maquette : l'accroche murale et la description du lieu."), ('cadre-face', 'Une maquette Signature dans son cadre en bois artisanal.')], "img": "terre",
      "resume": "Le parcours de l'outil, étape par étape, avec l'exemple d'une terre à bois : type, lieu, éléments, couleurs, commande.",
      "corps": """<p>Une maquette Georama se crée en ligne, en quelques minutes. Aucun logiciel à installer, aucune inscription : l'outil montre la maquette en 3D avant la commande. Voici le parcours, avec l'exemple d'une terre à bois.</p>
 <h2>1. Choisir le type de maquette</h2>
@@ -199,7 +199,7 @@ BLOGUE = [
 <h2>À votre tour</h2>
 <p>L'aperçu 3D est gratuit, sans inscription ni limite. <a href="{BASE}zone/">Créer ma maquette →</a></p>"""},
     {"slug": "notre-aventure-sur-un-lot-forestier", "ancien": "idée-d-articles", "date": "2026-05-29",
-     "titre": "Quand la perspective change tout : notre aventure sur un lot forestier", "auteur": "Charles Desbiens", "img": "lots",
+     "titre": "Quand la perspective change tout : notre aventure sur un lot forestier", "auteur": "Charles Desbiens", "cat": "Récits", "photos": [('erabliere', 'Une terre à bois en maquette, avec ses érablières en rouge.'), ('chalet', 'Chemins, bâtiments et forêt en relief.')], "img": "lots",
      "resume": "Deux frères, des lots forestiers achetés en février sous la neige, et la maquette qui leur a enfin fait parler le même langage.",
      "corps": """<p>Il y a quelques années, mon frère et moi avons décidé d'acheter des lots forestiers sur un coup de tête. C'était en février et l'épaisse couche de neige nous empêchait de voir la réalité du terrain. Certaines personnes choisissent de faire le tour de la terre. Nous, nous avons décidé d'en acheter une parcelle.</p>
 <p>La première visite nous a montré son ampleur : des secteurs montagneux, des zones à défricher, des milieux humides, des vallons, et d'anciens chemins que la nature avait tranquillement repris.</p>
@@ -212,7 +212,7 @@ BLOGUE = [
 <h2>Essayez avec votre terre</h2>
 <p>Ce que j'ai fait à la main, l'outil de Georama le fait maintenant en quelques secondes. Tapez votre numéro de lot, cochez « Rivières et ruisseaux » et « Arbres en relief » : les ruisseaux intermittents détectés par le LiDAR apparaissent, avec la vraie hauteur de votre forêt et vos lignes de lot. <a href="{BASE}terre-a-bois/">Voir la maquette de terre à bois →</a></p>"""},
     {"slug": "les-plus-beaux-reliefs-du-quebec", "ancien": "les-plus-beaux-reliefs-du-québec-quand-le-territoire-prend-une-autre-dimension", "date": "2026-08-27",
-     "titre": "Les plus beaux reliefs du Québec : quand le territoire prend une autre dimension", "auteur": "Georama", "img": "sommet",
+     "titre": "Les plus beaux reliefs du Québec : quand le territoire prend une autre dimension", "auteur": "Charles Desbiens", "cat": "Territoire", "photos": [('relief', 'Une vallée et sa rivière, en relief.'), ('riviere', "La palette Arctique, avec l'eau en bleu.")], "img": "sommet",
      "resume": "Les Chic-Chocs, le fjord du Saguenay, le mont Tremblant, le mont Jacques-Cartier, les monts Valin et le mont Mégantic, vus en trois dimensions.",
      "corps": """<p>Des rives du Saint-Laurent aux sommets des Laurentides, des falaises du Saguenay aux montagnes de la Gaspésie, le Québec a une diversité de reliefs aussi spectaculaire que fascinante. Vue en trois dimensions, une montagne devient une forme sculptée et une vallée prend de la profondeur.</p>
 <h2>Les Chic-Chocs</h2>
@@ -230,7 +230,7 @@ BLOGUE = [
 <h2>Et vous, quel relief ?</h2>
 <p>Dans l'outil, tapez le nom de la montagne et voyez-la en 3D, gratuitement. Vous pouvez même ajouter le tracé GPS de votre randonnée. <a href="{BASE}sommet-et-sentier/">Voir la maquette de sommet et de sentier →</a></p>"""},
     {"slug": "isle-maligne-100-ans-site-industriel-en-relief", "ancien": "isle-maligne-a-100-ans-un-site-industriel-en-relief", "date": "2026-11-08",
-     "titre": "Isle-Maligne a 100 ans : un site industriel en relief", "auteur": "Georama", "img": "entreprise",
+     "titre": "Isle-Maligne a 100 ans : un site industriel en relief", "auteur": "Charles Desbiens", "cat": "Organisations", "photos": [('entreprise-site', 'Une autre vue de la maquette de démonstration.')], "img": "entreprise",
      "resume": "La centrale d'Isle-Maligne, à Alma, a 100 ans. Ce que sa maquette montre, et pourquoi une entreprise voudrait celle de son site.",
      "corps": """<p>La centrale Isle-Maligne, à Alma, a été mise en service en 1926. Elle a donc 100 ans cette année, et entre dans un grand chantier de modernisation qui s'étend jusqu'en 2032. Un site comme celui-là mérite d'être vu en relief, d'un seul coup d'œil.</p>
 <h2>Un site industriel, c'est d'abord un territoire</h2>
@@ -244,7 +244,7 @@ BLOGUE = [
 <p><a href="{BASE}organisations/">Voir les offres pour les organisations →</a></p>
 <p class="note-rendu">Maquette de démonstration réalisée par Georama à partir de données géographiques publiques. Représentation artistique : elle ne remplace pas un plan d'ingénierie.</p>"""},
     {"slug": "maquette-essentiel-a-peindre-soi-meme", "ancien": "pourquoi-acheter-une-maquette-essentiel-et-la-peindre-soi-même", "date": "2026-09-27",
-     "titre": "Pourquoi acheter une maquette Essentiel et la peindre soi-même ?", "auteur": "Georama", "img": "relief",
+     "titre": "Pourquoi acheter une maquette Essentiel et la peindre soi-même ?", "auteur": "Charles Desbiens", "cat": "Guides", "photos": [('sommet', "Une seule couleur : le relief se lit par l'ombre et la lumière.")], "img": "relief",
      "resume": "Le relief de votre territoire en une seule couleur, prêt pour vos pinceaux : un projet créatif, comme la peinture à numéros.",
      "corps": """<p>Chaque maquette Georama se conçoit en ligne, en couleurs ou en une seule couleur. La maquette Essentiel, monochrome, ouvre un monde de possibilités : plutôt que de recevoir une maquette tout en couleurs, vous lui donnez vous-même vos couleurs.</p>
 <h2>Plus accessible, même relief</h2>
@@ -256,7 +256,7 @@ BLOGUE = [
 <h2>Comment la commander</h2>
 <p>Dans l'outil, cherchez votre lieu, puis à l'étape des couleurs, choisissez « Monochrome » : c'est la maquette Essentiel, dès 200 $ en 10 × 12 po. <a href="{BASE}zone/">Créer ma maquette →</a></p>"""},
     {"slug": "maquette-pour-vendre-un-projet-immobilier", "ancien": "comment-innover-dans-la-vente-de-projet-immobilier", "date": "2026-08-09",
-     "titre": "Comment innover dans la vente de projet immobilier ?", "auteur": "Georama", "img": "pro-immobilier",
+     "titre": "Comment innover dans la vente de projet immobilier ?", "auteur": "Charles Desbiens", "cat": "Organisations", "photos": [('ville', 'Un quartier en maquette, photographié devant le vrai.')], "img": "pro-immobilier",
      "resume": "Un plan montre où est le projet ; une maquette montre pourquoi il est exceptionnel. Dix raisons d'en avoir une au bureau des ventes.",
      "corps": """<p>Un plan montre où se trouve votre projet. Une maquette Georama permet de comprendre pourquoi il est exceptionnel. Lots, routes projetées, bâtiments, cours d'eau et éléments naturels : la maquette devient un outil de vente.</p>
 <h2>10 raisons d'avoir une maquette pour vendre un projet</h2>
@@ -272,7 +272,7 @@ BLOGUE = [
 <li><strong>Elle continue de vendre.</strong> Au bureau des ventes, elle travaille tous les jours.</li></ol>
 <p>Rien à payer pour essayer : cadrez votre terrain dans l'outil, puis demandez votre aperçu. <a href="{BASE}organisations/">Voir les offres pour les organisations →</a></p>"""},
     {"slug": "les-etapes-de-conception-d-une-maquette", "ancien": "les-étapes-de-conception-d-une-maquette", "date": "2026-06-09",
-     "titre": "Les étapes de conception d'une maquette", "auteur": "Georama", "img": "chalet",
+     "titre": "Les étapes de conception d'une maquette", "auteur": "Équipe Georama", "cat": "Guides", "photos": [('pro-plaques', "De petites plaques d'essai, avant la maquette finale."), ('dos', 'Le dos : accroche murale et description du lieu.')], "img": "chalet",
      "resume": "Du lieu à la livraison : comment une maquette Georama est conçue, avec les prix et les formats.",
      "corps": """<p>Concevoir une maquette Georama se fait en ligne, en quelques minutes. L'aperçu 3D est gratuit et sans inscription : vous voyez votre maquette avant de payer.</p>
 <h2>1. Le type de maquette</h2><p>Terre à bois, territoire de chasse, lac, ville, sommet, ferme ou organisation : chaque type met en valeur ses propres données.</p>
@@ -282,7 +282,7 @@ BLOGUE = [
 <h2>5. La commande</h2><p>« Commander » place la maquette au panier avec tous vos choix. Ce que vous voyez à l'écran est ce qui est fabriqué. Livraison incluse, partout au Canada.</p>
 <h2>Les prix</h2><p>Essentiel 200 $ (10 × 12 po, une couleur), Signature 275 $ en couleurs, cadre +30 $. Grands formats à 1 020 $ et 1 475 $, cadre en option. <a href="{BASE}prix/">Comparer les maquettes →</a></p>"""},
     {"slug": "georama-une-nouvelle-facon-de-decouvrir-son-territoire", "ancien": "georama-une-nouvelle-façon-de-découvrir-et-de-comprendre-son-territoire", "date": "2026-06-17",
-     "titre": "Georama : une nouvelle façon de découvrir et de comprendre son territoire", "auteur": "Georama", "img": "erabliere",
+     "titre": "Georama : une nouvelle façon de découvrir et de comprendre son territoire", "auteur": "Charles Desbiens", "cat": "Récits", "photos": [('salon', 'Une maquette sur une tablette, à la maison.')], "img": "erabliere",
      "resume": "Le lancement de Georama : la cartographie, la modélisation numérique et l'impression 3D au service des gens qui aiment leur territoire.",
      "corps": """<p>Saint-Félicien, le 17 juin 2026 – Georama annonce le lancement de ses maquettes topographiques personnalisées. En combinant cartographie, modélisation numérique et impression 3D, Georama transforme un territoire réel en une représentation tangible et unique.</p>
 <p>Propriété forestière, terre agricole, secteur urbain, site touristique ou parcours de plein air : chaque maquette est conçue sur mesure. Plus qu'un objet décoratif, c'est un outil pour mieux comprendre le relief et l'environnement d'un lieu.</p>
@@ -622,3 +622,12 @@ SECTEURS.update({
 for _k, _d in SECTEURS.items():
     if _k != "ski":
         _d["faq"] = _d["faq"] + FAQ_SECTEUR
+
+
+# Auteurs du blogue (21 déc.) : mêmes signatures que sur georama.ca. "photo" : nom d'un fichier img/auteur-<x>.webp quand il existe, sinon initiales.
+AUTEURS = {
+    "Charles Desbiens": {"role": "Copropriétaire de Georama", "initiales": "CD", "photo": "",
+                         "bio": "Charles est copropriétaire de Georama. Il raconte ici le territoire, les projets et les coulisses de l'atelier."},
+    "Équipe Georama": {"role": "L'atelier, au Lac-Saint-Jean", "initiales": "G", "photo": "",
+                       "bio": "L'équipe de Georama conçoit et fabrique les maquettes au Lac-Saint-Jean."},
+}

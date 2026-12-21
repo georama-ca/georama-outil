@@ -2,7 +2,7 @@
 à propos, contact, FAQ, livraison et retours, confidentialité, blogue, redirections des anciennes adresses Wix,
 sitemap, robots et llms.txt. Appelé par construire.py ; les textes sont dans contenu.py."""
 import html, json, datetime
-from contenu import SLUG, ACC, ETAPES, FAQ_COMMUNE, TYPES_PAGES, BLOGUE, REDIRECTIONS, MASQUES_EDITIONS, SECTEURS
+from contenu import SLUG, ACC, ETAPES, FAQ_COMMUNE, TYPES_PAGES, BLOGUE, REDIRECTIONS, MASQUES_EDITIONS, SECTEURS, AUTEURS
 
 DOMAINE = "https://www.georama.ca/"
 PROFIL = {"terre": "proprio", "chasse": "chasse", "peche": "peche", "sommet": "pleinair", "ville": "ville", "ferme": "ferme"}
@@ -424,14 +424,38 @@ def page_lp_cadeau():
             "corps": corps, "body": "lp-page", "noindex": True, "image": "img/cadre-face-1000.webp"}
 
 
+def lecture(b):
+    """Temps de lecture en minutes (200 mots par minute, balises retirées)."""
+    import re as _re
+    return max(1, round(len(_re.sub(r"<[^>]+>", " ", b["corps"]).split()) / 200))
+
+
+def avatar(nom, grand_format=False):
+    a = AUTEURS.get(nom, {"initiales": nom[:1], "photo": ""})
+    cl = "avatar avatar-grand" if grand_format else "avatar"
+    if a.get("photo"):
+        return f'<img class="{cl}" src="{{BASE}}img/{a["photo"]}" alt="" width="96" height="96" loading="lazy">'
+    return f'<span class="{cl}" aria-hidden="true">{e(a["initiales"])}</span>'
+
+
+def signature(b):
+    return f'<span class="signature">{avatar(b["auteur"])}<span><b>{e(b["auteur"])}</b><small><time datetime="{b["date"]}">{date_fr(b["date"])}</time> · {lecture(b)} min de lecture</small></span></span>'
+
+
+def carte_article(b, vedette=False):
+    return f"""<a class="article-carte{' article-vedette' if vedette else ''}" href="{{BASE}}blogue/{b['slug']}/">
+  <span class="article-photo"><img src="{{BASE}}img/{grand(b['img']) if vedette else b['img'] + '-640.webp'}" alt="" width="640" height="480" loading="{'eager' if vedette else 'lazy'}"><em class="puce-cat">{e(b['cat'])}</em></span>
+  <span class="article-corps"><strong>{e(b['titre'])}</strong><span>{e(b['resume'])}</span>{signature(b)}</span>
+</a>"""
+
+
 def blogue_index():
-    cartes = "\n".join(f"""<a class="article-carte" href="{{BASE}}blogue/{b['slug']}/">
-  <img src="{{BASE}}img/{b['img']}-640.webp" alt="" width="640" height="480" loading="lazy">
-  <span class="article-corps"><time datetime="{b['date']}">{date_fr(b['date'])}</time><strong>{e(b['titre'])}</strong><span>{e(b['resume'])}</span></span>
-</a>""" for b in sorted(BLOGUE, key=lambda x: x["date"], reverse=True))
+    arts = sorted(BLOGUE, key=lambda x: x["date"], reverse=True)
+    cartes = "\n".join(carte_article(b) for b in arts[1:])
     corps = f"""<main id="contenu">
 {fil(("Blogue", "blogue/"))}
-<section class="section"><div class="env"><div class="tete"><p class="surtitre">Blogue</p><h1>Le territoire, vu autrement</h1><p>Des terres à bois, des lacs, des sommets et des sites, racontés en relief.</p></div>
+<section class="section"><div class="env"><div class="tete"><p class="surtitre">Blogue</p><h1>Le territoire, vu autrement</h1><p>Des terres à bois, des lacs, des sommets et des sites, racontés en relief par l'équipe de Georama.</p></div>
+{carte_article(arts[0], vedette=True)}
 <div class="articles">{cartes}</div></div></section>
 </main>
 {ld({"@type": "Blog", "name": "Blogue Georama", "url": DOMAINE + "blogue/", "inLanguage": "fr-CA", "publisher": {"@id": DOMAINE + "#organisation"}})}"""
@@ -453,26 +477,47 @@ def grand(nom):
     return f"{nom}-1000.webp" if (racine / f"{nom}-1000.webp").exists() else f"{nom}-640.webp"
 
 
+def corps_illustre(b):
+    """Insère les photos de l'article dans le texte : la 1re avant le 2e sous-titre, la 2e avant le dernier."""
+    def fig(nom, legende):
+        return f'<figure class="article-fig"><img src="{{BASE}}img/{grand(nom)}" alt="{e(legende)}" width="1000" height="750" loading="lazy"><figcaption>{e(legende)}</figcaption></figure>\n'
+    c, ph = b["corps"], list(b.get("photos") or [])
+    pos = [i for i in range(len(c)) if c.startswith("<h2", i)]
+    if ph and len(pos) >= 2:
+        k = pos[1]; c = c[:k] + fig(*ph[0]) + c[k:]; ph = ph[1:]
+        pos = [i for i in range(len(c)) if c.startswith("<h2", i)]
+        if ph and len(pos) >= 4:
+            k = pos[-1]; c = c[:k] + fig(*ph[0]) + c[k:]; ph = ph[1:]
+    return c + "".join(fig(*x) for x in ph[:1])
+
+
 def page_article(b):
+    import urllib.parse
     url = DOMAINE + "blogue/" + b["slug"] + "/"
-    autres = [x for x in BLOGUE if x["slug"] != b["slug"]][:3]
-    li = "".join(f'<li><a href="{{BASE}}blogue/{x["slug"]}/">{e(x["titre"])}</a></li>' for x in autres)
+    meme = [x for x in BLOGUE if x["slug"] != b["slug"] and x["cat"] == b["cat"]]
+    autres = (meme + [x for x in sorted(BLOGUE, key=lambda x: x["date"], reverse=True) if x["slug"] != b["slug"] and x not in meme])[:3]
+    a = AUTEURS.get(b["auteur"], {"role": "", "bio": ""})
+    sujet = urllib.parse.quote("Commentaire : " + b["titre"])
     corps = f"""<main id="contenu">
 {fil(("Blogue", "blogue/"), (b['titre'], "blogue/" + b['slug'] + "/"))}
 <article class="section article">
   <div class="env etroit">
-    <p class="surtitre"><time datetime="{b['date']}">{date_fr(b['date'])}</time> · {e(b['auteur'])}</p>
+    <p class="surtitre"><a class="lien-cat" href="{{BASE}}blogue/">Blogue</a> · {e(b['cat'])}</p>
     <h1>{e(b['titre'])}</h1>
+    <p class="article-chapo">{e(b['resume'])}</p>
+    {signature(b)}
     <img class="article-img" src="{{BASE}}img/{grand(b['img'])}" alt="" width="1000" height="750">
     <div class="article-texte">
-{b['corps']}
+{corps_illustre(b)}
     </div>
     <aside class="article-cta"><strong>Votre lieu, en relief</strong><p>Voyez-le en 3D gratuitement, sans inscription.</p><a class="btn btn-vert" href="{{BASE}}zone/" data-suivi="blogue-cta">Créer ma maquette</a></aside>
-    <h2 class="h-autres">À lire aussi</h2><ul class="liste-articles">{li}</ul>
+    <section class="auteur-boite" aria-label="À propos de l'auteur">{avatar(b['auteur'], True)}<div><p class="surtitre">Écrit par</p><strong>{e(b['auteur'])}</strong><small>{e(a.get('role', ''))}</small><p>{e(a.get('bio', ''))}</p></div></section>
+    <section class="commentaires" id="commentaires"><h2>Commentaires</h2><p>Une question, une précision ou une histoire de territoire à raconter ? Écrivez-nous : chaque message est lu et reçoit une réponse.</p><a class="btn btn-contour" href="mailto:info@georama.ca?subject={sujet}" data-suivi="blogue-commentaire">Écrire un commentaire</a></section>
   </div>
+  <div class="env"><h2 class="h-autres">À lire aussi</h2><div class="articles">{"".join(carte_article(x) for x in autres)}</div></div>
 </article>
 </main>
-{ld({"@type": "BlogPosting", "headline": b['titre'], "datePublished": b['date'], "author": {"@type": "Person" if b['auteur'] != 'Georama' else "Organization", "name": b['auteur']}, "publisher": {"@id": DOMAINE + "#organisation"}, "image": DOMAINE + "img/" + grand(b['img']), "mainEntityOfPage": url, "inLanguage": "fr-CA"})}"""
+{ld({"@type": "BlogPosting", "headline": b['titre'], "datePublished": b['date'], "articleSection": b['cat'], "timeRequired": f"PT{lecture(b)}M", "author": {"@type": "Organization" if b['auteur'] in ('Georama', 'Équipe Georama') else "Person", "name": b['auteur']}, "publisher": {"@id": DOMAINE + "#organisation"}, "image": DOMAINE + "img/" + grand(b['img']), "mainEntityOfPage": url, "inLanguage": "fr-CA"})}"""
     return {"chemin": "blogue/" + b["slug"] + "/index.html", "titre": b["titre"] + " | Blogue Georama", "description": b["resume"], "corps": corps, "image": "img/" + grand(b['img'])}
 
 

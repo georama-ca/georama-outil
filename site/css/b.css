@@ -685,3 +685,29 @@ body.page-outil .entete{position:relative}
 .promo-note{margin:14px 0 0;max-width:720px;padding:12px 16px;border:1px solid var(--lichen,#93AA5F);border-radius:12px;background:rgba(147,170,95,.12);font-size:15px}
 @media (max-width:1320px){.cta-promo i{display:none}}
 @media (max-width:900px){.entete .btn:has(.cta-promo:not([hidden])){padding-top:4px;padding-bottom:4px}.cta-promo{font-size:10.5px}}
+
+/* Blogue v0.44 : photos, signatures, catégorie, auteur, commentaires */
+.article-photo{position:relative;display:block}
+.puce-cat{position:absolute;left:12px;top:12px;background:rgba(42,47,43,.88);color:#fff;font-style:normal;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:5px 10px;border-radius:999px}
+.article-carte{transition:transform .15s,box-shadow .15s}.article-carte:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(42,47,43,.12)}
+.signature{display:flex;align-items:center;gap:10px;margin-top:8px;color:inherit}
+.signature b{display:block;font-size:14px;font-weight:600;line-height:1.2}.signature small{font-size:13px;color:var(--doux)}
+.avatar{flex:none;width:36px;height:36px;border-radius:50%;background:var(--charbon,#2A2F2B);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;letter-spacing:.02em;object-fit:cover}
+.avatar-grand{width:72px;height:72px;font-size:24px}
+.article-vedette{flex-direction:row;margin-bottom:22px}
+.article-vedette .article-photo{flex:0 0 55%}.article-vedette img{height:100%;aspect-ratio:16/10}
+.article-vedette .article-corps{align-content:center;padding:28px 30px;gap:10px}.article-vedette .article-corps strong{font-size:clamp(22px,2.6vw,30px);line-height:1.2}
+.article-vedette .article-corps>span:not(.signature){font-size:16px}
+@media (max-width:800px){.article-vedette{flex-direction:column}.article-vedette .article-photo{flex:none}}
+.lien-cat{color:inherit}
+.article h1{margin:12px 0 12px}
+.article-chapo{font-size:19px;line-height:1.5;color:var(--doux);margin:0 0 16px}
+.article .env.etroit>.signature{margin:0 0 22px}
+.article-fig{margin:26px 0}.article-fig img{width:100%;height:auto;border-radius:12px}
+.article-fig figcaption{font-size:14px;color:var(--doux);margin-top:8px;text-align:center}
+.auteur-boite{display:flex;gap:18px;align-items:flex-start;margin:32px 0;padding:22px 24px;border:1px solid var(--bordure);border-radius:12px;background:var(--surface)}
+.auteur-boite strong{display:block;font-size:18px;margin-top:2px}.auteur-boite small{display:block;color:var(--doux);font-size:14px;margin-bottom:6px}.auteur-boite p{margin:0}
+.commentaires{margin:32px 0;padding-top:26px;border-top:1px solid var(--bordure)}
+.commentaires h2{font-size:24px;margin:0 0 8px}.commentaires p{margin:0 0 14px;color:var(--doux)}
+.btn-contour{background:transparent;border-color:var(--charbon,#2A2F2B);color:inherit}.btn-contour:hover{background:rgba(42,47,43,.06)}
+.article .h-autres{margin:10px 0 18px}
