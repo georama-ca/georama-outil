@@ -10,7 +10,7 @@ import json, pathlib, re, html, os
 
 ICI = pathlib.Path(__file__).resolve().parent
 SITE = ICI.parent
-VERSION = "0.54"
+VERSION = "0.55"
 # OFFICIEL = False : adresse d'essai (outil.georama.ca/site/, noindex, maquettes A, B et C).
 # OFFICIEL = True : le jour de la bascule. La maquette C devient le site (accueil C à la racine), A et B ne sont plus produites,
 # BASE = "/" et les pages sont indexables. Voir site/_gabarit/BASCULE.md.
@@ -376,6 +376,9 @@ def construire():
             eds = sorted([x for x in eds if x["slug"] in choix], key=lambda x: choix.index(x["slug"]))
             ok = lambda s: (SITE / "img" / "editions" / f"{s}-boreal-1-800.webp").exists()
             corps = corps.replace("{EDITIONS_ACCUEIL}", O.editions_cartes({x["seg"] for x in eds}, eds, ok).replace("Prêtes à commander", "Pas d'idée de lieu ? Pour offrir ?"))
+        if "{AVIS}" in corps:
+            import officiel as O
+            corps = corps.replace("{AVIS}", O.avis_section())
         corps = corps.replace("{DONNEES}", donnees_structurees(p, corps))
         if p.get("script"):
             scripts += "\n<script>\n" + (ICI / "pages" / p["script"]).read_text(encoding="utf-8") + "</script>"
@@ -428,6 +431,9 @@ def donnees_structurees(p, corps):
                    "shippingDetails": {"@type": "OfferShippingDetails", "shippingRate": {"@type": "MonetaryAmount", "value": "0", "currency": "CAD"},
                                        "shippingDestination": {"@type": "DefinedRegion", "addressCountry": "CA"}}},
     }
+    if 'id="avis-clients"' in corps:
+        import officiel as O
+        produit.update(O.avis_ld())
     if p.get("variante") == "c" and SYNOPTIQUE:
         org["parentOrganization"] = {"@type": "Organization", "name": "Synoptique Développement", "url": "https://www.georama.ca/synoptique/",
                                      "areaServed": {"@type": "AdministrativeArea", "name": "Saguenay–Lac-Saint-Jean"}}

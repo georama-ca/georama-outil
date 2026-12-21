@@ -676,3 +676,15 @@ AUTEURS = {
     "Équipe Georama": {"role": "L'atelier, au Lac-Saint-Jean", "initiales": "G", "photo": "",
                        "bio": "L'équipe de Georama conçoit et fabrique les maquettes au Lac-Saint-Jean."},
 }
+
+# Avis de clients, publiés sur la fiche produit Wix (lus le 21 déc. 2026 par l'API Reviews de Wix, namespace stores).
+# Texte tel qu'écrit par le client, jamais retouché. Photos : médias Wix du client, servies redimensionnées par static.wixstatic.com.
+AVIS = [
+    {"nom": "Patrick L.", "date": "2026-12-20", "note": 5, "verifie": True, "titre": "Super",
+     "texte": "Très belle maquette, je vais sûrement en commander une plus grande", "photos": []},
+    {"nom": "Thieu", "date": "2026-12-15", "note": 5, "verifie": True, "titre": "Maquette Terre a bois",
+     "texte": "Reçu rapidement en bonne état.\nLes détails et reliefs tres réaliste, et tres près de la réalité malgré un échelle de 1:3700000 sur une maquette 10po x12po",
+     "photos": ["41d4a0_a1b6221f60e64d28816d7a1b8482f883~mv2.jpg", "41d4a0_42bc031f8b994944ac10445fda6e2dda~mv2.jpg"]},
+    {"nom": "Théo H.", "date": "2026-08-29", "note": 5, "verifie": False, "titre": "Très réaliste",
+     "texte": "La banquette est très réaliste, beau travail", "photos": []},
+]

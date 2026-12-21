@@ -2,7 +2,7 @@
 à propos, contact, FAQ, livraison et retours, confidentialité, blogue, redirections des anciennes adresses Wix,
 sitemap, robots et llms.txt. Appelé par construire.py ; les textes sont dans contenu.py."""
 import html, json, datetime
-from contenu import SLUG, ACC, ETAPES, FAQ_COMMUNE, TYPES_PAGES, BLOGUE, REDIRECTIONS, MASQUES_EDITIONS, SECTEURS, AUTEURS
+from contenu import SLUG, ACC, ETAPES, FAQ_COMMUNE, TYPES_PAGES, BLOGUE, REDIRECTIONS, MASQUES_EDITIONS, SECTEURS, AUTEURS, AVIS
 
 DOMAINE = "https://www.georama.ca/"
 PROFIL = {"terre": "proprio", "chasse": "chasse", "peche": "peche", "sommet": "pleinair", "ville": "ville", "ferme": "ferme"}
@@ -567,3 +567,52 @@ def llms():
                f"- [Boutique : accessoires et Éditions]({DOMAINE}boutique/)", f"- [Organisations (grand format, sur soumission)]({DOMAINE}organisations/)",
                "", "## Georama", f"- [À propos]({DOMAINE}a-propos/)", f"- [Réalisations]({DOMAINE}realisations/)", f"- [FAQ]({DOMAINE}faq/)", f"- [Livraison, garantie et retours]({DOMAINE}livraison-et-retours/)", f"- [Blogue]({DOMAINE}blogue/)", f"- [Contact]({DOMAINE}contact/)"]
     return "\n".join(lignes) + "\n"
+
+
+MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
+
+
+def avis_photo(media, w):
+    return f"https://static.wixstatic.com/media/{media}/v1/fill/w_{w},h_{w},al_c,q_80,enc_auto/avis-georama.jpg"
+
+
+def avis_section():
+    """Avis de clients (contenu.AVIS) : cartes à l'accueil. Les photos s'ouvrent en grand."""
+    if not AVIS:
+        return ""
+    etoile = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>'
+    cartes = []
+    for a in AVIS:
+        a_, m, j = a["date"].split("-")
+        quand = f"{MOIS[int(m) - 1]} {a_}"
+        photos = "".join(f'<a href="{avis_photo(ph, 1400)}" target="_blank" rel="noopener"><img src="{avis_photo(ph, 240)}" alt="Photo de la maquette reçue, envoyée par {e(a["nom"])}" width="120" height="120" loading="lazy"></a>' for ph in a["photos"])
+        texte = "<br>".join(e(l) for l in a["texte"].split("\n"))
+        verif = '<span class="avis-verifie">Achat vérifié</span>' if a["verifie"] else ""
+        cartes.append(f'''<figure class="avis">
+  <div class="avis-etoiles" aria-label="{a["note"]} étoiles sur 5">{etoile * a["note"]}</div>
+  <p class="avis-titre">{e(a["titre"])}</p>
+  <blockquote>{texte}</blockquote>
+  {f'<div class="avis-photos">{photos}</div>' if photos else ''}
+  <figcaption><strong>{e(a["nom"])}</strong> · {quand}{verif}</figcaption>
+</figure>''')
+    n = len(AVIS)
+    moy = sum(a["note"] for a in AVIS) / n
+    return f'''<section class="section blanc" id="avis-clients">
+  <div class="env">
+    <div class="tete">
+      <p class="surtitre">Ils l'ont reçue</p>
+      <h2>Ce qu'en disent nos clients</h2>
+      <p>{str(round(moy, 1)).replace(".", ",")} sur 5 · {n} avis laissés sur la fiche de la maquette, publiés tels qu'écrits.</p>
+    </div>
+    <div class="avis-grille">{"".join(cartes)}</div>
+  </div>
+</section>'''
+
+
+def avis_ld():
+    """aggregateRating et review pour le Product de la page qui montre les avis."""
+    if not AVIS:
+        return {}
+    return {"aggregateRating": {"@type": "AggregateRating", "ratingValue": str(round(sum(a["note"] for a in AVIS) / len(AVIS), 1)), "reviewCount": str(len(AVIS)), "bestRating": "5"},
+            "review": [{"@type": "Review", "author": {"@type": "Person", "name": a["nom"]}, "datePublished": a["date"], "name": a["titre"],
+                        "reviewBody": a["texte"].replace("\n", " "), "reviewRating": {"@type": "Rating", "ratingValue": str(a["note"]), "bestRating": "5"}} for a in AVIS]}
