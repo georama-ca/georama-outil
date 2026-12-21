@@ -653,10 +653,11 @@ SECTEURS.update({
             ("Le profil du lac", "Lire les profondeurs d'un lac sondé : où sont les fosses, où sont les hauts-fonds, et pourquoi."),
             ("Mon coin de pays", "Chaque élève cherche son quartier, son lac ou son érablière dans l'outil gratuit et le présente en 3D."),
         ],
-        "offre_note": "Pour une classe, le grand format se regarde à plusieurs autour d'une table. Le 10 × 12 po, à 275 $, convient au travail en équipe.",
+        "offre_note": "Pour une classe, le grand format se regarde à plusieurs autour d'une table. Le 10 × 12 po, à 275 $, convient au travail en équipe. Dans les deux cas, la maquette se manipule et se nettoie facilement.",
         "faq": [
             ("Peut-on reproduire le territoire de notre établissement ?", "Oui : une forêt d'enseignement, le bassin versant de la rivière voisine, le quartier de l'école ou un parc. L'aperçu 3D de votre lieu est gratuit et arrive avec la soumission."),
             ("Quelle taille choisir pour une classe ?", "Le 20 × 24 po (1 020 $) se regarde à plusieurs autour d'une table ; le 24 × 30 po (1 475 $) montre plus de détails. Le 10 × 12 po (275 $) convient au travail en équipe. Le cadre est en option."),
+            ("Supporte-t-elle d'être manipulée par une classe ?", "Oui. La maquette se manipule et se nettoie facilement : elle passe de main en main, d'une table à l'autre et d'un groupe au suivant."),
             ("D'où viennent les données ?", "Le relief vient du LiDAR public du Québec. Les lacs, les rivières, les chemins et les bâtiments viennent d'OpenStreetMap ; les érablières, des données forestières du Québec."),
             ("Peut-on aussi la montrer à l'écran, en classe ?", "Oui, c'est l'offre « Maquette et modèle 3D interactif » : la même maquette en version numérique, à faire tourner sur un écran ou un tableau interactif."),
         ],
