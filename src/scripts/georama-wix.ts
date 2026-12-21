@@ -163,7 +163,10 @@ async function commander(d: Commande) {
   const type = TYPES[d.segment || ""];
   const couleurs = GAMMES[d.gamme || "boreal"];
   const cadre = CADRES[d.cadre || "sans"];
-  const variante = type && couleurs && cadre ? (V.variantes as Record<string, string>)[[type, couleurs, cadre, FORMAT_DEFAUT].join("|")] : undefined;
+  // Grand format : 4 plaques = 20 × 24 po, 6 plaques = 24 × 30 po (sans ça, un grand format partait au panier au prix du 10 × 12).
+  const format = d.plaques === 4 ? "20 × 24 po (51 × 61 cm)" : d.plaques === 6 ? "24 × 30 po (61 × 76 cm)" : !d.plaques || d.plaques === 1 ? FORMAT_DEFAUT : "";
+  if (!format) { echec(d, `format sans variante : ${d.plaques} plaques`); return; }
+  const variante = type && couleurs && cadre ? (V.variantes as Record<string, string>)[[type, couleurs, cadre, format].join("|")] : undefined;
   if (!variante) { echec(d, `combinaison inconnue : ${d.segment}/${d.gamme}/${d.cadre}`); return; }
   if (!d.link) { echec(d, "lien de maquette absent"); return; }
   commandeEnCours = true;
