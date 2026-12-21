@@ -24,10 +24,16 @@ CARTE_CADEAU = not OFFICIEL
 # Accessoires de la boutique : pas encore dans Wix Stores (après Noël). Sur le site officiel, la case « Ajouter : … » des Éditions
 # est retirée pour ne pas annoncer un total que le panier ne fera pas.
 ACCESSOIRES_EN_VENTE = not OFFICIEL
+# Synoptique Développement (décision d'Anne-Marie, 21 déc.) : visible sur la maquette C de l'adresse d'essai, cachée sur le site officiel
+# jusqu'à nouvel ordre. <!--SYN-->…<!--/SYN--> : seulement avec Synoptique ; <!--SANS-SYN-->…<!--/SANS-SYN--> : seulement sans. Pour l'afficher : SYNOPTIQUE = True.
+SYNOPTIQUE = not OFFICIEL
 
 
 def filtre_cc(texte):
     garde, retire = ("CC", "SANS-CC") if CARTE_CADEAU else ("SANS-CC", "CC")
+    texte = re.sub(r"<!--" + retire + r"-->.*?<!--/" + retire + r"-->", "", texte, flags=re.S)
+    texte = texte.replace("<!--" + garde + "-->", "").replace("<!--/" + garde + "-->", "")
+    garde, retire = ("SYN", "SANS-SYN") if SYNOPTIQUE else ("SANS-SYN", "SYN")
     texte = re.sub(r"<!--" + retire + r"-->.*?<!--/" + retire + r"-->", "", texte, flags=re.S)
     texte = texte.replace("<!--" + garde + "-->", "").replace("<!--/" + garde + "-->", "")
     if not ACCESSOIRES_EN_VENTE:
@@ -173,7 +179,7 @@ ENTETE_C = """<a class="sauter" href="#contenu">Aller au contenu</a>
         <ul class="sous" aria-label="Maquettes pour les organisations">
           <li><a href="{BASE}organisations/">Maquettes pour organisations<small>Les trois offres, de la maquette au projet</small></a></li>
 {MENU_SECTEURS_C}
-          <li class="sous-synoptique"><a href="{BASE}synoptique/" data-suivi="menu-synoptique">Synoptique Développement<small>Services-conseils : portrait, concertation et plan d'action</small></a></li>
+<!--SYN-->          <li class="sous-synoptique"><a href="{BASE}synoptique/" data-suivi="menu-synoptique">Synoptique Développement<small>Services-conseils : portrait, concertation et plan d'action</small></a></li><!--/SYN-->
         </ul></li>
       <li><a href="{BASE}boutique/">Boutique</a></li>
       <li><a href="{BASE}prix/">Prix</a></li>
@@ -216,7 +222,7 @@ PIED_C = """<footer class="pied">
 {PIED_SECTEURS_C}
         <li><a href="{BASE}zone/?p=entreprise">Tester mon site en 3D</a></li>
         <li><a href="{BASE}organisations/#demande">Demander une soumission</a></li>
-        <li><a href="{BASE}synoptique/">Synoptique Développement</a></li>
+<!--SYN-->        <li><a href="{BASE}synoptique/">Synoptique Développement</a></li><!--/SYN-->
       </ul></div>
       <div><h3>Georama</h3><ul>
         <li><a href="{BASE}a-propos/">À propos</a></li>
@@ -227,7 +233,7 @@ PIED_C = """<footer class="pied">
         <li><a href="{BASE}politique-de-confidentialite/">Politique de confidentialité</a></li>
       </ul></div>
     </div>
-    <div class="pied-bas"><span class="pied-mere">© 2026 Georama · Georama est une société <a href="{BASE}synoptique/">Synoptique Développement</a></span><span>Relief : données LiDAR publiques du Québec et du Canada. Fonds de carte © OpenStreetMap.</span></div>
+    <div class="pied-bas"><span class="pied-mere">© 2026 Georama<!--SYN--> · Georama est une société <a href="{BASE}synoptique/">Synoptique Développement</a><!--/SYN--></span><span>Relief : données LiDAR publiques du Québec et du Canada. Fonds de carte © OpenStreetMap.</span></div>
   </div>
 </footer>"""
 
@@ -348,6 +354,8 @@ def construire():
     for p in pages:
         if OFFICIEL and p.get("variante", "a") != "c" and p["chemin"] != "zone/index.html":
             continue
+        if not SYNOPTIQUE and p["chemin"].startswith("synoptique/"):
+            continue
         corps = (ICI / "pages" / p["source"]).read_text(encoding="utf-8")
         if "{SECTEURS_OPTIONS}" in corps:
             import contenu
@@ -373,7 +381,7 @@ def construire():
             scripts += "\n<script>\n" + (ICI / "pages" / p["script"]).read_text(encoding="utf-8") + "</script>"
         ecrire(chemin_sortie(p["chemin"]), page(p["titre"], p["description"], corps, p["chemin"], p.get("body", ""), scripts, variante=p.get("variante", "a"), tete_extra=tete_extra))
     import officiel_construire
-    officiel_construire.tout(page, ecrire, BASE, WIX, ESSAI, CARTE_CADEAU)
+    officiel_construire.tout(page, ecrire, BASE, WIX, ESSAI, CARTE_CADEAU, SYNOPTIQUE)
 
 
 def ecrire(chemin, texte):
@@ -420,7 +428,7 @@ def donnees_structurees(p, corps):
                    "shippingDetails": {"@type": "OfferShippingDetails", "shippingRate": {"@type": "MonetaryAmount", "value": "0", "currency": "CAD"},
                                        "shippingDestination": {"@type": "DefinedRegion", "addressCountry": "CA"}}},
     }
-    if p.get("variante") == "c":
+    if p.get("variante") == "c" and SYNOPTIQUE:
         org["parentOrganization"] = {"@type": "Organization", "name": "Synoptique Développement", "url": "https://www.georama.ca/synoptique/",
                                      "areaServed": {"@type": "AdministrativeArea", "name": "Saguenay–Lac-Saint-Jean"}}
     if p.get("donnees") == "organisations":
@@ -430,8 +438,8 @@ def donnees_structurees(p, corps):
              "offers": {"@type": "Offer", "priceCurrency": "CAD", "price": "549", "priceSpecification": {"@type": "PriceSpecification", "minPrice": "549", "priceCurrency": "CAD"}}},
             {"@type": "Service", "name": "Maquette et modèle 3D interactif", "provider": {"@id": "https://www.georama.ca/#organisation"},
              "description": "La maquette grand format et sa version numérique interactive, pour le site web ou les écrans d'accueil de l'organisation."},
-            {"@type": "Service", "name": "Chantier en relief", "provider": [{"@id": "https://www.georama.ca/#organisation"}, {"@type": "Organization", "name": "Synoptique Développement"}],
-             "description": "Maquette du territoire et accompagnement Synoptique Développement : portrait, atelier de concertation autour de la maquette, plan d'action priorisé, mise en œuvre."},
+            {"@type": "Service", "name": "Chantier en relief", "provider": [{"@id": "https://www.georama.ca/#organisation"}] + ([{"@type": "Organization", "name": "Synoptique Développement"}] if SYNOPTIQUE else []),
+             "description": "Maquette du territoire et accompagnement" + (" Synoptique Développement" if SYNOPTIQUE else "") + " : portrait, atelier de concertation autour de la maquette, plan d'action priorisé, mise en œuvre."},
         ]
         graphe = [org] + services
         qr = re.findall(r"<details><summary>(.*?)</summary><p>(.*?)</p></details>", corps, re.S)

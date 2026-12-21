@@ -47,8 +47,8 @@ def remplir(corps):
     return corps
 
 
-def tout(page, ecrire, BASE, WIX, ESSAI, CARTE_CADEAU=True):
-    chemins_publics = ["c/index.html", "zone/index.html", "organisations/index.html", "synoptique/index.html", "boutique/index.html"]
+def tout(page, ecrire, BASE, WIX, ESSAI, CARTE_CADEAU=True, SYNOPTIQUE=True):
+    chemins_publics = ["c/index.html", "zone/index.html", "organisations/index.html"] + (["synoptique/index.html"] if SYNOPTIQUE else []) + ["boutique/index.html"]
     editions = json.loads((ICI / "editions.json").read_text(encoding="utf-8"))
     img_ok = lambda slug: (SITE / "img" / "editions" / f"{slug}-boreal-1-800.webp").exists()
 

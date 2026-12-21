@@ -578,7 +578,7 @@ SECTEURS.update({
             ("projet", "En développement économique et touristique", "Le territoire présenté aux investisseurs et aux promoteurs, en une image."),
             ("securite", "En sécurité civile", "Bassins versants, accès et secteurs isolés, pour préparer les interventions."),
         ],
-        "offre_note": "Un territoire de MRC se fait en grand format. Avec Synoptique Développement, la maquette devient le centre d'un atelier de concertation.",
+        "offre_note": "Un territoire de MRC se fait en grand format. La maquette peut aussi devenir le centre d'un atelier de concertation.",
         "faq": [
             ("Les arbres et les bâtiments apparaissent-ils ?", "À l'échelle d'une MRC, le relief, l'eau et les routes portent la maquette. Les arbres en relief et les bâtiments s'ajoutent sur les secteurs de 5 km et moins, par exemple un noyau villageois en maquette complémentaire."),
             ("Peut-on faire une maquette par municipalité ?", "Oui. Une maquette régionale et des maquettes locales se complètent bien : la soumission peut regrouper plusieurs formats."),

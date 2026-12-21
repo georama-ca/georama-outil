@@ -329,7 +329,7 @@ def page_secteur(k):
         <div class="deux-vitesses"><a class="btn btn-charbon" href="{{BASE}}organisations/?secteur={k}&besoin=2#demande">Demander une soumission</a></div>
       </article>
       <article class="offre3 vedette3">
-        <p class="surtitre">Offre 3 · avec Synoptique Développement</p><h3>Chantier en relief</h3><p class="prix3">Sur soumission</p>
+        <p class="surtitre">Offre 3<!--SYN--> · avec Synoptique Développement<!--/SYN--></p><h3>Chantier en relief</h3><p class="prix3">Sur soumission</p>
         <ul><li>La maquette comme outil de concertation avec vos partenaires</li><li>Portrait, atelier, plan d'action, mise en œuvre</li></ul>
         <div class="deux-vitesses"><a class="btn btn-vert" href="{{BASE}}organisations/?secteur={k}&besoin=3#demande">Jaser d'un projet</a></div>
       </article>
