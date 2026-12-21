@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- Outil Georama v4.40 (2026-12-21) -->
-<!-- v4.40 (essai) : Georama Entreprise, maquette découpée selon une MRC ou une municipalité (contour, TNO, périmètres d’urbanisation automatiques, relief jusqu’à 50 mm), comme Georama Production v5.36 à v5.40 ; lien mrc=, mun=, tno=, pu= -->
+<!-- v4.40 (essai) : Georama Entreprise, maquette découpée selon une MRC, une municipalité ou des lots du cadastre (ex. un club de golf, lien lots=…&dl=1, Production v5.41) (contour, TNO, périmètres d’urbanisation automatiques, relief jusqu’à 50 mm), comme Georama Production v5.36 à v5.40 ; lien mrc=, mun=, tno=, pu= -->
 <!-- v4.39 (essai) : côtés de la maquette de la couleur principale de la gamme, aussi en Ville ; légende sur plaque de la même couleur, comme Georama Production v5.27 -->
 <!-- v4.37 (essai) : aperçu 3D aligné sur Georama Production v5.26 : pylônes à 4 pattes, bâtiments gris ou bruns, relief d'Entreprise et de Ville (×1,35 à ×2,5), côtés, feuillus, pistes, golf, zones industrielles, champs beiges, repères de 5 mm, plan de ville (sol beige, artères), zones forestières peintes en 3D ; options jamais imprimées retirées ; un lien avec vue=3d n'affiche plus la maquette en orange -->
 <!-- v4.36 (essai) : cellulaire, carte plus grande et panneau des étapes plus compact, comme la v4.35 en ligne -->
@@ -4171,7 +4171,7 @@ V70V9|EauxMortes|Eaux Mortes, Lac des|92|47.5365,-70.8509,47.5407,-70.8342,47.53
   }
   function masqueRoutes(ll, TW, TH) {
     if (!(typeof coucheVue === "function" && coucheVue("routes"))) return Promise.resolve(null);
-    if (window.georamaTerritoire && georamaTerritoire.actif()) return Promise.resolve(null);   // v4.40 : territoire, pas de chemins forestiers (Production v5.38)
+    if (window.georamaTerritoire && georamaTerritoire.grand()) return Promise.resolve(null);   // v4.40 : territoire, pas de chemins forestiers (Production v5.38)
     return masqueWMS(ll, TW, TH, COUCHE_ROUTES, 1536);
   }
   // v4.10 : mêmes données que Georama Production — lits d'écoulement LiDAR (MRNF), lus par l'adresse
@@ -4222,7 +4222,7 @@ V70V9|EauxMortes|Eaux Mortes, Lac des|92|47.5365,-70.8509,47.5407,-70.8342,47.53
     let s = 90, w = 180, n = -90, e = -180;
     for (let k = 0; k < ll.length; k += 2) { const a = ll[k], b = ll[k + 1]; if (a < s) s = a; if (a > n) n = a; if (b < w) w = b; if (b > e) e = b; }
     const o = await Promise.race([GT.objets([s, w, n, e], ["transportation"], 14), new Promise((_, ko) => setTimeout(() => ko(new Error("délai")), 15000))]);
-    const ART = /^(motorway|trunk|primary|secondary|tertiary)$/, AUTRES = window.georamaTerritoire && georamaTerritoire.actif() ? /^$/ : /^(minor|track|service|path)$/;   // v4.40 : territoire, artères seulement
+    const ART = /^(motorway|trunk|primary|secondary|tertiary)$/, AUTRES = window.georamaTerritoire && georamaTerritoire.grand() ? /^$/ : /^(minor|track|service|path)$/;   // v4.40 : territoire, artères seulement
     const cv = document.createElement("canvas"); cv.width = TW; cv.height = TH;
     const g = cv.getContext("2d", { willReadFrequently: true });
     g.strokeStyle = "#000"; g.lineCap = g.lineJoin = "round";
@@ -9376,8 +9376,24 @@ window.addEventListener("message", function (e) {
   const MARGE_MM = 6, LARG_MM = 254, TNO = "NO";
   const $id = (i) => document.getElementById(i);
   const T = window.georamaTerritoire = { sorte: "rect", nom: "", tno: true, pu: true, munis: null, couche: null, couchePu: null };
-  const actif = () => typeof profilActif !== "undefined" && profilActif === "entreprise" && T.sorte !== "rect" && T.munis && T.munis.length;
+  // v4.40 : lots du cadastre (ex. un club de golf) : le territoire est le contour des lots cherchés (coucheLots)
+  function munisLots() {
+    if (typeof coucheLots === "undefined" || !coucheLots) return null;
+    const out = [];
+    coucheLots.eachLayer((ly) => {
+      const an = [];
+      (function f(B) { if (B.length && B[0] && B[0].lat !== undefined) an.push(B.map((q) => [q.lat, q.lng])); else B.forEach(f); })(ly.getLatLngs());
+      out.push({ nom: "", des: "LOT", mrc: "", anneaux: an });
+    });
+    return out.length ? out : null;
+  }
+  const actif = () => {
+    if (typeof profilActif === "undefined" || profilActif !== "entreprise" || T.sorte === "rect") return false;
+    if (T.sorte === "lots") T.munis = munisLots();
+    return !!(T.munis && T.munis.length);
+  };
   T.actif = actif;
+  T.grand = () => actif() && T.sorte !== "lots";     // MRC ou municipalité : relief à 50 mm, artères, périmètres
 
   /* ---------- Panneau (étape 2, sous la recherche) ---------- */
   const box = document.createElement("div");
@@ -9388,11 +9404,12 @@ window.addEventListener("message", function (e) {
     '<div class="g-terr-choix" role="radiogroup">' +
     '<button type="button" data-s="rect" class="actif">Rectangle</button>' +
     '<button type="button" data-s="mrc">MRC</button>' +
-    '<button type="button" data-s="mun">Municipalité</button></div>' +
+    '<button type="button" data-s="mun">Municipalité</button>' +
+    '<button type="button" data-s="lots">Lots du cadastre</button></div>' +
     '<div id="gTerrChamp" hidden><input id="gTerrNom" list="gTerrListe" autocomplete="off" placeholder="">' +
     '<datalist id="gTerrListe"></datalist>' +
     '<label class="chk" id="gTerrTnoL"><input type="checkbox" id="gTerrTno" checked> Inclure les territoires non organisés (TNO)</label>' +
-    '<label class="chk"><input type="checkbox" id="gTerrPu" checked> Périmètres d’urbanisation (automatiques)</label>' +
+    '<label class="chk" id="gTerrPuL"><input type="checkbox" id="gTerrPu" checked> Périmètres d’urbanisation (automatiques)</label>' +
     '<p class="g-aide" id="gTerrInfo"></p></div>';
   const st = document.createElement("style");
   st.textContent = "#gTerr{margin:10px 0;padding:10px 12px;border:1px solid var(--trait);border-radius:8px}" +
@@ -9430,7 +9447,58 @@ window.addEventListener("message", function (e) {
 
   /* ---------- Contour du territoire ---------- */
   const echap = (s) => s.replace(/'/g, "''");
+  function infoLots() {
+    const n = (T.munis || []).length;
+    info(n ? n + " lot" + (n > 1 ? "s" : "") + " : la maquette suit leur contour, pivotée pour remplir la plaque. Les petits écarts entre les lots (rue) sont comblés."
+           : "Entrez les numéros de lots (7 chiffres), séparés par des virgules.");
+  }
+  async function chargerLots() {
+    const nums = typeof lireNumerosLots === "function" ? lireNumerosLots($id("gTerrNom").value || "") : null;
+    if (!nums || !nums.length) { info("Entrez les numéros de lots (7 chiffres), séparés par des virgules."); return; }
+    info("Recherche des lots…");
+    await chercherLots(nums, true);
+    cadrerLots();
+    infoLots();
+    dessiner();
+  }
+  // Cadre comme Production v5.41 (territoire.ajuster_zone, lots) : pivoté pour que les lots remplissent la plaque,
+  // nord en haut si pivoter gagne moins de 15 %
+  function cadrerLots() {
+    if (!actif()) return;
+    const pts = [];
+    T.munis.forEach((m) => m.anneaux.forEach((r) => r.forEach((q) => pts.push(q))));
+    let la0 = 90, la1 = -90, lo0 = 180, lo1 = -180;
+    pts.forEach(([a, o]) => { la0 = Math.min(la0, a); la1 = Math.max(la1, a); lo0 = Math.min(lo0, o); lo1 = Math.max(lo1, o); });
+    const lat0 = (la0 + la1) / 2, lon0 = (lo0 + lo1) / 2, { kLat, kLon } = facteurs(lat0);
+    const H = LARG_MM * 2 * demiHauteur(1, "rect");
+    const xy = pts.map(([a, o]) => [(o - lon0) * kLon, (a - lat0) * kLat]);
+    const ajuste = (deg) => {
+      const c = Math.cos((deg * Math.PI) / 180), s = Math.sin((deg * Math.PI) / 180);
+      let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9;
+      xy.forEach(([x, y]) => { const u = x * c + y * s, v = -x * s + y * c; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); });
+      const larg = Math.max((u1 - u0) / (LARG_MM - 2 * MARGE_MM), (v1 - v0) / (H - 2 * MARGE_MM)) * LARG_MM;
+      const uc = (u0 + u1) / 2, vc = (v0 + v1) / 2;
+      return { larg, xc: uc * c - vc * s, yc: uc * s + vc * c };
+    };
+    let best = 0;
+    for (let d = -89; d <= 90; d++) if (ajuste(d).larg < ajuste(best).larg) best = d;
+    if (!(ajuste(best).larg < 0.85 * ajuste(0).larg)) best = 0;
+    const f = ajuste(best), lat = lat0 + f.yc / kLat, lon = lon0 + f.xc / kLon;
+    const l = Math.ceil(f.larg * 100) / 100;
+    $id("shape").value = "rect";
+    for (const deg of best ? [best, -best] : [0]) {          // sens de rotation du cadre : vérifié sur le cadre lui-même
+      const poly = points(lat, lon, l * 1.002, "rect", normaliser(deg));
+      if (deg === -best || pts.every((q) => dansPolygone(q, poly))) {
+        angle = normaliser(deg);
+        try { $id("rot").value = angle; } catch (e) {}
+        choisirLargeur(l);
+        setCenter(lat, lon, true, "Lots du cadastre");
+        return;
+      }
+    }
+  }
   async function chargerContour() {
+    if (T.sorte === "lots") return chargerLots();
     const nom = ($id("gTerrNom").value || "").trim();
     T.nom = nom;
     if (!nom) { T.munis = null; dessiner(); return; }
@@ -9475,7 +9543,7 @@ window.addEventListener("message", function (e) {
   }
   function dessiner() {
     if (T.couche) { map.removeLayer(T.couche); T.couche = null; }
-    if (actif()) {
+    if (T.grand()) {
       T.couche = L.featureGroup();
       T.munis.forEach((m) => L.polygon(m.anneaux, { color: "#2a2f2b", weight: 1, opacity: 0.6, fill: false, interactive: false }).addTo(T.couche));
       contourExterieur().forEach((r) => L.polyline(r, { color: "#000", weight: 3, interactive: false }).addTo(T.couche));
@@ -9517,7 +9585,7 @@ window.addEventListener("message", function (e) {
   let puInspq = null;
   async function chargerPu() {
     T.puZones = [];
-    if (!actif() || !T.pu) { dessinerPu(); return; }
+    if (!T.grand() || !T.pu) { dessinerPu(); return; }
     let la0 = 90, la1 = -90, lo0 = 180, lo1 = -180;
     T.munis.forEach((m) => m.anneaux.forEach((r) => r.forEach(([a, o]) => {
       la0 = Math.min(la0, a); la1 = Math.max(la1, a); lo0 = Math.min(lo0, o); lo1 = Math.max(lo1, o); })));
@@ -9537,7 +9605,7 @@ window.addEventListener("message", function (e) {
   }
   function dessinerPu() {
     if (T.couchePu) { map.removeLayer(T.couchePu); T.couchePu = null; }
-    if (!actif() || !T.pu || !(T.puZones || []).length) return;
+    if (!T.grand() || !T.pu || !(T.puZones || []).length) return;
     T.couchePu = L.featureGroup();
     T.puZones.forEach((r) => L.polygon(r, { color: "#8a6d3b", weight: 1, fillColor: "#d9c3a0", fillOpacity: 0.55, interactive: false }).addTo(T.couchePu));
     T.couchePu.addTo(map);
@@ -9549,10 +9617,13 @@ window.addEventListener("message", function (e) {
     T.sorte = s;
     box.querySelectorAll(".g-terr-choix button").forEach((b) => b.classList.toggle("actif", b.dataset.s === s));
     $id("gTerrChamp").hidden = s === "rect";
-    $id("gTerrNom").placeholder = s === "mrc" ? "Nom de la MRC, ex. Le Domaine-du-Roy" : "Nom de la municipalité, ex. Roberval";
+    $id("gTerrNom").placeholder = s === "mrc" ? "Nom de la MRC, ex. Le Domaine-du-Roy" : s === "lots" ? "Numéros de lots, ex. 6 304 586, 2 861 170" : "Nom de la municipalité, ex. Roberval";
+    $id("gTerrNom").setAttribute("list", s === "lots" ? "" : "gTerrListe");
     $id("gTerrTnoL").hidden = s !== "mrc";
+    $id("gTerrPuL").hidden = s === "lots";
     if (!garderNom) { $id("gTerrNom").value = ""; T.munis = null; T.tous = null; T.puZones = []; info(""); }
-    if (s !== "rect") chargerNoms().catch(() => info("La liste des noms n’a pas pu être chargée."));
+    if (s === "mrc" || s === "mun") chargerNoms().catch(() => info("La liste des noms n’a pas pu être chargée."));
+    if (s === "lots" && !garderNom && actif()) { $id("gTerrNom").value = (lotsActifs || []).join(", "); infoLots(); }
     dessiner();
   }
   $id("gTerrNom").addEventListener("change", chargerContour);
@@ -9572,11 +9643,15 @@ window.addEventListener("message", function (e) {
   function lienTerritoire() {
     const r = $id("res");
     if (!r || !r.value) return;
-    let v = r.value.replace(/&(mrc|mun|tno|pu)=[^&]*/g, "");
+    let v = r.value.replace(/&(mrc|mun|tno|pu|dl)=[^&]*/g, "");
     if (actif()) {
-      let s = (T.sorte === "mrc" ? "&mrc=" : "&mun=") + encodeURIComponent(T.nom);
-      if (T.sorte === "mrc" && !T.tno) s += "&tno=0";
-      if (!T.pu) s += "&pu=0";
+      let s;
+      if (T.sorte === "lots") s = "&dl=1";                  // les numéros sont déjà dans lots=
+      else {
+        s = (T.sorte === "mrc" ? "&mrc=" : "&mun=") + encodeURIComponent(T.nom);
+        if (T.sorte === "mrc" && !T.tno) s += "&tno=0";
+        if (!T.pu) s += "&pu=0";
+      }
       v = /&g=/.test(v) ? v.replace("&g=", s + "&g=") : v + s;
     }
     r.value = v;
@@ -9586,6 +9661,14 @@ window.addEventListener("message", function (e) {
 
   // Lien ouvert (paramètres de l'adresse ou message « georama-ouvrir »)
   function ouvrirTerritoire(e) {
+    if (e && /^(1|oui|true)$/i.test(String(e.dl || "")) && e.lots && !(e.mrc || e.mun)) {
+      choisirSorte("lots", true);
+      $id("gTerrNom").value = String(e.lots).split(",").join(", ");
+      let n = 0;
+      const attendre = () => { if (actif()) { infoLots(); dessiner(); } else if (n++ < 30) setTimeout(attendre, 500); };
+      attendre();
+      return;
+    }
     if (!e || !(e.mrc || e.mun)) return;
     T.tno = !/^(0|non|false)$/i.test(String(e.tno == null ? "1" : e.tno));
     T.pu = !/^(0|non|false)$/i.test(String(e.pu == null ? "1" : e.pu));
@@ -9598,14 +9681,14 @@ window.addEventListener("message", function (e) {
   ouvrirZone = function (e) { const r = _oz.apply(this, arguments); try { setTimeout(() => ouvrirTerritoire(e), 400); } catch (er) {} return r; };
   try {
     const p = {}; new URLSearchParams(location.search).forEach((v, k) => { p[k] = v; });
-    if ((p.mrc || p.mun) && (p.p === "entreprise" || p.profil === "entreprise")) setTimeout(() => ouvrirTerritoire(p), 1200);
+    if ((p.mrc || p.mun || p.dl) && (p.p === "entreprise" || p.profil === "entreprise")) setTimeout(() => ouvrirTerritoire(p), 1200);
   } catch (e) {}
 
   /* ---------- Aperçu 3D : relief jusqu'à 50 mm, maquette découpée selon le territoire ---------- */
   const v3pret = () => { try { return !!(v3 && v3.donnees && !$id("vueMur").hidden); } catch (e) { return false; } };
   const _exa = georamaExaAuto;
   georamaExaAuto = function (w, t) {
-    if (!actif()) return _exa.apply(this, arguments);
+    if (!T.grand()) return _exa.apply(this, arguments);
     const n = (LARG_MM * t) / w;                           // relief à l'échelle réelle, en mm
     return Math.max(1, Math.min(40, (50 - 1 - 5) / Math.max(n, 1e-6)));
   };
@@ -9671,8 +9754,13 @@ window.addEventListener("message", function (e) {
         const nb = [0, -1, 0];
         tri([R0[0], 0, R0[2]], [R2[0], 0, R2[2]], [R1[0], 0, R1[2]], nb); tri([R0[0], 0, R0[2]], [R3[0], 0, R3[2]], [R2[0], 0, R2[2]], nb);
       }
-      // Le reste (repères, bâtiments, traits) tel quel
-      for (let o = 3 * nTop; o < P0.length; o++) { P.push(P0[o]); Nn.push(N0[o]); C.push(C0[o]); }
+      // Le reste (repères, bâtiments, arbres, traits) : seulement dans le territoire (centre de chaque triangle)
+      const u = 1 / d.w;
+      for (let o = 3 * nTop; o + 8 < P0.length; o += 9) {
+        const x = (P0[o] + P0[o + 3] + P0[o + 6]) / 3 / u, y = -(P0[o + 2] + P0[o + 5] + P0[o + 8]) / 3 / u;
+        if (!dedans(x, y)) continue;
+        for (let k = 0; k < 9; k++) { P.push(P0[o + k]); Nn.push(N0[o + k]); C.push(C0[o + k]); }
+      }
       return Object.assign({}, r, { P: new Float32Array(P), N: new Float32Array(Nn), C: new Float32Array(C) });
     } catch (e) { console.warn("territoire 3D", e); return r; }
   };
