@@ -10,7 +10,7 @@ import json, pathlib, re, html, os
 
 ICI = pathlib.Path(__file__).resolve().parent
 SITE = ICI.parent
-VERSION = "0.51"
+VERSION = "0.52"
 # OFFICIEL = False : adresse d'essai (outil.georama.ca/site/, noindex, maquettes A, B et C).
 # OFFICIEL = True : le jour de la bascule. La maquette C devient le site (accueil C à la racine), A et B ne sont plus produites,
 # BASE = "/" et les pages sont indexables. Voir site/_gabarit/BASCULE.md.
@@ -356,7 +356,7 @@ def construire():
             continue
         if not SYNOPTIQUE and p["chemin"].startswith("synoptique/"):
             continue
-        corps = (ICI / "pages" / p["source"]).read_text(encoding="utf-8")
+        corps = filtre_cc((ICI / "pages" / p["source"]).read_text(encoding="utf-8"))   # avant les données structurées, tirées du texte
         if "{SECTEURS_OPTIONS}" in corps:
             import contenu
             corps = corps.replace("{SECTEURS_OPTIONS}", json.dumps({k: d["option"] for k, d in contenu.SECTEURS.items()}, ensure_ascii=False))
