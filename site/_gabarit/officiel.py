@@ -359,7 +359,7 @@ def page_secteur(k):
         scripts = """
 <script>self.ModelViewerElement=self.ModelViewerElement||{};self.ModelViewerElement.meshoptDecoderLocation="{BASE}js/meshopt_decoder.js";</script>
 <script type="module" src="{BASE}js/model-viewer.min.js?v=4.4.0"></script>"""
-    return {"chemin": chemin + "index.html", "titre": d["titre"], "description": d["description"], "corps": corps.replace("{VERSION_MODELE}", "3"), "image": f"img/{d['img']}-1000.webp", "scripts": scripts}
+    return {"chemin": chemin + "index.html", "titre": d["titre"], "description": d["description"], "corps": corps.replace("{VERSION_MODELE}", "4"), "image": f"img/{d['img']}-1000.webp", "scripts": scripts}
 
 
 def menu_secteurs():

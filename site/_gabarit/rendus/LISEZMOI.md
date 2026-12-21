@@ -24,3 +24,6 @@ Après environ 45 s par lieu, quantifier le maillage (positions Int16 sur ± 0,8
 Lieux du 19 déc. (non nommés sur le site) : golf lat 48.44872 lon -71.17418 l 1.8 ; pourvoirie 47.5321, -73.5752, l 5 ; mine 45.7705, -71.9530, l 3.6 ; barrage 48.58007, -71.64270, l 1.89, r 311 ;
 attrait 46.8898, -71.1485, l 1.5 ; parc 47.915, -70.495, l 5 ; MRC 47.58, -70.42, l 60 (p=pleinair, c=rlio) ; municipalité 47.4405, -70.5000, l 4.
 Écartés après essai : golf du Manoir Richelieu (allées noyées dans les arbres, relief de précision réduite) ; baie Éternité (le fjord n'est pas peint en eau).
+
+
+21 déc. : pourvoirie = zone de Georama Production `zone-e4d7d64a-v2` (apercu3d.json converti par `prod_vers_glb_web.py --socle "#009639" --arbres 4`, puis gltf-transform meshopt ; 609,6 × 980 mm, repères compris) ; municipalité = La Tuque, 47.4400, -72.7850, l 5, c rliozndsjwyq, capturée dans l'outil v4.38 sans cadre.

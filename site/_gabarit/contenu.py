@@ -315,7 +315,7 @@ SECTEURS = {
         "h1": "Votre montagne, comprise d'un seul coup d'œil.",
         "intro": "Pistes, remontées, chalets et sous-bois : toute la station en relief, à l'échelle. Les skieurs y trouvent leur descente, les partenaires y voient vos projets.",
         "modele": "ski",   # site/modeles/ski.glb : maillage de la vue 3D de l'outil (rendus/vers_glb_outil.py)
-        "img": "secteur-ski", "alt": "Aperçu 3D d'une station de ski en maquette : pistes blanches, remontées et forêt en relief dans un cadre de bois",
+        "img": "secteur-ski", "alt": "Aperçu 3D d'une station de ski en maquette : pistes blanches, remontées et forêt en relief",
         "legende": "Maquette de démonstration, calculée par l'outil Georama à partir de données publiques (relief LiDAR, OpenStreetMap).",
         "montre_titre": "Ce qui apparaît sur la maquette",
         "montre": [
@@ -362,7 +362,7 @@ SECTEURS.update({
         "surtitre": "Organisations · Clubs de golf",
         "h1": "Vos dix-huit trous, d'un seul regard.",
         "intro": "Allées, verts, fosses de sable et boisés : le parcours complet en relief, à l'échelle. Les membres y refont leur ronde, les visiteurs comprennent le terrain avant le premier départ.",
-        "modele": "golf", "img": "secteur-golf", "alt": "Aperçu 3D d'un terrain de golf en maquette : allées vert pâle, boisés en relief et rivière dans un cadre de bois",
+        "modele": "golf", "img": "secteur-golf", "alt": "Aperçu 3D d'un terrain de golf en maquette : allées vert pâle, boisés en relief et rivière",
         "legende": _LEGENDE,
         "montre_titre": "Ce qui apparaît sur la maquette",
         "montre": [
@@ -395,7 +395,7 @@ SECTEURS.update({
         "surtitre": "Organisations · Pourvoiries",
         "h1": "Votre territoire, expliqué avant même d'y entrer.",
         "intro": "Lacs, chalets, chemins et montagnes : tout le territoire en relief sur le comptoir du pavillon. Vos clients repèrent leur lac et leur chalet en arrivant.",
-        "modele": "pourvoirie", "img": "secteur-pourvoirie", "alt": "Aperçu 3D d'un territoire de pourvoirie en maquette : lacs bleus, collines boisées et chemins dans un cadre de bois",
+        "modele": "pourvoirie", "img": "secteur-pourvoirie", "alt": "Aperçu 3D d'un territoire de pourvoirie en maquette : lac, pavillon, chalets, quai et collines boisées",
         "legende": _LEGENDE,
         "montre_titre": "Ce qui apparaît sur la maquette",
         "montre": [
@@ -418,7 +418,7 @@ SECTEURS.update({
             ("Le fond des lacs est-il montré ?", "Quand un relevé officiel du fond existe pour un lac, il est sculpté en relief. Sinon, le lac est montré à plat, à son niveau."),
             ("Peut-on ajouter nos chalets et nos quais ?", "Oui. Les bâtiments connus sont déjà placés ; les chalets, camps et quais qui manquent s'ajoutent à partir de vos indications, avant la fabrication."),
         ],
-        "lien_test": "p=entreprise&lat=47.5321&lon=-73.5752&l=5&r=0&c=rlozndsjwyq&" + _ZONE,
+        "lien_test": "p=entreprise&lat=46.424571&lon=-73.794879&l=2.73&r=132&c=rliozm&" + _ZONE,
     },
     "mine": {
         "slug": "mines-et-carrieres", "menu": "Mines et carrières", "menu_sous": "Fosses, haldes et installations",
@@ -428,7 +428,7 @@ SECTEURS.update({
         "surtitre": "Organisations · Mines et carrières",
         "h1": "Votre site, compris par ceux qui n'y descendront jamais.",
         "intro": "La fosse et ses paliers, les haldes, les installations et la ville voisine : l'ampleur du site se saisit en quelques secondes, sans lire un plan.",
-        "modele": "mine", "img": "secteur-mine", "alt": "Aperçu 3D d'une mine à ciel ouvert en maquette : fosse en paliers, haldes, bâtiments et ville voisine dans un cadre de bois",
+        "modele": "mine", "img": "secteur-mine", "alt": "Aperçu 3D d'une mine à ciel ouvert en maquette : fosse en paliers, haldes, bâtiments et ville voisine",
         "legende": _LEGENDE,
         "montre_titre": "Ce qui apparaît sur la maquette",
         "montre": [
@@ -461,7 +461,7 @@ SECTEURS.update({
         "surtitre": "Organisations · Barrages et centrales",
         "h1": "L'ouvrage et sa rivière, dans la même main.",
         "intro": "Barrage, centrale, évacuateurs, ponts et lignes : l'aménagement complet en relief, avec la rivière qui le traverse. Une histoire d'ingénierie qui se raconte toute seule.",
-        "modele": "barrage", "img": "secteur-barrage", "alt": "Aperçu 3D d'un barrage et de sa centrale en maquette : rivière bleue, ouvrages gris, ponts et forêt en relief dans un cadre de bois",
+        "modele": "barrage", "img": "secteur-barrage", "alt": "Aperçu 3D d'un barrage et de sa centrale en maquette : rivière bleue, ouvrages gris, ponts et forêt en relief",
         "legende": _LEGENDE,
         "montre_titre": "Ce qui apparaît sur la maquette",
         "montre": [
@@ -494,7 +494,7 @@ SECTEURS.update({
         "surtitre": "Organisations · Attraits touristiques",
         "h1": "Le site au complet, avant la première photo.",
         "intro": "Chute, falaise, sentiers, belvédères et bâtiments : le visiteur voit tout le site en relief et choisit son parcours en arrivant.",
-        "modele": "attrait", "img": "secteur-attrait", "alt": "Aperçu 3D d'un site touristique en maquette : gorge et bassin d'une chute, falaise, quartiers et fleuve dans un cadre de bois",
+        "modele": "attrait", "img": "secteur-attrait", "alt": "Aperçu 3D d'un site touristique en maquette : gorge et bassin d'une chute, falaise, quartiers et fleuve",
         "legende": _LEGENDE,
         "montre_titre": "Ce qui apparaît sur la maquette",
         "montre": [
@@ -527,7 +527,7 @@ SECTEURS.update({
         "surtitre": "Organisations · Parcs",
         "h1": "Le relief qui fait venir les gens, enfin à portée de main.",
         "intro": "Sommets, parois, vallées et rivières : le visiteur mesure le dénivelé de sa randonnée avant de lacer ses bottes.",
-        "modele": "parc", "img": "secteur-parc", "alt": "Aperçu 3D d'un parc de montagne en maquette : vallée profonde, versants boisés et rivière dans un cadre de bois",
+        "modele": "parc", "img": "secteur-parc", "alt": "Aperçu 3D d'un parc de montagne en maquette : vallée profonde, versants boisés et rivière",
         "legende": _LEGENDE,
         "montre_titre": "Ce qui apparaît sur la maquette",
         "montre": [
@@ -560,7 +560,7 @@ SECTEURS.update({
         "surtitre": "Organisations · MRC",
         "h1": "Tout le territoire sur la table du conseil.",
         "intro": "Montagnes, vallées, lacs, rivières et routes : la géographie qui explique vos enjeux, visible par tous les élus en même temps.",
-        "modele": "mrc", "img": "secteur-mrc", "alt": "Aperçu 3D d'un territoire de MRC en maquette : montagnes, vallées, fleuve et île dans un cadre de bois",
+        "modele": "mrc", "img": "secteur-mrc", "alt": "Aperçu 3D d'un territoire de MRC en maquette : montagnes, vallées, fleuve et île",
         "legende": _LEGENDE,
         "montre_titre": "Ce qui apparaît sur la maquette",
         "montre": [
@@ -593,7 +593,7 @@ SECTEURS.update({
         "surtitre": "Organisations · Municipalités",
         "h1": "Votre municipalité, vue comme jamais de l'hôtel de ville.",
         "intro": "Rues, bâtiments, parcs, rivière et relief : les citoyens retrouvent leur maison, les élus voient leurs projets dans le vrai paysage.",
-        "modele": "municipalite", "img": "secteur-municipalite", "alt": "Aperçu 3D d'une municipalité en maquette : rivière en méandres, noyau bâti, champs et baie dans un cadre de bois",
+        "modele": "municipalite", "img": "secteur-municipalite", "alt": "Aperçu 3D d'une municipalité en maquette : rivière, centre-ville, quartiers et collines boisées",
         "legende": _LEGENDE,
         "montre_titre": "Ce qui apparaît sur la maquette",
         "montre": [
@@ -616,7 +616,7 @@ SECTEURS.update({
             ("Peut-on mettre un bâtiment en valeur ?", "Oui. L'hôtel de ville, l'église ou un bâtiment patrimonial peut ressortir dans une couleur distincte."),
             ("Tous les bâtiments y sont-ils ?", "Les bâtiments viennent des données ouvertes : la couverture varie d'une municipalité à l'autre. Vous validez l'aperçu avant la fabrication, et les manques se comblent à cette étape."),
         ],
-        "lien_test": "p=entreprise&lat=47.4405&lon=-70.5000&l=4&r=0&c=rliozndsjwyq&" + _ZONE,
+        "lien_test": "p=entreprise&lat=47.4400&lon=-72.7850&l=5&r=0&c=rliozndsjwyq&" + _ZONE,
     },
 })
 for _k, _d in SECTEURS.items():
