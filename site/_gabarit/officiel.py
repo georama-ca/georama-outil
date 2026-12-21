@@ -247,11 +247,13 @@ def page_secteur(k):
     """Page d'un secteur d'organisations (v0.23) : même tunnel que /organisations/, avec les mots du secteur."""
     d = SECTEURS[k]
     chemin = f"organisations/{d['slug']}/"
+    import pathlib as _pl
+    modele_pret = bool(d.get("modele")) and (_pl.Path(__file__).resolve().parent.parent / "modeles" / f"{d['modele']}.glb").exists()   # sans fichier .glb, la page garde l'image
     demande = f"{{BASE}}organisations/?secteur={k}#demande"
     montre = "".join(f"<li>{picto(i)}<strong>{e(t)}</strong><span>{e(p)}</span></li>" for i, t, p in d["montre"])
     usages = "".join(f"<li>{picto(i)}<div><strong>{e(t)}</strong><span>{e(p)}</span></div></li>" for i, t, p in d["usages"])
     image = f"""<img {{SLOT}}src="{{BASE}}img/{d['img']}-1000.webp" srcset="{{BASE}}img/{d['img']}-640.webp 640w, {{BASE}}img/{d['img']}-1000.webp 1000w" sizes="(max-width:900px) 100vw, 560px" alt="{e(d['alt'])}" width="1000" height="750" fetchpriority="high">"""
-    if d.get("modele"):
+    if modele_pret:
         # L'image reste l'affiche : elle s'affiche tout de suite, le modèle 3D la remplace quand il est chargé.
         visuel = f"""<model-viewer class="maquette3d" src="{{BASE}}modeles/{d['modele']}.glb?v={{VERSION_MODELE}}" alt="{e(d['alt'])}" camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="600" rotation-per-second="10deg" interaction-prompt="none" camera-orbit="-35deg 58deg 76%" min-camera-orbit="auto 15deg auto" max-camera-orbit="auto 86deg auto" shadow-intensity="0.7" shadow-softness="0.9" exposure="1.05" tone-mapping="neutral" loading="eager" reveal="auto">
         {image.replace("{SLOT}", 'slot="poster" ')}
@@ -366,7 +368,7 @@ def page_secteur(k):
 {ld({"@type": "Service", "name": "Maquette topographique 3D : " + d["menu"].lower(), "serviceType": "Maquette topographique 3D sur mesure", "provider": {"@id": DOMAINE + "#organisation"}, "areaServed": {"@type": "Country", "name": "Canada"}, "url": DOMAINE + chemin, "description": d["description"], "image": DOMAINE + "img/" + d["img"] + "-1000.webp", "offers": {"@type": "Offer", "priceCurrency": "CAD", "price": "549", "priceSpecification": {"@type": "PriceSpecification", "minPrice": "549", "priceCurrency": "CAD"}}})}
 {faq_ld(d['faq'])}"""
     scripts = ""
-    if d.get("modele"):
+    if modele_pret:
         # Afficheur 3D copié dans le dépôt (model-viewer 4.4.0, Apache 2.0 ; décodeur meshoptimizer, MIT) : aucun appel à un serveur tiers.
         scripts = """
 <script>self.ModelViewerElement=self.ModelViewerElement||{};self.ModelViewerElement.meshoptDecoderLocation="{BASE}js/meshopt_decoder.js";</script>
