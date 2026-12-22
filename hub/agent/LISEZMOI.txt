@@ -21,6 +21,7 @@ OneDrive du hub. Rien n'est ouvert sur Internet.
   - 1.8 (28 nov. 2026) : avec chaque commande Wix, l'adresse d'expédition du client
     (nom, adresse, ville, province, code postal, téléphone) et le total réellement payé
     (livraison, rabais ou code promo, taxes). Le hub complète aussi les commandes déjà importées.
+  - 1.17.0 (22 déc. 2026) : crée dans Wix le code ami de chaque nouveau client (permission « Manage Coupons »).
   - 1.8.1 (30 nov. 2026) : le code promo utilisé (ex. code ami AMI-… du programme de référence).
   - 1.9.0 (1er déc. 2026) : les mesures du cadre faites dans le hub partent avec la demande de .3mf ;
     produire_hub.py (v3) les applique à Georama Production pour ce calcul seulement (bordure, brim).

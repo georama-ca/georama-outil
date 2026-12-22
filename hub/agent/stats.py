@@ -8,6 +8,7 @@ stats-meta.json (OneDrive > Hub-Georama, dossier privé de Georama). Les visiteu
 anonymes ; seules les personnes qui ont rempli un formulaire du site apparaissent par leur nom.
 """
 import json
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -226,9 +227,14 @@ def infolettres(cfg):
 
 
 def coupons(cfg):
-    r = wix(cfg, 'POST', '/stores/v2/coupons/query', {'query': {'sort': '[{"dateCreated": "desc"}]'}})
-    sortie = []
-    for c in r.get('coupons') or []:
+    lus, sortie = [], []
+    while True:      # 1.17 : toutes les pages (un code ami par client)
+        page = wix(cfg, 'POST', '/stores/v2/coupons/query', {'query': {
+            'sort': '[{"dateCreated": "desc"}]', 'paging': {'limit': 100, 'offset': len(lus)}}}).get('coupons') or []
+        lus += page
+        if len(page) < 100 or len(lus) >= 5000:
+            break
+    for c in lus:
         sp = c.get('specification') or {}
         rabais = ('%s %%' % sp['percentOffRate']) if sp.get('percentOffRate') else ('%s $' % sp['moneyOffAmount']) if sp.get('moneyOffAmount') else ''
         fin = sp.get('expirationTime')
@@ -236,6 +242,15 @@ def coupons(cfg):
                        'utilisations': c.get('numberOfUsages') or 0, 'limite': sp.get('usageLimit'),
                        'fin': date.fromtimestamp(int(fin) / 1000).isoformat() if str(fin or '').isdigit() else ''})
     return sortie
+
+
+def creer_coupon_ami(cfg, code, produit, pourcent):
+    """1.17 : code ami du parrainage, sur une seule maquette, une fois par personne, sans date de fin."""
+    return wix(cfg, 'POST', '/stores/v2/coupons', {'specification': {
+        'name': 'Parrainage Georama ' + code, 'code': code, 'percentOffRate': pourcent,
+        'scope': {'namespace': 'stores', 'group': {'name': 'product', 'entityId': produit}},
+        'startTime': str(int(time.time() * 1000)), 'limitPerCustomer': 1, 'limitedToOneItem': True,
+        'appliesToSubscriptions': False, 'active': True}})
 
 
 def recherche(cfg, jours=30):

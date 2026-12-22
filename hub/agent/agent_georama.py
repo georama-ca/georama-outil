@@ -35,11 +35,12 @@ import sys
 import threading
 import time
 import traceback
+import unicodedata
 import urllib.error
 import urllib.request
 from urllib.parse import urlparse, parse_qs
 
-VERSION = '1.16.1'
+VERSION = '1.17.0'
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ICI)
 
@@ -51,6 +52,33 @@ log = logging.getLogger('agent')
 
 def maintenant():
     return dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')
+
+
+# ---------- 1.17 : codes ami (programme de parrainage) ----------
+# Produit « Maquette Georama » dans Wix : le seul visé par les codes ami.
+PRODUIT_MAQUETTE = '876e5d6b-9105-4109-b656-34d79524e2a5'
+RABAIS_AMI = 10
+
+
+def code_ami(c):
+    """Même calcul que codeReference() (hub/js/donnees.js) et code_ami() (Production, fiche_reception.py)."""
+    mots = str(c.get('client') or '').split() or ['AMI']
+    nom = ''.join(x for x in unicodedata.normalize('NFD', mots[0]).upper() if 'A' <= x <= 'Z')[:10] or 'GEORAMA'
+    h = 0
+    for x in str(c.get('courriel') or c.get('client') or '').strip().lower():
+        h = (h * 31 + ord(x)) % 997
+    return 'AMI-%s%02d' % (nom, h % 100)
+
+
+def merite_code_ami(c):
+    """Vraie commande dont le client est connu. Sans courriel, attendre la finition : le code vient du courriel et
+    changerait s'il était ajouté après. Les commandes payées avec un code de test sont ignorées."""
+    if not c.get('numero') or not (c.get('client') or c.get('courriel')) or 'TEST' in str(c.get('coupon') or '').upper():
+        return False
+    if str(c['numero']).upper().startswith('TEST'):
+        return False
+    tardif = ('finition', 'expediee', 'livree')
+    return c.get('statut') in (ACTIVES + tardif if c.get('courriel') else tardif)
 
 
 def configurer_journal():
@@ -1185,6 +1213,45 @@ class Agent:
         except (OSError, ValueError) as e:
             log.warning('Couleurs de %s illisibles : %s', num, e)
 
+    def codes_ami(self, cmds):
+        """1.17 : crée dans Wix le code ami de chaque nouveau client (10 % sur une maquette, une fois par personne).
+        codes-ami.json garde les codes déjà traités : un code supprimé ou désactivé à la main dans Wix n'est pas recréé."""
+        if self.cfg.get('codes_ami_auto') is False or not (self.cfg.get('wix_cle_api') and self.cfg.get('wix_site_id')):
+            return
+        if time.time() < getattr(self, 'codes_ami_pause', 0):
+            return
+        chemin = self.chemin('codes-ami.json')
+        lu = lire_json(chemin) if os.path.exists(chemin) else {'items': []}
+        if not isinstance(lu, dict):      # fichier illisible (OneDrive) : ne rien recréer à l'aveugle
+            return
+        faits = {x['id']: x for x in lu.get('items', []) if x.get('id')}
+        voulus = {}
+        for c in cmds:
+            if merite_code_ami(c):
+                voulus.setdefault(code_ami(c), c['numero'])
+        manquants = [k for k in voulus if k not in faits]
+        if not manquants:
+            return
+        import stats
+        crees = 0
+        try:
+            existants = {str(k.get('code') or '').upper() for k in stats.coupons(self.cfg)}
+            for k in manquants:
+                if k not in existants:
+                    stats.creer_coupon_ami(self.cfg, k, PRODUIT_MAQUETTE, RABAIS_AMI)
+                    crees += 1
+                    log.info('Code ami créé dans Wix : %s (%s)', k, voulus[k])
+                faits[k] = {'id': k, 'numero': voulus[k], 'creeParAgent': k not in existants, 'le': maintenant()}
+                ecrire_json(chemin, list(faits.values()))
+        except Exception as e:  # noqa: BLE001
+            self.codes_ami_pause = time.time() + 3600
+            log.warning('Codes ami : %s', e)
+            txt = 'Code ami pas créé dans Wix, nouvel essai dans 1 h : %s' % str(e)[:160]
+            if not any(m.get('texte') == txt for m in self.messages):
+                self.messages.append({'quand': maintenant(), 'texte': txt})
+        if crees:   # relire les coupons dans 2 min (Wix met un moment à les lister) : la fiche verra le code actif
+            self.dernier_stats = time.time() - 60 * float(self.cfg.get('stats_minutes', 60)) + 120
+
     def stats(self):
         """Achalandage Wix, paniers abandonnés, zones des visiteurs et pubs Meta, une fois l'heure (stats-wix.json, stats-meta.json)."""
         if time.time() - getattr(self, 'dernier_stats', 0) < 60 * float(self.cfg.get('stats_minutes', 60)):
@@ -1220,6 +1287,7 @@ class Agent:
         self.synchro_production(cmds)
         self.rendus_automatiques()
         self.wix()
+        self.codes_ami(cmds)
         self.stats()
         self.signal()
         self.mise_a_jour()

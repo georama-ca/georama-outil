@@ -68,6 +68,12 @@ Les identifiants ne sont pas des secrets. Aucun mot de passe ne passe par le hub
 
 ## Journal des versions
 
+### Agent 1.17.0 (22 décembre 2026) : codes ami créés tout seuls
+- L'agent crée dans Wix le code ami (AMI-…) de chaque nouveau client : 10 % sur une seule « Maquette Georama », une fois par personne, sans date de fin. Sans courriel, il attend la finition. Commandes payées avec un code de test : ignorées.
+- `codes-ami.json` (écrit par l'agent seulement) garde les codes traités : un code supprimé dans Wix n'est pas recréé. Interrupteur : `"codes_ami_auto": false` dans config.json. En cas d'échec : message dans le hub, nouvel essai après 1 h.
+- La formule du code existe à trois endroits, à changer ensemble : `codeReference` (hub/js/donnees.js), `code_ami` (agent_georama.py) et `code_ami` (Production, fiche_reception.py).
+- Les coupons Wix sont lus par pages de 100. Le programme de parrainage de Wix n'est pas utilisé : il exige un compte membre et un lien.
+
 ### v1.30.3 (16 décembre 2026)
 - Encadrement : avec Georama Production 5.23, une maquette ajustée à un cadre mesuré garde TOUT le territoire choisi par le client (l'échelle s'ajuste un peu, l'autre sens reçoit un peu plus de terrain). Avant, la carte était raccourcie à la même échelle et les deux bouts étaient coupés (G-2026-007 : bouts du lot manquants). Les textes de la section Encadrement le disent maintenant (« tout le territoire choisi par le client, rien de coupé (échelle × 0,972…) »).
 
