@@ -183,7 +183,7 @@ TYPES_PAGES = {
 # Articles du blogue repris de georama.ca (mis à jour : plus de cueillette, PETG, prix et formats actuels)
 BLOGUE = [
     {"slug": "comment-creer-sa-maquette-en-5-etapes", "ancien": "comment-créer-sa-maquette-georama-en-5-étapes", "date": "2026-11-21",
-     "titre": "Comment créer sa maquette Georama en 5 étapes", "auteur": "Charles Desbiens", "cat": "Guides", "photos": [], "img": "terre",
+     "titre": "Comment créer sa maquette Georama en 5 étapes", "auteur": "Charles Desbiens", "cat": "Guides", "photos": [], "img": "tuto-etape-1",
      "resume": "Le parcours de l'outil, étape par étape, avec l'exemple d'une terre à bois : type, lieu, éléments, couleurs, commande.",
      "corps": """<p>Une maquette Georama se crée en ligne, en quelques minutes. Aucun logiciel à installer, aucune inscription : l'outil montre la maquette en 3D avant la commande. Voici le parcours, avec l'exemple d'une terre à bois.</p>
 <figure class="article-video"><video controls preload="none" playsinline poster="{BASE}img/tuto-video-poster.webp" width="1280" height="720"><source src="{BASE}videos/tutoriel-outil-5-etapes.mp4" type="video/mp4">Votre navigateur ne lit pas cette vidéo.</video><figcaption>Le tutoriel en 1 min 30 : les 5 étapes dans l'outil.</figcaption></figure>
@@ -286,7 +286,7 @@ BLOGUE = [
 <h2>3. Les éléments</h2><p>Lacs, rivières et ruisseaux, chemins, arbres en relief, champs, lignes de lot, repères 3D, tracé GPS. Selon le type : le fond du lac en 3 profondeurs, l'habitat de l'orignal ou les bâtiments en volume.</p>
 <h2>4. Les couleurs, le cadre et la taille</h2><p>Monochrome (Essentiel) ou l'une des gammes Boréal, Sapinière, Terre ou Arctique. Cadre bois pâle, noir ou blanc, ou sans cadre. 10 × 12 po, ou grand format de 20 × 24 ou 24 × 30 po.</p>
 <h2>5. La commande</h2><p>« Commander » place la maquette au panier avec tous vos choix. Ce que vous voyez à l'écran est ce qui est fabriqué. Livraison incluse, partout au Québec.</p>
-<h2>Les prix</h2><p>Essentiel 200 $ (10 × 12 po, une couleur), Signature 275 $ en couleurs, cadre +30 $. Grands formats à 1 020 $ et 1 475 $, cadre en option. <a href="{BASE}prix/">Comparer les maquettes →</a></p>"""},
+<p><a href="{BASE}prix/">Comparer les maquettes →</a></p>"""},
     {"slug": "georama-une-nouvelle-facon-de-decouvrir-son-territoire", "ancien": "georama-une-nouvelle-façon-de-découvrir-et-de-comprendre-son-territoire", "date": "2026-06-17",
      "titre": "Georama : une nouvelle façon de découvrir et de comprendre son territoire", "auteur": "Charles Desbiens", "cat": "Récits", "photos": [('salon', 'Une maquette sur une tablette, à la maison.')], "img": "erabliere",
      "resume": "Le lancement de Georama : la cartographie, la modélisation numérique et l'impression 3D au service des gens qui aiment leur territoire.",
