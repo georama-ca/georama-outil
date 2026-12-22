@@ -790,3 +790,17 @@ body.page-outil .entete{position:relative}
 .trio .surtitre{flex:none}
 .trio:has(.trio-boutique) .trio-boutique{grid-column:auto}
 .trio .mini-produits{max-width:420px}
+
+/* Infolettre du pied (v0.69) */
+.pied-infolettre{display:grid;grid-template-columns:1fr 1.3fr;gap:10px 32px;align-items:center;margin:36px 0 8px;padding:24px 0;border-top:1px solid rgba(255,255,255,.12)}
+.pied-infolettre h3{margin-bottom:4px}
+.pied-infolettre-texte p{margin:0;font-size:14px;opacity:.85}
+.pied-infolettre-champs{display:flex;gap:10px}
+.pied-infolettre-champs input{flex:1;min-width:0;padding:12px 14px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:inherit;font:inherit}
+.pied-infolettre-champs input::placeholder{color:inherit;opacity:.6}
+.pied-infolettre-accord{grid-column:2;display:flex;gap:8px;align-items:flex-start;font-size:13px;opacity:.9;cursor:pointer}
+.pied-infolettre-accord input{margin-top:3px;accent-color:#93AA5F}
+.pied-infolettre-msg{grid-column:2;margin:0;font-size:14px;min-height:1em}
+.pied-infolettre-msg.ok{color:#C9D8A3}.pied-infolettre-msg.erreur{color:#F5B7A6}
+.visuellement-cache{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:800px){.pied-infolettre{grid-template-columns:1fr}.pied-infolettre-accord,.pied-infolettre-msg{grid-column:1}.pied-infolettre-champs{flex-direction:column}}

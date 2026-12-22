@@ -43,3 +43,23 @@ new IntersectionObserver(function(e){vh=e[0].isIntersecting;maj()}).observe(h);i
     e.hidden=false;
   });
 })();
+
+/* Infolettre du pied de page (v0.69) : envoyée au formulaire Wix « Infolettre Georama » par /api/infolettre (site officiel) */
+(function(){
+  var f=document.getElementById('infolettre'); if(!f) return;
+  var msg=f.querySelector('.pied-infolettre-msg');
+  function dire(t,cls){msg.textContent=t;msg.className='pied-infolettre-msg '+(cls||'');}
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    var courriel=f.courriel.value.trim();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(courriel)){dire('Entrez une adresse courriel valide.','erreur');f.courriel.focus();return;}
+    if(!f.accord.checked){dire('Cochez la case pour accepter de recevoir l\'infolettre.','erreur');return;}
+    var bouton=f.querySelector('button'); bouton.disabled=true; dire('Inscription en cours…');
+    var base=(document.querySelector('.pied .logo')||{}).getAttribute?document.querySelector('link[rel=stylesheet][href*="css/"]').getAttribute('href').split('css/')[0]:'/';
+    fetch(base+'api/infolettre',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({courriel:courriel,accord:true})})
+      .then(function(r){return r.ok?r.json():Promise.reject(r.status);})
+      .then(function(d){if(!d||!d.ok)throw 0;dire('Merci ! Vous êtes inscrit à l\'infolettre Georama.','ok');f.reset();if(window.georamaSuivi)georamaSuivi('infolettre-inscription');})
+      .catch(function(){dire('L\'inscription n\'a pas fonctionné. Écrivez-nous à info@georama.ca et nous vous ajouterons.','erreur');})
+      .then(function(){bouton.disabled=false;});
+  });
+})();

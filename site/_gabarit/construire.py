@@ -10,7 +10,7 @@ import json, pathlib, re, html, os
 
 ICI = pathlib.Path(__file__).resolve().parent
 SITE = ICI.parent
-VERSION = "0.68"
+VERSION = "0.69"
 # OFFICIEL = False : adresse d'essai (outil.georama.ca/site/, noindex, maquettes A, B et C).
 # OFFICIEL = True : le jour de la bascule. La maquette C devient le site (accueil C à la racine), A et B ne sont plus produites,
 # BASE = "/" et les pages sont indexables. Voir site/_gabarit/BASCULE.md.
@@ -233,6 +233,16 @@ PIED_C = """<footer class="pied">
         <li><a href="{BASE}politique-de-confidentialite/">Politique de confidentialité</a></li>
       </ul></div>
     </div>
+    <form class="pied-infolettre" id="infolettre" novalidate>
+      <div class="pied-infolettre-texte"><h3>Recevez les nouvelles Georama</h3><p>Nouveautés, Éditions et offres, quelques fois par année.</p></div>
+      <div class="pied-infolettre-champs">
+        <label class="visuellement-cache" for="infolettre-courriel">Courriel</label>
+        <input id="infolettre-courriel" name="courriel" type="email" autocomplete="email" placeholder="Votre courriel" required>
+        <button class="btn btn-vert" type="submit">Je m'inscris</button>
+      </div>
+      <label class="pied-infolettre-accord"><input type="checkbox" name="accord" required> Oui, je veux recevoir les nouvelles et les offres de Georama par courriel. Désabonnement en un clic, en tout temps.</label>
+      <p class="pied-infolettre-msg" role="status" aria-live="polite"></p>
+    </form>
     <div class="pied-bas"><span class="pied-mere">© 2026 Georama<!--SYN--> · Georama est une société <a href="{BASE}synoptique/">Synoptique Développement</a><!--/SYN--></span><span>Relief : données LiDAR publiques du Québec et du Canada. Fonds de carte © OpenStreetMap.</span></div>
   </div>
 </footer>"""
