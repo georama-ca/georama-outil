@@ -5857,10 +5857,12 @@ V70V9|EauxMortes|Eaux Mortes, Lac des|92|47.5365,-70.8509,47.5407,-70.8342,47.53
   const NOEL_LIMITE = new Date(FIN_NOEL_TORONTO); // affiché jusqu'au 1er décembre inclus (heure de Toronto)
   // v4.11 : promo de Noël. À mettre en ligne EN MÊME TEMPS que le rabais automatique Wix
   // « Promo Noël 25 % jusqu'au 1er déc. » (Wix applique le rabais au panier ; l'outil ne fait que l'afficher).
-  const PROMO = { pct: 25, debut: new Date(Date.parse("2026-12-26T05:00:00Z")), fin: new Date(Date.parse("2027-01-01T05:00:00Z")) }; // Boxing Day : du 26 au 31 décembre inclus, heure de Toronto   // jusqu'au 1er décembre inclus, heure de Toronto
-  const promoEnCours = () => PROMO.pct > 0 && Date.now() >= PROMO.debut.getTime() && Date.now() < PROMO.fin.getTime();
+  const PROMO = { rabais: 75, debut: new Date(Date.parse("2026-12-26T05:00:00Z")), fin: new Date(Date.parse("2027-01-01T05:00:00Z")) }; // Boxing Day : du 26 au 31 décembre inclus, heure de Toronto   // jusqu'au 1er décembre inclus, heure de Toronto
+  const promoEnCours = () => PROMO.rabais > 0 && Date.now() >= PROMO.debut.getTime() && Date.now() < PROMO.fin.getTime();
   const promoActive = () => promoEnCours() && !surSoumission();
-  const prixPromo = (n) => Math.round(n * (100 - PROMO.pct)) / 100;
+  // v4.48 : 75 $ de rabais par maquette Signature, tous les formats (10 × 12, 20 × 24, 24 × 30) ; aucun rabais sur l'Essentiel (décision du 22 déc.)
+  const prixPromo = (n) => n - PROMO.rabais;
+  const promoMaquette = () => promoActive() && (format.plaques > 1 || el("murGamme").value !== "unie");
   const fmtArgent = (n) => n.toLocaleString("fr-CA", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + " $";
 
   /* ---------- État ---------- */
@@ -5946,7 +5948,7 @@ V70V9|EauxMortes|Eaux Mortes, Lac des|92|47.5365,-70.8509,47.5407,-70.8342,47.53
   /* ---------- Étape 4 : taille (grand format) ---------- */
   const fmt = (n) => n.toLocaleString("fr-CA");
   // v4.28 : prix des boutons de taille recalculés à chaque mise à jour (le −25 % disparaît à minuit, en même temps que dans le total)
-  const etiquetteFormat = (f) => f.entreprise ? "sur soumission" : f.prix ? (promoActive() ? fmtArgent(prixPromo(f.prix)) + " (−" + PROMO.pct + " %)" : fmt(f.prix) + " $") : "dès " + (promoActive() ? fmtArgent(prixPromo(PRIX.base)) + " (−" + PROMO.pct + " %)" : PRIX.base + " $");
+  const etiquetteFormat = (f) => f.entreprise ? "sur soumission" : f.prix ? (promoActive() ? fmtArgent(prixPromo(f.prix)) + " (−" + PROMO.rabais + " $)" : fmt(f.prix) + " $") : "dès " + PRIX.base + " $";
   const blocTaille = document.createElement("div");
   blocTaille.className = "choix-groupe g-taille";
   blocTaille.innerHTML = '<span class="choix-titre">Taille</span><div class="g-formats" id="gFormats" role="radiogroup" aria-label="Taille de la maquette">' +
@@ -6232,9 +6234,9 @@ V70V9|EauxMortes|Eaux Mortes, Lac des|92|47.5365,-70.8509,47.5407,-70.8342,47.53
   function maj() {
     const t = TYPES.find((x) => x.v === profilActif);
     const produit = profilActif === "entreprise" ? "Georama Entreprise" : format.entreprise ? "Sur mesure" : format.plaques > 1 ? "Grand format" : el("murGamme").value === "unie" ? "Essentiel" : "Signature";
-    const promo = promoActive(), brut = surSoumission() ? 0 : total();
+    const promo = promoMaquette(), brut = surSoumission() ? 0 : total();
     const prix = surSoumission() ? "Sur soumission" : promo ? fmtArgent(prixPromo(brut)) : brut.toLocaleString("fr-CA") + " $";
-    const prixDetail = promo ? prix + " (−" + PROMO.pct + " %, au lieu de " + fmtArgent(brut) + ")" : prix;
+    const prixDetail = promo ? prix + " (−" + PROMO.rabais + " $, au lieu de " + fmtArgent(brut) + ")" : prix;
     const lieu = (typeChoisi && LIEU[profilActif]) || "Mon lieu";
     const res = [
       typeChoisi && t ? t.nom : "",
@@ -6254,7 +6256,7 @@ V70V9|EauxMortes|Eaux Mortes, Lac des|92|47.5365,-70.8509,47.5407,-70.8342,47.53
     el("gAide2").textContent = (PROFILS[profilActif] && PROFILS[profilActif].accueil) || "";
     el("gTypes").querySelectorAll(".g-type").forEach((b) => b.setAttribute("aria-pressed", String(typeChoisi && b.dataset.v === profilActif)));
     el("gEtapeNo").textContent = "Étape " + pas + " sur " + NB;
-    el("gProduit").textContent = produit + " · " + prix + (promo ? " (−" + PROMO.pct + " %)" : "");
+    el("gProduit").textContent = produit + " · " + prix + (promo ? " (−" + PROMO.rabais + " $)" : "");
     el("gBarre").style.width = Math.round((pas / NB) * 100) + "%";
     if (promo) el("gTotal").innerHTML = echHtml(prix) + ' <s class="g-avant">' + echHtml(fmtArgent(brut)) + "</s>";
     else el("gTotal").textContent = prix;
@@ -6279,11 +6281,11 @@ V70V9|EauxMortes|Eaux Mortes, Lac des|92|47.5365,-70.8509,47.5407,-70.8342,47.53
       el("gNoel").hidden = surSoumission() || Date.now() >= NOEL_LIMITE.getTime();
       const noelTxt = pas === NB || !promoActive()
         ? "Commandée d’ici le 1er décembre : reçue pour Noël"
-        : "−" + PROMO.pct + " % sur toutes les maquettes jusqu’au 1er décembre inclus. Commandée d’ici là : reçue pour Noël.";
+        : "−" + PROMO.rabais + " $ sur la Signature jusqu’au 1er décembre inclus. Commandée d’ici là : reçue pour Noël.";
       if (el("gNoel").textContent !== noelTxt) el("gNoel").textContent = noelTxt;
     }
     if (el("gAccroche")) {
-      const accroche = "Aperçu 3D gratuit, sans inscription · maquette imprimée dès " + fmtArgent(promoEnCours() ? prixPromo(PRIX.base) : PRIX.base);
+      const accroche = "Aperçu 3D gratuit, sans inscription · maquette imprimée dès " + fmtArgent(PRIX.base);
       if (el("gAccroche").textContent !== accroche) el("gAccroche").textContent = accroche;
     }
     if (el("gRassure")) el("gRassure").hidden = pas !== NB || surSoumission();
