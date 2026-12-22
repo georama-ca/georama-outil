@@ -10,15 +10,15 @@ MASQUES_EDITIONS = {"ski", "golf", "attrait"}
 
 # Accessoires de la boutique (ancre dans /boutique/, prix provisoires de la boutique)
 ACC = {
-    "support": {"nom": "Support de maquette", "prix": "31 $", "img": "boutique-support-boreal-1-640.webp",
+    "support": {"nom": "Support de maquette", "prix": "25 $", "img": "boutique-support-boreal-1-640.webp",
                 "pitch": "Tient la maquette debout sur un bureau, un comptoir ou une tablette."},
-    "cribbage": {"nom": "Planche de cribbage « Le pickup est brisé »", "prix": "49 $", "img": "boutique-cribbage-boreal-640.webp",
+    "cribbage": {"nom": "Planche de cribbage « Le pickup est brisé »", "prix": "30 $", "img": "boutique-cribbage-boreal-640.webp",
                  "pitch": "Le jeu du chalet, avec un vrai sentier en relief et des pions qui se rangent dedans."},
-    "diffuseur": {"nom": "Diffuseur d'odeur pour la chasse", "prix": "26 $ (paquet de 3)", "img": "boutique-diffuseur-3-640.webp",
+    "diffuseur": {"nom": "Diffuseur d'odeur pour la chasse", "prix": "15 $ (paquet de 3)", "img": "boutique-diffuseur-3-640.webp",
                   "pitch": "Se visse sur une branche près du poste. Imprimé en PETG, résiste au froid."},
-    "montages": {"nom": "Porte-montages de pêche", "prix": "8 $ (paquet de 2)", "img": "boutique-montages-2-640.webp",
+    "montages": {"nom": "Porte-montages de pêche", "prix": "15 $ (paquet de 3)", "img": "boutique-montages-3-640.webp",
                  "pitch": "Range les montages prêts à pêcher, sans nœuds dans le coffre."},
-    "gabarit": {"nom": "Gabarit de sciage à billots", "prix": "17 $", "img": "boutique-gabarit-pin-1-640.webp",
+    "gabarit": {"nom": "Gabarit de sciage à billots", "prix": "dès 5 $", "img": "boutique-gabarit-pin-1-640.webp",
                 "pitch": "Trace le plan de coupe au bout du billot avant le moulin à scie."},
 }
 
