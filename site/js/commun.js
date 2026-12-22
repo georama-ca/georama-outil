@@ -32,14 +32,15 @@
 var vh=true,vf=false;function maj(){var on=!vh&&!vf;document.body.classList.toggle('barre-visible',on);b.setAttribute('aria-hidden',on?'false':'true');var a=b.querySelector('a');if(a)a.tabIndex=on?0:-1}
 new IntersectionObserver(function(e){vh=e[0].isIntersecting;maj()}).observe(h);if(f)new IntersectionObserver(function(e){vf=e[0].isIntersecting;maj()}).observe(f);})();
 
-/* Promo datée (Boxing Day) : la mention s'affiche jusqu'à sa fin, puis disparaît toute seule. */
+/* Promo datée (Boxing Day) : la mention n'apparaît que pendant la promo (décision d'Anne-Marie, 21 déc. 2026 :
+   du 26 déc. 0 h au 31 déc. 23 h 59, heure de l'Est), puis disparaît toute seule. Rien n'est annoncé avant. */
 (function(){
   var n=Date.now();
   [].forEach.call(document.querySelectorAll('[data-promo-fin]'),function(e){
     var fin=Date.parse(e.getAttribute('data-promo-fin')),deb=Date.parse(e.getAttribute('data-promo-debut'));
-    if(!(n<fin))return;
+    if(!(n>=deb&&n<fin))return;
     var d=e.querySelector('[data-promo-dates]');
-    if(d&&n>=deb)d.textContent=' · jusqu\u2019au 31 déc.';
+    if(d)d.textContent=' · jusqu\u2019au 31 déc.';
     e.hidden=false;
   });
 })();
