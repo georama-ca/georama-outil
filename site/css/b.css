@@ -825,3 +825,15 @@ body:has(.fin-infolettre) .pied-infolettre{display:none}
 .panier-photo img{width:100%;height:100%;object-fit:cover;display:block}
 .parrain-lien{margin:26px 0 0}
 @media(max-width:560px){.panier-vignette.panier-photo{height:90px}}
+/* v0.80 : « Voir en 3D » des Éditions */
+.gal-3d{position:absolute;right:10px;bottom:10px;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 14px;border:0;border-radius:20px;background:rgba(255,255,255,.94);color:#262A25;font:600 14px/1 inherit;font-family:inherit;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.gal-3d:hover{background:#fff}
+.v3d-vue{flex:1;min-height:0;position:relative;margin:0 12px;border-radius:8px;overflow:hidden;background:#F3F3EF}
+.v3d-vue model-viewer{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .25s;--poster-color:transparent;--progress-bar-color:#93AA5F;cursor:grab}
+.v3d-vue model-viewer.pret{opacity:1}
+.v3d-etat{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:20px;text-align:center;color:#4b514a;pointer-events:none}
+.v3d-bas{padding:12px}
+.v3d-palettes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.v3d-palettes .choix{background:#fff;color:#262A25;width:auto;flex:0 1 auto}
+.v3d-aide{margin:10px 0 0;text-align:center;color:rgba(255,255,255,.7);font-size:13px}
+@media(max-width:600px){.v3d-vue{margin:0 8px}.v3d-palettes{display:grid;grid-template-columns:1fr 1fr}}
