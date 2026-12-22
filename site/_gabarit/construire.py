@@ -10,7 +10,7 @@ import json, pathlib, re, html, os
 
 ICI = pathlib.Path(__file__).resolve().parent
 SITE = ICI.parent
-VERSION = "0.76"
+VERSION = "0.77"
 # OFFICIEL = False : adresse d'essai (outil.georama.ca/site/, noindex, maquettes A, B et C).
 # OFFICIEL = True : le jour de la bascule. La maquette C devient le site (accueil C à la racine), A et B ne sont plus produites,
 # BASE = "/" et les pages sont indexables. Voir site/_gabarit/BASCULE.md.
@@ -21,9 +21,9 @@ ACCUEIL_C = "" if OFFICIEL else "c/"
 # Carte-cadeau : retirée du site officiel (décision d'Anne-Marie, 18 déc. 2026) tant qu'il n'y a pas de vente automatique
 # en Wix Headless (pas de page /gift-card). <!--CC-->…<!--/CC--> : seulement avec la carte ; <!--SANS-CC-->…<!--/SANS-CC--> : seulement sans.
 CARTE_CADEAU = False  # vague 1 (21 déc., 16 h 41) : retirée partout
-# Accessoires de la boutique : pas encore dans Wix Stores (après Noël). Sur le site officiel, la case « Ajouter : … » des Éditions
-# est retirée pour ne pas annoncer un total que le panier ne fera pas.
-ACCESSOIRES_EN_VENTE = not OFFICIEL
+# Accessoires de la boutique : en vente dans Wix Stores depuis le 22 déc. 2026 (site-wix-headless : src/lib/variantes-accessoires.json).
+# False retirerait la case « Ajouter : … » des Éditions du site officiel.
+ACCESSOIRES_EN_VENTE = True
 # Synoptique Développement (décision d'Anne-Marie, 21 déc.) : visible sur la maquette C de l'adresse d'essai, cachée sur le site officiel
 # jusqu'à nouvel ordre. <!--SYN-->…<!--/SYN--> : seulement avec Synoptique ; <!--SANS-SYN-->…<!--/SANS-SYN--> : seulement sans. Pour l'afficher : SYNOPTIQUE = True.
 SYNOPTIQUE = False  # vague 1 (21 déc., 16 h 41) : plus de mention de Synoptique, même sur la maquette C
