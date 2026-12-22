@@ -256,7 +256,7 @@ BLOGUE = [
 <h2>Comment la commander</h2>
 <p>Dans l'outil, cherchez votre lieu, puis à l'étape des couleurs, choisissez « Monochrome » : c'est la maquette Essentiel, dès 200 $ en 10 × 12 po. <a href="{BASE}zone/">Créer ma maquette →</a></p>"""},
     {"slug": "maquette-pour-vendre-un-projet-immobilier", "ancien": "comment-innover-dans-la-vente-de-projet-immobilier", "date": "2026-08-09",
-     "titre": "Comment innover dans la vente de projet immobilier ?", "auteur": "Charles Desbiens", "cat": "Organisations", "photos": [('ville', 'Un quartier en maquette, photographié devant le vrai.')], "img": "pro-immobilier",
+     "titre": "Comment innover dans la vente de projet immobilier ?", "auteur": "Charles Desbiens", "cat": "Organisations", "photos": [('ville', 'Un quartier en maquette, photographié devant le vrai.')], "img": "immobilier-maquette",
      "resume": "Un plan montre où est le projet ; une maquette montre pourquoi il est exceptionnel. Dix raisons d'en avoir une au bureau des ventes.",
      "corps": """<p>Un plan montre où se trouve votre projet. Une maquette Georama permet de comprendre pourquoi il est exceptionnel. Lots, routes projetées, bâtiments, cours d'eau et éléments naturels : la maquette devient un outil de vente.</p>
 <h2>10 raisons d'avoir une maquette pour vendre un projet</h2>
@@ -690,3 +690,21 @@ AVIS = [
     {"nom": "Théo H.", "date": "2026-08-29", "note": 5, "verifie": False, "titre": "Très réaliste",
      "texte": "La banquette est très réaliste, beau travail", "photos": []},
 ]
+
+# Où se trouve chaque lieu de démonstration (demande d'Anne-Marie, 21 déc. 2026) : la municipalité ou la région, jamais le nom de l'entreprise
+LIEUX_DEMO = {
+    "ski": "à Lac-Beauport, au nord de Québec",
+    "golf": "à Saguenay, découpée selon les lots du club",
+    "pourvoirie": "en Haute-Matawinie, dans Lanaudière",
+    "mine": "à Val-des-Sources",
+    "barrage": "à Alma, au Lac-Saint-Jean",
+    "attrait": "à Québec, à la chute Montmorency",
+    "parc": "dans Charlevoix",
+    "mrc": "la MRC de Charlevoix, sans son territoire non organisé",
+    "municipalite": "à La Tuque",
+    "enseignement": "au nord de Québec",
+}
+for _k, _lieu in LIEUX_DEMO.items():
+    if _k in SECTEURS:
+        _src = "relief LiDAR, OpenStreetMap" if _k != "mrc" else "relief, limites municipales, OpenStreetMap"
+        SECTEURS[_k]["legende"] = f"Maquette de démonstration {_lieu}. Calculée par Georama à partir de données publiques ({_src})." if _k != "mrc" else f"Maquette de démonstration : {_lieu}. Calculée par Georama à partir de données publiques ({_src})."
