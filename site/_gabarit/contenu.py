@@ -205,8 +205,8 @@ BLOGUE = [
 <h2>À votre tour</h2>
 <p>L'aperçu 3D est gratuit, sans inscription ni limite. <a href="{BASE}zone/">Créer ma maquette →</a></p>"""},
     {"slug": "notre-aventure-sur-un-lot-forestier", "ancien": "idée-d-articles", "date": "2026-05-29",
-     "titre": "Quand la perspective change tout : notre aventure sur un lot forestier", "auteur": "Charles Desbiens", "cat": "Récits", "photos": [('erabliere', 'Une terre à bois en maquette, avec ses érablières en rouge.'), ('chalet', 'Chemins, bâtiments et forêt en relief.')], "img": "lots",
-     "resume": "Deux frères, des lots forestiers achetés en février sous la neige, et la maquette qui leur a enfin fait parler le même langage.",
+     "titre": "Quand la perspective change tout : notre aventure sur un lot forestier", "auteur": "Maryse Perron Chartier", "cat": "Récits", "photos": [('erabliere', 'Une terre à bois en maquette, avec ses érablières en rouge.'), ('chalet', 'Chemins, bâtiments et forêt en relief.')], "img": "lots",
+     "resume": "Mon frère et moi, des lots forestiers achetés en février sous la neige, et la maquette qui nous a enfin fait parler le même langage.",
      "corps": """<p>Il y a quelques années, mon frère et moi avons décidé d'acheter des lots forestiers sur un coup de tête. C'était en février et l'épaisse couche de neige nous empêchait de voir la réalité du terrain. Certaines personnes choisissent de faire le tour de la terre. Nous, nous avons décidé d'en acheter une parcelle.</p>
 <p>La première visite nous a montré son ampleur : des secteurs montagneux, des zones à défricher, des milieux humides, des vallons, et d'anciens chemins que la nature avait tranquillement repris.</p>
 <h2>Google Earth ne suffisait pas</h2>
@@ -679,6 +679,8 @@ for _k, _d in SECTEURS.items():
 
 # Auteurs du blogue (21 déc.) : mêmes signatures que sur georama.ca. "photo" : nom d'un fichier img/auteur-<x>.webp quand il existe, sinon initiales.
 AUTEURS = {
+    "Maryse Perron Chartier": {"role": "Copropriétaire de Georama", "initiales": "MPC", "photo": "",
+                         "bio": "Maryse est copropriétaire de Georama. Elle raconte ici le territoire, les projets et les coulisses de l'atelier."},
     "Charles Desbiens": {"role": "Copropriétaire de Georama", "initiales": "CD", "photo": "",
                          "bio": "Charles est copropriétaire de Georama. Il raconte ici le territoire, les projets et les coulisses de l'atelier."},
     "Équipe Georama": {"role": "L'atelier, au Lac-Saint-Jean", "initiales": "G", "photo": "",
