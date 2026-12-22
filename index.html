@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <!-- Outil Georama v4.43 (2026-12-21) -->
+<!-- v4.45 : apercu=vignette grossit la vue « Au mur » (x1,5) pour que la maquette remplisse l'image du panier. -->
 <!-- v4.44 : apercu=vignette (image de la maquette au mur sans les choix, notes ni légende, pour le panier du site ; aucune étape envoyée au compteur). Le reste est la v4.43. -->
 <!-- v4.43 : mise en ligne de la v4.40 (v4.38 + nouveaux prix) avec la vague 1 : garantie de qualité 30 jours, environ 1 mois, livraison incluse partout au Québec, soumission en 24 h ouvrables. Les ajouts Entreprise des essais 4.41 et 4.42 ne sont pas dans cette version. -->
 <!-- v4.40 : prix livraison incluse (Essentiel 200 $, Signature 275 $, grands formats 1 020 $ et 1 475 $) ; cadre des grands formats en option à 30 $ par plaque (120 $ et 180 $), sans cadre par défaut ; rabais Boxing Day de 25 % affiché du 26 au 31 déc. (heure de Toronto), en même temps que le rabais automatique Wix ; « Livraison incluse » à l'étape 5. Le reste est la v4.38. -->
@@ -267,7 +268,7 @@ body.mode-apercu .g-app #zoneCarte{min-height:100vh}
 .vt-msg[hidden]{display:none}
 .vt-note{margin:0;padding:6px 14px 10px;font-size:11.5px;color:#5D665E;background:#fff}
 
-body.mode-vignette .v3-barre,body.mode-vignette #murSrc,body.mode-vignette #murBadge,body.mode-vignette .g-indicatif,body.mode-vignette .g-avis-arbres,body.mode-vignette .g-version{display:none!important}</style>
+body.mode-vignette .v3-barre,body.mode-vignette #murSrc,body.mode-vignette #murBadge,body.mode-vignette .g-indicatif,body.mode-vignette .g-avis-arbres,body.mode-vignette .g-version{display:none!important}body.mode-vignette{overflow:hidden!important}body.mode-vignette #vueMur{transform:scale(1.5);transform-origin:60% 50%}</style>
 <style>/* v3.7 : listes déroulantes lisibles (thème clair pour les options) */select{color-scheme:light}select option,select optgroup{color:#2A2F2B;background:#fff}</style>
 </head>
 <body>
@@ -441,7 +442,7 @@ body.mode-vignette .v3-barre,body.mode-vignette #murSrc,body.mode-vignette #murB
 </div>
 <p class="g-rassure" id="gRassure" hidden>Garantie de qualité 30 jours · Chez vous en environ 1 mois · Livraison incluse partout au Québec</p>
 <p class="g-noel" id="gNoel" hidden>Commandée d’ici le 1er décembre : reçue pour Noël</p>
-<p class="g-version">Outil Georama v4.44 · 2026-12-21</p>
+<p class="g-version">Outil Georama v4.45 · 2026-12-21</p>
 </div>
 </aside>
 </div>
