@@ -288,9 +288,10 @@ def page_secteur(k):
     image = f"""<img {{SLOT}}src="{{BASE}}img/{d['img']}-1000.webp" srcset="{{BASE}}img/{d['img']}-640.webp 640w, {{BASE}}img/{d['img']}-1000.webp 1000w" sizes="(max-width:900px) 100vw, 560px" alt="{e(d['alt'])}" width="1000" height="750" fetchpriority="high">"""
     if modele_pret:
         # L'image reste l'affiche : elle s'affiche tout de suite, le modèle 3D la remplace quand il est chargé.
-        visuel = f"""<model-viewer class="maquette3d" src="{{BASE}}modeles/{d['modele']}.glb?v={{VERSION_MODELE}}" alt="{e(d['alt'])}" camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="600" rotation-per-second="10deg" interaction-prompt="none" camera-orbit="{d.get('orbite', '-35deg 58deg 76%')}" min-camera-orbit="auto 15deg auto" max-camera-orbit="auto 86deg auto" shadow-intensity="0.7" shadow-softness="0.9" exposure="1.05" tone-mapping="neutral" loading="eager" reveal="auto">
+        visuel = f"""<div class="m3d-cadre"><model-viewer class="maquette3d" src="{{BASE}}modeles/{d['modele']}.glb?v={{VERSION_MODELE}}" alt="{e(d['alt'])}" camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="600" rotation-per-second="10deg" interaction-prompt="none" camera-orbit="{d.get('orbite', '-35deg 58deg 76%')}" min-camera-orbit="auto 15deg auto" max-camera-orbit="auto 86deg auto" shadow-intensity="0.7" shadow-softness="0.9" exposure="1.05" tone-mapping="neutral" loading="eager" reveal="auto">
         {image.replace("{SLOT}", 'slot="poster" ')}
       </model-viewer>
+      <button type="button" class="m3d-plein" aria-pressed="false" data-suivi="secteur-{k}-plein-ecran"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="m3d-ouvre" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="m3d-ferme" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span>Plein écran</span></button></div>
       <p class="maquette3d-aide" aria-hidden="true">Glissez pour tourner · molette ou pincement pour zoomer</p>"""
     else:
         visuel = image.replace("{SLOT}", "")
@@ -405,7 +406,19 @@ def page_secteur(k):
         # Afficheur 3D copié dans le dépôt (model-viewer 4.4.0, Apache 2.0 ; décodeur meshoptimizer, MIT) : aucun appel à un serveur tiers.
         scripts = """
 <script>self.ModelViewerElement=self.ModelViewerElement||{};self.ModelViewerElement.meshoptDecoderLocation="{BASE}js/meshopt_decoder.js";</script>
-<script type="module" src="{BASE}js/model-viewer.min.js?v=4.4.0"></script>"""
+<script type="module" src="{BASE}js/model-viewer.min.js?v=4.4.0"></script>
+<script>
+/* Maquette 3D en plein écran. Sans l'API du navigateur (iPhone), le cadre couvre toute la fenêtre. */
+(function(){var c=document.querySelector('.m3d-cadre');if(!c)return;var b=c.querySelector('.m3d-plein'),m=c.querySelector('model-viewer'),t=b.querySelector('span'),api=!!c.requestFullscreen,orbite=m.getAttribute('camera-orbit');
+  function etat(o){c.classList.toggle('plein',o);document.documentElement.classList.toggle('m3d-ouvert',o);b.setAttribute('aria-pressed',o);t.textContent=o?'Fermer':'Plein écran';m.setAttribute('touch-action',o?'none':'pan-y');m.setAttribute('camera-orbit',o&&screen.height>screen.width?orbite.replace(/[0-9.]+%$/,'115%'):orbite)}
+  function repli(){etat(true)}
+  b.addEventListener('click',function(){
+    if(document.fullscreenElement===c){document.exitFullscreen();return}
+    if(c.classList.contains('plein')){etat(false);return}
+    if(api)c.requestFullscreen().catch(repli);else repli()});
+  document.addEventListener('fullscreenchange',function(){etat(document.fullscreenElement===c)});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&c.classList.contains('plein')&&!document.fullscreenElement)etat(false)})})();
+</script>"""
     return {"chemin": chemin + "index.html", "titre": d["titre"], "description": d["description"], "corps": corps.replace("{VERSION_MODELE}", "8"), "image": f"img/{d['img']}-1000.webp", "scripts": scripts}
 
 

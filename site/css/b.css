@@ -839,3 +839,13 @@ body:has(.fin-infolettre) .pied-infolettre{display:none}
 @media(max-width:600px){.v3d-vue{margin:0 8px}.v3d-palettes{display:grid;grid-template-columns:1fr 1fr}}
 /* v0.81 : « Personnaliser » ne se coupe plus sur les écrans moyens */
 .ed-actions{flex-wrap:wrap;row-gap:6px}
+/* v0.85 : maquette 3D des secteurs en plein écran */
+.m3d-cadre{position:relative}
+.m3d-plein{position:absolute;right:10px;bottom:10px;z-index:2;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;border:0;border-radius:22px;background:rgba(255,255,255,.94);color:#262A25;font:600 14px/1 inherit;font-family:inherit;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.m3d-plein:hover{background:#fff}
+.m3d-ferme,.plein .m3d-ouvre{display:none}
+.plein .m3d-ferme{display:inline}
+.m3d-cadre.plein{position:fixed;inset:0;z-index:1000;background:#151715}
+.m3d-cadre.plein .maquette3d{width:100%;height:100%;aspect-ratio:auto;border-radius:0}
+.m3d-cadre.plein .m3d-plein{top:calc(12px + env(safe-area-inset-top));right:12px;bottom:auto}
+html.m3d-ouvert{overflow:hidden}

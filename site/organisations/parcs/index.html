@@ -19,8 +19,8 @@
 <link rel="icon" href="/site/img/symbole-georama.svg" type="image/svg+xml">
 <link rel="preload" href="/site/polices/montserrat-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/site/polices/montserrat-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site/css/b.css?v=0.84">
-<!-- Nouveau site Georama v0.84, construit par site/_gabarit/construire.py : ne pas modifier ce fichier à la main -->
+<link rel="stylesheet" href="/site/css/b.css?v=0.85">
+<!-- Nouveau site Georama v0.85, construit par site/_gabarit/construire.py : ne pas modifier ce fichier à la main -->
 </head>
 <body class="page-secteur">
 <a class="sauter" href="#contenu">Aller au contenu</a>
@@ -87,9 +87,10 @@
       </ul>
     </div>
     <figure class="secteur-fig">
-      <model-viewer class="maquette3d" src="/site/modeles/parc.glb?v=8" alt="Aperçu 3D d&#x27;un parc de montagne en maquette : vallée profonde, versants boisés et rivière" camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="600" rotation-per-second="10deg" interaction-prompt="none" camera-orbit="-35deg 58deg 76%" min-camera-orbit="auto 15deg auto" max-camera-orbit="auto 86deg auto" shadow-intensity="0.7" shadow-softness="0.9" exposure="1.05" tone-mapping="neutral" loading="eager" reveal="auto">
+      <div class="m3d-cadre"><model-viewer class="maquette3d" src="/site/modeles/parc.glb?v=8" alt="Aperçu 3D d&#x27;un parc de montagne en maquette : vallée profonde, versants boisés et rivière" camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="600" rotation-per-second="10deg" interaction-prompt="none" camera-orbit="-35deg 58deg 76%" min-camera-orbit="auto 15deg auto" max-camera-orbit="auto 86deg auto" shadow-intensity="0.7" shadow-softness="0.9" exposure="1.05" tone-mapping="neutral" loading="eager" reveal="auto">
         <img slot="poster" src="/site/img/secteur-parc-1000.webp" srcset="/site/img/secteur-parc-640.webp 640w, /site/img/secteur-parc-1000.webp 1000w" sizes="(max-width:900px) 100vw, 560px" alt="Aperçu 3D d&#x27;un parc de montagne en maquette : vallée profonde, versants boisés et rivière" width="1000" height="750" fetchpriority="high">
       </model-viewer>
+      <button type="button" class="m3d-plein" aria-pressed="false" data-suivi="secteur-parc-plein-ecran"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="m3d-ouvre" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="m3d-ferme" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span>Plein écran</span></button></div>
       <p class="maquette3d-aide" aria-hidden="true">Glissez pour tourner · molette ou pincement pour zoomer</p>
       <figcaption>Maquette de démonstration dans Charlevoix. Calculée par Georama à partir de données publiques (relief LiDAR, OpenStreetMap). <a href="/site/zone/?p=entreprise&lat=47.915&lon=-70.495&l=5&r=0&c=rlozndsjwyq&f=rect&g=boreal&cd=aucun" data-suivi="secteur-parc-demo">L'ouvrir dans l'outil →</a></figcaption>
     </figure>
@@ -244,7 +245,19 @@
 </script>
 <script>self.ModelViewerElement=self.ModelViewerElement||{};self.ModelViewerElement.meshoptDecoderLocation="/site/js/meshopt_decoder.js";</script>
 <script type="module" src="/site/js/model-viewer.min.js?v=4.4.0"></script>
-<script src="/site/js/commun.js?v=0.84" defer></script>
-<script src="/site/js/suggestions.js?v=0.84" defer></script>
+<script>
+/* Maquette 3D en plein écran. Sans l'API du navigateur (iPhone), le cadre couvre toute la fenêtre. */
+(function(){var c=document.querySelector('.m3d-cadre');if(!c)return;var b=c.querySelector('.m3d-plein'),m=c.querySelector('model-viewer'),t=b.querySelector('span'),api=!!c.requestFullscreen,orbite=m.getAttribute('camera-orbit');
+  function etat(o){c.classList.toggle('plein',o);document.documentElement.classList.toggle('m3d-ouvert',o);b.setAttribute('aria-pressed',o);t.textContent=o?'Fermer':'Plein écran';m.setAttribute('touch-action',o?'none':'pan-y');m.setAttribute('camera-orbit',o&&screen.height>screen.width?orbite.replace(/[0-9.]+%$/,'115%'):orbite)}
+  function repli(){etat(true)}
+  b.addEventListener('click',function(){
+    if(document.fullscreenElement===c){document.exitFullscreen();return}
+    if(c.classList.contains('plein')){etat(false);return}
+    if(api)c.requestFullscreen().catch(repli);else repli()});
+  document.addEventListener('fullscreenchange',function(){etat(document.fullscreenElement===c)});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&c.classList.contains('plein')&&!document.fullscreenElement)etat(false)})})();
+</script>
+<script src="/site/js/commun.js?v=0.85" defer></script>
+<script src="/site/js/suggestions.js?v=0.85" defer></script>
 </body>
 </html>
