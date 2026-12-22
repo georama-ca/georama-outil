@@ -198,8 +198,8 @@
   "lon": -71.2085,
   "l": 1.6,
   "c": "r",
-  "v": "ar",
-  "lien": "https://www.georama.ca/zone?p=ville&lat=46.8115&lon=-71.2085&l=1.6&f=rect&r=0&c=r&v=ar&fm=254x304.8&g=boreal&cd=aucun"
+  "v": "a",
+  "lien": "https://www.georama.ca/zone?p=ville&lat=46.8115&lon=-71.2085&l=1.6&f=rect&r=0&c=r&v=a&fm=254x304.8&g=boreal&cd=aucun"
  },
  {
   "seg": "ville",
