@@ -42,3 +42,9 @@ attrait 46.8898, -71.1485, l 1.5 ; parc 47.915, -70.495, l 5 ; MRC 47.58, -70.42
 2. `studio_local.py <dossier Production> <sortie> boreal,sapiniere,arctique,terre [slugs]` : 3 vues par gamme, webp 1200 et 800 (600 images en 5 min). Lumière rasante pour faire ressortir le relief.
 3. `captures_outil.py <sortie> 45 [slugs]` : la vue 3D de l'outil client pour les mêmes liens, même angle, pour comparer.
 Liens corrigés : b = profondeurs (pêche), d = bâtiments (ski, golf, attraits) ; plus de points de repère orange en ville, plus d'érablières rouges en forêt ; tout en 254x304.8 (l'outil ne connaît pas le format couché) ; Percé recadré (7,2 km : montagne, rocher et île Bonaventure). Percé et Vieux-Québec : images 1 et 2 inversées (meilleur angle d'abord).
+
+## 22 déc. 2026 (v0.80) : « Voir en 3D » d'une Édition (essai, Lac Saint-Jean)
+1. Prendre `commandes\georama_EDITION-<slug>\apercu3d.json` de Production (6,8 Mo ; se lit aussi dans OneDrive).
+2. `python3 rendus/edition_vers_glb.py apercu3d.json brut.glb <slug>`, puis `npx @gltf-transform/cli@4.5.1 meshopt brut.glb site/modeles/editions/<slug>.glb` (environ 2 Mo).
+3. `"modele3d": true` dans editions.json, puis editions.py et construire.py. Un seul modèle avec les quatre palettes (KHR_materials_variants) : la page choisit avec `variant-name`. Les textures en fichiers .png séparés (v0.80) ne se chargeaient pas en ligne dans un navigateur testé : abandonnées.
+Adresse d'essai seulement (EDITIONS_3D dans construire.py). Les villes auront besoin des bâtiments (objets d'apercu3d.json), pas encore convertis.

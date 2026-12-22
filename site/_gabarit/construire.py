@@ -10,7 +10,7 @@ import json, pathlib, re, html, os
 
 ICI = pathlib.Path(__file__).resolve().parent
 SITE = ICI.parent
-VERSION = "0.79"
+VERSION = "0.83"
 # OFFICIEL = False : adresse d'essai (outil.georama.ca/site/, noindex, maquettes A, B et C).
 # OFFICIEL = True : le jour de la bascule. La maquette C devient le site (accueil C à la racine), A et B ne sont plus produites,
 # BASE = "/" et les pages sont indexables. Voir site/_gabarit/BASCULE.md.
@@ -24,6 +24,8 @@ CARTE_CADEAU = False  # vague 1 (21 déc., 16 h 41) : retirée partout
 # Accessoires de la boutique : en vente dans Wix Stores depuis le 22 déc. 2026 (site-wix-headless : src/lib/variantes-accessoires.json).
 # False retirerait la case « Ajouter : … » des Éditions du site officiel.
 ACCESSOIRES_EN_VENTE = True
+# « Voir en 3D » des Éditions (essai du 22 déc. 2026, Lac Saint-Jean) : sur l'adresse d'essai seulement, tant qu'Anne-Marie n'a pas validé.
+EDITIONS_3D = not OFFICIEL
 # Synoptique Développement (décision d'Anne-Marie, 21 déc.) : visible sur la maquette C de l'adresse d'essai, cachée sur le site officiel
 # jusqu'à nouvel ordre. <!--SYN-->…<!--/SYN--> : seulement avec Synoptique ; <!--SANS-SYN-->…<!--/SANS-SYN--> : seulement sans. Pour l'afficher : SYNOPTIQUE = True.
 SYNOPTIQUE = False  # vague 1 (21 déc., 16 h 41) : plus de mention de Synoptique, même sur la maquette C
@@ -36,6 +38,8 @@ def filtre_cc(texte):
     garde, retire = ("SYN", "SANS-SYN") if SYNOPTIQUE else ("SANS-SYN", "SYN")
     texte = re.sub(r"<!--" + retire + r"-->.*?<!--/" + retire + r"-->", "", texte, flags=re.S)
     texte = texte.replace("<!--" + garde + "-->", "").replace("<!--/" + garde + "-->", "")
+    if not EDITIONS_3D:
+        texte = re.sub(r' data-modele="[a-z0-9-]+"', "", texte)
     if not ACCESSOIRES_EN_VENTE:
         texte = re.sub(r'\s*<label class="ajout-acc">.*?</label>', "", texte, flags=re.S)
     return texte

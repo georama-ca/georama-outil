@@ -2,6 +2,7 @@
  {
   "seg": "peche",
   "slug": "lac-saint-jean",
+  "modele3d": true,
   "nom": "Lac Saint-Jean",
   "p": "peche",
   "lat": 48.62,

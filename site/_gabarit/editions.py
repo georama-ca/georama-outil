@@ -25,7 +25,7 @@ def carte(e):
     alts = ["vue de trois quarts, côté gauche", "vue de trois quarts, côté droit", "vue de l'arrière"]
     vign = "".join(f'<button type="button" class="gal-v" aria-pressed="{"true" if k == 1 else "false"}" data-src="{img("boreal", k)}" data-alt="{nom}, {alts[k-1]}" aria-label="Image {k} : {alts[k-1]}"><img src="{img("boreal", k)}" alt="" width="800" height="600" loading="lazy"></button>' for k in (1, 2, 3))
     choix = "".join(f'<button type="button" role="radio" aria-checked="{"true" if g == "boreal" else "false"}" class="choix{" actif" if g == "boreal" else ""}" data-g="{g}"><span class="pastilles">{"".join(f"<i style=\"background:{c}\"></i>" for c in cs)}</span><span>{n}<small>même prix</small></span></button>' for g, n, cs in PAL)
-    return f'''      <article class="produit edition-p" data-seg="{e["seg"]}" id="ed-{s}">
+    return f'''      <article class="produit edition-p" data-seg="{e["seg"]}" id="ed-{s}"{f' data-modele="{s}"' if e.get("modele3d") else ""}>
         <div class="galerie"><img class="gal-principale" data-grand="1" src="{img("boreal", 1)}" alt="{nom}, {alts[0]}" width="800" height="600" loading="lazy"><div class="gal-vignettes">{vign}</div></div>
         <div class="produit-corps">
           <h3>{nom}</h3>
