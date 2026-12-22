@@ -11,7 +11,7 @@ def gamme(g,p):
     from georama_prod import monuments
     C=dict(config.GAMMES[g]); C["rivieres"]=config.RIVIERES_GAMMES[g]
     if p=='ville': C.update(config.VILLE_COULEURS.get(g,{})); C["rivieres"]=C["eau"]
-    C.update(monuments.couleurs(g)); return {"nom":g,"couleurs":C,"socle":PRINC[g]}
+    return {"nom":g,"couleurs":C,"socle":PRINC[g]}
 E.update({s:E[s[:-2]] for s in slugs if s.endswith('_H')})
 jobs=[{"nom":s,"src":s,"gammes":[gamme(g,E[s]['p']) for g in GAM]} for s in (slugs or E)]
 fini=threading.Event(); n=[0]

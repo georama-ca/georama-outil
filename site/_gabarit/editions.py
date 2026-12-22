@@ -11,7 +11,7 @@ ENTREPRISES = {"ski", "golf", "attrait"}
 PAL = [("boreal", "Boréal", ["#009639", "#7F7E83", "#8CC8EC", "#000000"]), ("sapiniere", "Sapinière", ["#034638", "#7F7E83", "#0086D6", "#4F2C1D"]),
        ("arctique", "Arctique", ["#FFFFFF", "#0086D6", "#7F7E83"]), ("terre", "Terre", ["#DBC8B6", "#4F2C1D", "#688197"])]
 PRIX = "275 $"
-V = "?v=4"
+V = "?v=5"
 AJOUTS = {"peche": ("montages", "Porte-montages de pêche (paquet de 2)", 8), "chasse": ("diffuseur", "Diffuseurs d'odeur (paquet de 3)", 26)}
 def ajout(seg):
     """Vente croisée : l'accessoire qui va avec le segment, à cocher ; le support de maquette pour les autres."""
