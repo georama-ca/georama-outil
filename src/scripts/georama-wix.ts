@@ -192,6 +192,17 @@ window.addEventListener("georama-commander", (e) => commander((e as CustomEvent<
 (window as any).georamaCaisse = true;
 
 // ---------- Page /panier/ ----------
+function vignetteDe(lien?: string): string {
+  if (!lien) return "";
+  try {
+    const u = new URL(lien);
+    const q = new URLSearchParams(u.search);
+    if (!q.get("lat") || !q.get("lon")) return "";
+    [...q.keys()].filter((k) => /^(utm_|fbclid|gclid|x$|apercu$|vue$)/.test(k)).forEach((k) => q.delete(k));
+    q.set("apercu", "vignette");
+    return "https://outil.georama.ca/index.html?" + q.toString();
+  } catch { return ""; }
+}
 async function pagePanier(boite: HTMLElement) {
   const cartMod = await import("../wix/storefront/cart");
   let occupe = false;
@@ -204,13 +215,17 @@ async function pagePanier(boite: HTMLElement) {
       return;
     }
     const lignes = c.lines.map((l) => {
+      // Image de la maquette créée dans l'outil : l'outil (v4.44) affiche la vue « Au mur » seule avec apercu=vignette.
+      const lienMaquette = l.descriptionLines.map((x) => x.match(/https:\/\/\S+/)?.[0]).find(Boolean);
+      const vignette = vignetteDe(lienMaquette);
       const details = l.descriptionLines.map((x) => {
         const lien = x.match(/https:\/\/\S+/);
         return `<li>${lien ? esc(x.replace(lien[0], "")) + `<a href="${esc(lien[0])}">voir la maquette</a>` : esc(x)}</li>`;
       }).join("");
       const opts = Array.from({ length: Math.max(5, l.quantity) }, (_, i) => `<option${i + 1 === l.quantity ? " selected" : ""}>${i + 1}</option>`).join("");
       const statut = l.status && l.status !== "IN_STOCK" ? `<li><strong>Cet article n'est plus disponible : retirez-le pour payer.</strong></li>` : "";
-      return `<div class="panier-ligne" data-ligne="${esc(l.lineItemId)}">
+      const image = vignette ? `<a class="panier-vignette" href="${esc(lienMaquette!)}" aria-label="Revoir ma maquette"><iframe src="${esc(vignette)}" loading="lazy" tabindex="-1" title="Aperçu de votre maquette" aria-hidden="true"></iframe></a>` : "";
+      return `<div class="panier-ligne${vignette ? " avec-vignette" : ""}" data-ligne="${esc(l.lineItemId)}">${image}
         <span class="panier-nom">${esc(l.productName)}</span><span class="panier-prix">${esc(l.linePrice)}</span>
         <ul class="panier-details">${details}${statut}</ul>
         <div class="panier-actions"><label>Quantité <select data-qte>${opts}</select></label><button type="button" class="panier-retirer" data-retirer>Retirer</button></div>
