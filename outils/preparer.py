@@ -99,6 +99,8 @@ def copier_ressources(site: pathlib.Path, corpus: str):
         return re.sub(r"-(640|800|1000|1200|1600)\.", "-S.", n)
 
     utilises = set(re.findall(r"img/([A-Za-z0-9_./-]+\.(?:webp|jpg|jpeg|png|svg|avif|gif))", corpus))
+    # Plans de coupe du gabarit : leur nom est composé par le script de la boutique (diamètre × plan), jamais écrit au long dans la page.
+    utilises |= {f.relative_to(site / "img").as_posix() for f in (site / "img" / "gabarit").glob("*.webp")}
     cles = {cle(u) for u in utilises}
     n = taille = 0
     for f in (site / "img").rglob("*"):
