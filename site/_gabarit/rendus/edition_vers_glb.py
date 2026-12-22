@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Édition de la boutique : apercu3d.json de Georama Production → un seul modèle .glb + une texture par palette (22 déc. 2026).
-Usage : python3 edition_vers_glb.py apercu3d.json brut.glb dossier-textures slug [--pas 3]
-La forme ne dépend pas de la palette : le terrain porte une texture (1 image PNG à palette par gamme) et le socle, les conifères et
-les feuillus sont trois matières nommées que la page recolore (voir « Voir en 3D » dans pages/boutique.html). Ensuite : gltf-transform meshopt."""
+"""Édition de la boutique : apercu3d.json de Georama Production → un seul modèle .glb avec les quatre palettes (22 déc. 2026).
+Usage : python3 edition_vers_glb.py apercu3d.json brut.glb slug [--pas 3]
+La forme ne dépend pas de la palette : chaque pièce (dessus, socle, conifères, feuillus) a une matière par palette, déclarée avec
+KHR_materials_variants ; la page choisit avec variant-name (boreal, sapiniere, arctique, terre). Ensuite : gltf-transform meshopt."""
 import json, base64, sys, io, struct
 import numpy as np
 from PIL import Image
-src, dst, dossier, slug = sys.argv[1:5]
+src, dst, slug = sys.argv[1:4]
 pas = int(sys.argv[sys.argv.index("--pas") + 1]) if "--pas" in sys.argv else 3
 d = json.load(open(src)); W, H, cles = d["W"], d["H"], d["cles"]
 hx = lambda h: tuple(int(h.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4))
@@ -31,7 +31,6 @@ autres = {cles[i] for i in np.unique(C)} - connues
 if autres: print("ATTENTION, couleurs gardées de la gamme Boréal :", autres)
 def png(g):
     im = Image.fromarray(C, "P"); im.putpalette(palette(g).ravel().tolist()); f = io.BytesIO(); im.save(f, "PNG", optimize=True); return f.getvalue()
-for g in GAMMES: open(f"{dossier}/{slug}-{g}.png", "wb").write(png(g))
 k = 1.2 / max(W, H); monde = lambda x, y, z: np.stack([x * k, z * k, -y * k], -1).astype("<f4")
 ix = np.unique(np.r_[np.arange(0, nx, pas), nx - 1]); iy = np.unique(np.r_[np.arange(0, ny, pas), ny - 1])
 xs = -W / 2 + ix * t["pas_x"]; ys = -H / 2 + iy * t["pas_y"]; Zs = Z[np.ix_(iy, ix)]; X, Y = np.meshgrid(xs, ys)
@@ -72,14 +71,24 @@ def acc(x, typ, comp, cible=34962, bornes=False):
     acces.append(v); return len(acces) - 1
 lin = lambda h: [round(float(x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4), 5) for x in np.array(hx(h)) / 255] + [1]
 mat = lambda nom, h: {"name": nom, "pbrMetallicRoughness": {"baseColorFactor": lin(h), "metallicFactor": 0, "roughnessFactor": .85}}
-prims = [{"attributes": {"POSITION": acc(P1, "VEC3", 5126, bornes=True), "NORMAL": acc(N1, "VEC3", 5126), "TEXCOORD_0": acc(UV, "VEC2", 5126)}, "indices": acc(I1, "SCALAR", 5125, 34963), "material": 0}]
-B = GAMMES["boreal"]; mats = [{"name": "dessus", "pbrMetallicRoughness": {"baseColorTexture": {"index": 0}, "metallicFactor": 0, "roughnessFactor": .85}}]
-for nom, h, p in (("socle", B["sol"], socle), ("conifere", B["conifere"], con), ("feuillu", B["feuillu"], feu)):
+noms = list(GAMMES); mats, images = [], []
+def matieres(nom, cle=None):
+    """Une matière par palette ; renvoie l'index de la première (Boréal) et les correspondances des variantes."""
+    d0 = len(mats)
+    for i, gg in enumerate(noms):
+        if cle: mats.append(mat(f"{nom}-{gg}", GAMMES[gg][cle]))
+        else:
+            images.append({"bufferView": ajouter(png(gg)), "mimeType": "image/png"})
+            mats.append({"name": f"{nom}-{gg}", "pbrMetallicRoughness": {"baseColorTexture": {"index": i}, "metallicFactor": 0, "roughnessFactor": .85}})
+    return d0, {"KHR_materials_variants": {"mappings": [{"material": d0 + i, "variants": [i]} for i in range(len(noms))]}}
+m0, v0 = matieres("dessus")
+prims = [{"attributes": {"POSITION": acc(P1, "VEC3", 5126, bornes=True), "NORMAL": acc(N1, "VEC3", 5126), "TEXCOORD_0": acc(UV, "VEC2", 5126)}, "indices": acc(I1, "SCALAR", 5125, 34963), "material": m0, "extensions": v0}]
+for nom, cle, p in (("socle", "sol", socle), ("conifere", "conifere", con), ("feuillu", "feuillu", feu)):
     if p is None: continue
-    mats.append(mat(nom, h)); prims.append({"attributes": {"POSITION": acc(p[0], "VEC3", 5126, bornes=True), "NORMAL": acc(p[1], "VEC3", 5126)}, "indices": acc(p[2].astype("<u4"), "SCALAR", 5125, 34963), "material": len(mats) - 1})
-vi = ajouter(png("boreal"))
-j = json.dumps({"asset": {"version": "2.0", "generator": "Georama edition_vers_glb.py"}, "scene": 0, "scenes": [{"nodes": [0]}], "nodes": [{"mesh": 0, "name": slug}], "meshes": [{"primitives": prims}], "materials": mats,
-    "textures": [{"source": 0, "sampler": 0}], "images": [{"bufferView": vi, "mimeType": "image/png"}], "samplers": [{"magFilter": 9729, "minFilter": 9987, "wrapS": 33071, "wrapT": 33071}],
+    m0, v0 = matieres(nom, cle)
+    prims.append({"attributes": {"POSITION": acc(p[0], "VEC3", 5126, bornes=True), "NORMAL": acc(p[1], "VEC3", 5126)}, "indices": acc(p[2].astype("<u4"), "SCALAR", 5125, 34963), "material": m0, "extensions": v0})
+j = json.dumps({"asset": {"version": "2.0", "generator": "Georama edition_vers_glb.py"}, "extensionsUsed": ["KHR_materials_variants"], "extensions": {"KHR_materials_variants": {"variants": [{"name": x} for x in noms]}}, "scene": 0, "scenes": [{"nodes": [0]}], "nodes": [{"mesh": 0, "name": slug}], "meshes": [{"primitives": prims}], "materials": mats,
+    "textures": [{"source": i, "sampler": 0} for i in range(len(noms))], "images": images, "samplers": [{"magFilter": 9729, "minFilter": 9987, "wrapS": 33071, "wrapT": 33071}],
     "buffers": [{"byteLength": sum(map(len, M))}], "bufferViews": vues, "accessors": acces}, separators=(",", ":")).encode(); j += b" " * (-len(j) % 4); bn = b"".join(M)
 open(dst, "wb").write(struct.pack("<III", 0x46546C67, 2, 28 + len(j) + len(bn)) + struct.pack("<II", len(j), 0x4E4F534A) + j + struct.pack("<II", len(bn), 0x4E4942) + bn)
 print("triangles", sum(acces[p["indices"]]["count"] for p in prims) // 3, "octets", 28 + len(j) + len(bn))

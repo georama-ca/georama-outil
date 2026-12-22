@@ -45,6 +45,6 @@ Liens corrigés : b = profondeurs (pêche), d = bâtiments (ski, golf, attraits)
 
 ## 22 déc. 2026 (v0.80) : « Voir en 3D » d'une Édition (essai, Lac Saint-Jean)
 1. Prendre `commandes\georama_EDITION-<slug>\apercu3d.json` de Production (6,8 Mo ; se lit aussi dans OneDrive).
-2. `python3 rendus/edition_vers_glb.py apercu3d.json brut.glb site/modeles/editions <slug>`, puis `npx @gltf-transform/cli@4.5.1 meshopt brut.glb site/modeles/editions/<slug>.glb` (8,5 → 1,4 Mo).
-3. `"modele3d": true` dans editions.json, puis editions.py et construire.py. Un seul modèle : la page change la texture du dessus et les couleurs du socle, des conifères et des feuillus selon la palette.
+2. `python3 rendus/edition_vers_glb.py apercu3d.json brut.glb <slug>`, puis `npx @gltf-transform/cli@4.5.1 meshopt brut.glb site/modeles/editions/<slug>.glb` (environ 2 Mo).
+3. `"modele3d": true` dans editions.json, puis editions.py et construire.py. Un seul modèle avec les quatre palettes (KHR_materials_variants) : la page choisit avec `variant-name`. Les textures en fichiers .png séparés (v0.80) ne se chargeaient pas en ligne dans un navigateur testé : abandonnées.
 Adresse d'essai seulement (EDITIONS_3D dans construire.py). Les villes auront besoin des bâtiments (objets d'apercu3d.json), pas encore convertis.

@@ -704,11 +704,10 @@ document.querySelectorAll('.galerie').forEach(function(gal){var p=gal.querySelec
     var note=b.closest('article').querySelector('.note-ajout');b.disabled=false;b.textContent='Ajouter au panier';note.hidden=false;
     note.innerHTML=d.ok?'Ajouté à votre panier. <a href="/panier">Voir le panier →</a>':'L’ajout n’a pas fonctionné. Réessayez, ou écrivez à <a href="mailto:info@georama.ca">info@georama.ca</a>.'})
 })();
-/* « Voir en 3D » (Éditions avec data-modele) : un seul modèle .glb, recoloré selon la palette ; afficheur et modèle chargés au clic seulement. Recette : rendus/edition_vers_glb.py */
+/* « Voir en 3D » (Éditions avec data-modele) : un seul modèle .glb qui contient les quatre palettes (variantes boreal, sapiniere, arctique, terre) ; afficheur et modèle chargés au clic seulement. Recette : rendus/edition_vers_glb.py */
 (function(){
-  var COUL={boreal:{socle:'#009639',conifere:'#034638',feuillu:'#009639'},sapiniere:{socle:'#034638',conifere:'#009639',feuillu:'#034638'},arctique:{socle:'#FFFFFF',conifere:'#7F7E83',feuillu:'#FFFFFF'},terre:{socle:'#DBC8B6',conifere:'#034638',feuillu:'#4F2C1D'}};
   var cartes=document.querySelectorAll('.edition-p[data-modele]');if(!cartes.length)return;
-  var f,mv,palettes,etat,art,slug,gamme,tex={},retour,afficheur;
+  var f,mv,palettes,etat,art,slug,gamme,retour,afficheur;
   function charger(){return afficheur||(afficheur=new Promise(function(ok,non){self.ModelViewerElement=self.ModelViewerElement||{};self.ModelViewerElement.meshoptDecoderLocation='{BASE}js/meshopt_decoder.js';
     var s=document.createElement('script');s.type='module';s.src='{BASE}js/model-viewer.min.js?v=4.4.0';s.onload=function(){customElements.whenDefined('model-viewer').then(ok)};s.onerror=function(){afficheur=null;non()};document.head.appendChild(s)}))}
   function bati(){
@@ -717,21 +716,18 @@ document.querySelectorAll('.galerie').forEach(function(gal){var p=gal.querySelec
     document.body.appendChild(f);palettes=f.querySelector('.v3d-palettes');etat=f.querySelector('.v3d-etat');
     f.querySelector('.lb-fermer').addEventListener('click',fermer);
     document.addEventListener('keydown',function(e){if(f.hidden)return;if(e.key==='Escape')fermer();else if(e.key==='Tab'){var l=f.querySelectorAll('button,model-viewer'),a=l[0],z=l[l.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}})}
-  function colorer(){var g=gamme,m=mv&&mv.model;if(!m)return;
-    var u='{BASE}modeles/editions/'+slug+'-'+g+'.png?v=1';
-    (tex[u]||(tex[u]=mv.createTexture(u))).then(function(t){if(g!==gamme||mv.model!==m)return;
-      m.materials.forEach(function(x){if(x.name==='dessus')x.pbrMetallicRoughness.baseColorTexture.setTexture(t);else if(COUL[g][x.name])x.pbrMetallicRoughness.setBaseColorFactor(COUL[g][x.name])});mv.classList.add('pret');etat.textContent=''},function(){delete tex[u];etat.textContent='Ces couleurs n’ont pas pu se charger. Réessayez.'})}
+  function colorer(){if(mv)mv.setAttribute('variant-name',gamme)}
   function choisir(g){gamme=g;palettes.querySelectorAll('.choix').forEach(function(x){var a=x.dataset.g===g;x.classList.toggle('actif',a);x.setAttribute('aria-checked',a)});colorer()}
-  function ouvrir(c){if(!f)bati();art=c;retour=document.activeElement;slug=c.dataset.modele;tex={};
+  function ouvrir(c){if(!f)bati();art=c;retour=document.activeElement;slug=c.dataset.modele;
     f.querySelector('.lb-titre').textContent=c.querySelector('h3').textContent;palettes.innerHTML='';
     c.querySelectorAll('.choix-liste .choix').forEach(function(b){var k=b.cloneNode(true);var s=k.querySelector('small');if(s)s.remove();k.addEventListener('click',function(){b.click();choisir(b.dataset.g)});palettes.appendChild(k)});
     f.hidden=false;document.documentElement.classList.add('lb-ouvert');f.querySelector('.lb-fermer').focus();etat.textContent='Chargement de la maquette…';choisir((c.querySelector('.choix.actif')||{dataset:{g:'boreal'}}).dataset.g);
     if(window.georamaSuivi)georamaSuivi('edition-3d',{edition:c.id});
     var voulu=slug;charger().then(function(){if(f.hidden||slug!==voulu)return;
-      mv=document.createElement('model-viewer');var at={src:'{BASE}modeles/editions/'+slug+'.glb?v=1',alt:'Maquette 3D : '+c.querySelector('h3').textContent,'camera-controls':'','touch-action':'none','auto-rotate':'','auto-rotate-delay':'600','rotation-per-second':'10deg','interaction-prompt':'none','camera-orbit':'-35deg 58deg '+(innerWidth>innerHeight?'78%':'105%'),'min-camera-orbit':'auto 10deg 25%','max-camera-orbit':'auto 86deg 160%','shadow-intensity':'0.7','shadow-softness':'0.9',exposure:'1.05','tone-mapping':'neutral',loading:'eager'};
+      mv=document.createElement('model-viewer');var at={src:'{BASE}modeles/editions/'+slug+'.glb?v=2',alt:'Maquette 3D : '+c.querySelector('h3').textContent,'camera-controls':'','touch-action':'none','auto-rotate':'','auto-rotate-delay':'600','rotation-per-second':'10deg','interaction-prompt':'none','camera-orbit':'-35deg 58deg '+(innerWidth>innerHeight?'78%':'105%'),'min-camera-orbit':'auto 10deg 25%','max-camera-orbit':'auto 86deg 160%','shadow-intensity':'0.7','shadow-softness':'0.9',exposure:'1.05','tone-mapping':'neutral',loading:'eager'};
       if(matchMedia('(prefers-reduced-motion:reduce)').matches)delete at['auto-rotate'];
       for(var k in at)mv.setAttribute(k,at[k]);
-      mv.addEventListener('load',colorer);mv.addEventListener('error',function(){etat.textContent='La maquette 3D n’a pas pu se charger. Les photos restent disponibles.'});
+      mv.setAttribute('variant-name',gamme);mv.addEventListener('load',function(){this.classList.add('pret');etat.textContent=''});mv.addEventListener('error',function(){etat.textContent='La maquette 3D n’a pas pu se charger. Les photos restent disponibles.'});
       f.querySelector('.v3d-vue').appendChild(mv)},function(){etat.textContent='La maquette 3D n’a pas pu se charger. Les photos restent disponibles.'})}
   function fermer(){f.hidden=true;document.documentElement.classList.remove('lb-ouvert');if(mv){mv.remove();mv=null}if(retour)retour.focus()}
   cartes.forEach(function(c){var b=c.querySelector('.gal-agrandir');if(!b)return;var n=document.createElement('button');n.type='button';n.className='gal-3d';
