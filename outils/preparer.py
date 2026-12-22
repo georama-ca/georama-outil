@@ -81,7 +81,7 @@ def adapter(html: str, rel: pathlib.Path) -> str:
 
 
 def copier_ressources(site: pathlib.Path, corpus: str):
-    for d in ("css", "js", "polices", "modeles"):   # modeles : maquettes 3D à faire tourner (pages par secteur)
+    for d in ("css", "js", "polices", "modeles", "videos"):   # modeles : maquettes 3D (pages par secteur) ; videos : tutoriel du blogue
         if (site / d).exists():
             shutil.copytree(site / d, PUBLIC / d, dirs_exist_ok=True)
     commun = PUBLIC / "js" / "commun.js"
@@ -166,7 +166,7 @@ def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
     site, ecrits = construire(pathlib.Path(sys.argv[1]).resolve())
-    for d in (CONTENU, PUBLIC / "img", PUBLIC / "css", PUBLIC / "js", PUBLIC / "polices", PUBLIC / "modeles"):
+    for d in (CONTENU, PUBLIC / "img", PUBLIC / "css", PUBLIC / "js", PUBLIC / "polices", PUBLIC / "modeles", PUBLIC / "videos"):
         shutil.rmtree(d, ignore_errors=True)
     CONTENU.mkdir(parents=True)
     corpus = ""
