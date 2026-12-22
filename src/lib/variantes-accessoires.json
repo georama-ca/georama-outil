@@ -1,0 +1,308 @@
+{
+ "cribbage": {
+  "produit": "fa1c4c7f-d378-4c34-87c6-d9cdca4e6c86",
+  "variantes": {
+   "boreal": {
+    "id": "47699973-d00f-4ed8-886e-8abbc6d5bcb6",
+    "options": {
+     "Palette": "Boréal"
+    }
+   },
+   "sapiniere": {
+    "id": "7856cf6c-fe47-482f-a751-e04106679699",
+    "options": {
+     "Palette": "Sapinière"
+    }
+   },
+   "arctique": {
+    "id": "fbcccaa6-76a3-44cf-87e7-467739e43ed9",
+    "options": {
+     "Palette": "Arctique"
+    }
+   },
+   "terre": {
+    "id": "680b9ce7-f44d-4eaa-a1ce-802ac65b2dab",
+    "options": {
+     "Palette": "Terre"
+    }
+   }
+  }
+ },
+ "support": {
+  "produit": "4f6d2409-cb2e-4498-b465-7818180a124f",
+  "texte": "Texte de la plaque",
+  "variantes": {
+   "boreal": {
+    "id": "4ef5d38a-c395-4c5a-938d-19df171b9160",
+    "options": {
+     "Palette": "Boréal"
+    }
+   },
+   "sapiniere": {
+    "id": "a4281b5b-0a94-48da-9a49-398599028d28",
+    "options": {
+     "Palette": "Sapinière"
+    }
+   },
+   "arctique": {
+    "id": "df4a04be-71ae-4e7a-97f3-9949a8a508d0",
+    "options": {
+     "Palette": "Arctique"
+    }
+   },
+   "terre": {
+    "id": "ad5c739a-7fd7-4fe8-9492-f78ee9706092",
+    "options": {
+     "Palette": "Terre"
+    }
+   }
+  }
+ },
+ "diffuseur": {
+  "produit": "de76c160-a554-4ce3-8a36-419573989c0e",
+  "variantes": {
+   "-": {
+    "id": "7ee597d2-83c3-4e43-93e0-a575e1dfe553",
+    "options": {}
+   }
+  }
+ },
+ "montages": {
+  "produit": "96b829c9-7cf0-4c9f-9838-3daf65147fbf",
+  "variantes": {
+   "-": {
+    "id": "64f38ed0-7bd1-4f58-8ba3-112a3e21669e",
+    "options": {}
+   }
+  }
+ },
+ "gabarit": {
+  "produit": "822c73cf-00d8-49bf-8850-07032ad02be2",
+  "variantes": {
+   "6|p2x4": {
+    "id": "7b5211e3-2ebb-411a-b43e-49248f89949d",
+    "options": {
+     "Diamètre du billot": "6 po",
+     "Plan de coupe": "2 × 4"
+    }
+   },
+   "6|p2x6": {
+    "id": "6329d9ca-649b-406e-b4fd-97064465788d",
+    "options": {
+     "Diamètre du billot": "6 po",
+     "Plan de coupe": "2 × 6"
+    }
+   },
+   "6|p4x4": {
+    "id": "b5783aca-4a88-4c45-8322-0a772c3808c4",
+    "options": {
+     "Diamètre du billot": "6 po",
+     "Plan de coupe": "4 × 4"
+    }
+   },
+   "6|max": {
+    "id": "034d7aca-3b34-4f26-8fdc-96cab33072be",
+    "options": {
+     "Diamètre du billot": "6 po",
+     "Plan de coupe": "Rendement maximal"
+    }
+   },
+   "7|p2x4": {
+    "id": "f6a07f81-a463-4ebf-ac92-7605de321cd8",
+    "options": {
+     "Diamètre du billot": "7 po",
+     "Plan de coupe": "2 × 4"
+    }
+   },
+   "7|p2x6": {
+    "id": "b7e40d25-054c-4ecb-a4d6-132cd72930d5",
+    "options": {
+     "Diamètre du billot": "7 po",
+     "Plan de coupe": "2 × 6"
+    }
+   },
+   "7|p4x4": {
+    "id": "8162f60a-38ad-4dc6-9855-27aebf55321f",
+    "options": {
+     "Diamètre du billot": "7 po",
+     "Plan de coupe": "4 × 4"
+    }
+   },
+   "7|max": {
+    "id": "9fb8863b-946c-4799-a62f-9c984aa8436e",
+    "options": {
+     "Diamètre du billot": "7 po",
+     "Plan de coupe": "Rendement maximal"
+    }
+   },
+   "8|p2x4": {
+    "id": "3d05bff0-d5a9-4d78-a5ef-8f5c33755bd8",
+    "options": {
+     "Diamètre du billot": "8 po",
+     "Plan de coupe": "2 × 4"
+    }
+   },
+   "8|p2x6": {
+    "id": "77157fca-6f79-4b3a-a8e4-f2cbc19db918",
+    "options": {
+     "Diamètre du billot": "8 po",
+     "Plan de coupe": "2 × 6"
+    }
+   },
+   "8|p4x4": {
+    "id": "9c15c8ec-714e-4a5a-85d5-72934541876d",
+    "options": {
+     "Diamètre du billot": "8 po",
+     "Plan de coupe": "4 × 4"
+    }
+   },
+   "8|max": {
+    "id": "d650751c-0294-4ec8-95e0-fe378cf9d265",
+    "options": {
+     "Diamètre du billot": "8 po",
+     "Plan de coupe": "Rendement maximal"
+    }
+   },
+   "9|p2x4": {
+    "id": "00e12a0a-faea-45dc-ab38-9897e975e52b",
+    "options": {
+     "Diamètre du billot": "9 po",
+     "Plan de coupe": "2 × 4"
+    }
+   },
+   "9|p2x6": {
+    "id": "2da3a1dd-d008-4898-8571-dd55b4db3571",
+    "options": {
+     "Diamètre du billot": "9 po",
+     "Plan de coupe": "2 × 6"
+    }
+   },
+   "9|p4x4": {
+    "id": "00b3c733-f951-4626-8536-f73c794b24b7",
+    "options": {
+     "Diamètre du billot": "9 po",
+     "Plan de coupe": "4 × 4"
+    }
+   },
+   "9|max": {
+    "id": "0d8fe14b-a49b-41f3-bd15-f7d390df0e6b",
+    "options": {
+     "Diamètre du billot": "9 po",
+     "Plan de coupe": "Rendement maximal"
+    }
+   },
+   "10|p2x4": {
+    "id": "8f2ad8e9-ce9e-4dbd-8dac-e062ef203788",
+    "options": {
+     "Diamètre du billot": "10 po",
+     "Plan de coupe": "2 × 4"
+    }
+   },
+   "10|p2x6": {
+    "id": "b7f8dba4-709a-46ca-8427-556430fc6f80",
+    "options": {
+     "Diamètre du billot": "10 po",
+     "Plan de coupe": "2 × 6"
+    }
+   },
+   "10|p4x4": {
+    "id": "0bcb4b69-b13a-4d24-baf4-e0c6e014a980",
+    "options": {
+     "Diamètre du billot": "10 po",
+     "Plan de coupe": "4 × 4"
+    }
+   },
+   "10|max": {
+    "id": "4f43ff12-b09c-4f77-9611-f43d030e77d4",
+    "options": {
+     "Diamètre du billot": "10 po",
+     "Plan de coupe": "Rendement maximal"
+    }
+   },
+   "11|p2x4": {
+    "id": "e84848f6-5495-4010-88d4-77b69d9e8992",
+    "options": {
+     "Diamètre du billot": "11 po",
+     "Plan de coupe": "2 × 4"
+    }
+   },
+   "11|p2x6": {
+    "id": "304155f9-6cb3-4d82-a636-a1eee1470023",
+    "options": {
+     "Diamètre du billot": "11 po",
+     "Plan de coupe": "2 × 6"
+    }
+   },
+   "11|p4x4": {
+    "id": "daf51458-45fc-40bb-8168-7a6b5645af65",
+    "options": {
+     "Diamètre du billot": "11 po",
+     "Plan de coupe": "4 × 4"
+    }
+   },
+   "11|max": {
+    "id": "d8056b98-f0f7-4894-a06b-b60c4ccdc340",
+    "options": {
+     "Diamètre du billot": "11 po",
+     "Plan de coupe": "Rendement maximal"
+    }
+   },
+   "12|p2x4": {
+    "id": "fe37dc53-4d28-45e1-9881-b551a0057d34",
+    "options": {
+     "Diamètre du billot": "12 po",
+     "Plan de coupe": "2 × 4"
+    }
+   },
+   "12|p2x6": {
+    "id": "19af15a5-bb2c-4d6b-93f9-37177024f62a",
+    "options": {
+     "Diamètre du billot": "12 po",
+     "Plan de coupe": "2 × 6"
+    }
+   },
+   "12|p4x4": {
+    "id": "032f2734-7ad9-4966-a375-0093afe33408",
+    "options": {
+     "Diamètre du billot": "12 po",
+     "Plan de coupe": "4 × 4"
+    }
+   },
+   "12|max": {
+    "id": "85f81628-efb4-4875-9c2b-c250a10c5ab9",
+    "options": {
+     "Diamètre du billot": "12 po",
+     "Plan de coupe": "Rendement maximal"
+    }
+   },
+   "ensemble|p2x4": {
+    "id": "63da3a8d-cbdf-480c-a11f-e09880fb918b",
+    "options": {
+     "Diamètre du billot": "Ensemble de 5 (6 à 10 po)",
+     "Plan de coupe": "2 × 4"
+    }
+   },
+   "ensemble|p2x6": {
+    "id": "c627a8a0-c4e3-4119-970e-ff7deafdd719",
+    "options": {
+     "Diamètre du billot": "Ensemble de 5 (6 à 10 po)",
+     "Plan de coupe": "2 × 6"
+    }
+   },
+   "ensemble|p4x4": {
+    "id": "e710a14a-2e8f-4168-8cff-cfa1ee920523",
+    "options": {
+     "Diamètre du billot": "Ensemble de 5 (6 à 10 po)",
+     "Plan de coupe": "4 × 4"
+    }
+   },
+   "ensemble|max": {
+    "id": "5d75228f-1523-4a3c-afe9-430268cd82dc",
+    "options": {
+     "Diamètre du billot": "Ensemble de 5 (6 à 10 po)",
+     "Plan de coupe": "Rendement maximal"
+    }
+   }
+  }
+ }
+}

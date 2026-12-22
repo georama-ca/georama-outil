@@ -125,7 +125,7 @@ try { const n = Number(localStorage.getItem(CLE_NB) || 0); if (n > 0) afficherNo
 
 // ---------- Commander (page /zone/) ----------
 interface Commande {
-  segment?: string; link?: string; gamme?: string; cadre?: string; texture?: boolean; plaques?: number;
+  segment?: string; link?: string; gamme?: string; cadre?: string; texture?: boolean; plaques?: number; accessoire?: string;
 }
 
 function voile(): HTMLElement {
@@ -178,6 +178,8 @@ async function commander(d: Commande) {
       customTextFields: { [V.modificateurs.lien]: d.link.slice(0, 500) },
     });
     afficherNombre(panier.itemCount);
+    // Édition avec la case « Ajouter : … » : l'accessoire suit, dans la même palette. S'il échoue, la maquette reste au panier.
+    if (d.accessoire) { try { await ajouterAccessoire({ acc: d.accessoire, gamme: d.gamme }); } catch (e) { console.error("Accessoire Georama :", e); } }
     suivi("ajout-panier", { segment: d.segment, gamme: d.gamme, cadre: d.cadre, texture: !!d.texture });
     compter("ajout-panier", { segment: d.segment });
     try { (window as any).fbq?.("track", "AddToCart", { content_type: "product", currency: "CAD" }); } catch { /* rien */ }
@@ -188,6 +190,30 @@ async function commander(d: Commande) {
   }
 }
 window.addEventListener("georama-commander", (e) => commander((e as CustomEvent<Commande>).detail || {}));
+
+// ---------- Accessoires de la boutique ----------
+interface Accessoire { acc?: string; gamme?: string; texte?: string; taille?: string; plan?: string }
+async function ajouterAccessoire(d: Accessoire) {
+  const A = (await import("../lib/variantes-accessoires.json")).default as Record<string, { produit: string; texte?: string; variantes: Record<string, { id: string; options: Record<string, string> }> }>;
+  const p = A[d.acc || ""];
+  const v = p && (p.variantes["-"] ?? p.variantes[d.taille ? `${d.taille}|${d.plan}` : d.gamme || "boreal"]);
+  if (!v) throw new Error(`accessoire inconnu : ${JSON.stringify(d)}`);
+  const { addToCart } = await import("../wix/storefront/cart");
+  const texte = (d.texte || "").trim().slice(0, 25);
+  const panier = await addToCart(p.produit, v.id, 1, {
+    optionChoices: v.options,
+    ...(p.texte && texte ? { customTextFields: { [p.texte]: texte } } : {}),
+  });
+  afficherNombre(panier.itemCount);
+  compter("ajout-panier", { segment: "boutique" });
+  try { (window as any).fbq?.("track", "AddToCart", { content_type: "product", currency: "CAD" }); } catch { /* rien */ }
+}
+let ajouts: Promise<unknown> = Promise.resolve(); // un ajout à la fois
+window.addEventListener("georama-accessoire", (e) => {
+  const d = (e as CustomEvent<Accessoire>).detail || {};
+  const fait = (ok: boolean) => window.dispatchEvent(new CustomEvent("georama-accessoire-fait", { detail: { acc: d.acc, ok } }));
+  ajouts = ajouts.then(() => ajouterAccessoire(d)).then(() => fait(true), (err) => { console.error("Accessoire Georama :", err); suivi("accessoire-echec", { accessoire: d.acc }); fait(false); });
+});
 // La boutique (Éditions) envoie le même événement ; ce drapeau lui dit que la caisse Wix est branchée.
 (window as any).georamaCaisse = true;
 
@@ -224,8 +250,9 @@ async function pagePanier(boite: HTMLElement) {
       }).join("");
       const opts = Array.from({ length: Math.max(5, l.quantity) }, (_, i) => `<option${i + 1 === l.quantity ? " selected" : ""}>${i + 1}</option>`).join("");
       const statut = l.status && l.status !== "IN_STOCK" ? `<li><strong>Cet article n'est plus disponible : retirez-le pour payer.</strong></li>` : "";
-      const image = vignette ? `<a class="panier-vignette" href="${esc(lienMaquette!)}" aria-label="Revoir ma maquette"><iframe src="${esc(vignette)}" loading="lazy" tabindex="-1" title="Aperçu de votre maquette" aria-hidden="true"></iframe></a>` : "";
-      return `<div class="panier-ligne${vignette ? " avec-vignette" : ""}" data-ligne="${esc(l.lineItemId)}">${image}
+      const image = vignette ? `<a class="panier-vignette" href="${esc(lienMaquette!)}" aria-label="Revoir ma maquette"><iframe src="${esc(vignette)}" loading="lazy" tabindex="-1" title="Aperçu de votre maquette" aria-hidden="true"></iframe></a>`
+        : l.imageUrl ? `<span class="panier-vignette panier-photo"><img src="${esc(l.imageUrl)}" alt="" width="300" height="300" loading="lazy"></span>` : "";
+      return `<div class="panier-ligne${image ? " avec-vignette" : ""}" data-ligne="${esc(l.lineItemId)}">${image}
         <span class="panier-nom">${esc(l.productName)}</span><span class="panier-prix">${esc(l.linePrice)}</span>
         <ul class="panier-details">${details}${statut}</ul>
         <div class="panier-actions"><label>Quantité <select data-qte>${opts}</select></label><button type="button" class="panier-retirer" data-retirer>Retirer</button></div>
@@ -233,9 +260,13 @@ async function pagePanier(boite: HTMLElement) {
     }).join("");
     // Georama ne perçoit aucune taxe (pas inscrite) : une ligne de taxes ne s'affiche que si Wix en calcule une un jour.
     const taxes = c.taxes.length ? c.taxes.map((t) => `${esc(t.name)} ${esc(t.amount)}`).join(" · ") + ". " : "";
+    // Même règle que dans Wix (Livraison) : incluse avec une maquette ou dès 200 $ d'achat ; sinon 25 $.
+    const avecMaquette = c.lines.some((l) => l.descriptionLines.some((x) => /georama\.ca\/zone/.test(x)));
+    const montant = Number((c.subtotal || c.total).replace(/[^\d.,]/g, "").replace(/[.,](?=\d{3})/g, "").replace(",", "."));
+    const livraison = avecMaquette || montant >= 200 ? "Livraison incluse partout au Québec." : "Livraison : 25 $, ajoutée au paiement. Gratuite dès 200 $ d'achat, ou avec une maquette.";
     boite.innerHTML = `${err}${lignes}
       <p class="panier-total"><span>Sous-total</span><span>${esc(c.subtotal || c.total)}</span></p>
-      <p class="panier-taxes">${taxes}Livraison incluse partout au Québec.</p>
+      <p class="panier-taxes">${taxes}${livraison}</p>
       <button class="btn btn-vert btn-grand" type="button" data-payer>Passer au paiement</button>`;
   };
 
