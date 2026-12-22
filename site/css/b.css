@@ -809,3 +809,10 @@ body.page-outil .entete{position:relative}
 .fin-infolettre-form{max-width:640px;margin:22px auto 0;display:flex;flex-direction:column;gap:10px;text-align:left}
 .fin-infolettre-form .pied-infolettre-accord,.fin-infolettre-form .pied-infolettre-msg{grid-column:auto}
 body:has(.fin-infolettre) .pied-infolettre{display:none}
+
+/* Panier v0.72 : image de la maquette créée dans l'outil (outil v4.44, apercu=vignette) */
+.panier-ligne.avec-vignette{grid-template-columns:auto 1fr auto}
+.panier-vignette{grid-row:span 3;display:block;width:168px;height:196px;overflow:hidden;border-radius:8px;border:1px solid var(--bordure);background:#eee;position:relative}
+.panier-vignette iframe{width:600px;height:700px;border:0;transform:scale(.28);transform-origin:0 0;pointer-events:none;position:absolute;top:0;left:0}
+.panier-ligne.avec-vignette .panier-details,.panier-ligne.avec-vignette .panier-actions{grid-column:2/-1}
+@media(max-width:560px){.panier-vignette{width:120px;height:140px}.panier-vignette iframe{transform:scale(.2)}}

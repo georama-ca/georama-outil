@@ -19,9 +19,9 @@ STATIQUES = [
     ("contact.html", "contact/index.html", "Nous joindre | Georama, Saint-Félicien",
      "Une question sur votre maquette 3D ou un projet d'organisation ? Écrivez à info@georama.ca ou appelez au 581 683-8358.", "officiel/contact.js"),
     ("faq.html", "faq/index.html", "Questions fréquentes sur les maquettes 3D | Georama",
-     "Aperçu gratuit, données LiDAR, Essentiel ou Signature, cadre, livraison, garantie satisfait ou remboursé : les réponses aux questions sur les maquettes Georama.", None),
+     "Aperçu gratuit, données LiDAR, Essentiel ou Signature, cadre, livraison, garantie de qualité : les réponses aux questions sur les maquettes Georama.", None),
     ("livraison-et-retours.html", "livraison-et-retours/index.html", "Livraison, garantie et retours | Georama",
-     "Livraison incluse partout au Québec, environ 1 mois, satisfait ou remboursé 30 jours après l'envoi.", None),
+     "Livraison incluse partout au Québec, environ 1 mois, garantie de qualité 30 jours après l'envoi.", None),
     ("politique-de-confidentialite.html", "politique-de-confidentialite/index.html", "Politique de confidentialité | Georama",
      "Comment Georama recueille, utilise et protège vos renseignements personnels, conformément à la Loi 25.", None),
 ]

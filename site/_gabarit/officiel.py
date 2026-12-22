@@ -593,7 +593,7 @@ Sitemap: https://www.georama.ca/sitemap.xml
 
 
 def llms():
-    lignes = ["# Georama", "", "> Maquettes topographiques 3D de vrais lieux du Québec (terres à bois, lacs avec bathymétrie, territoires de chasse, sommets, quartiers, fermes, sites d'organisations), imprimées en PETG d'après le relief LiDAR public et fabriquées au Lac-Saint-Jean. Aperçu 3D gratuit en ligne. Essentiel 200 $, Signature 275 $ (10 × 12 po), grands formats 1 020 $ et 1 475 $, livraison incluse au Canada, satisfait ou remboursé 30 jours.", "",
+    lignes = ["# Georama", "", "> Maquettes topographiques 3D de vrais lieux du Québec (terres à bois, lacs avec bathymétrie, territoires de chasse, sommets, quartiers, fermes, sites d'organisations), imprimées en PETG d'après le relief LiDAR public et fabriquées au Lac-Saint-Jean. Aperçu 3D gratuit en ligne. Essentiel 200 $, Signature 275 $ (10 × 12 po), grands formats 1 020 $ et 1 475 $, livraison incluse partout au Québec, garantie de qualité 30 jours.", "",
               "## Maquettes"]
     lignes += [f"- [{NOMS[k]}]({DOMAINE}{SLUG[k]}/): {TYPES_PAGES[k]['description']}" for k in NOMS]
     lignes += ["", "## Acheter", f"- [Créer ma maquette (outil 3D gratuit)]({DOMAINE}zone/)", f"- [Prix et comparaison]({DOMAINE}prix/)",
