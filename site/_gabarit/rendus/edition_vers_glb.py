@@ -18,12 +18,13 @@ GAMMES = {"boreal":    dict(socle=VERT, sol=VERT, conifere=PIN, feuillu=VERT, ea
           "sapiniere": dict(socle=PIN, sol=PIN, conifere=VERT, feuillu=PIN, eau=BLEU, roc=GRIS, chemins=GRIS, batiments=GRIS, beton=GRIS, parc=PIN),
           "arctique":  dict(socle=BLANC, sol=BLANC, conifere=GRIS, feuillu=BLANC, eau=BLEU, roc=GRIS, chemins=REFLEX, batiments=GRIS, beton=GRIS, parc=BLANC),
           "terre":     dict(socle=BEIGE, sol=BEIGE, conifere=PIN, feuillu=BRUN, eau=BRUME, roc=BRUN, chemins=BRUN, batiments=BRUN, beton=GRIS, parc=BEIGE)}
+for g in GAMMES: GAMMES[g]["pistes"] = BLEU if g == "arctique" else BLANC   # Arctique : à comparer aux photos de Production
 if VILLE:
     GAMMES["boreal"].update(sol=BEIGE, chemins=NOIR); GAMMES["sapiniere"].update(sol=BEIGE, conifere=PIN, chemins=NOIR, parc=VERT); GAMMES["terre"].update(parc=BLANC)
 FONDS = {"haut_fond": PALE, "peu_profond": BLEU, "mi_profond": BLEU, "profond": REFLEX, "fosse": NOIR}
 def palette(g):
     P = np.array([list(c) for c in d["palette"]] + [[0, 0, 0]] * (256 - len(d["palette"])), np.uint8); G = GAMMES[g]
-    role = {"terrain": "sol", "foret": "sol", "socle": "socle", "roc": "roc", "chemins": "chemins", "parc": "parc", "batiments": "batiments", "beton": "beton", "arbres": "conifere", "coniferes": "conifere", "feuillus": "feuillu", "eau": "eau", "rivieres": "eau"}
+    role = {"terrain": "sol", "foret": "sol", "socle": "socle", "roc": "roc", "chemins": "chemins", "sentiers": "chemins", "pistes": "pistes", "parc": "parc", "batiments": "batiments", "beton": "beton", "arbres": "conifere", "coniferes": "conifere", "feuillus": "feuillu", "eau": "eau", "rivieres": "eau"}
     for i, k in enumerate(cles):
         if k in role: P[i] = hx(G[role[k]])
         elif k in FONDS: P[i] = hx(FONDS[k])
@@ -31,7 +32,7 @@ def palette(g):
 b64 = lambda s, t: np.frombuffer(base64.b64decode(s), dtype=t)
 t = d["terrain"]; nx, ny = t["nx"], t["ny"]
 Z = b64(t["z"], "<f4").reshape(ny, nx).astype("f8"); C = b64(t["c"], np.uint8).reshape(ny, nx)
-connues = {"terrain", "foret", "feuillus", "coniferes", "arbres", "eau", "rivieres", "socle", "roc", "chemins", "parc", "batiments", "beton", *FONDS}
+connues = {"terrain", "foret", "feuillus", "coniferes", "arbres", "eau", "rivieres", "socle", "roc", "chemins", "sentiers", "pistes", "parc", "batiments", "beton", *FONDS}
 autres = {cles[i] for i in np.unique(C)} - connues
 if autres: print("ATTENTION, couleurs gardées de la gamme Boréal :", autres)
 def png(g):

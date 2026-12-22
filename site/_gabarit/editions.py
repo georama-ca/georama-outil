@@ -1,7 +1,7 @@
 """Génère la section « Éditions Georama » de la boutique (site/_gabarit/pages/boutique.html) à partir de editions.json.
 Une Édition = une maquette 10 × 12 présélectionnée, même prix que le sur mesure ; 3 rendus isométriques par gamme ;
 « Ajouter au panier » et « Personnaliser » (ouvre l'outil sur la zone). Seules les Éditions dont les rendus existent sont affichées."""
-import json, html
+import json, html, re
 from pathlib import Path
 R = Path(__file__).resolve().parent
 IMG = R.parent / "img" / "editions"
@@ -20,7 +20,11 @@ def ajout(seg):
 
 
 def carte(e):
-    s = e["slug"]; nom = html.escape(e["nom"]); q = e["lien"].split("?", 1)[1]
+    s = e["slug"]; nom = html.escape(e["nom"]); q = e["lien"].split("?", 1)[1]; prod = ""
+    # Montagnes de ski : Production dessine les pistes seulement en « entreprise ». Le panier envoie ce lien-là ; « Personnaliser » et la variante du panier restent en plein air (l'outil envoie « entreprise » vers une soumission).
+    if e.get("perso"):
+        prod = f' data-prod="p={e["p"]}&amp;c={e["c"]}"'
+        for kv in e["perso"].split("&"): k, v = kv.split("="); q = re.sub(rf"(^|&){k}=[^&]*", rf"\g<1>{k}={v}", q)
     img = lambda g, k: f'{{BASE}}img/editions/{s}-{g}-{k}-800.webp{V}'
     alts = ["vue de trois quarts, côté gauche", "vue de trois quarts, côté droit", "vue de l'arrière"]
     vign = "".join(f'<button type="button" class="gal-v" aria-pressed="{"true" if k == 1 else "false"}" data-src="{img("boreal", k)}" data-alt="{nom}, {alts[k-1]}" aria-label="Image {k} : {alts[k-1]}"><img src="{img("boreal", k)}" alt="" width="800" height="600" loading="lazy"></button>' for k in (1, 2, 3))
@@ -33,7 +37,7 @@ def carte(e):
           <div class="choix-groupe"><span class="choix-titre">Vos couleurs</span><div class="choix-liste" role="radiogroup" aria-label="Couleurs" data-cible="ed-{s}">{choix}</div></div>
           <p class="produit-bas"><span class="prix-p" data-base="275">{PRIX}</span><span class="note-prix">même prix que le sur mesure</span></p>
           {ajout(e["seg"])}
-          <div class="ed-actions"><button type="button" class="btn btn-vert ajouter" data-ed="{s}">Ajouter au panier</button><a class="lien-perso" data-q="{html.escape(q)}" href="{{BASE}}zone/?{html.escape(q)}">Personnaliser →</a></div>
+          <div class="ed-actions"><button type="button" class="btn btn-vert ajouter" data-ed="{s}">Ajouter au panier</button><a class="lien-perso"{prod} data-q="{html.escape(q)}" href="{{BASE}}zone/?{html.escape(q)}">Personnaliser →</a></div>
         </div>
       </article>'''
 from contenu import MASQUES_EDITIONS as MASQUES   # segments retenus (rendus faits, pas affichés)
