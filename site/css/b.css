@@ -804,3 +804,8 @@ body.page-outil .entete{position:relative}
 .pied-infolettre-msg.ok{color:#C9D8A3}.pied-infolettre-msg.erreur{color:#F5B7A6}
 .visuellement-cache{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (max-width:800px){.pied-infolettre{grid-template-columns:1fr}.pied-infolettre-accord,.pied-infolettre-msg{grid-column:1}.pied-infolettre-champs{flex-direction:column}}
+
+/* v0.70 : barre d'infolettre au bas de l'accueil ; le pied n'en répète pas une 2e sur cette page */
+.fin-infolettre-form{max-width:640px;margin:22px auto 0;display:flex;flex-direction:column;gap:10px;text-align:left}
+.fin-infolettre-form .pied-infolettre-accord,.fin-infolettre-form .pied-infolettre-msg{grid-column:auto}
+body:has(.fin-infolettre) .pied-infolettre{display:none}

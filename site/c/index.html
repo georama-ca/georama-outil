@@ -19,8 +19,8 @@
 <link rel="icon" href="/site/img/symbole-georama.svg" type="image/svg+xml">
 <link rel="preload" href="/site/polices/montserrat-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/site/polices/montserrat-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site/css/b.css?v=0.69">
-<!-- Nouveau site Georama v0.69, construit par site/_gabarit/construire.py : ne pas modifier ce fichier à la main -->
+<link rel="stylesheet" href="/site/css/b.css?v=0.70">
+<!-- Nouveau site Georama v0.70, construit par site/_gabarit/construire.py : ne pas modifier ce fichier à la main -->
 </head>
 <body class="">
 <a class="sauter" href="#contenu">Aller au contenu</a>
@@ -391,17 +391,20 @@
   </div>
 </section>
 
-<section class="section nuit fin-c">
+<section class="section nuit fin-c fin-infolettre">
   <div class="env">
-    <p class="surtitre">Prêt ?</p>
-    <h2>Votre lieu, en relief, en quelques secondes</h2>
-    <form class="ligne-recherche fin-recherche" action="/site/zone/" method="get" role="search" aria-label="Voir mon lieu en 3D (bas de page)">
-      <input type="hidden" name="p" value="proprio">
-      <label for="q2" style="position:absolute;left:-9999px">Lieu à chercher</label>
-      <input id="q2" name="q" type="search" autocomplete="off" placeholder="Numéro de lot, lac, adresse ou sommet" required>
-      <button class="btn btn-vert" type="submit">Voir en 3D</button>
+    <p class="surtitre">Infolettre</p>
+    <h2>Recevez les nouvelles Georama</h2>
+    <p class="fin-sous" style="margin-top:0">Nouveautés, Éditions de lieux connus et offres, quelques fois par année.</p>
+    <form class="form-infolettre fin-infolettre-form" novalidate>
+      <div class="pied-infolettre-champs">
+        <label class="visuellement-cache" for="infolettre-courriel-fin">Courriel</label>
+        <input id="infolettre-courriel-fin" name="courriel" type="email" autocomplete="email" placeholder="Votre courriel" required>
+        <button class="btn btn-vert" type="submit">Je m'inscris</button>
+      </div>
+      <label class="pied-infolettre-accord"><input type="checkbox" name="accord" required> Oui, je veux recevoir les nouvelles et les offres de Georama par courriel. Désabonnement en un clic, en tout temps.</label>
+      <p class="pied-infolettre-msg" role="status" aria-live="polite"></p>
     </form>
-    <p class="fin-sous">Aperçu gratuit · Garantie de qualité 30 jours · Une organisation ? <a href="/site/organisations/#demande">Demandez un aperçu</a></p>
   </div>
 </section>
 
@@ -468,7 +471,7 @@
         <li><a href="/site/politique-de-confidentialite/">Politique de confidentialité</a></li>
       </ul></div>
     </div>
-    <form class="pied-infolettre" id="infolettre" novalidate>
+    <form class="pied-infolettre form-infolettre" id="infolettre" novalidate>
       <div class="pied-infolettre-texte"><h3>Recevez les nouvelles Georama</h3><p>Nouveautés, Éditions et offres, quelques fois par année.</p></div>
       <div class="pied-infolettre-champs">
         <label class="visuellement-cache" for="infolettre-courriel">Courriel</label>
@@ -506,7 +509,7 @@
   items.forEach(function(l){l.addEventListener('mouseenter',function(){allumer(l.dataset.i)});l.addEventListener('focus',function(){allumer(l.dataset.i)});l.addEventListener('click',function(){allumer(l.dataset.i)})});
 })();
 </script>
-<script src="/site/js/commun.js?v=0.69" defer></script>
-<script src="/site/js/suggestions.js?v=0.69" defer></script>
+<script src="/site/js/commun.js?v=0.70" defer></script>
+<script src="/site/js/suggestions.js?v=0.70" defer></script>
 </body>
 </html>

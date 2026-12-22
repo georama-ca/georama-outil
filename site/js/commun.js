@@ -46,7 +46,7 @@ new IntersectionObserver(function(e){vh=e[0].isIntersecting;maj()}).observe(h);i
 
 /* Infolettre du pied de page (v0.69) : envoyée au formulaire Wix « Infolettre Georama » par /api/infolettre (site officiel) */
 (function(){
-  var f=document.getElementById('infolettre'); if(!f) return;
+  document.querySelectorAll('.form-infolettre').forEach(function(f){
   var msg=f.querySelector('.pied-infolettre-msg');
   function dire(t,cls){msg.textContent=t;msg.className='pied-infolettre-msg '+(cls||'');}
   f.addEventListener('submit',function(e){
@@ -61,5 +61,6 @@ new IntersectionObserver(function(e){vh=e[0].isIntersecting;maj()}).observe(h);i
       .then(function(d){if(!d||!d.ok)throw 0;dire('Merci ! Vous êtes inscrit à l\'infolettre Georama.','ok');f.reset();if(window.georamaSuivi)georamaSuivi('infolettre-inscription');})
       .catch(function(){dire('L\'inscription n\'a pas fonctionné. Écrivez-nous à info@georama.ca et nous vous ajouterons.','erreur');})
       .then(function(){bouton.disabled=false;});
+  });
   });
 })();

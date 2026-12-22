@@ -243,17 +243,20 @@
   </div>
 </section>
 
-<section class="section nuit fin-c">
+<section class="section nuit fin-c fin-infolettre">
   <div class="env">
-    <p class="surtitre">Prêt ?</p>
-    <h2>Votre lieu, en relief, en quelques secondes</h2>
-    <form class="ligne-recherche fin-recherche" action="{BASE}zone/" method="get" role="search" aria-label="Voir mon lieu en 3D (bas de page)">
-      <input type="hidden" name="p" value="proprio">
-      <label for="q2" style="position:absolute;left:-9999px">Lieu à chercher</label>
-      <input id="q2" name="q" type="search" autocomplete="off" placeholder="Numéro de lot, lac, adresse ou sommet" required>
-      <button class="btn btn-vert" type="submit">Voir en 3D</button>
+    <p class="surtitre">Infolettre</p>
+    <h2>Recevez les nouvelles Georama</h2>
+    <p class="fin-sous" style="margin-top:0">Nouveautés, Éditions de lieux connus et offres, quelques fois par année.</p>
+    <form class="form-infolettre fin-infolettre-form" novalidate>
+      <div class="pied-infolettre-champs">
+        <label class="visuellement-cache" for="infolettre-courriel-fin">Courriel</label>
+        <input id="infolettre-courriel-fin" name="courriel" type="email" autocomplete="email" placeholder="Votre courriel" required>
+        <button class="btn btn-vert" type="submit">Je m'inscris</button>
+      </div>
+      <label class="pied-infolettre-accord"><input type="checkbox" name="accord" required> Oui, je veux recevoir les nouvelles et les offres de Georama par courriel. Désabonnement en un clic, en tout temps.</label>
+      <p class="pied-infolettre-msg" role="status" aria-live="polite"></p>
     </form>
-    <p class="fin-sous">Aperçu gratuit · Garantie de qualité 30 jours · Une organisation ? <a href="{BASE}organisations/#demande">Demandez un aperçu</a></p>
   </div>
 </section>
 
