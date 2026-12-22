@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<!-- Outil Georama v4.41 (2026-12-21) -->
+<!-- Outil Georama v4.42 (2026-12-21) -->
+<!-- v4.42 (essai) : aperçu 3D d’Entreprise : quartiers habités en beige et sans arbres (bois et parcs gardés), comme Ville ; face des chutes en blanc -->
 <!-- v4.41 (essai) : aperçu 3D d’Entreprise : plus d’arbres dans l’eau (pied des chutes, rivières, lacs), ponts et passerelles plus peints sur le relief (ex. passerelle de la chute Montmorency qui descendait la paroi) -->
 <!-- v4.40 (essai) : Georama Entreprise, maquette découpée selon une MRC, une municipalité ou des lots du cadastre (ex. un club de golf, lien lots=…&dl=1, Production v5.41) (contour, TNO, périmètres d’urbanisation automatiques, relief jusqu’à 50 mm), comme Georama Production v5.36 à v5.40 ; lien mrc=, mun=, tno=, pu= -->
 <!-- v4.39 (essai) : côtés de la maquette de la couleur principale de la gamme, aussi en Ville ; légende sur plaque de la même couleur, comme Georama Production v5.27 -->
@@ -468,7 +469,7 @@ body.mode-apercu .g-app #zoneCarte{min-height:100vh}
 </div>
 <p class="g-rassure" id="gRassure" hidden>Satisfait ou remboursé 30 jours · Chez vous en environ 3 semaines · Livraison 25 $ ou récupération gratuite</p>
 <p class="g-noel" id="gNoel" hidden>Commandée d’ici le 1er décembre : reçue pour Noël</p>
-<p class="g-version">Outil Georama v4.41 · 2026-12-21</p>
+<p class="g-version">Outil Georama v4.42 · 2026-12-21</p>
 </div>
 </aside>
 </div>
@@ -3983,13 +3984,13 @@ V70V9|EauxMortes|Eaux Mortes, Lac des|92|47.5365,-70.8509,47.5407,-70.8342,47.53
     gl.attachShader(prog, sh(gl.FRAGMENT_SHADER,
       "precision mediump float;varying vec3 vn;varying vec3 vc;varying vec2 vuv;varying vec3 vp;" +
       "uniform vec3 L;uniform vec3 E;uniform sampler2D T;uniform float uTex;" +
-      "void main(){vec3 N=normalize(vn);vec3 base=vc;float dessus=0.0;" +
-      "if(vc.r>1.5){dessus=1.0;base=vc-vec3(2.0,0.0,0.0);if(uTex>0.5)base=texture2D(T,vuv).rgb;}" +
+      "void main(){vec3 N=normalize(vn);vec3 base=vc;float dessus=0.0;float ecl=0.0;" +
+      "if(vc.r>1.5){dessus=1.0;base=vc-vec3(2.0,0.0,0.0);if(uTex>0.5){vec4 tx=texture2D(T,vuv);base=tx.rgb;ecl=step(tx.a,0.985);}}" +
       "float d=max(dot(N,L),0.0);float h=0.5+0.5*N.y;" +
       "vec3 V=normalize(E-vp);vec3 H=normalize(L+V);float s=pow(max(dot(N,H),0.0),28.0)*0.16;" +
       "vec3 amb=mix(vec3(0.30,0.30,0.33),vec3(0.46,0.46,0.44),h);" +
       "vec3 col=base*(amb+0.62*d*vec3(1.0,0.98,0.94))+s*vec3(1.0);" +
-      "col=mix(col,base*(0.55+0.5*d),0.18*(1.0-dessus));" +
+      "col=mix(col,base*(0.55+0.5*d),0.18*(1.0-dessus));col=mix(col,base*(0.86+0.12*d),0.8*ecl);" +
       "gl_FragColor=vec4(pow(col,vec3(0.94)),1.0);}"));
     gl.linkProgram(prog);
     gl.useProgram(prog);
@@ -5301,6 +5302,7 @@ V70V9|EauxMortes|Eaux Mortes, Lac des|92|47.5365,-70.8509,47.5407,-70.8342,47.53
     // les plus gros bâtiments d'abord (si on doit en couper)
     r.bats.sort((a, b) => aireDeg(b.pts) - aireDeg(a.pts));
     const maxBats = typeof profilActif !== "undefined" && profilActif === "ville" ? 6000 : 2500;
+    r.centres = r.bats.filter((b) => !b.indus).map((b) => centre(b.pts));   // v4.42 : toutes les maisons, pour les quartiers beiges
     if (r.bats.length > maxBats) r.bats.length = maxBats;
     if (r.arbres.length > 2500) r.arbres.length = 2500;
     return r;
@@ -5628,6 +5630,25 @@ V70V9|EauxMortes|Eaux Mortes, Lac des|92|47.5365,-70.8509,47.5407,-70.8342,47.53
     const lig = (pal && pal.ligne) || "#DBC8B6";
     if (villeSite()) return;                             // v4.37 : en Ville, sol beige, parcs, eau et artères seulement (peindreVille)
     const prod = georamaProd();
+    // v4.42 : Entreprise, quartiers habités en beige (sol de Ville), ombré par le relief ; l'eau reste par-dessus
+    try {
+      const hab = typeof window.georamaHabite === "function" ? window.georamaHabite(d, (la, lo) => { const [X, Y] = px(la, lo); return [(X / TW) * d.w - d.w / 2, d.hh - (Y / TH) * 2 * d.hh]; }) : null;
+      const gam = ((document.getElementById("murGamme") || document.getElementById("v3pal") || {}).value) || "boreal";
+      const vg = typeof MUR_VILLE_GAMMES !== "undefined" ? MUR_VILLE_GAMMES[gam] || MUR_VILLE_GAMMES.boreal : null;
+      if (hab && vg && vg.sol && t && t.A) {
+        const rgb = hexRVB(vg.sol).map((x) => x * 255), A = t.A, im = g.getImageData(0, 0, TW, TH), o = im.data, L = [-0.5, 0.5, 0.707];
+        const at = (i, j) => A[Math.max(0, Math.min(TH - 1, j)) * TW + Math.max(0, Math.min(TW - 1, i))];
+        for (let j = 0; j < TH; j++) for (let i = 0; i < TW; i++) {
+          const q = j * TW + i;
+          if (t.eau && t.eau[q]) continue;
+          if (!hab(-d.w / 2 + ((i + 0.5) / TW) * d.w, d.hh - ((j + 0.5) / TH) * 2 * d.hh)) continue;
+          const gx = ((at(i + 1, j) - at(i - 1, j)) / (2 * mpp)) * 1.6, gy = ((at(i, j - 1) - at(i, j + 1)) / (2 * mpp)) * 1.6;
+          const nl = Math.hypot(gx, gy, 1), sh = Math.max(0, (-gx * L[0] - gy * L[1] + L[2]) / nl), f = 0.62 + 0.45 * sh;
+          o[4 * q] = Math.min(255, rgb[0] * f); o[4 * q + 1] = Math.min(255, rgb[1] * f); o[4 * q + 2] = Math.min(255, rgb[2] * f);
+        }
+        g.putImageData(im, 0, 0);
+      }
+    } catch (er) {}
     remplir(s.parc, prod.parc);
     remplir(s.indus, prod.indus);
     contour(s.indus, "rgba(90,90,90,0.5)", Math.max(1, k));
@@ -5675,6 +5696,32 @@ V70V9|EauxMortes|Eaux Mortes, Lac des|92|47.5365,-70.8509,47.5407,-70.8342,47.53
     tracer(s.rail, lig, TW / 254);
     // v4.6 : lignes électriques en pylônes dans la vue 3D (voir georamaSiteMaillage), plus de trait plat au sol
     // Chutes : écume blanche
+    // v4.42 : la face de la chute en blanc (écume) : pentes raides près de la chute, au bord de l'eau
+    try {
+      if (t && t.A && (s.chutes || []).length) {
+        const A = t.A, im = g.getImageData(0, 0, TW, TH), o = im.data;
+        const at = (i, j) => A[Math.max(0, Math.min(TH - 1, j)) * TW + Math.max(0, Math.min(TW - 1, i))];
+        const vus = new Set();
+        s.chutes.forEach((c) => {
+          const [cx, cy] = px(c.lat, c.lon), cle = Math.round(cx) + "," + Math.round(cy);
+          if (vus.has(cle)) return; vus.add(cle);
+          // sens de la descente au pied de la chute (pente moyenne sur environ 25 m)
+          const kk = Math.max(1, Math.round(25 / mpp)), ic = Math.round(cx), jc = Math.round(cy);
+          let ux = -(at(ic + kk, jc) - at(ic - kk, jc)), uy = -(at(ic, jc + kk) - at(ic, jc - kk));
+          const ul = Math.hypot(ux, uy); if (ul < 1e-6) return; ux /= ul; uy /= ul;
+          const Rl = Math.max(4, 110 / mpp), demi = 24 / mpp;
+          for (let j = Math.max(1, Math.floor(cy - Rl)); j <= Math.min(TH - 2, Math.ceil(cy + Rl)); j++) for (let i = Math.max(1, Math.floor(cx - Rl)); i <= Math.min(TW - 2, Math.ceil(cx + Rl)); i++) {
+            const vx = i - cx, vy = j - cy, le = vx * ux + vy * uy, la = Math.abs(vx * uy - vy * ux);
+            if (le < -10 / mpp || le > Rl || la > demi + 0.15 * Math.max(0, le)) continue;
+            const pente = Math.hypot((at(i + 1, j) - at(i - 1, j)) / (2 * mpp), (at(i, j - 1) - at(i, j + 1)) / (2 * mpp));
+            if (pente < 0.5 || (t.eau && t.eau[j * TW + i] && pente < 0.9)) continue;
+            const q = j * TW + i, v = 236 + 19 * (((i * 7 + j * 13) % 5) / 4);
+            o[4 * q] = v; o[4 * q + 1] = v; o[4 * q + 2] = Math.min(255, v + 6); o[4 * q + 3] = 245;   // alpha 245 : l'écume reste claire à l'ombre (voir le nuanceur)
+          }
+        });
+        g.putImageData(im, 0, 0);
+      }
+    } catch (er) {}
     (s.chutes || []).forEach((c) => { const [x, y] = px(c.lat, c.lon), r = w(16, 3); const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, "rgba(255,255,255,0.95)"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); });
   };
   window.georamaSite = { attendre, donnees: (d) => (donnees(d) || {}).donnees || null };
@@ -7638,6 +7685,8 @@ window.addEventListener("message", function (e) {
     // v4.12 : pas d'arbres sur les barrages, digues, centrales, ponts, bâtiments et stationnements
     let surOuvrage = null;
     try { surOuvrage = typeof window.georamaOuvrages === "function" ? window.georamaOuvrages(d, versZone) : null; } catch (e) {}
+    let habite = null;
+    try { habite = typeof window.georamaHabite === "function" ? window.georamaHabite(d, (la, lo) => versZone(d, la, lo)) : null; } catch (e) {}
     const pasG = TEL() ? 0.4 : 0.33, pasK = pasG * kmParMm;          // grille de détection (mm, puis km)
     const nx = Math.max(8, Math.floor((2 * hw) / pasK)), ny = Math.max(8, Math.floor((2 * hh) / pasK));
     const chm = new Float32Array(nx * ny), ok = new Uint8Array(nx * ny);
@@ -7669,6 +7718,7 @@ window.addEventListener("message", function (e) {
       if (segsElec.length && dansCouloir(px, py)) continue;
       if (couloirs && surCouloir(px, py)) continue;
       if (surOuvrage && surOuvrage(px, py)) continue;
+      if (habite && habite(px, py)) continue;   // v4.42 : pas d'arbres dans les quartiers (Entreprise)
       const rmm = (RMIN + (RMAX - RMIN) * Math.max(0, Math.min(1, (h - 3) / 25))) * (0.92 + 0.16 * hasard(i, j, 3));
       cand.push([px, py, h, rmm, i, j]);
     }
@@ -8181,7 +8231,18 @@ window.addEventListener("message", function (e) {
       // incliné descend jusqu'au pied, à 1,15 maille de la crête : il couvre la marche du relief (plus de « dents »)
       const maille = d.N ? d.w / d.N : 0.01, nV = xy.length;
       const nE = xy.map((a, i) => { const b = xy[(i + 1) % nV], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1e-9; return [dy / l, -dx / l]; });
+      // v4.42 : barrage en haut d'une chute (ex. Montmorency) : le mur s'arrête à environ 10 m sous la crête,
+      // il ne descend plus jusqu'au pied de la chute (il la cachait)
+      const chuteProche = (() => {
+        try {
+          const sd = window.georamaSite && window.georamaSite.donnees(d);
+          if (!sd || !sd.chutes || !sd.chutes.length) return false;
+          const cx = xs.reduce((s0, v) => s0 + v, 0) / xs.length, cy = ys.reduce((s0, v) => s0 + v, 0) / ys.length;
+          return sd.chutes.some((c) => { const p = versZone(d, c.lat, c.lon); return Math.hypot(p[0] - cx, p[1] - cy) < 0.12; });
+        } catch (er) { return false; }
+      })();
       const pied = xy.map((p, i) => {
+        if (chuteProche) { const bo = Math.min(basBord[(i + nV - 1) % nV], basBord[i]); return { p, y: Math.max(Math.min(isFinite(bo) ? base(bo) : haut, haut), base(q - 10)) - 0.004 }; }
         const n0 = nE[(i + nV - 1) % nV], n1 = nE[i];
         let nx = n0[0] + n1[0], ny = n0[1] + n1[1]; const l = Math.hypot(nx, ny) || 1e-9; nx /= l; ny /= l;
         const k = (maille * 1.15) / Math.max(0.5, nx * n1[0] + ny * n1[1]);
@@ -9767,6 +9828,53 @@ window.addEventListener("message", function (e) {
       }
       return Object.assign({}, r, { P: new Float32Array(P), N: new Float32Array(Nn), C: new Float32Array(C) });
     } catch (e) { console.warn("territoire 3D", e); return r; }
+  };
+})();
+</script>
+<script>
+/* v4.42 (essai) : Georama Entreprise, quartiers habités en beige comme Ville (sol de la gamme), sans arbres ;
+   les bois, les parcs et les maisons isolées restent verts avec leurs arbres. Un quartier = des maisons
+   regroupées (au moins 3 voisines à moins de 70 m), entourées d'environ 30 m. */
+(function () {
+  "use strict";
+  let memo = { k: null, v: null };
+  const VOISIN_KM = 0.07, RAYON_KM = 0.03, MIN_VOISINS = 3;
+  window.georamaHabite = function (d, proj) {
+    if (typeof profilActif === "undefined" || profilActif !== "entreprise" || !d || !d.zone || !window.georamaSite) return null;
+    const sd = window.georamaSite.donnees(d);
+    if (!sd || !sd.centres || sd.centres.length < MIN_VOISINS + 1) return null;
+    const z = d.zone, cle = [z.lat0, z.lon0, z.w, z.deg, z.shape, d.w, d.hh, sd.centres.length, (sd.parc || []).length].join("|");
+    if (memo.k === cle) return memo.v;
+    const P = sd.centres.map((c) => proj(c[0], c[1]));
+    const grille = new Map(), cleG = (x, y) => Math.floor(x / VOISIN_KM) + "," + Math.floor(y / VOISIN_KM);
+    P.forEach((p, i) => { const k = cleG(p[0], p[1]); if (!grille.has(k)) grille.set(k, []); grille.get(k).push(i); });
+    const M = 1024, H = Math.max(16, Math.round((M * 2 * d.hh) / d.w));
+    const cv = document.createElement("canvas"); cv.width = M; cv.height = H;
+    const g = cv.getContext("2d"), sx = M / d.w, sy = H / (2 * d.hh);
+    const X = (x) => (x + d.w / 2) * sx, Y = (y) => (d.hh - y) * sy;
+    g.fillStyle = "#fff";
+    let n = 0;
+    P.forEach((p, i) => {
+      const ci = Math.floor(p[0] / VOISIN_KM), cj = Math.floor(p[1] / VOISIN_KM);
+      let v = 0;
+      for (let a = -1; a <= 1 && v < MIN_VOISINS; a++) for (let b = -1; b <= 1 && v < MIN_VOISINS; b++) {
+        const l = grille.get(ci + a + "," + (cj + b)); if (!l) continue;
+        for (const j of l) if (j !== i && Math.hypot(P[j][0] - p[0], P[j][1] - p[1]) < VOISIN_KM && ++v >= MIN_VOISINS) break;
+      }
+      if (v < MIN_VOISINS) return;
+      g.beginPath(); g.arc(X(p[0]), Y(p[1]), RAYON_KM * sx, 0, 7); g.fill(); n++;
+    });
+    let f = null;
+    if (n) {
+      // parcs, jardins et golfs : restent verts
+      g.globalCompositeOperation = "destination-out";
+      (sd.parc || []).forEach((r) => { g.beginPath(); r.forEach((q, i) => { const p = proj(q[0], q[1]); i ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1])); }); g.closePath(); g.fill(); });
+      const a = g.getImageData(0, 0, M, H).data, m = new Uint8Array(M * H);
+      for (let q = 0; q < M * H; q++) m[q] = a[4 * q + 3] > 127 ? 1 : 0;
+      f = (x, y) => { const i = Math.floor(X(x)), j = Math.floor(Y(y)); return i >= 0 && j >= 0 && i < M && j < H && m[j * M + i] === 1; };
+    }
+    memo = { k: cle, v: f };
+    return f;
   };
 })();
 </script>
