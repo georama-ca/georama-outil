@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<!-- Outil Georama v4.40 (2026-12-21) -->
+<!-- Outil Georama v4.41 (2026-12-21) -->
+<!-- v4.41 (essai) : aperçu 3D d’Entreprise : plus d’arbres dans l’eau (pied des chutes, rivières, lacs), ponts et passerelles plus peints sur le relief (ex. passerelle de la chute Montmorency qui descendait la paroi) -->
 <!-- v4.40 (essai) : Georama Entreprise, maquette découpée selon une MRC, une municipalité ou des lots du cadastre (ex. un club de golf, lien lots=…&dl=1, Production v5.41) (contour, TNO, périmètres d’urbanisation automatiques, relief jusqu’à 50 mm), comme Georama Production v5.36 à v5.40 ; lien mrc=, mun=, tno=, pu= -->
 <!-- v4.39 (essai) : côtés de la maquette de la couleur principale de la gamme, aussi en Ville ; légende sur plaque de la même couleur, comme Georama Production v5.27 -->
 <!-- v4.37 (essai) : aperçu 3D aligné sur Georama Production v5.26 : pylônes à 4 pattes, bâtiments gris ou bruns, relief d'Entreprise et de Ville (×1,35 à ×2,5), côtés, feuillus, pistes, golf, zones industrielles, champs beiges, repères de 5 mm, plan de ville (sol beige, artères), zones forestières peintes en 3D ; options jamais imprimées retirées ; un lien avec vue=3d n'affiche plus la maquette en orange -->
@@ -467,7 +468,7 @@ body.mode-apercu .g-app #zoneCarte{min-height:100vh}
 </div>
 <p class="g-rassure" id="gRassure" hidden>Satisfait ou remboursé 30 jours · Chez vous en environ 3 semaines · Livraison 25 $ ou récupération gratuite</p>
 <p class="g-noel" id="gNoel" hidden>Commandée d’ici le 1er décembre : reçue pour Noël</p>
-<p class="g-version">Outil Georama v4.40 · 2026-12-21</p>
+<p class="g-version">Outil Georama v4.41 · 2026-12-21</p>
 </div>
 </aside>
 </div>
@@ -4230,7 +4231,7 @@ V70V9|EauxMortes|Eaux Mortes, Lac des|92|47.5365,-70.8509,47.5407,-70.8342,47.53
     const mm = TW / 254;
     let nb = 0;
     (o.transportation || []).forEach((f) => {
-      if (f.type !== 2 || f.props.brunnel === "tunnel") return;
+      if (f.type !== 2 || f.props.brunnel === "tunnel" || f.props.brunnel === "bridge") return;   // v4.41 : un pont est en 3D, pas peint sur le ravin ou la chute
       const cl = f.props.class || "";
       if (!ART.test(cl) && !AUTRES.test(cl)) return;
       g.lineWidth = Math.max(2, (ART.test(cl) ? 2 : 1) * mm);
@@ -4339,6 +4340,8 @@ V70V9|EauxMortes|Eaux Mortes, Lac des|92|47.5365,-70.8509,47.5407,-70.8342,47.53
         for (let q = 0; q < TW * TH; q++) couloir[q] = (routes && routes[q]) || (ruisseaux && ruisseaux[q]) ? 1 : 0;
         couloir = dilater(couloir, TW, TH, Math.max(2, Math.round(TW / 254)));
       }
+      // v4.41 : pas d'arbres dans l'eau (lacs, rivières, pied des chutes : le LiDAR y voit parfois de la végétation)
+      if (eau) { const eauL = dilater(eau, TW, TH, 1); couloir = couloir || new Uint8Array(TW * TH); for (let q = 0; q < TW * TH; q++) if (eauL[q]) couloir[q] = 1; }
       window.georamaCouloirs = { cle, TW, TH, w: d.w, hh: d.hh, M: couloir };
       setTimeout(() => { try { if (typeof window.georamaCouloirsPrets === "function") window.georamaCouloirsPrets(cle); } catch (e) {} }, 0);
       return { TW, TH, ll, A, mpp, eau, routes, ruisseaux };
@@ -5284,6 +5287,7 @@ V70V9|EauxMortes|Eaux Mortes, Lac des|92|47.5365,-70.8509,47.5407,-70.8342,47.53
       else if (/^(quarry|landfill)$/.test(t.landuse || "")) rings.forEach((p) => r.carriere.push(p));
       else if (t.tourism === "camp_site") rings.forEach((p) => r.camping.push(p));
       else if (t.highway && ligne) {
+        if (t.bridge && t.bridge !== "no") return;   // v4.41 : passerelles et ponts en 3D, pas peints sur la paroi
         if (/^(path|footway|track|bridleway|cycleway|steps)$/.test(t.highway)) r.sentiers.push(ligne);
         else r.routes.push({ pts: ligne, cls: t.highway });
       }
