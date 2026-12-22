@@ -39,7 +39,7 @@ import urllib.error
 import urllib.request
 from urllib.parse import urlparse, parse_qs
 
-VERSION = '1.16.0'
+VERSION = '1.16.1'
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ICI)
 
@@ -494,6 +494,15 @@ class Agent:
         items = [r for r in self.resultats.values() if (r.get('fin') or r.get('debut') or maintenant()) >= limite]
         ecrire_json(self.chemin('travaux-resultats.json'), items)
 
+    def a_faire(self, t):
+        """1.16.1 : un travail à exécuter : pas supprimé, pas déjà fait, et demandé il y a moins de 45 jours. Les
+        résultats sont oubliés après 60 jours : sans cette limite, un vieux travail repassait pour nouveau et la
+        commande était recalculée."""
+        if t.get('supprime') or t['id'] in self.resultats:
+            return False
+        limite = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=45)).isoformat()
+        return (t.get('demandeLe') or t.get('maj') or maintenant()) >= limite
+
     def resultat(self, rid, **champs):
         r = self.resultats.get(rid, {'id': rid})
         r.update(champs)
@@ -799,7 +808,7 @@ class Agent:
         d = lire_json(self.chemin('travaux.json'), {'items': []}) or {'items': []}
         par_id = {c['id']: c for c in cmds}
         for t in sorted(d.get('items', []), key=lambda x: x.get('demandeLe', '')):
-            if t.get('supprime') or t['id'] in self.resultats:
+            if not self.a_faire(t):
                 continue
             if t.get('type') == 'vider-entonnoir':
                 self.vider_entonnoir(t)
@@ -1235,7 +1244,7 @@ class Agent:
         self.dernier_maj = time.time()
         try:
             en_attente = lire_json(self.chemin('travaux.json'), {'items': []}) or {'items': []}
-            if any(not t.get('supprime') and t['id'] not in self.resultats for t in en_attente.get('items', [])):
+            if any(self.a_faire(t) for t in en_attente.get('items', [])):
                 return   # un travail attend : on met à jour plus tard
             with urllib.request.urlopen(self.URL_VERSION + '?t=%d' % time.time(), timeout=20) as r:
                 info = json.loads(r.read().decode('utf-8'))

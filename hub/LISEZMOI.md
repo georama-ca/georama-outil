@@ -74,6 +74,9 @@ Les identifiants ne sont pas des secrets. Aucun mot de passe ne passe par le hub
 ### v1.30.2 (15 décembre 2026)
 - Fiche de production : l'estimation du tranchage se base sur les vraies durées écrites par Georama Production (« Tranché en 18 min »), par plaque. Avant, l'écart entre le .3mf et le fichier tranché comptait aussi les tranchages lancés des jours plus tard : la barre annonçait 1955 min pour G-2026-014 (tranché en 18 min). Les écarts de moins de 3 min ou de plus de 3 h sont ignorés.
 
+### Agent 1.16.1 (21 décembre 2026)
+- Un travail demandé il y a plus de 45 jours n'est plus exécuté. Les résultats sont oubliés après 60 jours : un vieux travail repassait alors pour nouveau et la commande était recalculée (premiers cas possibles le 7 janvier 2027). Le hub ne change pas.
+
 ### v1.30.1 (9 décembre 2026)
 - Fiche de production : l'étape « Imprimer les plaques » se coche aussi à la main. Les plaques pas encore imprimées passent à « Imprimée » (après confirmation) et la commande passe en Finition ; décocher remet les plaques marquées ainsi dans leur état d'avant et la commande en production.
 
