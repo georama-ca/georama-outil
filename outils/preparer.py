@@ -83,7 +83,8 @@ def adapter(html: str, rel: pathlib.Path) -> str:
 def copier_ressources(site: pathlib.Path, corpus: str):
     for d in ("css", "js", "polices", "modeles", "videos"):   # modeles : maquettes 3D (pages par secteur) ; videos : tutoriel du blogue
         if (site / d).exists():
-            shutil.copytree(site / d, PUBLIC / d, dirs_exist_ok=True)
+            shutil.copytree(site / d, PUBLIC / d, dirs_exist_ok=True,
+                            ignore=shutil.ignore_patterns("editions") if d == "modeles" else None)   # maquettes 3D des Éditions : lues sur outil.georama.ca
     commun = PUBLIC / "js" / "commun.js"
     js = commun.read_text(encoding="utf-8")
     if r"/\/zone\/|" not in js:
