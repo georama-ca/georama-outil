@@ -65,8 +65,8 @@ def bloc_prix(titre="Des prix clairs, livraison incluse"):
       <tbody>
         <tr><td><strong>Essentiel</strong> · 10 × 12 po</td><td>Une couleur : le relief se lit par l'ombre et la lumière. À garder telle quelle ou à peindre.<small>Cadre de bois, noir ou blanc : +30 $</small></td><td class="montant">200 $<small>livraison incluse</small></td></tr>
         <tr><td><strong>Signature</strong> · 10 × 12 po</td><td>Jusqu'à 7 couleurs : forêt, eau et chemins chacun dans sa couleur.<small>4 palettes : Boréal, Sapinière, Arctique, Terre. Cadre : +30 $</small></td><td class="montant">275 $<small>livraison incluse</small></td></tr>
-        <tr><td><strong>Grand format</strong> · 20 × 24 po</td><td>4 plaques assemblées, palette de couleurs.<small>Cadre en option : +120 $</small></td><td class="montant">1 020 $<small>livraison incluse</small></td></tr>
-        <tr><td><strong>Grand format</strong> · 24 × 30 po</td><td>6 plaques assemblées, palette de couleurs.<small>Cadre en option : +180 $</small></td><td class="montant">1 475 $<small>livraison incluse</small></td></tr>
+        <tr><td><strong>Grand format</strong> · 20 × 24 po</td><td>4 plaques assemblées, jusqu'à 7 couleurs.<small>Cadre en option : +120 $</small></td><td class="montant">1 020 $<small>livraison incluse</small></td></tr>
+        <tr><td><strong>Grand format</strong> · 24 × 30 po</td><td>6 plaques assemblées, jusqu'à 7 couleurs.<small>Cadre en option : +180 $</small></td><td class="montant">1 475 $<small>livraison incluse</small></td></tr>
       </tbody>
     </table>
     <div class="garanties">

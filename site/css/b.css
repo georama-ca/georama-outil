@@ -783,3 +783,10 @@ body.page-outil .entete{position:relative}
 .article-video video{width:100%;height:auto;border-radius:12px;background:#0D1110;display:block}
 .article-capture img{width:100%;height:auto;border-radius:10px;border:1px solid var(--bordure,#E3E6DC);display:block}
 .article-video figcaption,.article-capture figcaption{font-size:13px;color:var(--doux);margin-top:8px}
+
+/* v0.68 : sans la carte-cadeau, le trio n'a plus que 2 blocs (parrainage, boutique) : toute la largeur */
+.trio:has(.trio-boutique){grid-template-columns:1fr 1fr}
+@media (max-width:900px){.trio:has(.trio-boutique){grid-template-columns:1fr}}
+.trio .surtitre{flex:none}
+.trio:has(.trio-boutique) .trio-boutique{grid-column:auto}
+.trio .mini-produits{max-width:420px}
