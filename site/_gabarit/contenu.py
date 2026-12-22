@@ -364,7 +364,7 @@ SECTEURS.update({
         "surtitre": "Organisations · Clubs de golf",
         "h1": "Vos dix-huit trous, d'un seul regard.",
         "intro": "Allées, verts, fosses de sable et boisés : le parcours complet en relief, à l'échelle. Les membres y refont leur ronde, les visiteurs comprennent le terrain avant le premier départ.",
-        "modele": "golf", "img": "secteur-golf", "alt": "Aperçu 3D d'un terrain de golf en maquette, découpée selon les lots du club : allées, verts, fosses de sable, étang et boisés en relief",
+        "modele": "golf", "orbite": "-60deg 50deg 68%", "img": "secteur-golf", "alt": "Aperçu 3D d'un terrain de golf en maquette, découpée selon les lots du club : allées, verts, fosses de sable, étang et boisés en relief",
         "legende": _LEGENDE,
         "montre_titre": "Ce qui apparaît sur la maquette",
         "montre": [
@@ -562,7 +562,7 @@ SECTEURS.update({
         "surtitre": "Organisations · MRC",
         "h1": "Tout le territoire sur la table du conseil.",
         "intro": "Montagnes, vallées, lacs, rivières et routes : la géographie qui explique vos enjeux, visible par tous les élus en même temps.",
-        "modele": "mrc", "img": "secteur-mrc", "alt": "Aperçu 3D d'un territoire de MRC en maquette : montagnes, vallées, fleuve et île",
+        "modele": "mrc", "orbite": "0deg 48deg 78%", "img": "secteur-mrc", "alt": "Aperçu 3D d'une MRC en maquette, découpée selon son territoire : montagnes, vallées, routes, limites et noms des municipalités, fleuve et île",
         "legende": _LEGENDE,
         "montre_titre": "Ce qui apparaît sur la maquette",
         "montre": [
