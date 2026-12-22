@@ -183,19 +183,25 @@ TYPES_PAGES = {
 # Articles du blogue repris de georama.ca (mis à jour : plus de cueillette, PETG, prix et formats actuels)
 BLOGUE = [
     {"slug": "comment-creer-sa-maquette-en-5-etapes", "ancien": "comment-créer-sa-maquette-georama-en-5-étapes", "date": "2026-11-21",
-     "titre": "Comment créer sa maquette Georama en 5 étapes", "auteur": "Charles Desbiens", "cat": "Guides", "photos": [('dos', "Le dos de la maquette : l'accroche murale et la description du lieu."), ('cadre-face', 'Une maquette Signature dans son cadre en bois artisanal.')], "img": "terre",
+     "titre": "Comment créer sa maquette Georama en 5 étapes", "auteur": "Charles Desbiens", "cat": "Guides", "photos": [], "img": "terre",
      "resume": "Le parcours de l'outil, étape par étape, avec l'exemple d'une terre à bois : type, lieu, éléments, couleurs, commande.",
      "corps": """<p>Une maquette Georama se crée en ligne, en quelques minutes. Aucun logiciel à installer, aucune inscription : l'outil montre la maquette en 3D avant la commande. Voici le parcours, avec l'exemple d'une terre à bois.</p>
+<figure class="article-video"><video controls preload="none" playsinline poster="{BASE}img/tuto-video-poster.webp" width="1280" height="720"><source src="{BASE}videos/tutoriel-outil-5-etapes.mp4" type="video/mp4">Votre navigateur ne lit pas cette vidéo.</video><figcaption>Le tutoriel en 1 min 30 : les 5 étapes dans l'outil.</figcaption></figure>
 <h2>1. Choisir le type de maquette</h2>
 <p>L'outil propose sept types : terre à bois, érablière et chalet ; territoire de chasse ; pêche et fond de lac ; ville et quartier ; sommet et sentier ; ferme et terres agricoles ; et les organisations. Chaque type active les bons éléments : le fond du lac pour la pêche, les bâtiments pour la ville, les lignes de lot pour la terre à bois.</p>
+<figure class="article-capture"><img src="{BASE}img/tuto-etape-1-1000.webp" srcset="{BASE}img/tuto-etape-1-640.webp 640w, {BASE}img/tuto-etape-1-1000.webp 1000w" sizes="(max-width:760px) 100vw, 720px" alt="Outil Georama, étape 1 : la liste des types de maquettes à côté de la carte" width="1000" height="754" loading="lazy"><figcaption>Étape 1 : le type de maquette.</figcaption></figure>
 <h2>2. Trouver son lieu</h2>
 <p>Deux façons d'y arriver. La première : se promener sur la carte et cliquer à l'endroit voulu. La deuxième, plus rapide : un numéro de lot, une adresse ou le nom d'un lac. Le numéro de lot se trouve sur le compte de taxes : une fois entré, la terre s'encadre toute seule. Le cadre orange se déplace, s'agrandit et pivote. Ce qui se trouve dans le cadre devient la maquette.</p>
+<figure class="article-capture"><img src="{BASE}img/tuto-etape-2-1000.webp" srcset="{BASE}img/tuto-etape-2-640.webp 640w, {BASE}img/tuto-etape-2-1000.webp 1000w" sizes="(max-width:760px) 100vw, 720px" alt="Outil Georama, étape 2 : le numéro de lot entré et la terre encadrée en orange sur la carte" width="1000" height="754" loading="lazy"><figcaption>Étape 2 : le numéro de lot, et la terre s'encadre toute seule.</figcaption></figure>
 <h2>3. Ajouter ses éléments</h2>
 <p>Lacs, rivières et ruisseaux, chemins, arbres en relief, champs, érablières : chaque option s'active d'un clic. Les repères 3D ajoutent la touche personnelle : un chalet, une cabane à sucre, un quai ou un pont. Il est aussi possible de tracer un sentier ou d'importer un tracé GPS.</p>
+<figure class="article-capture"><img src="{BASE}img/tuto-etape-3-1000.webp" srcset="{BASE}img/tuto-etape-3-640.webp 640w, {BASE}img/tuto-etape-3-1000.webp 1000w" sizes="(max-width:760px) 100vw, 720px" alt="Outil Georama, étape 3 : les couches cochées et les repères 3D à poser sur la carte" width="1000" height="754" loading="lazy"><figcaption>Étape 3 : les éléments et les repères 3D.</figcaption></figure>
 <h2>4. Choisir la taille, les couleurs et le cadre, puis voir en 3D</h2>
 <p>Le format classique mesure 10 × 12 po. Les grands formats de 20 × 24 po et de 24 × 30 po sont assemblés de plusieurs plaques. Quatre gammes de couleurs (Boréal, Sapinière, Arctique et Terre) ou Monochrome, la maquette Essentiel à peindre soi-même. Le cadre de bois vient en bois pâle, en noir ou en blanc. La maquette apparaît ensuite sur une table et au mur, et « Voir en 3D » permet de la tourner sous tous ses angles.</p>
+<figure class="article-capture"><img src="{BASE}img/tuto-etape-4-1000.webp" srcset="{BASE}img/tuto-etape-4-640.webp 640w, {BASE}img/tuto-etape-4-1000.webp 1000w" sizes="(max-width:760px) 100vw, 720px" alt="Outil Georama, étape 4 : la maquette en 3D, avec le choix de la taille et des couleurs" width="1000" height="754" loading="lazy"><figcaption>Étape 4 : la taille, les couleurs, et la maquette en 3D.</figcaption></figure>
 <h2>5. Commander</h2>
 <p>Le résumé affiche le type, le lieu, le format, les ajouts et le total. La maquette est fabriquée telle qu'elle apparaît dans l'outil, au Lac-Saint-Jean, et arrive en environ 1 mois. Un lien peut aussi être partagé pour montrer la maquette à la famille avant de commander.</p>
+<figure class="article-capture"><img src="{BASE}img/tuto-etape-5-1000.webp" srcset="{BASE}img/tuto-etape-5-640.webp 640w, {BASE}img/tuto-etape-5-1000.webp 1000w" sizes="(max-width:760px) 100vw, 720px" alt="Outil Georama, étape 5 : le résumé de la commande à côté de la maquette au mur" width="1000" height="754" loading="lazy"><figcaption>Étape 5 : le résumé, puis Commander.</figcaption></figure>
 <h2>À votre tour</h2>
 <p>L'aperçu 3D est gratuit, sans inscription ni limite. <a href="{BASE}zone/">Créer ma maquette →</a></p>"""},
     {"slug": "notre-aventure-sur-un-lot-forestier", "ancien": "idée-d-articles", "date": "2026-05-29",
@@ -695,7 +701,7 @@ AVIS = [
 LIEUX_DEMO = {
     "ski": "à Lac-Beauport, au nord de Québec",
     "golf": "à Saguenay, découpée selon les lots du club",
-    "pourvoirie": "en Haute-Matawinie, dans Lanaudière",
+    "pourvoirie": "à la Pourvoirie Auberge La Barrière, dans Lanaudière",
     "mine": "à Val-des-Sources",
     "barrage": "à Alma, au Lac-Saint-Jean",
     "attrait": "à Québec, à la chute Montmorency",

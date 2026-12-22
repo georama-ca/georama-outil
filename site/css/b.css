@@ -778,3 +778,8 @@ body.page-outil .entete{position:relative}
 
 .couches-usages h2{margin:8px 0 22px}
 .couches-usages .usages{gap:14px}
+
+.article-video,.article-capture{margin:24px 0}
+.article-video video{width:100%;height:auto;border-radius:12px;background:#0D1110;display:block}
+.article-capture img{width:100%;height:auto;border-radius:10px;border:1px solid var(--bordure,#E3E6DC);display:block}
+.article-video figcaption,.article-capture figcaption{font-size:13px;color:var(--doux);margin-top:8px}
