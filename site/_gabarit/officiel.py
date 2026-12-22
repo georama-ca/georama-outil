@@ -159,14 +159,18 @@ def page_type(k, editions, img_ok):
 </section>
 
 <section class="section">
-  <div class="env deux-col">
+  <div class="env deux-col couches-usages">
     <div>
       <p class="surtitre">Sur votre maquette</p>
       <h2>Ce qui apparaît en relief</h2>
       <ul class="secteurs secteurs-clair avec-pictos couches-pictos">{couches}</ul>
       <p class="dessiner">Dans l'outil, dessinez aussi vos propres chemins et posez vos repères : ils sortent en relief sur la maquette.</p>
     </div>
-    <div class="usages">{usages}</div>
+    <div>
+      <p class="surtitre">Chez vous</p>
+      <h2>À quoi elle sert</h2>
+      <div class="usages">{usages}</div>
+    </div>
   </div>
 </section>
 
@@ -402,7 +406,7 @@ def page_secteur(k):
         scripts = """
 <script>self.ModelViewerElement=self.ModelViewerElement||{};self.ModelViewerElement.meshoptDecoderLocation="{BASE}js/meshopt_decoder.js";</script>
 <script type="module" src="{BASE}js/model-viewer.min.js?v=4.4.0"></script>"""
-    return {"chemin": chemin + "index.html", "titre": d["titre"], "description": d["description"], "corps": corps.replace("{VERSION_MODELE}", "7"), "image": f"img/{d['img']}-1000.webp", "scripts": scripts}
+    return {"chemin": chemin + "index.html", "titre": d["titre"], "description": d["description"], "corps": corps.replace("{VERSION_MODELE}", "8"), "image": f"img/{d['img']}-1000.webp", "scripts": scripts}
 
 
 def menu_secteurs():

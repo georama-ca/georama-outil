@@ -562,7 +562,7 @@ SECTEURS.update({
         "surtitre": "Organisations · MRC",
         "h1": "Tout le territoire sur la table du conseil.",
         "intro": "Montagnes, vallées, lacs, rivières et routes : la géographie qui explique vos enjeux, visible par tous les élus en même temps.",
-        "modele": "mrc", "orbite": "0deg 48deg 78%", "img": "secteur-mrc", "alt": "Aperçu 3D d'une MRC en maquette, découpée selon son territoire : montagnes, vallées, routes, limites et noms des municipalités, fleuve et île",
+        "modele": "mrc", "orbite": "0deg 40deg 70%", "img": "secteur-mrc", "alt": "Aperçu 3D d'une MRC en maquette, découpée selon son territoire : relief, lacs, routes, périmètres d'urbanisation, limites et noms des municipalités",
         "legende": _LEGENDE,
         "montre_titre": "Ce qui apparaît sur la maquette",
         "montre": [
@@ -700,7 +700,7 @@ LIEUX_DEMO = {
     "barrage": "à Alma, au Lac-Saint-Jean",
     "attrait": "à Québec, à la chute Montmorency",
     "parc": "dans Charlevoix",
-    "mrc": "la MRC de Charlevoix, sans son territoire non organisé",
+    "mrc": "la MRC de Memphrémagog, 17 municipalités, au format 24 × 30 po (6 plaques)",
     "municipalite": "à La Tuque",
     "enseignement": "au nord de Québec",
 }

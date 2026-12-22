@@ -19,8 +19,8 @@
 <link rel="icon" href="/site/img/symbole-georama.svg" type="image/svg+xml">
 <link rel="preload" href="/site/polices/montserrat-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/site/polices/montserrat-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site/css/b.css?v=0.63">
-<!-- Nouveau site Georama v0.63, construit par site/_gabarit/construire.py : ne pas modifier ce fichier à la main -->
+<link rel="stylesheet" href="/site/css/b.css?v=0.64">
+<!-- Nouveau site Georama v0.64, construit par site/_gabarit/construire.py : ne pas modifier ce fichier à la main -->
 </head>
 <body class="page-type">
 <a class="sauter" href="#contenu">Aller au contenu</a>
@@ -93,14 +93,18 @@
 </section>
 
 <section class="section">
-  <div class="env deux-col">
+  <div class="env deux-col couches-usages">
     <div>
       <p class="surtitre">Sur votre maquette</p>
       <h2>Ce qui apparaît en relief</h2>
       <ul class="secteurs secteurs-clair avec-pictos couches-pictos"><li><svg class="picto" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4z" stroke-dasharray="3 2.5"/><path d="M9 9h6v6H9z"/></svg><div><strong>Lignes de lot</strong><span>Le contour de vos lots, tiré du cadastre allégé du Québec.</span></div></li><li><svg class="picto" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20l7-12 4 6 2-3 7 9z"/><path d="M9 8l-1.5 3.5 2 .5 1.5-1.5"/></svg><div><strong>Relief LiDAR</strong><span>Coteaux, vallons et pentes au mètre près, d&#x27;après les levés LiDAR publics.</span></div></li><li><svg class="picto" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M2 13c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M2 18c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></svg><div><strong>Ruisseaux, même intermittents</strong><span>Les ruisseaux que le LiDAR révèle sous la forêt, utiles pour planifier un chemin.</span></div></li><li><svg class="picto" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3l-4 7h2l-3 5h10l-3-5h2z"/><path d="M8 15v6"/><path d="M17 8l-3 5h1.500l-2 3.500h7l-2-3.500H20z"/><path d="M17 16.500V21"/></svg><div><strong>Forêt à sa vraie hauteur</strong><span>Arbres en relief, résineux et feuillus, et les érablières en couleur.</span></div></li><li><svg class="picto" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21c0-4 6-4 6-8s-6-4-6-8"/><circle cx="6" cy="4" r="1.500"/><path d="M15 21l3-6 3 6"/></svg><div><strong>Chemins et sentiers</strong><span>Vos chemins, ou un tracé GPS importé (fichier GPX).</span></div></li><li><svg class="picto" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.500"/></svg><div><strong>Repères 3D</strong><span>Chalet, cabane à sucre, camp, pont ou quai, posés d&#x27;un clic.</span></div></li></ul>
       <p class="dessiner">Dans l'outil, dessinez aussi vos propres chemins et posez vos repères : ils sortent en relief sur la maquette.</p>
     </div>
-    <div class="usages"><div class="usage"><h3>Planifier</h3><p>Voir d&#x27;un coup d&#x27;œil où passer un chemin, où défricher, où bâtir le chalet.</p></div><div class="usage"><h3>Parler le même langage</h3><p>En famille ou entre associés, tout le monde pointe la même chose.</p></div><div class="usage"><h3>Garder la terre au mur</h3><p>Un souvenir de la terre familiale, pour vous ou pour la relève.</p></div></div>
+    <div>
+      <p class="surtitre">Chez vous</p>
+      <h2>À quoi elle sert</h2>
+      <div class="usages"><div class="usage"><h3>Planifier</h3><p>Voir d&#x27;un coup d&#x27;œil où passer un chemin, où défricher, où bâtir le chalet.</p></div><div class="usage"><h3>Parler le même langage</h3><p>En famille ou entre associés, tout le monde pointe la même chose.</p></div><div class="usage"><h3>Garder la terre au mur</h3><p>Un souvenir de la terre familiale, pour vous ou pour la relève.</p></div></div>
+    </div>
   </div>
 </section>
 
@@ -285,7 +289,7 @@
   document.addEventListener('keydown',function(ev){if(ev.key==='Escape'){fermer();if(document.activeElement&&e.contains(document.activeElement))document.activeElement.blur();if(e.classList.contains('menu-ouvert'))b.click()}});
 })();
 </script>
-<script src="/site/js/commun.js?v=0.63" defer></script>
-<script src="/site/js/suggestions.js?v=0.63" defer></script>
+<script src="/site/js/commun.js?v=0.64" defer></script>
+<script src="/site/js/suggestions.js?v=0.64" defer></script>
 </body>
 </html>

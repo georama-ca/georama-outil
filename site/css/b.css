@@ -775,3 +775,6 @@ body.page-outil .entete{position:relative}
 .batiments-photos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .batiments-photos img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px}
 @media (max-width:900px){.batiments-grille{grid-template-columns:1fr;gap:24px}}
+
+.couches-usages h2{margin:8px 0 22px}
+.couches-usages .usages{gap:14px}

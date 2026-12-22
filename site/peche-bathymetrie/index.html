@@ -19,8 +19,8 @@
 <link rel="icon" href="/site/img/symbole-georama.svg" type="image/svg+xml">
 <link rel="preload" href="/site/polices/montserrat-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/site/polices/montserrat-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site/css/b.css?v=0.63">
-<!-- Nouveau site Georama v0.63, construit par site/_gabarit/construire.py : ne pas modifier ce fichier à la main -->
+<link rel="stylesheet" href="/site/css/b.css?v=0.64">
+<!-- Nouveau site Georama v0.64, construit par site/_gabarit/construire.py : ne pas modifier ce fichier à la main -->
 </head>
 <body class="page-type">
 <a class="sauter" href="#contenu">Aller au contenu</a>
@@ -93,14 +93,18 @@
 </section>
 
 <section class="section">
-  <div class="env deux-col">
+  <div class="env deux-col couches-usages">
     <div>
       <p class="surtitre">Sur votre maquette</p>
       <h2>Ce qui apparaît en relief</h2>
       <ul class="secteurs secteurs-clair avec-pictos couches-pictos"><li><svg class="picto" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M2 13c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M2 18c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></svg><div><strong>Fond du lac en 3 profondeurs</strong><span>Peu profond, moyen et profond, chacun dans sa couleur, d&#x27;après les relevés bathymétriques du Québec.</span></div></li><li><svg class="picto" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20l7-12 4 6 2-3 7 9z"/><path d="M9 8l-1.5 3.5 2 .5 1.5-1.5"/></svg><div><strong>Fosses et hauts-fonds</strong><span>Les endroits où le poisson se tient, lisibles du bout des doigts.</span></div></li><li><svg class="picto" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20l7-12 4 6 2-3 7 9z"/><path d="M9 8l-1.5 3.5 2 .5 1.5-1.5"/></svg><div><strong>Rives en relief</strong><span>Le relief LiDAR autour du lac, les baies et les pointes.</span></div></li><li><svg class="picto" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h18M6 9v9M12 9v9M18 9v9"/><path d="M2 20c2-1.500 4-1.500 6 0s4 1.500 6 0 4-1.500 6 0"/></svg><div><strong>Quais et descentes</strong><span>Les quais et les descentes de bateau, et vos coins de pêche en repères.</span></div></li><li><svg class="picto" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M2 13c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M2 18c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></svg><div><strong>Rivières et décharges</strong><span>Les entrées et les sorties d&#x27;eau.</span></div></li><li><svg class="picto" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21c0-4 6-4 6-8s-6-4-6-8"/><circle cx="6" cy="4" r="1.500"/><path d="M15 21l3-6 3 6"/></svg><div><strong>Chalets et chemins</strong><span>Les bâtiments et les chemins autour du lac.</span></div></li></ul>
       <p class="dessiner">Dans l'outil, dessinez aussi vos propres chemins et posez vos repères : ils sortent en relief sur la maquette.</p>
     </div>
-    <div class="usages"><div class="usage"><h3>Trouver les fosses</h3><p>Voir où le fond descend vite et où sont les hauts-fonds, avant de mettre le bateau à l&#x27;eau.</p></div><div class="usage"><h3>Le lac du chalet</h3><p>Le lac de la famille, accroché au chalet, avec les bons coins de pêche.</p></div><div class="usage"><h3>Un cadeau pour le pêcheur</h3><p>Celui qui connaît son lac par cœur va enfin le voir en dessous.</p></div></div>
+    <div>
+      <p class="surtitre">Chez vous</p>
+      <h2>À quoi elle sert</h2>
+      <div class="usages"><div class="usage"><h3>Trouver les fosses</h3><p>Voir où le fond descend vite et où sont les hauts-fonds, avant de mettre le bateau à l&#x27;eau.</p></div><div class="usage"><h3>Le lac du chalet</h3><p>Le lac de la famille, accroché au chalet, avec les bons coins de pêche.</p></div><div class="usage"><h3>Un cadeau pour le pêcheur</h3><p>Celui qui connaît son lac par cœur va enfin le voir en dessous.</p></div></div>
+    </div>
   </div>
 </section>
 
@@ -293,7 +297,7 @@
   document.addEventListener('keydown',function(ev){if(ev.key==='Escape'){fermer();if(document.activeElement&&e.contains(document.activeElement))document.activeElement.blur();if(e.classList.contains('menu-ouvert'))b.click()}});
 })();
 </script>
-<script src="/site/js/commun.js?v=0.63" defer></script>
-<script src="/site/js/suggestions.js?v=0.63" defer></script>
+<script src="/site/js/commun.js?v=0.64" defer></script>
+<script src="/site/js/suggestions.js?v=0.64" defer></script>
 </body>
 </html>

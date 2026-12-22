@@ -19,8 +19,8 @@
 <link rel="icon" href="/site/img/symbole-georama.svg" type="image/svg+xml">
 <link rel="preload" href="/site/polices/montserrat-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/site/polices/montserrat-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site/css/b.css?v=0.63">
-<!-- Nouveau site Georama v0.63, construit par site/_gabarit/construire.py : ne pas modifier ce fichier à la main -->
+<link rel="stylesheet" href="/site/css/b.css?v=0.64">
+<!-- Nouveau site Georama v0.64, construit par site/_gabarit/construire.py : ne pas modifier ce fichier à la main -->
 </head>
 <body class="page-type">
 <a class="sauter" href="#contenu">Aller au contenu</a>
@@ -93,14 +93,18 @@
 </section>
 
 <section class="section">
-  <div class="env deux-col">
+  <div class="env deux-col couches-usages">
     <div>
       <p class="surtitre">Sur votre maquette</p>
       <h2>Ce qui apparaît en relief</h2>
       <ul class="secteurs secteurs-clair avec-pictos couches-pictos"><li><svg class="picto" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20l4-14M9 20l2-14M15 20l-2-14M21 20l-4-14"/><path d="M2 20h20"/></svg><div><strong>Champs en relief</strong><span>Les champs et leurs pentes, d&#x27;après le LiDAR.</span></div></li><li><svg class="picto" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/><path d="M8 6v12M16 6v12" stroke-dasharray="2 2"/></svg><div><strong>Champs drainés</strong><span>Les parcelles drainées, quand la donnée existe.</span></div></li><li><svg class="picto" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><div><strong>Bâtiments de ferme</strong><span>Maison, grange, silos, en volume.</span></div></li><li><svg class="picto" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20l4-14M9 20l2-14M15 20l-2-14M21 20l-4-14"/><path d="M2 20h20"/></svg><div><strong>Types de cultures</strong><span>Céréales, fourrage, légumes ou fruits : chaque culture dans sa couleur, lorsque la donnée est à jour.</span></div></li><li><svg class="picto" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M2 13c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M2 18c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></svg><div><strong>Cours d&#x27;eau et fossés</strong><span>Les ruisseaux et les fossés.</span></div></li><li><svg class="picto" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4z" stroke-dasharray="3 2.5"/><path d="M9 9h6v6H9z"/></svg><div><strong>Lignes de lot</strong><span>Le contour des lots de la ferme.</span></div></li></ul>
       <p class="dessiner">Dans l'outil, dessinez aussi vos propres chemins et posez vos repères : ils sortent en relief sur la maquette.</p>
     </div>
-    <div class="usages"><div class="usage"><h3>Planifier les travaux</h3><p>Voir les pentes et l&#x27;écoulement de l&#x27;eau avant de drainer.</p></div><div class="usage"><h3>La relève</h3><p>Montrer la ferme d&#x27;un coup d&#x27;œil à la génération suivante.</p></div><div class="usage"><h3>Un anniversaire de ferme</h3><p>50 ans, 100 ans : la ferme au mur de la cuisine.</p></div></div>
+    <div>
+      <p class="surtitre">Chez vous</p>
+      <h2>À quoi elle sert</h2>
+      <div class="usages"><div class="usage"><h3>Planifier les travaux</h3><p>Voir les pentes et l&#x27;écoulement de l&#x27;eau avant de drainer.</p></div><div class="usage"><h3>La relève</h3><p>Montrer la ferme d&#x27;un coup d&#x27;œil à la génération suivante.</p></div><div class="usage"><h3>Un anniversaire de ferme</h3><p>50 ans, 100 ans : la ferme au mur de la cuisine.</p></div></div>
+    </div>
   </div>
 </section>
 
@@ -254,7 +258,7 @@
   document.addEventListener('keydown',function(ev){if(ev.key==='Escape'){fermer();if(document.activeElement&&e.contains(document.activeElement))document.activeElement.blur();if(e.classList.contains('menu-ouvert'))b.click()}});
 })();
 </script>
-<script src="/site/js/commun.js?v=0.63" defer></script>
-<script src="/site/js/suggestions.js?v=0.63" defer></script>
+<script src="/site/js/commun.js?v=0.64" defer></script>
+<script src="/site/js/suggestions.js?v=0.64" defer></script>
 </body>
 </html>

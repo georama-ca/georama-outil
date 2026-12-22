@@ -19,8 +19,8 @@
 <link rel="icon" href="/site/img/symbole-georama.svg" type="image/svg+xml">
 <link rel="preload" href="/site/polices/montserrat-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/site/polices/montserrat-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site/css/b.css?v=0.63">
-<!-- Nouveau site Georama v0.63, construit par site/_gabarit/construire.py : ne pas modifier ce fichier à la main -->
+<link rel="stylesheet" href="/site/css/b.css?v=0.64">
+<!-- Nouveau site Georama v0.64, construit par site/_gabarit/construire.py : ne pas modifier ce fichier à la main -->
 </head>
 <body class="page-type">
 <a class="sauter" href="#contenu">Aller au contenu</a>
@@ -93,14 +93,18 @@
 </section>
 
 <section class="section">
-  <div class="env deux-col">
+  <div class="env deux-col couches-usages">
     <div>
       <p class="surtitre">Sur votre maquette</p>
       <h2>Ce qui apparaît en relief</h2>
       <ul class="secteurs secteurs-clair avec-pictos couches-pictos"><li><svg class="picto" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><div><strong>Bâtiments en 3D</strong><span>Chaque bâtiment affiche une hauteur proportionnelle, d&#x27;après les données ouvertes.</span></div></li><li><svg class="picto" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3l-3 18M17 3l3 18"/><path d="M12 4v3M12 10v3M12 16v3"/></svg><div><strong>Rues et parcs</strong><span>Le réseau de rues, les parcs et les places.</span></div></li><li><svg class="picto" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20l7-12 4 6 2-3 7 9z"/><path d="M9 8l-1.5 3.5 2 .5 1.5-1.5"/></svg><div><strong>Relief de la ville</strong><span>La falaise, la colline, la pente de la rue où vous avez grandi.</span></div></li><li><svg class="picto" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M2 13c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M2 18c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></svg><div><strong>Eau</strong><span>Le fleuve, la rivière, le port.</span></div></li><li><svg class="picto" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-5h4v5"/></svg><div><strong>Votre maison</strong><span>Un repère pour la maison, l&#x27;école ou le bureau.</span></div></li><li><svg class="picto" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3l-4 7h2l-3 5h10l-3-5h2z"/><path d="M8 15v6"/><path d="M17 8l-3 5h1.500l-2 3.500h7l-2-3.500H20z"/><path d="M17 16.500V21"/></svg><div><strong>Arbres</strong><span>Les arbres des parcs et des rues.</span></div></li></ul>
       <p class="dessiner">Dans l'outil, dessinez aussi vos propres chemins et posez vos repères : ils sortent en relief sur la maquette.</p>
     </div>
-    <div class="usages"><div class="usage"><h3>La maison familiale</h3><p>Le quartier de l&#x27;enfance, avec la maison bien marquée.</p></div><div class="usage"><h3>Un déménagement</h3><p>Le cadeau de départ pour ceux qui quittent la ville.</p></div><div class="usage"><h3>Le bureau</h3><p>Le centre-ville vu d&#x27;en haut, pour la salle de réunion.</p></div></div>
+    <div>
+      <p class="surtitre">Chez vous</p>
+      <h2>À quoi elle sert</h2>
+      <div class="usages"><div class="usage"><h3>La maison familiale</h3><p>Le quartier de l&#x27;enfance, avec la maison bien marquée.</p></div><div class="usage"><h3>Un déménagement</h3><p>Le cadeau de départ pour ceux qui quittent la ville.</p></div><div class="usage"><h3>Le bureau</h3><p>Le centre-ville vu d&#x27;en haut, pour la salle de réunion.</p></div></div>
+    </div>
   </div>
 </section>
 
@@ -289,7 +293,7 @@
   document.addEventListener('keydown',function(ev){if(ev.key==='Escape'){fermer();if(document.activeElement&&e.contains(document.activeElement))document.activeElement.blur();if(e.classList.contains('menu-ouvert'))b.click()}});
 })();
 </script>
-<script src="/site/js/commun.js?v=0.63" defer></script>
-<script src="/site/js/suggestions.js?v=0.63" defer></script>
+<script src="/site/js/commun.js?v=0.64" defer></script>
+<script src="/site/js/suggestions.js?v=0.64" defer></script>
 </body>
 </html>
