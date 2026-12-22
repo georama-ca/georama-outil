@@ -10,7 +10,7 @@ import json, pathlib, re, html, os
 
 ICI = pathlib.Path(__file__).resolve().parent
 SITE = ICI.parent
-VERSION = "0.73"
+VERSION = "0.74"
 # OFFICIEL = False : adresse d'essai (outil.georama.ca/site/, noindex, maquettes A, B et C).
 # OFFICIEL = True : le jour de la bascule. La maquette C devient le site (accueil C à la racine), A et B ne sont plus produites,
 # BASE = "/" et les pages sont indexables. Voir site/_gabarit/BASCULE.md.
@@ -190,7 +190,7 @@ ENTETE_C = """<a class="sauter" href="#contenu">Aller au contenu</a>
       <li class="seul-menu"><a href="{WIX}/cart-page">Panier</a></li>
     </ul>
     <div class="droite">
-      <a class="btn btn-vert" href="{BASE}zone/" data-suivi="entete-cta"><span class="cta-long">Créer ma maquette</span><span class="cta-court">Ma maquette</span><small class="cta-promo" data-promo-debut="2026-12-26T05:00:00Z" data-promo-fin="2027-01-01T05:00:00Z" hidden><b>−25 %</b> Boxing Day<i data-promo-dates> · 26 au 31 déc.</i></small></a>
+      <a class="btn btn-vert" href="{BASE}zone/" data-suivi="entete-cta"><span class="cta-long">Créer ma maquette</span><span class="cta-court">Ma maquette</span><small class="cta-promo" data-promo-debut="2026-12-26T05:00:00Z" data-promo-fin="2027-01-01T05:00:00Z" hidden><b>−75 $</b> Boxing Day<i data-promo-dates> · 26 au 31 déc.</i></small></a>
       <a class="icone icone-panier" href="{WIX}/cart-page" aria-label="Panier"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.7a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="17.5" cy="20" r="1.3"/></svg></a>
       <button class="icone hamburger" type="button" aria-controls="menu" aria-expanded="false" aria-label="Ouvrir le menu" id="btnMenu"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     </div>
