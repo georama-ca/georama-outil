@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script></head><body><script type="module">
+import * as THREE from 'three'; import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const post=(u,b)=>fetch(u,{method:'POST',body:b});
+try{
+const W=1200,H=900,r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(W,H);r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.NeutralToneMapping;document.body.appendChild(r.domElement);
+const pm=new THREE.PMREMGenerator(r),env=pm.fromScene(new RoomEnvironment(),0.04).texture;
+const jobs=await (await fetch('jobs.json')).json();
+const oct=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),f32=s=>new Float32Array(oct(s).buffer),u32=s=>new Uint32Array(oct(s).buffer);
+for(const j of jobs){ try{
+ const d=await (await fetch('src/'+j.src)).json();
+ for(const g of j.gammes){
+  const pal=d.cles.map((k,i)=>new THREE.Color(g.couleurs[k]||('#'+d.palette[i].map(v=>v.toString(16).padStart(2,'0')).join(''))));
+  const sc=new THREE.Scene();sc.background=new THREE.Color('#F3F3EF');sc.environment=env;sc.environmentIntensity=.45;sc.add(new THREE.HemisphereLight(0xffffff,0xd9d6cc,.6));
+  const piv=new THREE.Group(),obj=new THREE.Group();obj.rotation.x=-Math.PI/2;piv.add(obj);sc.add(piv);
+  const mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.7,metalness:0,side:THREE.DoubleSide}),uni=c=>new THREE.MeshStandardMaterial({color:c,roughness:.7,metalness:0,side:THREE.DoubleSide,flatShading:true});
+  const add=(P,I,C,m,plat)=>{let ge=new THREE.BufferGeometry();ge.setAttribute('position',new THREE.BufferAttribute(P,3));if(C)ge.setAttribute('color',new THREE.BufferAttribute(C,3));if(I)ge.setIndex(new THREE.BufferAttribute(I,1));ge.computeVertexNormals();const me=new THREE.Mesh(ge,m);me.castShadow=me.receiveShadow=true;obj.add(me);return me;};
+  const t=d.terrain,nx=t.nx,ny=t.ny,z=f32(t.z),c=oct(t.c),P=new Float32Array(nx*ny*3),C=new Float32Array(nx*ny*3);
+  for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const k=y*nx+x;P[3*k]=-d.W/2+x*t.pas_x;P[3*k+1]=-d.H/2+y*t.pas_y;P[3*k+2]=z[k];const q=pal[c[k]]||pal[0];C[3*k]=q.r;C[3*k+1]=q.g;C[3*k+2]=q.b;}
+  const I=new Uint32Array((nx-1)*(ny-1)*6);let n=0;for(let y=0;y<ny-1;y++)for(let x=0;x<nx-1;x++){const a=y*nx+x;I.set([a,a+1,a+nx+1,a,a+nx+1,a+nx],n);n+=6;}
+  add(P,I,C,mat);
+  const tour=[];for(let x=0;x<nx;x++)tour.push(x);for(let y=1;y<ny;y++)tour.push(y*nx+nx-1);for(let x=nx-2;x>=0;x--)tour.push((ny-1)*nx+x);for(let y=ny-2;y>0;y--)tour.push(y*nx);
+  const M=[];tour.forEach((a,i)=>{const b=tour[(i+1)%tour.length],A=[P[3*a],P[3*a+1]],B=[P[3*b],P[3*b+1]],za=P[3*a+2],zb=P[3*b+2];M.push(...A,0,...B,0,...B,zb,...A,0,...B,zb,...A,za);});
+  add(new Float32Array(M),null,null,uni(new THREE.Color(g.socle)));
+  for(const o of (d.objets||[])){ if(!o.v||['texte','leg','legende'].includes(o.cle))continue; const v=f32(o.v),f=u32(o.f),q=new Float32Array(f.length*3);for(let i=0;i<f.length;i++){q[3*i]=v[3*f[i]];q[3*i+1]=v[3*f[i]+1];q[3*i+2]=v[3*f[i]+2];}add(q,null,null,uni(pal[o.c]));}
+  const a=d.arbres;if(a&&a.n){const X=f32(a.x),Y=f32(a.y),Z=f32(a.z),R=f32(a.r),Hh=f32(a.h),ac=oct(a.c),ap=oct(a.p);
+   const cone=new THREE.ConeGeometry(1,1,8);cone.rotateX(Math.PI/2);cone.translate(0,0,.5);const bo=new THREE.SphereGeometry(1,9,6,0,2*Math.PI,0,Math.PI/2);bo.rotateX(Math.PI/2);
+   for(const p of [0,1]){const ids=[];for(let i=0;i<a.n;i++)if((ap[i]===1)===(p===1))ids.push(i);if(!ids.length)continue;const im=new THREE.InstancedMesh(p?cone:bo,new THREE.MeshStandardMaterial({roughness:.75}),ids.length),m=new THREE.Matrix4();ids.forEach((i,k)=>{m.makeScale(R[i],R[i],Hh[i]);m.setPosition(X[i],Y[i],Z[i]-.1);im.setMatrixAt(k,m);im.setColorAt(k,pal[ac[i]]);});im.castShadow=im.receiveShadow=true;im.frustumCulled=false;obj.add(im);}}
+  let b=new THREE.Box3().setFromObject(piv);const ce=b.getCenter(new THREE.Vector3());obj.position.sub(new THREE.Vector3(ce.x,b.min.y,ce.z));b=new THREE.Box3().setFromObject(piv);const sz=b.getSize(new THREE.Vector3()),Ra=b.getBoundingSphere(new THREE.Sphere()).radius;
+  const sol=new THREE.Mesh(new THREE.PlaneGeometry(Ra*30,Ra*30),new THREE.ShadowMaterial({opacity:.22}));sol.rotation.x=-Math.PI/2;sol.receiveShadow=true;sc.add(sol);
+  const key=new THREE.DirectionalLight(0xfff6ea,2.9);key.castShadow=true;key.shadow.mapSize.set(4096,4096);const s2=key.shadow.camera;s2.left=s2.bottom=-Ra*1.6;s2.right=s2.top=Ra*1.6;s2.near=Ra*.5;s2.far=Ra*8;key.shadow.radius=4;key.shadow.bias=-.0004;key.shadow.normalBias=Ra*.0012;sc.add(key,key.target);
+  const fill=new THREE.DirectionalLight(0xe8f0ff,.7);fill.position.set(Ra*2.5,Ra*1.2,Ra*1.5);sc.add(fill);
+  const cam=new THREE.PerspectiveCamera(26,W/H,Ra/50,Ra*50),marge=1.04,coins=[];for(const x of [b.min.x,b.max.x])for(const y of [b.min.y,b.max.y])for(const zz of [b.min.z,b.max.z])coins.push(new THREE.Vector3(x,y,zz));
+  for(const [i,[el,az]] of (j.angles||[[32,-45],[32,45],[32,135]]).entries()){const e=el*Math.PI/180,q=az*Math.PI/180,dir=new THREE.Vector3(Math.cos(e)*Math.sin(q),Math.sin(e),Math.cos(e)*Math.cos(q));let D=Ra*5,c2=new THREE.Vector3(0,sz.y*.42,0);
+   for(let it=0;it<8;it++){cam.position.copy(c2).addScaledVector(dir,D);cam.lookAt(c2);cam.updateMatrixWorld();let x0=9,x1=-9,y0=9,y1=-9;for(const p of coins){const v=p.clone().project(cam);x0=Math.min(x0,v.x);x1=Math.max(x1,v.x);y0=Math.min(y0,v.y);y1=Math.max(y1,v.y);}
+    const ray=new THREE.Vector3((x0+x1)/2,(y0+y1)/2,.5).unproject(cam).sub(cam.position).normalize(),pl=new THREE.Plane().setFromNormalAndCoplanarPoint(dir.clone(),c2),hit=new THREE.Vector3();if(new THREE.Ray(cam.position.clone(),ray).intersectPlane(pl,hit))c2.copy(hit);D*=Math.max((x1-x0)/2,(y1-y0)/2)/(.86/marge);}
+   cam.position.copy(c2).addScaledVector(dir,D);cam.lookAt(c2);key.position.copy(c2).add(new THREE.Vector3(-Ra*2.6,Ra*2.0,Ra*0.9).applyAxisAngle(new THREE.Vector3(0,1,0),q));key.target.position.copy(c2);
+   r.render(sc,cam);const bl=await new Promise(ok=>r.domElement.toBlob(ok,'image/png'));await post('sortie/'+j.nom+'-'+g.nom+'-'+(i+1),bl);}
+  sc.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});
+ }
+ }catch(e){await post('log',j.nom+' ECHEC '+e);} }
+}catch(e){await post('log','PAGE '+e+' '+(e.stack||''));}
+await post('fini','');
+</script></body></html>

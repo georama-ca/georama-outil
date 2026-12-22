@@ -7,8 +7,8 @@
   "lat": 48.62,
   "lon": -72.05,
   "l": 55,
-  "c": "rlnfz",
-  "lien": "https://www.georama.ca/zone?p=peche&lat=48.62&lon=-72.05&l=55&f=rect&r=0&c=rlnfz&fm=254x304.8&g=boreal&cd=aucun"
+  "c": "rlnfzb",
+  "lien": "https://www.georama.ca/zone?p=peche&lat=48.62&lon=-72.05&l=55&f=rect&r=0&c=rlnfzb&fm=254x304.8&g=boreal&cd=aucun"
  },
  {
   "seg": "peche",
@@ -18,8 +18,8 @@
   "lat": 45.135,
   "lon": -72.255,
   "l": 14,
-  "c": "rlnfz",
-  "lien": "https://www.georama.ca/zone?p=peche&lat=45.135&lon=-72.255&l=14&f=rect&r=0&c=rlnfz&fm=254x304.8&g=boreal&cd=aucun"
+  "c": "rlnfzb",
+  "lien": "https://www.georama.ca/zone?p=peche&lat=45.135&lon=-72.255&l=14&f=rect&r=0&c=rlnfzb&fm=254x304.8&g=boreal&cd=aucun"
  },
  {
   "seg": "peche",
@@ -29,8 +29,8 @@
   "lat": 45.505,
   "lon": -70.885,
   "l": 12,
-  "c": "rlnfz",
-  "lien": "https://www.georama.ca/zone?p=peche&lat=45.505&lon=-70.885&l=12&f=rect&r=0&c=rlnfz&fm=254x304.8&g=boreal&cd=aucun"
+  "c": "rlnfzb",
+  "lien": "https://www.georama.ca/zone?p=peche&lat=45.505&lon=-70.885&l=12&f=rect&r=0&c=rlnfzb&fm=254x304.8&g=boreal&cd=aucun"
  },
  {
   "seg": "peche",
@@ -40,8 +40,8 @@
   "lat": 47.69,
   "lon": -68.79,
   "l": 28,
-  "c": "rlnfz",
-  "lien": "https://www.georama.ca/zone?p=peche&lat=47.69&lon=-68.79&l=28&f=rect&r=0&c=rlnfz&fm=254x304.8&g=boreal&cd=aucun"
+  "c": "rlnfzb",
+  "lien": "https://www.georama.ca/zone?p=peche&lat=47.69&lon=-68.79&l=28&f=rect&r=0&c=rlnfzb&fm=254x304.8&g=boreal&cd=aucun"
  },
  {
   "seg": "peche",
@@ -51,8 +51,8 @@
   "lat": 46.2465,
   "lon": -74.632,
   "l": 9,
-  "c": "rlnfz",
-  "lien": "https://www.georama.ca/zone?p=peche&lat=46.2465&lon=-74.632&l=9&f=rect&r=0&c=rlnfz&fm=254x304.8&g=boreal&cd=aucun"
+  "c": "rlnfzb",
+  "lien": "https://www.georama.ca/zone?p=peche&lat=46.2465&lon=-74.632&l=9&f=rect&r=0&c=rlnfzb&fm=254x304.8&g=boreal&cd=aucun"
  },
  {
   "seg": "peche",
@@ -63,8 +63,8 @@
   "lon": -71.385,
   "l": 26,
   "fm": "304.8x254",
-  "c": "rlnfz",
-  "lien": "https://www.georama.ca/zone?p=peche&lat=48.352&lon=-71.385&l=26&f=rect&r=0&c=rlnfz&fm=304.8x254&g=boreal&cd=aucun"
+  "c": "rlnfzb",
+  "lien": "https://www.georama.ca/zone?p=peche&lat=48.352&lon=-71.385&l=26&f=rect&r=0&c=rlnfzb&fm=254x304.8&g=boreal&cd=aucun"
  },
  {
   "seg": "peche",
@@ -74,8 +74,8 @@
   "lat": 45.224,
   "lon": -72.02,
   "l": 8,
-  "c": "rlnfz",
-  "lien": "https://www.georama.ca/zone?p=peche&lat=45.224&lon=-72.02&l=8&f=rect&r=0&c=rlnfz&fm=254x304.8&g=boreal&cd=aucun"
+  "c": "rlnfzb",
+  "lien": "https://www.georama.ca/zone?p=peche&lat=45.224&lon=-72.02&l=8&f=rect&r=0&c=rlnfzb&fm=254x304.8&g=boreal&cd=aucun"
  },
  {
   "seg": "sommets",
@@ -131,7 +131,7 @@
   "l": 24,
   "fm": "304.8x254",
   "c": "rlozt",
-  "lien": "https://www.georama.ca/zone?p=pleinair&lat=48.955&lon=-66.06&l=24&f=rect&r=0&c=rlozt&fm=304.8x254&g=boreal&cd=aucun"
+  "lien": "https://www.georama.ca/zone?p=pleinair&lat=48.955&lon=-66.06&l=24&f=rect&r=0&c=rlozt&fm=254x304.8&g=boreal&cd=aucun"
  },
  {
   "seg": "sommets",
@@ -183,11 +183,11 @@
   "nom": "Percé et l'île Bonaventure",
   "p": "pleinair",
   "lat": 48.51,
-  "lon": -64.19,
-  "l": 7,
+  "lon": -64.1905,
+  "l": 7.2,
   "fm": "304.8x254",
   "c": "rlozt",
-  "lien": "https://www.georama.ca/zone?p=pleinair&lat=48.51&lon=-64.19&l=7&f=rect&r=0&c=rlozt&fm=304.8x254&g=boreal&cd=aucun"
+  "lien": "https://www.georama.ca/zone?p=pleinair&lat=48.51&lon=-64.1905&l=7.2&f=rect&r=0&c=rlozt&fm=254x304.8&g=boreal&cd=aucun"
  },
  {
   "seg": "ville",
@@ -210,8 +210,8 @@
   "lon": -73.575,
   "l": 4.5,
   "c": "r",
-  "v": "ar",
-  "lien": "https://www.georama.ca/zone?p=ville&lat=45.506&lon=-73.575&l=4.5&f=rect&r=0&c=r&v=ar&fm=254x304.8&g=boreal&cd=aucun"
+  "v": "a",
+  "lien": "https://www.georama.ca/zone?p=ville&lat=45.506&lon=-73.575&l=4.5&f=rect&r=0&c=r&v=a&fm=254x304.8&g=boreal&cd=aucun"
  },
  {
   "seg": "ville",
@@ -222,8 +222,8 @@
   "lon": -72.545,
   "l": 5,
   "c": "rli",
-  "v": "ar",
-  "lien": "https://www.georama.ca/zone?p=ville&lat=46.353&lon=-72.545&l=5&f=rect&r=0&c=rli&v=ar&fm=254x304.8&g=boreal&cd=aucun"
+  "v": "a",
+  "lien": "https://www.georama.ca/zone?p=ville&lat=46.353&lon=-72.545&l=5&f=rect&r=0&c=rli&v=a&fm=254x304.8&g=boreal&cd=aucun"
  },
  {
   "seg": "ville",
@@ -234,8 +234,8 @@
   "lon": -71.064,
   "l": 4,
   "c": "rli",
-  "v": "ar",
-  "lien": "https://www.georama.ca/zone?p=ville&lat=48.428&lon=-71.064&l=4&f=rect&r=0&c=rli&v=ar&fm=254x304.8&g=boreal&cd=aucun"
+  "v": "a",
+  "lien": "https://www.georama.ca/zone?p=ville&lat=48.428&lon=-71.064&l=4&f=rect&r=0&c=rli&v=a&fm=254x304.8&g=boreal&cd=aucun"
  },
  {
   "seg": "ville",
@@ -246,8 +246,8 @@
   "lon": -71.889,
   "l": 4,
   "c": "rli",
-  "v": "ar",
-  "lien": "https://www.georama.ca/zone?p=ville&lat=45.403&lon=-71.889&l=4&f=rect&r=0&c=rli&v=ar&fm=254x304.8&g=boreal&cd=aucun"
+  "v": "a",
+  "lien": "https://www.georama.ca/zone?p=ville&lat=45.403&lon=-71.889&l=4&f=rect&r=0&c=rli&v=a&fm=254x304.8&g=boreal&cd=aucun"
  },
  {
   "seg": "ville",
@@ -258,8 +258,8 @@
   "lon": -75.711,
   "l": 4,
   "c": "rli",
-  "v": "ar",
-  "lien": "https://www.georama.ca/zone?p=ville&lat=45.428&lon=-75.711&l=4&f=rect&r=0&c=rli&v=ar&fm=254x304.8&g=boreal&cd=aucun"
+  "v": "a",
+  "lien": "https://www.georama.ca/zone?p=ville&lat=45.428&lon=-75.711&l=4&f=rect&r=0&c=rli&v=a&fm=254x304.8&g=boreal&cd=aucun"
  },
  {
   "seg": "ville",
@@ -270,8 +270,8 @@
   "lon": -71.19,
   "l": 4,
   "c": "rli",
-  "v": "ar",
-  "lien": "https://www.georama.ca/zone?p=ville&lat=46.807&lon=-71.19&l=4&f=rect&r=0&c=rli&v=ar&fm=254x304.8&g=boreal&cd=aucun"
+  "v": "a",
+  "lien": "https://www.georama.ca/zone?p=ville&lat=46.807&lon=-71.19&l=4&f=rect&r=0&c=rli&v=a&fm=254x304.8&g=boreal&cd=aucun"
  },
  {
   "seg": "ville",
@@ -282,8 +282,8 @@
   "lon": -68.53,
   "l": 4,
   "c": "rli",
-  "v": "ar",
-  "lien": "https://www.georama.ca/zone?p=ville&lat=48.45&lon=-68.53&l=4&f=rect&r=0&c=rli&v=ar&fm=254x304.8&g=boreal&cd=aucun"
+  "v": "a",
+  "lien": "https://www.georama.ca/zone?p=ville&lat=48.45&lon=-68.53&l=4&f=rect&r=0&c=rli&v=a&fm=254x304.8&g=boreal&cd=aucun"
  },
  {
   "seg": "ville",
@@ -294,8 +294,8 @@
   "lon": -79.02,
   "l": 4,
   "c": "rli",
-  "v": "ar",
-  "lien": "https://www.georama.ca/zone?p=ville&lat=48.242&lon=-79.02&l=4&f=rect&r=0&c=rli&v=ar&fm=254x304.8&g=boreal&cd=aucun"
+  "v": "a",
+  "lien": "https://www.georama.ca/zone?p=ville&lat=48.242&lon=-79.02&l=4&f=rect&r=0&c=rli&v=a&fm=254x304.8&g=boreal&cd=aucun"
  },
  {
   "seg": "ville",
@@ -306,8 +306,8 @@
   "lon": -71.651,
   "l": 4,
   "c": "rli",
-  "v": "ar",
-  "lien": "https://www.georama.ca/zone?p=ville&lat=48.549&lon=-71.651&l=4&f=rect&r=0&c=rli&v=ar&fm=254x304.8&g=boreal&cd=aucun"
+  "v": "a",
+  "lien": "https://www.georama.ca/zone?p=ville&lat=48.549&lon=-71.651&l=4&f=rect&r=0&c=rli&v=a&fm=254x304.8&g=boreal&cd=aucun"
  },
  {
   "seg": "foret",
@@ -317,8 +317,8 @@
   "lat": 47.294,
   "lon": -71.13,
   "l": 14,
-  "c": "rloza",
-  "lien": "https://www.georama.ca/zone?p=proprio&lat=47.294&lon=-71.13&l=14&f=rect&r=0&c=rloza&fm=254x304.8&g=boreal&cd=aucun"
+  "c": "rloz",
+  "lien": "https://www.georama.ca/zone?p=proprio&lat=47.294&lon=-71.13&l=14&f=rect&r=0&c=rloz&fm=254x304.8&g=boreal&cd=aucun"
  },
  {
   "seg": "foret",
@@ -328,8 +328,8 @@
   "lat": 47.25,
   "lon": -71.37,
   "l": 24,
-  "c": "rloza",
-  "lien": "https://www.georama.ca/zone?p=proprio&lat=47.25&lon=-71.37&l=24&f=rect&r=0&c=rloza&fm=254x304.8&g=boreal&cd=aucun"
+  "c": "rloz",
+  "lien": "https://www.georama.ca/zone?p=proprio&lat=47.25&lon=-71.37&l=24&f=rect&r=0&c=rloz&fm=254x304.8&g=boreal&cd=aucun"
  },
  {
   "seg": "foret",
@@ -339,8 +339,8 @@
   "lat": 46.707,
   "lon": -73.03,
   "l": 10,
-  "c": "rloza",
-  "lien": "https://www.georama.ca/zone?p=proprio&lat=46.707&lon=-73.03&l=10&f=rect&r=0&c=rloza&fm=254x304.8&g=boreal&cd=aucun"
+  "c": "rloz",
+  "lien": "https://www.georama.ca/zone?p=proprio&lat=46.707&lon=-73.03&l=10&f=rect&r=0&c=rloz&fm=254x304.8&g=boreal&cd=aucun"
  },
  {
   "seg": "foret",
@@ -351,8 +351,8 @@
   "lon": -70.8,
   "l": 32,
   "fm": "304.8x254",
-  "c": "rloza",
-  "lien": "https://www.georama.ca/zone?p=proprio&lat=47.687&lon=-70.8&l=32&f=rect&r=0&c=rloza&fm=304.8x254&g=boreal&cd=aucun"
+  "c": "rloz",
+  "lien": "https://www.georama.ca/zone?p=proprio&lat=47.687&lon=-70.8&l=32&f=rect&r=0&c=rloz&fm=254x304.8&g=boreal&cd=aucun"
  },
  {
   "seg": "foret",
@@ -363,8 +363,8 @@
   "lon": -71.95,
   "l": 26,
   "fm": "304.8x254",
-  "c": "rloza",
-  "lien": "https://www.georama.ca/zone?p=proprio&lat=48.7&lon=-71.95&l=26&f=rect&r=0&c=rloza&fm=304.8x254&g=boreal&cd=aucun"
+  "c": "rloz",
+  "lien": "https://www.georama.ca/zone?p=proprio&lat=48.7&lon=-71.95&l=26&f=rect&r=0&c=rloz&fm=254x304.8&g=boreal&cd=aucun"
  },
  {
   "seg": "chasse",
@@ -436,7 +436,7 @@
   "l": 24,
   "c": "rlozn",
   "fm": "304.8x254",
-  "lien": "https://www.georama.ca/zone?p=chasse&lat=47.11&lon=-78.45&l=24&f=rect&r=0&c=rlozn&fm=304.8x254&g=boreal&cd=aucun"
+  "lien": "https://www.georama.ca/zone?p=chasse&lat=47.11&lon=-78.45&l=24&f=rect&r=0&c=rlozn&fm=254x304.8&g=boreal&cd=aucun"
  },
  {
   "seg": "ski",
@@ -446,9 +446,9 @@
   "lat": 47.033,
   "lon": -71.385,
   "l": 3.5,
-  "c": "rlozbs",
+  "c": "rlozds",
   "fm": "254x304.8",
-  "lien": "https://www.georama.ca/zone?p=entreprise&lat=47.033&lon=-71.385&l=3.5&f=rect&r=0&c=rlozbs&fm=254x304.8&g=boreal&cd=aucun"
+  "lien": "https://www.georama.ca/zone?p=entreprise&lat=47.033&lon=-71.385&l=3.5&f=rect&r=0&c=rlozds&fm=254x304.8&g=boreal&cd=aucun"
  },
  {
   "seg": "ski",
@@ -458,9 +458,9 @@
   "lat": 45.882,
   "lon": -74.15,
   "l": 2.5,
-  "c": "rlozbs",
+  "c": "rlozds",
   "fm": "254x304.8",
-  "lien": "https://www.georama.ca/zone?p=entreprise&lat=45.882&lon=-74.15&l=2.5&f=rect&r=0&c=rlozbs&fm=254x304.8&g=boreal&cd=aucun"
+  "lien": "https://www.georama.ca/zone?p=entreprise&lat=45.882&lon=-74.15&l=2.5&f=rect&r=0&c=rlozds&fm=254x304.8&g=boreal&cd=aucun"
  },
  {
   "seg": "ski",
@@ -470,9 +470,9 @@
   "lat": 45.104,
   "lon": -72.552,
   "l": 4,
-  "c": "rlozbs",
+  "c": "rlozds",
   "fm": "254x304.8",
-  "lien": "https://www.georama.ca/zone?p=entreprise&lat=45.104&lon=-72.552&l=4&f=rect&r=0&c=rlozbs&fm=254x304.8&g=boreal&cd=aucun"
+  "lien": "https://www.georama.ca/zone?p=entreprise&lat=45.104&lon=-72.552&l=4&f=rect&r=0&c=rlozds&fm=254x304.8&g=boreal&cd=aucun"
  },
  {
   "seg": "ski",
@@ -482,9 +482,9 @@
   "lat": 48.655,
   "lon": -70.89,
   "l": 3,
-  "c": "rlozbs",
+  "c": "rlozds",
   "fm": "254x304.8",
-  "lien": "https://www.georama.ca/zone?p=entreprise&lat=48.655&lon=-70.89&l=3&f=rect&r=0&c=rlozbs&fm=254x304.8&g=boreal&cd=aucun"
+  "lien": "https://www.georama.ca/zone?p=entreprise&lat=48.655&lon=-70.89&l=3&f=rect&r=0&c=rlozds&fm=254x304.8&g=boreal&cd=aucun"
  },
  {
   "seg": "golf",
@@ -494,9 +494,9 @@
   "lat": 46.2006,
   "lon": -74.5872,
   "l": 2.5,
-  "c": "rlozbj",
+  "c": "rlozdj",
   "fm": "254x304.8",
-  "lien": "https://www.georama.ca/zone?p=entreprise&lat=46.2006&lon=-74.5872&l=2.5&f=rect&r=0&c=rlozbj&fm=254x304.8&g=boreal&cd=aucun"
+  "lien": "https://www.georama.ca/zone?p=entreprise&lat=46.2006&lon=-74.5872&l=2.5&f=rect&r=0&c=rlozdj&fm=254x304.8&g=sapiniere&cd=aucun"
  },
  {
   "seg": "golf",
@@ -506,9 +506,9 @@
   "lat": 45.3246,
   "lon": -72.6668,
   "l": 2.5,
-  "c": "rlozbj",
+  "c": "rlozdj",
   "fm": "254x304.8",
-  "lien": "https://www.georama.ca/zone?p=entreprise&lat=45.3246&lon=-72.6668&l=2.5&f=rect&r=0&c=rlozbj&fm=254x304.8&g=boreal&cd=aucun"
+  "lien": "https://www.georama.ca/zone?p=entreprise&lat=45.3246&lon=-72.6668&l=2.5&f=rect&r=0&c=rlozdj&fm=254x304.8&g=sapiniere&cd=aucun"
  },
  {
   "seg": "golf",
@@ -518,9 +518,9 @@
   "lat": 47.628,
   "lon": -70.152,
   "l": 2.5,
-  "c": "rlozbj",
+  "c": "rlozdj",
   "fm": "304.8x254",
-  "lien": "https://www.georama.ca/zone?p=entreprise&lat=47.628&lon=-70.152&l=2.5&f=rect&r=0&c=rlozbj&fm=304.8x254&g=boreal&cd=aucun"
+  "lien": "https://www.georama.ca/zone?p=entreprise&lat=47.628&lon=-70.152&l=2.5&f=rect&r=0&c=rlozdj&fm=254x304.8&g=sapiniere&cd=aucun"
  },
  {
   "seg": "golf",
@@ -530,9 +530,9 @@
   "lat": 45.6527,
   "lon": -74.9555,
   "l": 2,
-  "c": "rlozbj",
+  "c": "rlozdj",
   "fm": "254x304.8",
-  "lien": "https://www.georama.ca/zone?p=entreprise&lat=45.6527&lon=-74.9555&l=2&f=rect&r=0&c=rlozbj&fm=254x304.8&g=boreal&cd=aucun"
+  "lien": "https://www.georama.ca/zone?p=entreprise&lat=45.6527&lon=-74.9555&l=2&f=rect&r=0&c=rlozdj&fm=254x304.8&g=sapiniere&cd=aucun"
  },
  {
   "seg": "attrait",
@@ -542,9 +542,9 @@
   "lat": 48.687,
   "lon": -72.523,
   "l": 3.5,
-  "c": "rliozbt",
+  "c": "rliozdt",
   "fm": "304.8x254",
-  "lien": "https://www.georama.ca/zone?p=pleinair&lat=48.687&lon=-72.523&l=3.5&f=rect&r=0&c=rliozbt&fm=304.8x254&g=boreal&cd=aucun"
+  "lien": "https://www.georama.ca/zone?p=pleinair&lat=48.687&lon=-72.523&l=3.5&f=rect&r=0&c=rliozdt&fm=254x304.8&g=boreal&cd=aucun"
  },
  {
   "seg": "attrait",
@@ -554,9 +554,9 @@
   "lat": 48.4357,
   "lon": -72.1656,
   "l": 2.5,
-  "c": "rliozbt",
+  "c": "rliozdt",
   "fm": "254x304.8",
-  "lien": "https://www.georama.ca/zone?p=pleinair&lat=48.4357&lon=-72.1656&l=2.5&f=rect&r=0&c=rliozbt&fm=254x304.8&g=boreal&cd=aucun"
+  "lien": "https://www.georama.ca/zone?p=pleinair&lat=48.4357&lon=-72.1656&l=2.5&f=rect&r=0&c=rliozdt&fm=254x304.8&g=boreal&cd=aucun"
  },
  {
   "seg": "attrait",
@@ -565,10 +565,10 @@
   "p": "pleinair",
   "lat": 46.8895,
   "lon": -71.149,
-  "l": 2,
-  "c": "rliozbt",
+  "l": 1.3,
+  "c": "rliozdt",
   "fm": "254x304.8",
-  "lien": "https://www.georama.ca/zone?p=pleinair&lat=46.8895&lon=-71.149&l=2&f=rect&r=0&c=rliozbt&fm=254x304.8&g=boreal&cd=aucun"
+  "lien": "https://www.georama.ca/zone?p=pleinair&lat=46.8895&lon=-71.149&l=1.3&f=rect&r=0&c=rliozdt&fm=254x304.8&g=boreal&cd=aucun"
  },
  {
   "seg": "attrait",
@@ -578,8 +578,8 @@
   "lat": 45.6916,
   "lon": -74.9595,
   "l": 3.5,
-  "c": "rliozbt",
+  "c": "rliozdt",
   "fm": "254x304.8",
-  "lien": "https://www.georama.ca/zone?p=pleinair&lat=45.6916&lon=-74.9595&l=3.5&f=rect&r=0&c=rliozbt&fm=254x304.8&g=boreal&cd=aucun"
+  "lien": "https://www.georama.ca/zone?p=pleinair&lat=45.6916&lon=-74.9595&l=3.5&f=rect&r=0&c=rliozdt&fm=254x304.8&g=boreal&cd=aucun"
  }
 ]
