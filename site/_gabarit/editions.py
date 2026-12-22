@@ -31,7 +31,7 @@ def carte(e):
           <h3>{nom}</h3>
           <p class="paquet">Signature · 10 × 12 po</p>
           <div class="choix-groupe"><span class="choix-titre">Vos couleurs</span><div class="choix-liste" role="radiogroup" aria-label="Couleurs" data-cible="ed-{s}">{choix}</div></div>
-          <p class="produit-bas"><span class="prix-p" data-base="250">{PRIX}</span><span class="note-prix">même prix que le sur mesure</span></p>
+          <p class="produit-bas"><span class="prix-p" data-base="275">{PRIX}</span><span class="note-prix">même prix que le sur mesure</span></p>
           {ajout(e["seg"])}
           <div class="ed-actions"><button type="button" class="btn btn-vert ajouter" data-ed="{s}">Ajouter au panier</button><a class="lien-perso" data-q="{html.escape(q)}" href="{{BASE}}zone/?{html.escape(q)}">Personnaliser →</a></div>
         </div>
