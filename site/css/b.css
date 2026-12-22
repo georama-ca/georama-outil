@@ -740,9 +740,14 @@ body.page-outil .entete{position:relative}
 
 /* v0.59 : vague 1 */
 .grille-prix td.montant small{display:block;font-size:12px;font-weight:500;color:var(--doux);letter-spacing:.02em}
-.plus-encore{margin-top:18px;padding:16px 18px;border-left:3px solid var(--vert);background:var(--surface,rgba(147,170,95,.08));border-radius:0 10px 10px 0}
-.plus-encore strong{display:block;margin-bottom:4px}
-.plus-encore p{margin:0;font-size:14px;color:var(--doux);line-height:1.55}
+.plus-encore{margin-top:14px;border-top:1px solid var(--bordure,#E3E6DC);padding-top:10px}
+.plus-encore summary{cursor:pointer;font-weight:700;font-size:15px;list-style:none;display:flex;align-items:center;gap:8px;color:var(--vert-texte)}
+.plus-encore summary::-webkit-details-marker{display:none}
+.plus-encore summary::before{content:"+";display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;border:1.5px solid currentColor;font-size:15px;line-height:1}
+.plus-encore[open] summary::before{content:"−"}
+.plus-encore p{margin:10px 0 0;font-size:14px;color:var(--doux);line-height:1.55}
+.pin.actif{z-index:3}
+.pin[data-i="5"] .bulle{left:-4px;top:auto;bottom:38px;transform:none}
 .comment3.comment5{grid-template-columns:repeat(5,1fr)}
 @media (max-width:1100px){.comment3.comment5{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:900px){.comment3.comment5{grid-template-columns:1fr}}

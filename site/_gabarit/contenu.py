@@ -364,7 +364,7 @@ SECTEURS.update({
         "surtitre": "Organisations · Clubs de golf",
         "h1": "Vos dix-huit trous, d'un seul regard.",
         "intro": "Allées, verts, fosses de sable et boisés : le parcours complet en relief, à l'échelle. Les membres y refont leur ronde, les visiteurs comprennent le terrain avant le premier départ.",
-        "modele": "golf", "img": "secteur-golf", "alt": "Aperçu 3D d'un terrain de golf en maquette : allées vert pâle, boisés en relief et rivière",
+        "modele": "golf", "img": "secteur-golf", "alt": "Aperçu 3D d'un terrain de golf en maquette, découpée selon les lots du club : allées, verts, fosses de sable, étang et boisés en relief",
         "legende": _LEGENDE,
         "montre_titre": "Ce qui apparaît sur la maquette",
         "montre": [
