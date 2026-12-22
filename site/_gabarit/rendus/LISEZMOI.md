@@ -47,4 +47,5 @@ Liens corrigés : b = profondeurs (pêche), d = bâtiments (ski, golf, attraits)
 1. Prendre `commandes\georama_EDITION-<slug>\apercu3d.json` de Production (6,8 Mo ; se lit aussi dans OneDrive).
 2. `python3 rendus/edition_vers_glb.py apercu3d.json brut.glb <slug>`, puis `npx @gltf-transform/cli@4.5.1 meshopt brut.glb site/modeles/editions/<slug>.glb` (environ 2 Mo).
 3. `"modele3d": true` dans editions.json, puis editions.py et construire.py. Un seul modèle avec les quatre palettes (KHR_materials_variants) : la page choisit avec `variant-name`. Les textures en fichiers .png séparés (v0.80) ne se chargeaient pas en ligne dans un navigateur testé : abandonnées.
-Adresse d'essai seulement (EDITIONS_3D dans construire.py). Les villes auront besoin des bâtiments (objets d'apercu3d.json), pas encore convertis.
+Villes : ajouter `--ville` (couleurs de MUR_VILLE_GAMMES ; bâtiments, ponts et parcs compris). v0.84 : 30 Éditions sur 38. Restent 8 fichiers de plus de 10 Mo, trop gros pour le connecteur Microsoft 365 (à prendre par le pont de l'ordi) : lac-memphremagog, lac-megantic, lac-massawippi, montreal, trois-rivieres, sherbrooke, gatineau, rimouski.
+georama.ca lit les modèles sur outil.georama.ca (EDITIONS_GLB dans construire.py) : preparer.py ne les copie pas dans le zip de Wix.

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Édition de la boutique : apercu3d.json de Georama Production → un seul modèle .glb avec les quatre palettes (22 déc. 2026).
-Usage : python3 edition_vers_glb.py apercu3d.json brut.glb slug [--pas 3]
+Usage : python3 edition_vers_glb.py apercu3d.json brut.glb slug [--ville] [--pas 3]
+--ville : couleurs des villes (sol beige, parcs, bâtiments, rues), comme MUR_VILLE_GAMMES de l'outil client.
 La forme ne dépend pas de la palette : chaque pièce (dessus, socle, conifères, feuillus) a une matière par palette, déclarée avec
 KHR_materials_variants ; la page choisit avec variant-name (boreal, sapiniere, arctique, terre). Ensuite : gltf-transform meshopt."""
 import json, base64, sys, io, struct
@@ -11,14 +12,18 @@ pas = int(sys.argv[sys.argv.index("--pas") + 1]) if "--pas" in sys.argv else 3
 d = json.load(open(src)); W, H, cles = d["W"], d["H"], d["cles"]
 hx = lambda h: tuple(int(h.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4))
 # Couleurs des filaments : V3_PALETTES, COUL_ARBRE et COUL_FEUILLU de l'outil client (mêmes que Production).
-GAMMES = {"boreal":    dict(sol="#009639", conifere="#034638", feuillu="#009639", eau="#8CC8EC"),
-          "sapiniere": dict(sol="#034638", conifere="#009639", feuillu="#034638", eau="#0086D6"),
-          "arctique":  dict(sol="#FFFFFF", conifere="#7F7E83", feuillu="#FFFFFF", eau="#0086D6"),
-          "terre":     dict(sol="#DBC8B6", conifere="#034638", feuillu="#4F2C1D", eau="#688197")}
-FONDS = {"haut_fond": "#8CC8EC", "peu_profond": "#0086D6", "mi_profond": "#0086D6", "profond": "#001489", "fosse": "#000000"}
+VILLE = "--ville" in sys.argv
+NOIR, GRIS, VERT, PIN, BEIGE, BRUN, BLANC, PALE, BLEU, BRUME, REFLEX = "#000000", "#7F7E83", "#009639", "#034638", "#DBC8B6", "#4F2C1D", "#FFFFFF", "#8CC8EC", "#0086D6", "#688197", "#001489"
+GAMMES = {"boreal":    dict(socle=VERT, sol=VERT, conifere=PIN, feuillu=VERT, eau=PALE, roc=GRIS, chemins=GRIS, batiments=GRIS, beton=GRIS, parc=VERT),
+          "sapiniere": dict(socle=PIN, sol=PIN, conifere=VERT, feuillu=PIN, eau=BLEU, roc=GRIS, chemins=GRIS, batiments=GRIS, beton=GRIS, parc=PIN),
+          "arctique":  dict(socle=BLANC, sol=BLANC, conifere=GRIS, feuillu=BLANC, eau=BLEU, roc=GRIS, chemins=REFLEX, batiments=GRIS, beton=GRIS, parc=BLANC),
+          "terre":     dict(socle=BEIGE, sol=BEIGE, conifere=PIN, feuillu=BRUN, eau=BRUME, roc=BRUN, chemins=BRUN, batiments=BRUN, beton=GRIS, parc=BEIGE)}
+if VILLE:
+    GAMMES["boreal"].update(sol=BEIGE, chemins=NOIR); GAMMES["sapiniere"].update(sol=BEIGE, conifere=PIN, chemins=NOIR, parc=VERT); GAMMES["terre"].update(parc=BLANC)
+FONDS = {"haut_fond": PALE, "peu_profond": BLEU, "mi_profond": BLEU, "profond": REFLEX, "fosse": NOIR}
 def palette(g):
     P = np.array([list(c) for c in d["palette"]] + [[0, 0, 0]] * (256 - len(d["palette"])), np.uint8); G = GAMMES[g]
-    role = {"terrain": "sol", "foret": "sol", "socle": "sol", "arbres": "conifere", "coniferes": "conifere", "feuillus": "feuillu", "eau": "eau", "rivieres": "eau"}
+    role = {"terrain": "sol", "foret": "sol", "socle": "socle", "roc": "roc", "chemins": "chemins", "parc": "parc", "batiments": "batiments", "beton": "beton", "arbres": "conifere", "coniferes": "conifere", "feuillus": "feuillu", "eau": "eau", "rivieres": "eau"}
     for i, k in enumerate(cles):
         if k in role: P[i] = hx(G[role[k]])
         elif k in FONDS: P[i] = hx(FONDS[k])
@@ -26,7 +31,7 @@ def palette(g):
 b64 = lambda s, t: np.frombuffer(base64.b64decode(s), dtype=t)
 t = d["terrain"]; nx, ny = t["nx"], t["ny"]
 Z = b64(t["z"], "<f4").reshape(ny, nx).astype("f8"); C = b64(t["c"], np.uint8).reshape(ny, nx)
-connues = {"terrain", "foret", "feuillus", "coniferes", "arbres", "eau", "rivieres", "socle", *FONDS}
+connues = {"terrain", "foret", "feuillus", "coniferes", "arbres", "eau", "rivieres", "socle", "roc", "chemins", "parc", "batiments", "beton", *FONDS}
 autres = {cles[i] for i in np.unique(C)} - connues
 if autres: print("ATTENTION, couleurs gardées de la gamme Boréal :", autres)
 def png(g):
@@ -83,10 +88,17 @@ def matieres(nom, cle=None):
     return d0, {"KHR_materials_variants": {"mappings": [{"material": d0 + i, "variants": [i]} for i in range(len(noms))]}}
 m0, v0 = matieres("dessus")
 prims = [{"attributes": {"POSITION": acc(P1, "VEC3", 5126, bornes=True), "NORMAL": acc(N1, "VEC3", 5126), "TEXCOORD_0": acc(UV, "VEC2", 5126)}, "indices": acc(I1, "SCALAR", 5125, 34963), "material": m0, "extensions": v0}]
-for nom, cle, p in (("socle", "sol", socle), ("conifere", "conifere", con), ("feuillu", "feuillu", feu)):
+for nom, cle, p in (("socle", "socle", socle), ("conifere", "conifere", con), ("feuillu", "feuillu", feu)):
     if p is None: continue
     m0, v0 = matieres(nom, cle)
     prims.append({"attributes": {"POSITION": acc(p[0], "VEC3", 5126, bornes=True), "NORMAL": acc(p[1], "VEC3", 5126)}, "indices": acc(p[2].astype("<u4"), "SCALAR", 5125, 34963), "material": m0, "extensions": v0})
+# bâtiments, ponts et viaducs (objets de Production), sans normales : l'afficheur les dessine à facettes ; noms de lieux exclus
+for o in d.get("objets") or []:
+    cle = o["cle"]
+    if cle == "texte" or not o.get("v"): continue
+    if cle not in GAMMES["boreal"]: print("ATTENTION, objet ignoré :", cle); continue
+    v = b64(o["v"], "<f4").reshape(-1, 3); m0, v0 = matieres(cle, cle)
+    prims.append({"attributes": {"POSITION": acc(monde(v[:, 0], v[:, 1], v[:, 2]), "VEC3", 5126, bornes=True)}, "indices": acc(b64(o["f"], "<u4"), "SCALAR", 5125, 34963), "material": m0, "extensions": v0})
 j = json.dumps({"asset": {"version": "2.0", "generator": "Georama edition_vers_glb.py"}, "extensionsUsed": ["KHR_materials_variants"], "extensions": {"KHR_materials_variants": {"variants": [{"name": x} for x in noms]}}, "scene": 0, "scenes": [{"nodes": [0]}], "nodes": [{"mesh": 0, "name": slug}], "meshes": [{"primitives": prims}], "materials": mats,
     "textures": [{"source": i, "sampler": 0} for i in range(len(noms))], "images": images, "samplers": [{"magFilter": 9729, "minFilter": 9987, "wrapS": 33071, "wrapT": 33071}],
     "buffers": [{"byteLength": sum(map(len, M))}], "bufferViews": vues, "accessors": acces}, separators=(",", ":")).encode(); j += b" " * (-len(j) % 4); bn = b"".join(M)
