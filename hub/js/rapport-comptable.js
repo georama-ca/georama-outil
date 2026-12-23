@@ -2,7 +2,7 @@
 // sommaire, revenus et dépenses par mois, dépenses par catégorie, achats d'équipement, taxes,
 // détail des ventes et des dépenses, et les questions à poser. Plus un export CSV de tout.
 import { esc, argent, dateCourte, ouvrirFenetre, aujourdhui, toast, telecharger, csv } from './ui.js';
-import { reglages, ventes, depenses, ventesTaxables, nomSegment, TPS, TVQ } from './donnees.js';
+import { reglages, ventes, depenses, ventesTaxables, nomSegment, soldeDe, TPS, TVQ } from './donnees.js';
 
 const QUESTIONS_DEFAUT = [
   'Forme juridique : Georama est au nom de Charles ; une lettre parle de « Atelier Georama S.E.N.C. ». Quelle est la bonne forme et comment déclarer les revenus (T2125 pour chaque associé ?) ?',
@@ -49,7 +49,7 @@ function rapportHtml(m, de, a, questions) {
   const depHT = s(d, x => x.ht), depTaxes = s(d, x => x.tps + x.tvq);
   const depCout = depHT + (inscrite ? 0 : depTaxes);
   const benefice = ventesHT - depCout;
-  const aEncaisser = s(v.filter(x => !x.c.payee), x => x.ht + x.tps + x.tvq);
+  const aEncaisser = s(v, x => soldeDe(x.c, x.ht + x.tps + x.tvq));
   const parMois = mois.map(id => {
     const vm = v.filter(x => String(x.c.recue).slice(0, 7) === id), dm = d.filter(x => String(x.d.date).slice(0, 7) === id);
     const c = s(dm, x => x.ht) + (inscrite ? 0 : s(dm, x => x.tps + x.tvq));
@@ -96,7 +96,7 @@ function rapportHtml(m, de, a, questions) {
   <div class="kpi"><span>Revenus (ventes)</span><b>${argent(ventesHT, 2)}</b><span>${v.length} vente${v.length > 1 ? 's' : ''}</span></div>
   <div class="kpi"><span>Dépenses ${inscrite ? 'avant taxes' : 'taxes incluses'}</span><b>${argent(depCout, 2)}</b><span>${d.length} dépense${d.length > 1 ? 's' : ''}</span></div>
   <div class="kpi"><span>Bénéfice avant impôts</span><b>${argent(benefice, 2)}</b><span>Revenus moins dépenses</span></div>
-  <div class="kpi"><span>À encaisser</span><b>${argent(aEncaisser, 2)}</b><span>Ventes pas encore payées</span></div>
+  <div class="kpi"><span>À encaisser</span><b>${argent(aEncaisser, 2)}</b><span>Ventes pas encore payées, moins les acomptes</span></div>
 </div>
 <div class="encadre"><strong>Taxes :</strong> ${inscrite
     ? `Georama est inscrite. TPS et TVQ perçues : ${argent(taxesPercues, 2)} ; payées sur les dépenses : ${argent(depTaxes, 2)} (TPS ${(TPS * 100).toLocaleString('fr-CA')} %, TVQ ${(TVQ * 100).toLocaleString('fr-CA')} %).`

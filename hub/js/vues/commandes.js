@@ -3,7 +3,7 @@ import { esc, argent, dateCourte, options, ouvrirFenetre, aujourdhui, ajouterJou
 import {
   SEGMENTS, PRODUITS, NOMS_GAMMES, STATUTS, ACTIVES, nomSegment, produit, statut, formatTexte, totalHT,
   prochainNumero, synchroniserPlaques, demandeApprobation, estActive, taxesDe, reglages, plaquesDe, ETAPES, journaliser, icoSegment,
-  datePromise, promesseClient, adresseTexte, adresseRemplie,
+  datePromise, promesseClient, adresseTexte, adresseRemplie, soldeDe, soumissionsProduction, cleSoumission, agent,
 } from '../donnees.js';
 import { ouvrirCourriel, suggestion, nomModele } from '../courriels.js';
 
@@ -45,18 +45,19 @@ export function ouvrirCommande(ctx, id, prerempli = {}) {
   const histo = existante ? m.liste('activite').filter(a => (a.lien || '').includes(existante.id)).sort((a, b) => String(b.quand).localeCompare(String(a.quand))).slice(0, 6) : [];
   const corps = `
     ${existante ? `<p class="petit doux" style="margin:0 0 14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">${icoSegment(c.segment)} ${esc(c.numero)} · ${impr}/${plaques.length || '—'} plaque${plaques.length > 1 ? 's' : ''} imprimée${impr > 1 ? 's' : ''}${c.wixNumero ? ' · <span class="etiquette bleu">Site Wix n° ' + esc(c.wixNumero) + '</span>' : ''}${c.tempsMin ? ' · ' + Math.round(c.tempsMin) + ' min de travail' : ''}</p>` : ''}
+    ${!existante && c.soumission ? blocSoumission(c, R) : ''}
     ${existante && estActive(existante) && !existante.carteCadeau ? blocPromesse(m, existante) : ''}
     <div class="champs">
       <div class="champ"><label for="f-client">Client</label><input id="f-client" name="client" type="text" required value="${esc(c.client)}" autocomplete="off"></div>
       <div class="champ"><label for="f-courriel">Courriel</label><input id="f-courriel" name="courriel" type="email" value="${esc(c.courriel)}"></div>
       <div class="champ"><label for="f-tel">Téléphone</label><input id="f-tel" name="telephone" type="tel" value="${esc(c.telephone)}"></div>
       <div class="champ"><label for="f-lieu">Territoire</label><input id="f-lieu" name="lieu" type="text" value="${esc(c.lieu)}" placeholder="Ex. : Lac Aylmer, Terre à bois à Normandin"></div>
-      <div class="champ plein"><label for="f-lien">Lien de la zone (outil client)</label><input id="f-lien" name="lien" type="url" value="${esc(c.lien)}" placeholder="https://www.georama.ca/zone?p=…"><span class="aide">Le lien se colle ensuite dans Georama Production pour faire le .3mf.</span></div>
+      <div class="champ plein"><label for="f-lien">Lien de la zone (outil client)</label><input id="f-lien" name="lien" type="url" value="${esc(c.lien)}" placeholder="https://www.georama.ca/zone?p=…">${c.soumission ? '' : '<span class="aide">Le lien se colle ensuite dans Georama Production pour faire le .3mf.</span>'}</div>
       <div class="champ"><label for="f-segment">Segment</label><select id="f-segment" name="segment">${options(SEGMENTS, c.segment)}</select></div>
       <div class="champ"><label for="f-produit">Produit</label><select id="f-produit" name="produit">${options(PRODUITS.map(p => ({ id: p.id, nom: p.nom + (p.prix ? ' · ' + p.prix + ' $' : '') })), c.produit)}</select></div>
       <div class="champ" id="bloc-plaques"${c.produit === 'mesure' ? '' : ' hidden'}><label for="f-plaques">Nombre de plaques</label><input id="f-plaques" name="plaques" type="number" min="1" max="40" value="${esc(c.plaques || 1)}"></div>
       <div class="champ"><label for="f-gamme">Gamme de couleurs</label><select id="f-gamme" name="gamme">${options(NOMS_GAMMES, c.gamme)}</select></div>
-      <div class="champ"><label for="f-prix">Prix avant taxes ($)</label><input id="f-prix" name="prix" type="number" min="0" step="0.01" value="${esc(c.prix)}"><span class="aide">Cadre de bois : ajouter 30 $.</span></div>
+      <div class="champ"><label for="f-prix">Prix avant taxes ($)</label><input id="f-prix" name="prix" type="number" min="0" step="0.01" value="${esc(c.prix)}">${c.soumission ? '' : '<span class="aide">Cadre de bois : ajouter 30 $.</span>'}</div>
       <div class="champ"><label for="f-livraison">Livraison</label><select id="f-livraison" name="livraison">${options([{ id: 'postes', nom: 'Postes Canada (' + (c.fraisLivraison ?? R.livraison) + ' $)' }, { id: 'recuperation', nom: 'Récupération à Saint-Félicien' }], c.livraison)}</select></div>
       ${champsAdresse(c)}
       <div class="champ"><label for="f-recue">Reçue le</label><input id="f-recue" name="recue" type="date" required value="${esc(c.recue)}"></div>
@@ -64,7 +65,8 @@ export function ouvrirCommande(ctx, id, prerempli = {}) {
       <div class="champ"><label for="f-statut">Statut</label><select id="f-statut" name="statut">${options(STATUTS, c.statut || (demandeApprobation(c) ? 'approbation' : 'nouvelle'))}</select></div>
       <div class="champ"><label for="f-resp">Responsable</label><select id="f-resp" name="responsable">${options(ctx.membres, c.responsable)}</select></div>
       <div class="champ"><label for="f-suivi">Numéro de suivi</label><input id="f-suivi" name="suivi" type="text" value="${esc(c.suivi)}"></div>
-      <div class="champ" style="justify-content:flex-end"><label class="case"><input type="checkbox" name="payee"${c.payee ? ' checked' : ''}> Payée</label></div>
+      <div class="champ"><label for="f-acompte">Acompte reçu ($)</label><input id="f-acompte" name="acompteRecu" type="number" min="0" step="0.01" value="${esc(c.acompteRecu || '')}"><span class="aide" id="aide-solde"></span></div>
+      <div class="champ" style="justify-content:flex-end"><label class="case"><input type="checkbox" name="payee"${c.payee ? ' checked' : ''}> Payée au complet</label></div>
       <div class="champ plein"><label for="f-notes">Notes</label><textarea id="f-notes" name="notes">${esc(c.notes)}</textarea></div>
     </div>
     ${histo.length ? `<div style="margin-top:18px"><p class="surtitre" style="margin-bottom:6px">Historique</p>${histo.map(a => `<div class="fil-item"><span class="initiales">${esc(initiales(a.qui))}</span><span class="grow">${esc(a.texte)}<br><span class="tres-petit doux">${esc(prenom(a.qui))} · ${esc(ilYa(a.quand))}</span></span></div>`).join('')}</div>` : ''}`;
@@ -74,7 +76,7 @@ export function ouvrirCommande(ctx, id, prerempli = {}) {
        <button type="button" class="btn-2" data-modal-act="courriel">Courriel au client</button></div>`
     : '';
   const { form } = ouvrirFenetre({
-    titre: existante ? 'Commande ' + existante.numero : 'Nouvelle commande',
+    titre: existante ? 'Commande ' + existante.numero : c.soumission ? 'Soumission acceptée' : 'Nouvelle commande',
     corps, pied, large: true,
     onAction(act) {
       if (act === 'supprimer') {
@@ -90,12 +92,12 @@ export function ouvrirCommande(ctx, id, prerempli = {}) {
       return null;
     },
     onSubmit(d) {
-      const fiche = Object.assign({}, existante || { id: uid('c'), etapes: {}, tempsMin: 0, fraisLivraison: R.livraison }, {
+      const fiche = Object.assign({}, existante || { id: uid('c'), etapes: {}, tempsMin: 0, fraisLivraison: c.fraisLivraison ?? R.livraison }, c.soumission ? { soumission: c.soumission } : {}, {
         client: d.client, courriel: d.courriel, telephone: d.telephone, lieu: d.lieu, lien: d.lien,
         segment: d.segment, produit: d.produit, plaques: d.produit === 'mesure' ? Math.max(1, Number(d.plaques) || 1) : produit(d.produit).plaques,
         gamme: d.gamme, prix: Number(d.prix) || 0, livraison: d.livraison, recue: d.recue,
         promise: d.promise || ajouterJours(d.recue, R.delaiJours), statut: d.statut, responsable: d.responsable,
-        suivi: d.suivi, payee: !!d.payee, notes: d.notes,
+        suivi: d.suivi, payee: !!d.payee, acompteRecu: Math.max(0, Number(d.acompteRecu) || 0), notes: d.notes,
       });
       // v1.18.0 : adresse d'expédition (venue de Wix ou entrée à la main ; une adresse modifiée ici devient « main »)
       const adr = lireAdresse(form);
@@ -110,6 +112,7 @@ export function ouvrirCommande(ctx, id, prerempli = {}) {
       }
       const sauvee = m.mettre('commandes', fiche, true);
       synchroniserPlaques(m, sauvee);
+      if (!existante && sauvee.soumission) demanderReprise(ctx, sauvee);
       const lien = '#/production/fiche/' + sauvee.id;
       if (!existante) journaliser(m, 'Nouvelle commande ' + sauvee.numero + ' : ' + sauvee.client + ' (' + nomSegment(sauvee.segment) + ')', lien, 'commande');
       else if (existante.statut !== sauvee.statut) journaliser(m, sauvee.numero + ' passe à « ' + statut(sauvee.statut).nom + ' »', lien, 'commande');
@@ -128,7 +131,7 @@ export function ouvrirCommande(ctx, id, prerempli = {}) {
     majStatutDefaut();
   });
   const majStatutDefaut = () => {
-    if (existante) return;
+    if (existante || c.soumission) return;   // une soumission acceptée est déjà approuvée
     const besoin = form.querySelector('#f-segment').value === 'entreprise' || form.querySelector('#f-produit').value === 'mesure';
     form.querySelector('#f-statut').value = besoin ? 'approbation' : 'nouvelle';
   };
@@ -136,9 +139,83 @@ export function ouvrirCommande(ctx, id, prerempli = {}) {
   form.querySelector('#f-recue').addEventListener('change', e => {
     if (!existante && e.target.value) form.querySelector('#f-promise').value = datePromise(m, e.target.value);
   });
+  // v1.32.0 : solde à jour pendant la saisie
+  const majSolde = () => {
+    const v = n => Number(form.querySelector(n).value) || 0;
+    const ht = totalHT({ prix: v('#f-prix'), livraison: form.querySelector('#f-livraison').value, fraisLivraison: c.fraisLivraison ?? R.livraison });
+    const t = taxesDe(ht, R.taxes), ttc = ht + t.tps + t.tvq;
+    form.querySelector('#aide-solde').textContent = form.querySelector('[name=payee]').checked ? 'Payée au complet.' : 'Solde à payer : ' + argent(soldeDe({ acompteRecu: v('#f-acompte') }, ttc), 2) + ' sur ' + argent(ttc, 2) + '.';
+  };
+  ['#f-prix', '#f-acompte', '#f-livraison', '[name=payee]', '#f-produit'].forEach(q => ['input', 'change'].forEach(ev => form.querySelector(q).addEventListener(ev, () => setTimeout(majSolde, 0))));
+  majSolde();
   const blocAdr = form.querySelector('#bloc-adresse');
   form.querySelector('#f-livraison').addEventListener('change', e => { if (blocAdr) blocAdr.hidden = e.target.value !== 'postes'; });
 }
+
+/* v1.32.0 : soumissions de Georama Production (agent 1.19, Production 5.56). « Client a accepté » ouvre la commande déjà remplie ;
+   à l'enregistrement, l'ordi de la maison copie le projet de Production sous le numéro de la commande (retouches gardées). */
+const po = f => (f || []).map(x => Math.round(x / 25.4 * 10) / 10).join(' × ').replace(/\./g, ',') + ' po';
+function accepterSoumission(ctx, s) {
+  const contact = s.organisation && s.client && s.organisation !== s.client ? 'Contact : ' + s.client : '';
+  ouvrirCommande(ctx, null, {
+    client: s.organisation || s.client, courriel: s.courriel, telephone: s.telephone, lieu: s.projet, lien: s.lien, segment: s.segment, gamme: s.gamme,
+    produit: 'mesure', plaques: s.plaques, prix: s.prix, fraisLivraison: 0, statut: 'nouvelle', payee: false, acompteRecu: 0,
+    notes: [contact, 'Soumission ' + s.numero + ' du ' + s.date + (s.formatMm ? ', maquette ' + po(s.formatMm) : '') + '.', s.delai].filter(Boolean).join('\n'),
+    soumission: { dossier: s.dossier, numero: s.numero, date: s.date, total: s.total, acompte: s.acompte },
+  });
+}
+function blocSoumission(c, R) {
+  const t = taxesDe(c.prix, R.taxes), ttc = c.prix + t.tps + t.tvq, s = c.soumission;
+  const manque = [['client', 'le nom du client'], ['courriel', 'le courriel'], ['telephone', 'le téléphone'], ['lieu', 'le territoire']].filter(x => !c[x[0]]).map(x => x[1]);
+  return `<div class="bandeau info" style="margin:0 0 14px"><span><strong>Rempli à partir de la soumission ${esc(s.numero)}.</strong> La livraison est déjà dans le prix.${manque.length ? '<br>À compléter : ' + esc(manque.join(', ')) + '.' : ''}${
+    s.acompte ? '<br>Acompte demandé : ' + argent(s.acompte, 2) + '. Entre-le plus bas quand il est reçu.' : ''}${
+    Math.abs(ttc - s.total) >= 0.01 ? `<br><span class="retard">Total de la soumission : ${argent(s.total, 2)} ; total dans le hub : ${argent(ttc, 2)}. Les taxes ne sont pas réglées pareil des deux côtés.</span>` : ''}</span></div>`;
+}
+function demanderReprise(ctx, c) {
+  ctx.m.mettre('travaux', { id: uid('w'), type: 'reprise', commande: c.id, numero: c.numero, options: { dossier: c.soumission.dossier }, demandePar: ctx.moi, demandeLe: new Date().toISOString() }, true);
+}
+export function etatReprise(m, c) {
+  if (!c || !c.soumission) return null;
+  const t = m.liste('travaux').filter(x => x.type === 'reprise' && x.commande === c.id).sort((a, b) => String(b.demandeLe).localeCompare(String(a.demandeLe)))[0];
+  const r = t && (m.externes.resultats || []).find(x => x.id === t.id);
+  return { statut: r ? r.statut : t ? 'attente' : 'oublie', message: r ? r.message : '' };
+}
+export function blocReprise(ctx, c) {
+  const e = etatReprise(ctx.m, c);
+  if (!e || e.statut === 'oublie') return '';                     // travail fait il y a longtemps, effacé depuis
+  const txt = e.statut === 'fait' ? esc(e.message) : e.statut === 'erreur' ? `<span class="retard">${esc(e.message)}</span>`
+    : 'Le projet de Production se rattache à la commande. Attends la fin avant de produire le .3mf.';
+  return `<div class="bandeau${e.statut === 'fait' ? ' info' : ''}" style="margin:0 0 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="grow"><strong>Soumission ${esc(c.soumission.numero)}</strong> · ${txt}</span>${
+    e.statut === 'erreur' ? `<button type="button" class="btn-2" data-act="reprise-refaire" data-id="${esc(c.id)}">Réessayer</button>` : ''}</div>`;
+}
+export function refaireReprise(ctx, id) {
+  const c = ctx.m.get('commandes', id);
+  if (!c || !c.soumission) return;
+  demanderReprise(ctx, c); ctx.m.avertir('local'); ctx.rendre(); toast('Demande renvoyée à l’ordi de la maison.');
+}
+function carteSoumission(ctx, s) {
+  const d = ` data-cle="${esc(cleSoumission(s))}"`, dt = x => esc(dateCourte(x));
+  const qui = s.organisation || s.client;
+  const etat = s.etat === 'acceptee' ? '<span class="etiquette vert">Acceptée</span>' : s.etat === 'classee' ? '<span class="etiquette gris">Classée</span>'
+    : s.expiree ? '<span class="etiquette orange">Date limite passée</span>' : '<span class="etiquette bleu">En attente</span>';
+  const boutons = s.etat === 'acceptee' ? `<button type="button" class="btn-2" data-act="ouvrir" data-id="${esc(s.commande.id)}">Ouvrir la commande ${esc(s.commande.numero)}</button>`
+    : s.etat === 'classee' ? `<button type="button" class="btn-2" data-act="soum-classer"${d}>Remettre en attente</button>`
+      : `<button type="button" class="btn" data-act="soum-accepter"${d}>Client a accepté</button><button type="button" class="btn-lien" data-act="soum-classer"${d}>Classer</button>`;
+  return `<section class="carte" style="display:flex;flex-direction:column;gap:8px">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between"><h2 style="margin:0;font-size:17px">${esc(s.projet || qui || 'Projet sans nom')}</h2>${etat}</div>
+    <p class="petit" style="margin:0">${qui ? esc(qui) : '<span class="doux">Client à compléter</span>'} · <strong class="num">${argent(s.total, 2)}</strong>${s.taxes ? ' taxes incluses' : ''} · ${s.plaques} plaque${s.plaques > 1 ? 's' : ''}</p>
+    <p class="petit doux" style="margin:0">${esc(s.numero)} · faite le ${dt(s.date)} · valide jusqu’au ${dt(s.valide)}${s.pret3mf ? ' · .3mf prêt' : ''}</p>
+    <div class="actions" style="flex-wrap:wrap;gap:8px">${boutons}</div></section>`;
+}
+function vueSoumissions(ctx) {
+  const l = soumissionsProduction(ctx.m), attente = l.filter(s => s.etat === 'attente'), autres = l.filter(s => s.etat !== 'attente');
+  const grille = x => `<div style="display:flex;flex-direction:column;gap:16px">${x.map(s => carteSoumission(ctx, s)).join('')}</div>`;
+  return `<p class="petit doux" style="margin:0 0 16px;max-width:70ch">Les soumissions faites dans Georama Production arrivent ici toutes seules. Quand le client dit oui, « Client a accepté » ouvre la commande déjà remplie, et ses retouches suivent.</p>
+    ${!(agent(ctx.m).capacites || {}).reprise ? '<p class="vide">L’ordi de la maison doit avoir l’agent 1.19 et Georama Production 5.56.</p>'
+    : attente.length ? grille(attente) : '<p class="vide">Aucune soumission en attente.</p>'}
+    ${autres.length ? `<details class="plus" style="margin-top:20px"><summary>Acceptées et classées (${autres.length})</summary><div style="margin-top:12px">${grille(autres)}</div></details>` : ''}`;
+}
+const soumissionDe = (ctx, el) => soumissionsProduction(ctx.m).find(s => cleSoumission(s) === el.getAttribute('data-cle'));
 
 /* v1.18.0 : date annoncée au client (calculée à partir de la file) et adresse d'expédition */
 function blocPromesse(m, c) {
@@ -206,7 +283,7 @@ function vueCommandes(ctx) {
       <td class="c-statut" data-label="Statut">${badgeStatut(c.statut)}${suggestion(c) ? `<br><button type="button" class="btn-lien tres-petit" data-act="courriel" data-id="${esc(c.id)}" style="min-height:28px;font-size:12px">Courriel : ${esc(nomModele(suggestion(c)))}</button>` : ''}</td>
       <td class="petit num c-recue" data-label="Reçue">${esc(dateCourte(c.recue))}</td>
       <td class="petit num c-promise" data-label="Promise">${promiseTexte(c)}</td>
-      <td class="droite num c-total" data-label="Total TTC">${argent(ht + t.tps + t.tvq, 2)}${c.statut === 'approbation' ? '<br><span class="etiquette">Soumission</span>' : c.payee ? '' : '<br><span class="etiquette orange">À encaisser</span>'}</td>
+      <td class="droite num c-total" data-label="Total TTC">${argent(ht + t.tps + t.tvq, 2)}${c.statut === 'approbation' ? '<br><span class="etiquette">Soumission</span>' : c.payee ? '' : `<br><span class="etiquette orange">${Number(c.acompteRecu) > 0 ? 'Solde ' + argent(soldeDe(c, ht + t.tps + t.tvq), 2) : 'À encaisser'}</span>`}</td>
       <td class="c-resp" data-label="Responsable"><span class="initiales" title="${esc(c.responsable)}">${esc(initiales(c.responsable))}</span></td>
     </tr>`;
   }).join('');
@@ -255,18 +332,27 @@ export default {
     const sous = ctx.route.sous;
     if (ctx.route.q && ctx.route.q.has('courriels')) { etatVue(ctx).statut = 'courriels'; history.replaceState(null, '', '#/commandes'); }
     const actives = ctx.m.liste('commandes').filter(estActive).length;
+    const enAttente = soumissionsProduction(ctx.m).filter(s => s.etat === 'attente').length;
     return `<header class="entete">
-        <div><p class="surtitre">Commandes et clients</p><h1 class="titre-1">${sous === 'clients' ? 'Clients' : 'Commandes'}</h1></div>
+        <div><p class="surtitre">Commandes et clients</p><h1 class="titre-1">${sous === 'clients' ? 'Clients' : sous === 'soumissions' ? 'Soumissions' : 'Commandes'}</h1></div>
         <div class="actions"><span class="petit doux">${actives} en cours</span><button type="button" class="btn" data-act="nouvelle">+ Nouvelle commande</button></div>
       </header>
       <nav class="onglets" aria-label="Sections">
-        <a href="#/commandes"${sous !== 'clients' ? ' aria-current="page"' : ''}>Commandes</a>
+        <a href="#/commandes"${sous !== 'clients' && sous !== 'soumissions' ? ' aria-current="page"' : ''}>Commandes</a>
+        <a href="#/commandes/soumissions"${sous === 'soumissions' ? ' aria-current="page"' : ''}>Soumissions${enAttente ? `<span class="etiquette bleu" style="margin-left:8px">${enAttente}</span>` : ''}</a>
         <a href="#/commandes/clients"${sous === 'clients' ? ' aria-current="page"' : ''}>Clients</a>
       </nav>
-      ${sous === 'clients' ? vueClients(ctx) : vueCommandes(ctx)}`;
+      ${sous === 'clients' ? vueClients(ctx) : sous === 'soumissions' ? vueSoumissions(ctx) : vueCommandes(ctx)}`;
   },
   actions: {
     nouvelle: ctx => ouvrirCommande(ctx, null),
+    'soum-accepter': (ctx, el) => { const s = soumissionDe(ctx, el); if (s && s.etat === 'attente') accepterSoumission(ctx, s); },
+    'soum-classer': (ctx, el) => {
+      const s = soumissionDe(ctx, el); if (!s) return;
+      const R = reglages(ctx.m), k = cleSoumission(s), l = (R.soumissionsClassees || []).filter(x => x !== k);
+      ctx.m.mettre('reglages', Object.assign({}, R, { id: 'general', soumissionsClassees: s.etat === 'classee' ? l : l.concat([k]).slice(-300) }));
+      ctx.rendre(); toast(s.etat === 'classee' ? 'Soumission remise en attente.' : 'Soumission classée. Elle reste dans la liste du bas.');
+    },
     ouvrir: (ctx, el, ev) => { if (ev && ev.target.closest('[data-act="courriel"]')) return; ouvrirCommande(ctx, el.getAttribute('data-id')); },
     courriel: (ctx, el, ev) => { if (ev) ev.stopPropagation(); ouvrirCourriel(ctx, el.getAttribute('data-id')); },
     'voir-client': (ctx, el) => { const e = etatVue(ctx); e.q = el.getAttribute('data-q'); e.statut = 'toutes'; ctx.aller('#/commandes'); },

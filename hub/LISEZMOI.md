@@ -68,6 +68,10 @@ Les identifiants ne sont pas des secrets. Aucun mot de passe ne passe par le hub
 
 ## Journal des versions
 
+### v1.32.0 et agent 1.19.0 (22 décembre 2026) : soumission acceptée = commande
+- Commandes › Soumissions : liste des soumissions faites dans Georama Production (agent-maison.json › `soumissions`). « Client a accepté » ouvre la commande remplie ; à l'enregistrement, travail `reprise` : Production (5.56) copie le projet sous le numéro de la commande. « Classer » : `reglages.soumissionsClassees`.
+- Commande : `soumission` {dossier, numero, date, total, acompte} et `acompteRecu` (taxes incluses). Solde calculé par `soldeDe` partout (liste, finances, rapport comptable).
+
 ### v1.31.0 et agent 1.18.0 (22 décembre 2026) : lien 3D pour le client
 - Production › Liens 3D : les maquettes calculées dans Georama Production, avec « Créer le lien 3D », « Copier », « Mettre à jour » (le lien reste le même) et « Retirer ». Le même bloc est dans la fiche d'une commande si Production a un projet à ce numéro.
 - Page du client : `3d/` (index.html, vue.js), https://outil.georama.ca/3d/#code.clé. Le fichier est chiffré (AES-256-GCM) et la clé est seulement dans le lien, après le « # ».

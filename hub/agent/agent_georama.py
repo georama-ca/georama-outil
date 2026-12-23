@@ -40,7 +40,7 @@ import urllib.error
 import urllib.request
 from urllib.parse import urlparse, parse_qs
 
-VERSION = '1.18.0'
+VERSION = '1.19.0'
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ICI)
 
@@ -580,7 +580,7 @@ class Agent:
         self.menage_conflits()
         pont = bool(self.pont())
         capacites = {'rendu': True, '3mf': pont or bool(self.cfg.get('commande_3mf')), 'apercu': pont, 'pdf': pont,
-                     'gabarit': self.connait_gabarit(), 'fiche': self.connait_fiche(), 'lien3d': self.connait_lien3d(),
+                     'gabarit': self.connait_gabarit(), 'fiche': self.connait_fiche(), 'lien3d': self.connait_lien3d(), 'reprise': self.connait_reprise(),
                      'imprimantes': bool(self.imprimantes), 'ams': bool(self.imprimantes),
                      'wix': bool(self.cfg.get('wix_cle_api') and self.cfg.get('wix_site_id')),
                      'stats_wix': bool(self.cfg.get('wix_cle_api') and self.cfg.get('wix_site_id')),
@@ -590,7 +590,7 @@ class Agent:
                 'travail': self.travail_en_cours, 'imprimantes': [t.instantane() for t in self.imprimantes],
                 'messages': self.messages[-5:], 'wix_diag': dict(DIAG_WIX),
                 'besoins': {k: {kk: vv for kk, vv in v.items() if kk != 't'} for k, v in self.besoins.items()},
-                'tranches': self.tranches(), 'tranchageProd': self.etat_tranchage(), 'verif': self.verif(), 'projets3d': self.projets3d()}
+                'tranches': self.tranches(), 'tranchageProd': self.etat_tranchage(), 'verif': self.verif(), 'projets3d': self.projets3d(), 'soumissions': self.soumissions()}
         # v1.7.3 : signal dans agent-maison.json (seul l'ordi de la maison l'écrit). agent.json n'est plus écrit :
         # un vieil agent resté sur un autre ordi peut y écrire sans se battre avec celui-ci (copies de conflit).
         ecrire_json(self.chemin('agent-maison.json'), [item])
@@ -847,6 +847,9 @@ class Agent:
             if t.get('type') == 'lien3d':                  # 1.18 : lien 3D pour le client (Production 5.55), avec ou sans commande
                 self.lien3d(t)
                 return
+            if t.get('type') == 'reprise':                 # 1.19 : soumission acceptée -> commande (Production 5.56)
+                self.reprise(t, par_id.get(t.get('commande')) or {})
+                return
             c = par_id.get(t.get('commande')) or {}
             dossier = self.chemin('commandes', nom_dossier(c.get('numero') or t.get('numero')))
             os.makedirs(dossier, exist_ok=True)
@@ -934,6 +937,7 @@ class Agent:
             noms = os.listdir(racine)
         except OSError:
             return []
+        repris = {(lire_json(f, {}) or {}).get('de') for f in glob.glob(os.path.join(racine, 'georama_*', 'reprise.json'))}
         for nom in noms:
             if not re.match(r'georama_[\w\-]+$', nom) or nom.lower().startswith(('georama_test', 'georama_edition')):
                 continue
@@ -941,6 +945,8 @@ class Agent:
             try:
                 src = os.path.getmtime(os.path.join(d, 'apercu3d.json'))
             except OSError:
+                continue
+            if nom in repris:                              # 1.19 : le projet continue dans sa commande
                 continue
             dates = [src]
             for f in ('lien3d.json', 'soumission.json', 'parametres.json'):
@@ -957,6 +963,82 @@ class Agent:
                 cache[nom] = (dates, p)
             out.append((src, cache[nom][1]))
         return [p for _, p in sorted(out, key=lambda x: -x[0])[:40]]
+
+    def connait_reprise(self):
+        """1.19 : produire_hub.py de Production sait donner ses soumissions et rattacher un projet à une commande."""
+        pt = self.pont()
+        if not pt:
+            return False
+        try:
+            with open(pt[1], encoding='utf-8', errors='replace') as f_:
+                return 'def faire_reprise' in f_.read()
+        except OSError:
+            return False
+
+    def appeler_production(self, args, delai):
+        """1.19 : lance produire_hub.py et rend (code, résultat, erreurs)."""
+        py, script = self.pont()
+        p = subprocess.run([py, script, *args], capture_output=True, text=True, timeout=delai, encoding='utf-8', errors='replace',
+                           cwd=os.path.dirname(script), env=dict(os.environ, PYTHONUTF8='1'),
+                           creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+        res = {}
+        for ligne in (p.stdout or '').splitlines():
+            if ligne.startswith('##RESULTAT '):
+                try:
+                    res = json.loads(ligne[len('##RESULTAT '):])
+                except ValueError:
+                    pass
+        return p.returncode, res, p.stderr or ''
+
+    def soumissions(self):
+        """1.19 : soumissions faites dans Georama Production, pour le bouton « Client a accepté » du hub. Relues seulement
+        quand un fichier a changé ; en cas de pépin, la dernière liste reste et l'essai reprend 5 minutes plus tard."""
+        if not self.connait_reprise():
+            return []
+        racine = os.path.join(self.cfg.get('dossier_production') or '', 'commandes')
+        etat = []
+        for motif in ('soumission.json', 'reprise.json'):
+            for f in glob.glob(os.path.join(racine, 'georama_*', motif)):
+                for g in (f, *(os.path.join(os.path.dirname(f), n) for n in ('parametres.json', 'rapport.json', 'rapport_rapide.json'))):
+                    try:
+                        etat.append((g, os.path.getmtime(g)))
+                    except OSError:
+                        pass
+        etat.sort()
+        if etat == getattr(self, '_soum_etat', None) or time.time() < getattr(self, '_soum_attente', 0):
+            return getattr(self, '_soum', [])
+        try:
+            code, res, err = self.appeler_production(['--mode', 'soumissions'], 60)
+            if code or not isinstance(res.get('soumissions'), list):
+                raise RuntimeError(res.get('message') or err[-300:] or 'réponse vide')
+            self._soum, self._soum_etat = res['soumissions'][:60], etat
+        except Exception as e:  # noqa: BLE001
+            self._soum_attente = time.time() + 300
+            log.warning('Soumissions de Production : %s', e)
+        return getattr(self, '_soum', [])
+
+    def reprise(self, t, c):
+        """1.19 : copie le projet de la soumission acceptée sous le numéro de la commande du hub. Aucun calcul."""
+        base = {'type': 'reprise', 'commande': t.get('commande'), 'debut': maintenant()}
+        num = c.get('numero') or t.get('numero') or ''        # le numéro du hub peut avoir changé (doublon corrigé)
+        if not self.connait_reprise():
+            self.resultat(t['id'], statut='erreur', fin=maintenant(), message='Georama Production ne sait pas encore rattacher une soumission (il faut la version 5.56 ou plus).', **base)
+            return
+        self.travail_en_cours = 'Projet de ' + num
+        self.resultat(t['id'], statut='en_cours', message='Projet de Production en cours de rattachement…', **base)
+        self.signal()
+        try:
+            code, res, err = self.appeler_production(['--mode', 'reprise', '--dossier', str((t.get('options') or {}).get('dossier') or ''),
+                                                      '--numero=' + num, '--client=' + str(c.get('client') or '')], 15 * 60)
+            fait = code == 0 and res.get('statut') == 'fait'
+            if not fait:
+                log.error('Reprise arrêtée, code %s : %s', code, err[-2000:])
+            self.resultat(t['id'], statut='fait' if fait else 'erreur', fin=maintenant(), pret3mf=bool(res.get('pret3mf')),
+                          message=res.get('message') or ('Fait.' if fait else 'Projet non rattaché : Georama Production s’est arrêté.'))
+        except Exception as e:  # noqa: BLE001
+            self.resultat(t['id'], statut='erreur', fin=maintenant(), message='Projet non rattaché : %s' % e)
+        finally:
+            self.travail_en_cours = None
 
     def lien3d(self, t):
         """1.18 : crée, met à jour ou retire le lien 3D d'un projet de Production. Aucun calcul de maquette."""

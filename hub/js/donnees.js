@@ -199,6 +199,8 @@ export function formatTexte(c) {
   return p.nom.split(' · ')[1] + (p.plaques > 1 ? ' · ' + p.plaques + ' plaques' : '');
 }
 export function totalHT(c) { return (Number(c.prix) || 0) + (c.livraison === 'postes' ? Number(c.fraisLivraison ?? 25) : 0); }
+// v1.32.0 : reste à payer d'une commande, taxes incluses (l'acompte reçu est taxes incluses lui aussi)
+export function soldeDe(c, totalTTC) { return c.payee ? 0 : Math.max(0, Math.round((totalTTC - (Number(c.acompteRecu) || 0)) * 100) / 100); }
 export function taxesDe(montant, actif = true) {
   if (!actif) return { tps: 0, tvq: 0 };
   return { tps: Math.round(montant * TPS * 100) / 100, tvq: Math.round(montant * TVQ * 100) / 100 };
@@ -474,7 +476,7 @@ export function ventes(m, periode) {
     const g = resteWix.get(c.id);
     const dejaWix = g ? g.recu : recuWix(c);
     const ht = Math.round((g ? g.reste : totalHT(c) - dejaWix) * 100) / 100;
-    return ht > 0.5 ? Object.assign({ ht }, taxesDe(ht, R.taxes), { c: dejaWix ? Object.assign({}, c, { horsWix: true }) : c }) : null;
+    return ht > 0.5 ? Object.assign({ ht }, taxesDe(ht, R.taxes), { c: dejaWix ? Object.assign({}, c, { horsWix: true, acompteRecu: Math.max(0, (Number(c.acompteRecu) || 0) - dejaWix) }) : c }) : null;
   }).filter(Boolean);
   const recus = wix.filter(p => dansPeriode(jourPaiement(p), periode)).map(p => {
     const net = Math.max(0, Number(p.montant) - (Number(p.rembourse) || 0));
@@ -569,7 +571,7 @@ export function resume(m, periode) {
     depensesHT: s(d, 'ht'), tpsPayee: s(d, 'tps'), tvqPayee: s(d, 'tvq'), depensesCout,
     nbVentes: v.length, nbDepenses: d.length,
     benefice: s(v, 'ht') - depensesCout,
-    aEncaisser: v.filter(x => !x.c.payee).reduce((t, x) => t + x.ht + x.tps + x.tvq, 0),
+    aEncaisser: v.reduce((t, x) => t + soldeDe(x.c, x.ht + x.tps + x.tvq), 0),
   };
 }
 
@@ -604,6 +606,20 @@ export function journaliser(m, texte, lien = '', type = '') {
 }
 export function activiteRecente(m, n = 12) {
   return m.liste('activite').slice().sort((a, b) => String(b.quand).localeCompare(String(a.quand))).slice(0, n);
+}
+
+/* ---------- Soumissions de Georama Production (v1.32.0, agent 1.19) ---------- */
+export const cleSoumission = s => s.dossier + '|' + (s.numero || '');
+// Une soumission est « acceptée » quand une commande la nomme (ou quand son projet porte déjà un numéro du hub),
+// « classée » si quelqu'un l'a mise de côté, sinon « en attente » (expirée après sa date limite : elle reste acceptable).
+export function soumissionsProduction(m) {
+  const cmds = m.liste('commandes'), classees = reglages(m).soumissionsClassees || [];
+  return (agent(m).soumissions || []).map(s => {
+    const commande = cmds.find(c => (c.soumission && c.soumission.dossier === s.dossier && c.statut !== 'annulee')
+      || (c.numero && 'georama_' + c.numero.replace(/[^A-Za-z0-9_-]/g, '_') === s.dossier)) || null;
+    const etat = commande ? 'acceptee' : classees.includes(cleSoumission(s)) ? 'classee' : 'attente';
+    return Object.assign({}, s, { commande, etat, expiree: etat === 'attente' && !!s.valide && s.valide < aujourdhui() });
+  });
 }
 
 /* ---------- Temps de travail ---------- */

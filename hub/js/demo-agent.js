@@ -29,9 +29,10 @@ function signal(m) {
   ecrire('agent-maison', [{
     id: 'maison', nom: 'Ordi de la maison (démo)', machine: 'PC-GEORAMA', version: '1.0', vu: new Date().toISOString(),
     demarre: new Date(Date.now() - 3 * 86400000).toISOString(),
-    capacites: { rendu: true, '3mf': true, apercu: true, pdf: true, gabarit: true, fiche: true, lien3d: true, imprimantes: true, wix: true },
+    capacites: { rendu: true, '3mf': true, apercu: true, pdf: true, gabarit: true, fiche: true, lien3d: true, reprise: true, imprimantes: true, wix: true },
     travail: enCours ? enCours.message : null,
     projets3d: projetsDemo(m),
+    soumissions: SOUMISSIONS_DEMO,
     imprimantes: [imp ? {
       id: 'h2c', connecte: true, etat: 'RUNNING', pct: Math.round(avancement(imp) * 100), resteMin: Math.round(heuresRestantes(imp) * 60),
       couche: Math.round(avancement(imp) * 312), couches: 312, fichier: 'plaque-' + imp.n + '.3mf', buse: 250, plateau: 70, vu: new Date().toISOString(),
@@ -46,6 +47,13 @@ function signal(m) {
   }]);
 }
 
+// 1.32 : soumissions de Production (démo : une complète avec acompte, une sans client, une dont la date limite est passée)
+const jourDemo = n => new Date(DEBUT_DEMO + n * 86400000).toISOString().slice(0, 10);
+const SOUMISSIONS_DEMO = [
+  { dossier: 'georama_zone-demo1', numero: 'S-2026-008', date: jourDemo(-8), valide: jourDemo(22), client: 'Direction générale', organisation: 'Pourvoirie du Lac (exemple)', courriel: 'info@exemple.ca', telephone: '418 555-0101', projet: 'Territoire de la pourvoirie', prix: 1360, taxes: false, total: 1360, rabais: 1360, acomptePct: 50, acompte: 680, delai: 'Production et livraison : environ 21 jours ouvrables après l’approbation.', plaques: 8, formatMm: [609.6, 980], segment: 'entreprise', gamme: 'Boréal', pret3mf: true },
+  { dossier: 'georama_zone-demo2', numero: 'S-2026-007', date: jourDemo(-3), valide: jourDemo(27), client: '', organisation: '', courriel: '', telephone: '', projet: '', prix: 425, taxes: false, total: 425, rabais: 0, acomptePct: 0, acompte: 0, delai: '', plaques: 1, formatMm: [254, 304.8], segment: 'terre', gamme: 'Sapinière', pret3mf: false },
+  { dossier: 'georama_zone-demo3', numero: 'S-2026-001', date: jourDemo(-45), valide: jourDemo(-15), client: 'Famille Tremblay (exemple)', organisation: '', courriel: 'famille@exemple.ca', telephone: '', projet: 'Terre à bois', prix: 275, taxes: true, total: 316.18, rabais: 0, acomptePct: 25, acompte: 79.05, delai: '', plaques: 1, formatMm: [254, 304.8], segment: 'chasse', gamme: 'Boréal', pret3mf: false },
+].map(s => Object.assign({ lien: 'https://www.georama.ca/zone?p=proprio&g=boreal' }, s));
 // 1.31 : projets de Production avec leur lien 3D (démo : un déjà en ligne mais périmé, les autres selon les travaux faits)
 function projetsDemo(m) {
   const res = new Map(((lire('travaux-resultats') || {}).items || []).map(r => [r.id, r]));
@@ -92,6 +100,8 @@ function travailler(m) {
         const n = 'Fiche_reception_' + (c.numero || 'demo') + '.pdf';
         ajouterFichier(dossier, n, false);
         Object.assign(r, { statut: 'fait', fin: new Date().toISOString(), fichiers: [n], message: 'Fiche de réception prête : ' + n + ' (démo).' });
+      } else if (t.type === 'reprise') {
+        Object.assign(r, { statut: 'fait', fin: new Date().toISOString(), message: 'Projet rattaché : retouches, couleurs et images reprises. Le .3mf reste à produire. (démo)' });
       } else if (t.type === 'lien3d') {
         Object.assign(r, { statut: 'fait', fin: new Date().toISOString(), message: t.options.retirer ? 'Lien 3D retiré (démo).' : 'Lien 3D prêt (démo).' });
       } else if (t.type === 'pdf') {
