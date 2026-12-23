@@ -312,6 +312,7 @@ function vueFiche(ctx) {
       <div class="principal" style="display:flex;flex-direction:column;gap:16px">
       ${blocPdfClient(ctx, c)}
       ${blocFiche(ctx, c, false)}
+      ${blocLien3d(ctx, c)}
       ${carteFichiers(ctx, c)}
       ${carteEncadrement(c)}
       <section class="carte">
@@ -447,6 +448,61 @@ function blocFiche(ctx, c, compact) {
     <button type="button" class="btn-2" data-act="fiche-imprimer" data-url="${esc(fiche.url)}">Imprimer</button>` : ''}
     <button type="button" class="btn-lien" data-act="travail" data-type="fiche"${off || enCours}>Refaire</button>
   </div>`;
+}
+// v1.31.0 : lien 3D pour le client (Production 5.55, agent 1.18). La page est https://outil.georama.ca/3d/ ; la maquette y est
+// chiffrée, seul le lien l'ouvre. Un projet est désigné par son dossier de Production, jamais par un numéro S-… (pas les mêmes).
+function travail3d(m, dossier) {
+  const res = new Map((m.externes.resultats || []).map(r => [r.id, r]));
+  const t = m.liste('travaux').filter(x => x.type === 'lien3d' && (x.options || {}).dossier === dossier)
+    .sort((a, b) => String(b.demandeLe).localeCompare(String(a.demandeLe)))[0];
+  return t ? Object.assign({}, t, { resultat: res.get(t.id) || null }) : null;
+}
+function ligne3d(ctx, p) {
+  const cap = agent(ctx.m).capacites || {};
+  const t = travail3d(ctx.m, p.dossier), r = t && t.resultat;
+  const enCours = t && (!r || r.statut === 'en_cours');
+  const off = !cap.lien3d ? ' disabled title="L’ordi de la maison doit avoir l’agent 1.18 et Georama Production 5.55"' : enCours ? ' disabled title="Travail en cours sur l’ordi de la maison"' : '';
+  const saisi = (etatVue(ctx).titres3d || {})[p.dossier];
+  const id = 'l3d-' + p.dossier, d = ` data-dossier="${esc(p.dossier)}"`;
+  const etat = enCours ? 'En cours sur l’ordi de la maison…'
+    : r && r.statut === 'erreur' ? `<span class="retard">${esc(r.message || 'Erreur')}</span>`
+      : p.url ? (p.a_jour ? 'En ligne et à jour' : '<strong>La maquette a changé depuis : mets le lien à jour</strong>') + ' · publié ' + esc(ilYa(p.publie))
+        : 'Pas en ligne · calculé ' + esc(ilYa(p.calcul));
+  return `<div style="display:flex;flex-direction:column;gap:8px">
+    <div class="champ"><label for="${esc(id)}">Titre affiché au client <span class="tres-petit doux">(${esc(p.dossier.replace('georama_', ''))})</span></label>
+      <input type="text" id="${esc(id)}" maxlength="120" value="${esc(saisi !== undefined ? saisi : p.titre || '')}" data-chg="l3d-titre"${d}></div>
+    <p class="petit doux" style="margin:0">${etat}</p>
+    <div class="actions" style="flex-wrap:wrap;gap:8px">
+      ${p.url ? `<button type="button" class="btn" data-act="l3d-copier" data-url="${esc(p.url)}">Copier le lien</button>
+      <a class="btn-2" href="${esc(p.url)}" target="_blank" rel="noopener">Ouvrir</a>
+      <button type="button" class="btn-2" data-act="l3d-faire"${d}${off}>Mettre à jour</button>
+      <button type="button" class="btn-lien" data-act="l3d-retirer"${d}${off}>Retirer</button>`
+    : `<button type="button" class="btn-2" data-act="l3d-faire"${d}${off}>Créer le lien 3D</button>`}
+    </div></div>`;
+}
+function vueLiens3d(ctx) {
+  const a = agent(ctx.m), l = a.projets3d || [], tous = etatVue(ctx).liens3dTous;
+  const vus = tous ? l : l.filter((p, i) => p.url || i < 10);
+  const intro = '<p class="petit doux" style="margin:0 0 16px;max-width:70ch">Le client explore sa maquette dans son navigateur, sur ordinateur ou cellulaire, pour valider le rendu en plus du PDF. Seules les personnes qui ont le lien peuvent la voir. Le lien reste le même quand tu le mets à jour.</p>';
+  if (!l.length) return intro + `<p class="vide">${(a.capacites || {}).lien3d ? 'Aucune maquette calculée dans Georama Production.' : 'L’ordi de la maison doit avoir l’agent 1.18 et Georama Production 5.55.'}</p>`;
+  return intro + `<div style="display:flex;flex-direction:column;gap:16px">${vus.map(p => `<section class="carte">${ligne3d(ctx, p)}</section>`).join('')}</div>`
+    + (vus.length < l.length ? '<div class="actions" style="margin-top:16px"><button type="button" class="btn-2" data-act="l3d-tous">Voir les plus anciennes</button></div>' : '');
+}
+function blocLien3d(ctx, c) {
+  const p = (agent(ctx.m).projets3d || []).find(x => c.numero && x.dossier === 'georama_' + c.numero.replace(/[^A-Za-z0-9_-]/g, '_'));
+  return p ? `<details class="plus"${p.url ? ' open' : ''}><summary><strong>Lien 3D client</strong> <span class="tres-petit doux">la maquette à explorer en ligne</span></summary><div style="margin-top:8px">${ligne3d(ctx, p)}</div></details>` : '';
+}
+function demanderLien3d(ctx, dossier, retirer) {
+  const p = (agent(ctx.m).projets3d || []).find(x => x.dossier === dossier); if (!p) return;
+  const saisi = (etatVue(ctx).titres3d || {})[dossier], titre = String(saisi !== undefined ? saisi : p.titre || '').trim();
+  if (!retirer && !titre) { toast('Écris d’abord le titre que le client verra.', true); return; }
+  const c = ctx.m.liste('commandes').find(x => x.numero && 'georama_' + x.numero.replace(/[^A-Za-z0-9_-]/g, '_') === dossier);
+  ctx.m.mettre('travaux', { id: uid('w'), type: 'lien3d', commande: c ? c.id : null, numero: c ? c.numero : dossier.replace('georama_', ''), options: { dossier, titre, retirer }, demandePar: ctx.moi, demandeLe: new Date().toISOString() }, true);
+  journaliser(ctx.m, (retirer ? 'Lien 3D à retirer : ' : 'Lien 3D demandé : ') + (titre || p.titre || dossier), '#/production/liens3d', 'travail');
+  ctx.m.avertir('local');
+  ctx.rendre();
+  const a = agent(ctx.m);
+  toast(a.enLigne ? 'Demande envoyée à l’ordi de la maison (environ 1 min).' : 'Demande enregistrée. L’ordi de la maison s’en occupera dès qu’il sera en ligne.', !a.enLigne);
 }
 async function imprimerPdf(url) {
   try {
@@ -805,7 +861,7 @@ function blocSuivi(ctx, c) {
   </div>`;
 }
 
-const NOMS_TRAVAUX = { apercu: 'Aperçu rapide', '3mf': 'Production du .3mf', pdf: 'PDF client', rendu: 'Rendu 3D', 'suivi-wix': 'Suivi envoyé à Wix', gabarit: 'Gabarit d’expédition', fiche: 'Fiche de réception' };
+const NOMS_TRAVAUX = { apercu: 'Aperçu rapide', '3mf': 'Production du .3mf', pdf: 'PDF client', rendu: 'Rendu 3D', 'suivi-wix': 'Suivi envoyé à Wix', gabarit: 'Gabarit d’expédition', fiche: 'Fiche de réception', lien3d: 'Lien 3D client' };
 // v1.29.0 : gabarit d'expédition (4 coins imprimés qui tiennent la maquette dans sa boîte ; Production 5.03, agent 1.15).
 // Mesures en mm gardées sur la commande (c.gabarit) ; par défaut, celles du dernier gabarit fait (souvent la même boîte).
 const GABARIT_DEFAUT = { boite: [320, 400, 77], objet: [315, 360, 19], rebord: 28 };
@@ -1004,13 +1060,13 @@ export default {
   render(ctx) {
     const sous = ctx.route.sous;
     const ong = (id, nom) => `<a href="#/production${id ? '/' + id : ''}"${sous === id ? ' aria-current="page"' : ''}>${nom}</a>`;
-    const titres = { '': 'File d’impression', fiche: 'Fiche de production', planification: 'Planification', filament: 'Filament et AMS', regles: 'Règles d’impression', georama: 'Georama Production' };
-    const corps = sous === 'fiche' ? vueFiche(ctx) : sous === 'planification' ? vuePlanif(ctx) : sous === 'filament' ? vueFilament(ctx) : sous === 'regles' ? vueRegles(ctx) : sous === 'georama' ? vueGeorama(ctx) : vueFile(ctx);
+    const titres = { '': 'File d’impression', fiche: 'Fiche de production', planification: 'Planification', filament: 'Filament et AMS', regles: 'Règles d’impression', liens3d: 'Liens 3D clients', georama: 'Georama Production' };
+    const corps = sous === 'fiche' ? vueFiche(ctx) : sous === 'planification' ? vuePlanif(ctx) : sous === 'filament' ? vueFilament(ctx) : sous === 'regles' ? vueRegles(ctx) : sous === 'liens3d' ? vueLiens3d(ctx) : sous === 'georama' ? vueGeorama(ctx) : vueFile(ctx);
     return `<header class="entete">
         <div><p class="surtitre">Production</p><h1 class="titre-1">${titres[sous] || titres['']}</h1></div>
         <div class="actions">${sous !== 'georama' ? '<a class="btn-2 seulement-ordi" href="#/production/georama">Georama Production</a>' : ''}</div>
       </header>
-      <nav class="onglets" aria-label="Sections de la production">${ong('', 'File d’impression')}${ong('fiche', 'Fiche de production')}${ong('planification', 'Planification')}${ong('filament', 'Filament et AMS')}${ong('regles', 'Règles d’impression')}<a class="seulement-ordi" href="#/production/georama"${sous === 'georama' ? ' aria-current="page"' : ''}>Georama Production</a></nav>
+      <nav class="onglets" aria-label="Sections de la production">${ong('', 'File d’impression')}${ong('fiche', 'Fiche de production')}${ong('planification', 'Planification')}${ong('filament', 'Filament et AMS')}${ong('regles', 'Règles d’impression')}${ong('liens3d', 'Liens 3D')}<a class="seulement-ordi" href="#/production/georama"${sous === 'georama' ? ' aria-current="page"' : ''}>Georama Production</a></nav>
       ${corps}`;
   },
   actions: {
@@ -1080,6 +1136,12 @@ export default {
       const a = agent(ctx.m);
       toast(a.enLigne ? 'Demande envoyée à l\u2019ordi de la maison.' : 'Demande enregistrée. L\u2019ordi de la maison s\u2019en occupera dès qu\u2019il sera en ligne.', !a.enLigne);
     },
+    'l3d-faire': (ctx, el) => demanderLien3d(ctx, el.getAttribute('data-dossier'), false),
+    'l3d-retirer': (ctx, el) => {
+      if (confirm('Retirer ce lien 3D ? Le client ne pourra plus ouvrir la maquette. Un nouveau lien serait différent.')) demanderLien3d(ctx, el.getAttribute('data-dossier'), true);
+    },
+    'l3d-copier': (ctx, el) => navigator.clipboard.writeText(el.getAttribute('data-url')).then(() => toast('Lien copié. Colle-le dans ton courriel au client.'), () => toast('Copie refusée par le navigateur. Ouvre le lien et copie son adresse.', true)),
+    'l3d-tous': ctx => { etatVue(ctx).liens3dTous = true; ctx.rendre(); },
     'fiche-imprimer': (ctx, el) => imprimerPdf(el.dataset.url),
     'cadre-voir': (ctx, el, ev) => { if (ev) ev.preventDefault(); const z = document.getElementById('encadrement'); if (z) z.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
     'alertes-activer': ctx => activerAlertes().then(() => ctx.rendre()),
@@ -1121,6 +1183,7 @@ export default {
   changes: {
     'verif-cocher': (ctx, el) => { const c = ficheCourante(ctx); if (c) changerVerif(ctx, c, agent(ctx.m), el.checked); },
     'gp-commande': (ctx, el) => { location.hash = '#/production/georama' + (el.value ? '/' + el.value : ''); },
+    'l3d-titre': (ctx, el) => { const e = etatVue(ctx); e.titres3d = Object.assign({}, e.titres3d, { [el.getAttribute('data-dossier')]: el.value }); },
     suivi: (ctx, el) => { const c = ficheCourante(ctx); if (c) { ctx.m.modifier('commandes', c.id, { suivi: el.value.trim() }, true); ctx.m.avertir('local'); ctx.rendre(); } },
     'cadre-mesure': (ctx, el) => {
       const [k, v] = valeurCadre(el);

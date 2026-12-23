@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Votre maquette en 3D · Georama</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#F3F3EF">
+<meta property="og:title" content="Votre maquette en 3D">
+<meta property="og:description" content="Explorez votre maquette topographique Georama avant l’impression.">
+<link rel="icon" href="/hub/icones/icone-192.png">
+<style>
+@font-face{font-family:Montserrat;font-weight:400;font-display:swap;src:url(/site/polices/montserrat-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Montserrat;font-weight:600;font-display:swap;src:url(/site/polices/montserrat-latin-600-normal.woff2) format("woff2")}
+:root{--fond:#F3F3EF;--surface:#fff;--bordure:#D2D7CD;--texte:#2A2F2B;--doux:#5D6150;--vert:#93AA5F;--focus:#3390BE}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{display:flex;flex-direction:column;height:100dvh;font:400 16px/1.45 Montserrat,"Segoe UI",system-ui,sans-serif;color:var(--texte);background:var(--fond)}
+header{display:flex;align-items:center;gap:8px 24px;flex-wrap:wrap;padding:10px max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));background:var(--surface);border-bottom:1px solid var(--bordure)}
+header img{display:block;width:150px;height:auto}
+h1{margin:0;font-size:18px;font-weight:600;line-height:1.25;text-wrap:balance;overflow-wrap:anywhere}
+.titre{flex:1 1 200px;min-width:0}
+.titre p{margin:0;font-size:13px;color:var(--doux)}
+.ecrire{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:22px;background:var(--texte);color:#fff;font-weight:600;font-size:15px;text-decoration:none}
+.ecrire:hover{background:#0D1110}
+main{position:relative;flex:1 1 auto;min-height:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-3px}
+canvas.prise{cursor:grabbing}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.outils{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 24px)}
+.outils button{min-width:44px;min-height:44px;padding:0 14px;border:1px solid var(--bordure);border-radius:22px;background:var(--surface);color:var(--texte);font:600 14px/1 Montserrat,"Segoe UI",sans-serif;cursor:pointer}
+.outils button:hover{border-color:var(--texte)}
+.outils .rond{padding:0;font-size:22px}
+.aide{position:absolute;left:50%;top:14px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);margin:0;padding:8px 16px;border-radius:18px;background:rgba(42,47,43,.88);color:#fff;font-size:14px;text-align:center;pointer-events:none;transition:opacity .4s}
+.aide.parti{opacity:0}
+.attente{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:var(--fond)}
+.attente p{margin:0;max-width:44ch}
+.barre{width:min(260px,70vw);height:6px;border-radius:3px;background:var(--bordure);overflow:hidden}
+.barre span{display:block;height:100%;width:0;background:var(--vert)}
+[hidden]{display:none!important}
+footer{padding:8px max(16px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));font-size:12px;color:var(--doux);background:var(--surface);border-top:1px solid var(--bordure)}
+@media (max-width:600px){header img{width:120px}.ecrire{min-height:40px;padding:0 14px;font-size:14px;margin-left:auto}.titre{order:3;flex-basis:100%}h1{font-size:16px}}
+@media (max-height:480px){footer{display:none}header{padding-top:4px;padding-bottom:4px}.titre{order:0;flex-basis:120px}}
+@media (prefers-reduced-motion:reduce){.aide{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <a href="https://www.georama.ca/" target="_blank" rel="noopener"><img src="/site/img/logo-georama-compact-fonce.svg" alt="Georama" width="150" height="30"></a>
+  <div class="titre"><h1 id="titre">Votre maquette en 3D</h1><p id="sous"></p></div>
+  <a class="ecrire" id="ecrire" href="mailto:info@georama.ca" hidden>Écrire un commentaire</a>
+</header>
+<main>
+  <canvas id="vue" tabindex="0" aria-label="Maquette en 3D. Flèches pour tourner, plus et moins pour zoomer."></canvas>
+  <p class="aide" id="aide" hidden></p>
+  <div class="outils" id="outils" hidden>
+    <button type="button" id="ensemble">Vue d’ensemble</button>
+    <button type="button" id="dessus">Vue de dessus</button>
+    <button type="button" class="rond" id="plus" aria-label="Rapprocher">+</button>
+    <button type="button" class="rond" id="moins" aria-label="Éloigner">−</button>
+    <button type="button" id="plein" hidden>Plein écran</button>
+  </div>
+  <div class="attente" id="attente" role="status"><p id="message">Chargement de votre maquette…</p><div class="barre" id="barre"><span id="avance"></span></div></div>
+</main>
+<footer>Aperçu numérique allégé. Les couleurs et les petits détails de la maquette imprimée peuvent varier légèrement.</footer>
+<noscript>Activez JavaScript pour voir la maquette en 3D.</noscript>
+<script src="vue.js?v=1.0"></script>
+</body>
+</html>

@@ -40,7 +40,7 @@ import urllib.error
 import urllib.request
 from urllib.parse import urlparse, parse_qs
 
-VERSION = '1.17.0'
+VERSION = '1.18.0'
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ICI)
 
@@ -580,7 +580,7 @@ class Agent:
         self.menage_conflits()
         pont = bool(self.pont())
         capacites = {'rendu': True, '3mf': pont or bool(self.cfg.get('commande_3mf')), 'apercu': pont, 'pdf': pont,
-                     'gabarit': self.connait_gabarit(), 'fiche': self.connait_fiche(),
+                     'gabarit': self.connait_gabarit(), 'fiche': self.connait_fiche(), 'lien3d': self.connait_lien3d(),
                      'imprimantes': bool(self.imprimantes), 'ams': bool(self.imprimantes),
                      'wix': bool(self.cfg.get('wix_cle_api') and self.cfg.get('wix_site_id')),
                      'stats_wix': bool(self.cfg.get('wix_cle_api') and self.cfg.get('wix_site_id')),
@@ -590,7 +590,7 @@ class Agent:
                 'travail': self.travail_en_cours, 'imprimantes': [t.instantane() for t in self.imprimantes],
                 'messages': self.messages[-5:], 'wix_diag': dict(DIAG_WIX),
                 'besoins': {k: {kk: vv for kk, vv in v.items() if kk != 't'} for k, v in self.besoins.items()},
-                'tranches': self.tranches(), 'tranchageProd': self.etat_tranchage(), 'verif': self.verif()}
+                'tranches': self.tranches(), 'tranchageProd': self.etat_tranchage(), 'verif': self.verif(), 'projets3d': self.projets3d()}
         # v1.7.3 : signal dans agent-maison.json (seul l'ordi de la maison l'écrit). agent.json n'est plus écrit :
         # un vieil agent resté sur un autre ordi peut y écrire sans se battre avec celui-ci (copies de conflit).
         ecrire_json(self.chemin('agent-maison.json'), [item])
@@ -844,6 +844,9 @@ class Agent:
             if t.get('type') == 'suivi-wix':
                 self.suivi_wix(t, par_id.get(t.get('commande')) or {})
                 return
+            if t.get('type') == 'lien3d':                  # 1.18 : lien 3D pour le client (Production 5.55), avec ou sans commande
+                self.lien3d(t)
+                return
             c = par_id.get(t.get('commande')) or {}
             dossier = self.chemin('commandes', nom_dossier(c.get('numero') or t.get('numero')))
             os.makedirs(dossier, exist_ok=True)
@@ -907,6 +910,89 @@ class Agent:
                 return 'def faire_fiche' in f_.read()
         except OSError:
             return False
+
+    def connait_lien3d(self):
+        """1.18 : produire_hub.py de Production sait mettre une maquette 3D en ligne (--mode lien3d)."""
+        pt = self.pont()
+        if not pt:
+            return False
+        try:
+            with open(pt[1], encoding='utf-8', errors='replace') as f_:
+                return 'def faire_lien3d' in f_.read()
+        except OSError:
+            return False
+
+    def projets3d(self):
+        """1.18 : projets de Georama Production qui ont une vue 3D (sauf les essais et les Éditions), les plus récents d'abord, avec leur
+        lien client s'il existe. Désignés par leur dossier : les numéros S-… de Production et du hub ne correspondent pas."""
+        if not self.connait_lien3d():
+            return []
+        racine = os.path.join(self.cfg.get('dossier_production') or '', 'commandes')
+        cache = self.__dict__.setdefault('_cache3d', {})
+        out = []
+        try:
+            noms = os.listdir(racine)
+        except OSError:
+            return []
+        for nom in noms:
+            if not re.match(r'georama_[\w\-]+$', nom) or nom.lower().startswith(('georama_test', 'georama_edition')):
+                continue
+            d = os.path.join(racine, nom)
+            try:
+                src = os.path.getmtime(os.path.join(d, 'apercu3d.json'))
+            except OSError:
+                continue
+            dates = [src]
+            for f in ('lien3d.json', 'soumission.json', 'parametres.json'):
+                try:
+                    dates.append(os.path.getmtime(os.path.join(d, f)))
+                except OSError:
+                    dates.append(0)
+            if cache.get(nom, (None,))[0] != dates:
+                lien, soum, par = (lire_json(os.path.join(d, f), {}) or {} for f in ('lien3d.json', 'soumission.json', 'parametres.json'))
+                titre = str(lien.get('titre') or soum.get('projet') or (par.get('commande') or {}).get('client') or '').strip()
+                p = {'dossier': nom, 'titre': titre[:120], 'calcul': dt.datetime.fromtimestamp(src, dt.timezone.utc).isoformat(timespec='seconds')}
+                if lien.get('url'):
+                    p.update(url=lien['url'], publie=lien.get('date'), a_jour=abs(src - (lien.get('source') or 0)) < 2)
+                cache[nom] = (dates, p)
+            out.append((src, cache[nom][1]))
+        return [p for _, p in sorted(out, key=lambda x: -x[0])[:40]]
+
+    def lien3d(self, t):
+        """1.18 : crée, met à jour ou retire le lien 3D d'un projet de Production. Aucun calcul de maquette."""
+        opt = t.get('options') or {}
+        base = {'type': 'lien3d', 'commande': t.get('commande'), 'debut': maintenant()}
+        if not self.connait_lien3d():
+            self.resultat(t['id'], statut='erreur', fin=maintenant(), message='Georama Production ne fait pas encore le lien 3D (il faut la version 5.55 ou plus).', **base)
+            return
+        py, script = self.pont()
+        args = [py, script, '--mode', 'lien3d', '--dossier', str(opt.get('dossier') or '')]
+        args += ['--retirer'] if opt.get('retirer') else ['--titre=' + str(opt.get('titre') or '')]
+        self.travail_en_cours = 'Lien 3D'
+        self.resultat(t['id'], statut='en_cours', message='Lien 3D en préparation…', **base)
+        self.signal()
+        try:
+            p = subprocess.run(args, capture_output=True, text=True, timeout=15 * 60, encoding='utf-8', errors='replace',
+                               cwd=os.path.dirname(script), env=dict(os.environ, PYTHONUTF8='1'),
+                               creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+            res = {}
+            for ligne in (p.stdout or '').splitlines():
+                if ligne.startswith('##RESULTAT '):
+                    try:
+                        res = json.loads(ligne[len('##RESULTAT '):])
+                    except ValueError:
+                        pass
+            fait = p.returncode == 0 and res.get('statut') == 'fait'
+            if not fait:
+                log.error('Lien 3D arrêté, code %s : %s', p.returncode, (p.stderr or '')[-2000:])
+            self.resultat(t['id'], statut='fait' if fait else 'erreur', fin=maintenant(),
+                          message=res.get('message') or ('Fait.' if fait else 'Lien 3D : Georama Production s’est arrêté.'))
+        except subprocess.TimeoutExpired:
+            self.resultat(t['id'], statut='erreur', fin=maintenant(), message='Lien 3D : trop long, arrêté après 15 minutes.')
+        except Exception as e:  # noqa: BLE001
+            self.resultat(t['id'], statut='erreur', fin=maintenant(), message='Lien 3D : lancement impossible : %s' % e)
+        finally:
+            self.travail_en_cours = None
 
     def lancer_production(self, t, c, dossier):
         """Aperçu rapide, .3mf, PDF client ou gabarit avec Georama Production (gamme et format choisis dans le hub)."""

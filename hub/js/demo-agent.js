@@ -22,15 +22,16 @@ function signal(m) {
   const resultats = (lire('travaux-resultats') || {}).items || [];
   const enCours = resultats.find(r => r.statut === 'en_cours');
   // N'écrire que si quelque chose change, ou une fois par minute (évite de tout redessiner sans cesse)
-  const sig = JSON.stringify([imp && imp.id, imp && Math.round(avancement(imp) * 100), enCours && enCours.id, Date.now() - DEBUT_DEMO > 25000]);
+  const sig = JSON.stringify([imp && imp.id, imp && Math.round(avancement(imp) * 100), enCours && enCours.id, Date.now() - DEBUT_DEMO > 25000, resultats.length, resultats.filter(r => r.statut === 'fait').length]);
   if (sig === derniereSignature && Date.now() - derniereEcriture < 60000) return;
   derniereSignature = sig;
   derniereEcriture = Date.now();
   ecrire('agent-maison', [{
     id: 'maison', nom: 'Ordi de la maison (démo)', machine: 'PC-GEORAMA', version: '1.0', vu: new Date().toISOString(),
     demarre: new Date(Date.now() - 3 * 86400000).toISOString(),
-    capacites: { rendu: true, '3mf': true, apercu: true, pdf: true, gabarit: true, fiche: true, imprimantes: true, wix: true },
+    capacites: { rendu: true, '3mf': true, apercu: true, pdf: true, gabarit: true, fiche: true, lien3d: true, imprimantes: true, wix: true },
     travail: enCours ? enCours.message : null,
+    projets3d: projetsDemo(m),
     imprimantes: [imp ? {
       id: 'h2c', connecte: true, etat: 'RUNNING', pct: Math.round(avancement(imp) * 100), resteMin: Math.round(heuresRestantes(imp) * 60),
       couche: Math.round(avancement(imp) * 312), couches: 312, fichier: 'plaque-' + imp.n + '.3mf', buse: 250, plateau: 70, vu: new Date().toISOString(),
@@ -43,6 +44,20 @@ function signal(m) {
       pieces: { '#FCE300': ['Cereales'], '#688197': ['Eau', 'Peu profond'] }, fait: new Date().toISOString(),
     }])),
   }]);
+}
+
+// 1.31 : projets de Production avec leur lien 3D (démo : un déjà en ligne mais périmé, les autres selon les travaux faits)
+function projetsDemo(m) {
+  const res = new Map(((lire('travaux-resultats') || {}).items || []).map(r => [r.id, r]));
+  return [['georama_zone-demo1', 'Pourvoirie du Lac (démo)', true], ['georama_G-2026-041', 'Commande G-2026-041 (démo)', false], ['georama_zone-demo2', '', false]].map(([dossier, titre, deja]) => {
+    const p = { dossier, titre, calcul: new Date(DEBUT_DEMO - 3600000).toISOString() };
+    if (deja) Object.assign(p, { url: 'https://outil.georama.ca/3d/#demo', publie: new Date(DEBUT_DEMO - 86400000).toISOString(), a_jour: false });
+    m.liste('travaux').filter(t => t.type === 'lien3d' && t.options.dossier === dossier && (res.get(t.id) || {}).statut === 'fait')
+      .sort((a, b) => String(a.demandeLe).localeCompare(String(b.demandeLe))).forEach(t => {
+        if (t.options.retirer) { delete p.url; } else Object.assign(p, { titre: t.options.titre, url: 'https://outil.georama.ca/3d/#demo', publie: res.get(t.id).fin, a_jour: true });
+      });
+    return p;
+  });
 }
 
 const AMS_DEMO = [['0-0', 'AMS 1 A', '#000000'], ['0-1', 'AMS 1 B', '#DBC8B6'], ['0-2', 'AMS 1 C', '#009639'], ['0-3', 'AMS 1 D', '#034638'],
@@ -77,6 +92,8 @@ function travailler(m) {
         const n = 'Fiche_reception_' + (c.numero || 'demo') + '.pdf';
         ajouterFichier(dossier, n, false);
         Object.assign(r, { statut: 'fait', fin: new Date().toISOString(), fichiers: [n], message: 'Fiche de réception prête : ' + n + ' (démo).' });
+      } else if (t.type === 'lien3d') {
+        Object.assign(r, { statut: 'fait', fin: new Date().toISOString(), message: t.options.retirer ? 'Lien 3D retiré (démo).' : 'Lien 3D prêt (démo).' });
       } else if (t.type === 'pdf') {
         ajouterFichier(dossier, 'Maquette_Georama_' + (c.numero || 'demo') + '.pdf', false);
         Object.assign(r, { statut: 'fait', fin: new Date().toISOString(), fichiers: ['Maquette_Georama.pdf'], message: 'PDF client prêt (démo).' });

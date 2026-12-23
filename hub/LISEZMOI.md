@@ -68,6 +68,12 @@ Les identifiants ne sont pas des secrets. Aucun mot de passe ne passe par le hub
 
 ## Journal des versions
 
+### v1.31.0 et agent 1.18.0 (22 décembre 2026) : lien 3D pour le client
+- Production › Liens 3D : les maquettes calculées dans Georama Production, avec « Créer le lien 3D », « Copier », « Mettre à jour » (le lien reste le même) et « Retirer ». Le même bloc est dans la fiche d'une commande si Production a un projet à ce numéro.
+- Page du client : `3d/` (index.html, vue.js), https://outil.georama.ca/3d/#code.clé. Le fichier est chiffré (AES-256-GCM) et la clé est seulement dans le lien, après le « # ».
+- Fichiers dans la branche `maquettes-3d` (un seul commit, refait à chaque publication par Production) : ne pas la fusionner ni la modifier à la main.
+- L'agent relaie les projets (`agent-maison.json` › `projets3d`) et lance `produire_hub.py --mode lien3d`. Un projet est désigné par son dossier : les numéros S-… du hub et de Production ne correspondent pas.
+
 ### Agent 1.17.0 (22 décembre 2026) : codes ami créés tout seuls
 - L'agent crée dans Wix le code ami (AMI-…) de chaque nouveau client : 10 % sur une seule « Maquette Georama », une fois par personne, sans date de fin. Sans courriel, il attend la finition. Commandes payées avec un code de test : ignorées.
 - `codes-ami.json` (écrit par l'agent seulement) garde les codes traités : un code supprimé dans Wix n'est pas recréé. Interrupteur : `"codes_ami_auto": false` dans config.json. En cas d'échec : message dans le hub, nouvel essai après 1 h.
