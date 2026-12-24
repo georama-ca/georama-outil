@@ -47,16 +47,34 @@ S.diffuseur={duree:9.4,textes:[[.2,4,'Dévissez le bouchon, ajoutez votre odeur,
   const o=e(t,5.6,.8);this.od.forEach((s,i)=>{const a=((t*.45+i/26)%1),an=i*2.4;s.visible=!A;s.position.set(24*Math.cos(an)+a*(90+30*Math.cos(an)),24*Math.sin(an),56+a*55+6*Math.sin(i));s.scale.setScalar(10+a*46);s.material.opacity=o*.34*Math.sin(Math.PI*a)});
   const pp=this.gp.attributes.position,po=e(t,6.7,.5);this.pluie.visible=t>6.6;this.pl.forEach(([x,y,f],i)=>{const z=330-((f+t*1.9)%1)*430,ok=Math.hypot(x,y)>30||z>90;pp.setXYZ(2*i,x,y,z);pp.setXYZ(2*i+1,x+(ok?1.5:0),y,z+(ok?15:0))});pp.needsUpdate=true;this.pluie.material.opacity=.55*po;
   if(A){lumiere(V(0,0,50),130);vues(t,[[0,25,14,[6,0,52],190],[4.2,8,10,[6,0,52],180]])}else{lumiere(V(0,0,90),230);vues(t,[[4.2,18,5,[10,0,115],390],[9.4,-14,2,[14,0,82],270]])}}};
-S.montages={duree:8.6,textes:[[.2,4.4,'Enroulez le montage d’une fente à l’autre'],[4.6,6.3,'Accrochez l’hameçon'],[6.5,8.4,'Vos lignes restent démêlées dans le coffre']],async init(){
-  this.g=new THREE.Group();this.g.add(await charge('glb/p-montages.glb'));sc.add(this.g);const y=30-12.2+.4,P=[];for(let i=0;i<8;i++){const x=1+13*(i-3.5);P.push([x,-y,-.3],[x,-y,5.4],[x,y,5.4],[x,y,-.3])}P.push();this.P=P;
-  const l=[0];for(let i=1;i<P.length;i++)l.push(l[i-1]+Math.hypot(...P[i].map((a,k)=>a-P[i-1][k])));this.l=l;this.fil=new THREE.Group();this.g.add(this.fil);this.mf=mat('#f2d22e',{roughness:.3});
-  this.ham=new THREE.Group();const c=new THREE.CatmullRomCurve3([[0,-6,-.6],[0,0,0],[0,9,0],[1.5,12,0],[4,13,0],[6.5,11.5,0],[7,8.5,0],[6,6.5,0]].map(p=>V(...p)));this.ham.add(mesh(new THREE.TubeGeometry(c,40,.6,10),mat('#c9ccd1',{metalness:.9,roughness:.25})));this.g.add(this.ham);
-  const fl=new THREE.Group();fl.add(mesh(new THREE.SphereGeometry(13,32,24),mat('#d8432e',{roughness:.3})),cyl(4,34,'#f4f1ea'));fl.position.set(98,42,13);fl.rotation.set(.9,0,.6);sc.add(fl)},
- image(t){this.fil.traverse(o=>o.geometry&&o.geometry.dispose());this.fil.clear();const k=Math.min(1,Math.max(0,(t-.5)/3.8)),L0=this.l.at(-1)*k,s=(a,b)=>{const A=V(...a),B=V(...b),d=A.distanceTo(B);if(d<.05)return;const m=mesh(new THREE.CylinderGeometry(.5,.5,d,8),this.mf);m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(V(0,1,0),B.sub(A).normalize());this.fil.add(m)};
-  let bout=this.P[0];for(let i=1;i<this.P.length&&this.l[i-1]<L0;i++){const f=Math.min(1,(L0-this.l[i-1])/(this.l[i]-this.l[i-1])),b=mv(this.P[i-1],this.P[i],f);s(this.P[i-1],b);bout=b}
-  const leve=e(t,6.3,1.1);this.g.position.set(0,-8*leve,1+34*leve);this.g.rotation.set(62*R*leve,0,0);
-  if(k<1){const h=[bout[0]+16,bout[1]*1.15,30];s(bout,h);this.ham.visible=true;this.ham.position.set(h[0],h[1],h[2]);this.ham.rotation.set(-1.2,0,0)}else{const q=e(t,4.4,.9),f=[46.5,23.8,6];const d=[62,-18,30],h=mv(d,f,q);this.ham.position.set(...h);this.ham.rotation.set(-1.2*(1-q),0,0);if(q<1)s(bout,h);else s(bout,[46.5,18,5.4])}
-  lumiere(V(0,0,10),130);vues(t,[[0,-20,38,[6,0,6],185],[4.4,-6,40,[6,0,6],175],[5.4,14,36,[20,4,6],130],[7.6,-8,16,[0,-6,32],180],[8.6,-14,16,[0,-6,32],180]])}};
+/* Un montage (harnais à doré : 2 hameçons, billes, palette) par paire de fentes ; le fil fait ses tours dans SA fente. */
+S.montages={duree:10.4,textes:[[.2,1.7,'Prenez un harnais à doré'],[1.9,5.5,'Enroulez-le dans une seule fente'],[5.7,8.1,'Un montage par fente'],[8.3,10.2,'Huit montages démêlés, prêts à pêcher']],async init(){
+  this.g=new THREE.Group();this.g.add(await charge('glb/p-montages.glb'));sc.add(this.g);
+  const Y=18.2,H=5.35,B=-.35,P=[];for(let j=0;j<5;j++){const o=[-1.3,1.5,-.3,.5,0][j],k=j>2?.7:0;P.push([o,-Y,H+k],[o,Y,H+k],[o*.5,Y,B-k],[o*.5,-Y,B-k])}
+  this.P=P;const l=[0];for(let i=1;i<P.length;i++)l.push(l[i-1]+Math.hypot(...P[i].map((a,k)=>a-P[i-1][k])));this.l=l;this.T=l.at(-1);
+  const c=new THREE.CatmullRomCurve3([[-72,-52],[-30,-51],[20,-53],[58,-52],[68,-59],[58,-66],[10,-65],[-40,-67],[-60,-73],[-48,-80],[0,-79],[62,-81]].map(p=>V(p[0],p[1],.8)));c.arcLengthDivisions=600;this.F=c;this.FL=c.getLength();
+  this.coul=[['#c8e63c','#e8571c','or'],['#e03a2e','#ffffff','argent'],['#ff7a1a','#c8e63c','or'],['#2f7fd0','#ffffff','argent'],['#e85aa0','#ffffff','or'],['#c8e63c','#1d5a41','argent'],['#e03a2e','#ffc21a','or'],['#ff7a1a','#ffffff','argent']];
+  this.fixes=[];for(let i=0;i<8;i++){const g=new THREE.Group();g.position.x=1+13*(i-3.5);this.g.add(g);if(i!==2)this.harnais(g,this.coul[i],s=>this.enroule(s),this.T,i);this.fixes.push(g)}
+  this.mob=new THREE.Group();sc.add(this.mob)},
+ enroule(s){s=Math.max(0,Math.min(this.T-.001,s));let i=1;while(this.l[i]<s)i++;return V(...mv(this.P[i-1],this.P[i],(s-this.l[i-1])/(this.l[i]-this.l[i-1])))},
+ tube(G,pts,r,m){for(let i=1;i<pts.length;i++){const d=pts[i].distanceTo(pts[i-1]);if(d<.03)continue;const x=mesh(new THREE.CylinderGeometry(r,r,d,7),m);x.position.copy(pts[i]).add(pts[i-1]).multiplyScalar(.5);x.quaternion.setFromUnitVectors(V(0,1,0),pts[i].clone().sub(pts[i-1]).normalize());G.add(x)}},
+ harnais(G,[c1,c2,met],pos,fin,n=0){this.mfil??=mat('#7cc4cf',{roughness:.3});this.mham??=mat('#b9bdc3',{metalness:.95,roughness:.25});this.met??={or:mat('#e2b13c',{metalness:.85,roughness:.22,side:THREE.DoubleSide}),argent:mat('#d9dde1',{metalness:.9,roughness:.2,side:THREE.DoubleSide})};
+  const pts=[];for(let s=16;s<=fin;s+=1.6)pts.push(pos(s));pts.push(pos(fin));this.tube(G,pts,.34,this.mfil);
+  const rep=(s,o)=>{const p=pos(s),t=pos(s+1).sub(pos(s-1)).normalize();let u=V(0,0,p.z<2&&G!==this.mob?-1:1);const x=new THREE.Vector3().crossVectors(t,u).normalize();u.crossVectors(x,t);o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,t,u));o.position.copy(p);G.add(o)};
+  this.gh??=new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0,16,0],[0,8,0],[0,1.5,0],[-.8,-1.6,0],[-3,-2.8,0],[-5.2,-1.6,0],[-6,1.4,0],[-5.6,4.4,0],[-4.9,3.2,0]].map(p=>V(...p))),48,.5,8);
+  for(const s0 of[0,48]){const h=new THREE.Group();h.add(mesh(this.gh,this.mham));const lig=mesh(new THREE.CylinderGeometry(.85,.85,4,12),mat(c1));lig.position.y=13.5;h.add(lig);rep(s0+.01,h)}
+  [94,97.6,101.2,104.8].forEach((s,i)=>{const o=new THREE.Group();const b=mesh(new THREE.SphereGeometry(1.75,20,14),mat(i%2?c2:c1,{roughness:.2}));b.position.z=1.2;o.add(b);rep(s,o)});
+  if(!this.gp){this.gp=new THREE.SphereGeometry(1,40,28);const v=this.gp.attributes.position;for(let i=0;i<v.count;i++){const y=v.getY(i);v.setXYZ(i,v.getX(i)*(4.5-1.5*Math.max(0,y)),y*7.2-7,v.getZ(i)*.9-(y*y)*.5)}this.gp.computeVertexNormals()}
+  const pa=new THREE.Group();const b=mesh(this.gp,this.met[met]);b.position.set(0,0,3);b.rotation.set(-.12,0,(n%2?.16:-.1));pa.add(b);rep(110,pa)},
+ image(t,photo){const vid=G=>{G.traverse(o=>{if(o.isMesh&&o.geometry!==this.gh&&o.geometry!==this.gp)o.geometry.dispose()});G.clear()};vid(this.mob);const T=this.T,k=e(t,1.8,3.5)*.0+Math.min(1,Math.max(0,(t-1.8)/3.5)),L=T*k,g2=this.fixes[2];
+  const leve=e(t,8.1,1.1),haut=mix(e(t,.9,.8)*20,0,e(t,5.5,.5));this.g.position.set(0,-8*leve,1.2+haut+34*leve);this.g.rotation.set(58*R*leve,0,0);this.g.updateMatrixWorld(true);
+  if(k>=1){if(!g2.children.length)this.harnais(g2,this.coul[2],s=>this.enroule(s),T,2)}else{vid(g2);const sol=s=>this.F.getPointAt(Math.min(1,Math.max(0,s/T))),M=g2.matrixWorld,W=s=>this.enroule(s).applyMatrix4(M);
+   const a=W(L),J=Math.min(34,T-L),q=sol(L+J),ph=this.enroule(L),c=a.clone().add(q).multiplyScalar(.5);c.z+=ph.z>2?20:-6;const dep=e(t,1.35,.45);
+   const pos=s=>{if(k===0){const f=sol(s);if(dep===0)return f;const d=Math.max(0,s-0),w=Math.min(1,s/J);const br=a.clone().multiplyScalar((1-w)*(1-w)).add(c.clone().multiplyScalar(2*w*(1-w))).add(q.clone().multiplyScalar(w*w));return s<J?f.lerp(br,dep):f}
+    if(s<=L)return W(s);if(s<L+J){const w=(s-L)/J;return a.clone().multiplyScalar((1-w)*(1-w)).add(c.clone().multiplyScalar(2*w*(1-w))).add(q.clone().multiplyScalar(w*w))}return sol(s)};
+   this.harnais(this.mob,this.coul[2],pos,T,2)}
+  [0,1,3,4,5,6,7].forEach((i,n)=>{const f=e(t,5.7+n*.24,.5);this.fixes[i].visible=f>0;this.fixes[i].position.z=42*(1-f);this.fixes[i].position.y=-30*(1-f)});
+  lumiere(V(0,-15,10),145);if(photo){camera(-24,40,[0,0,3],150);return}vues(t,[[0,-8,42,[0,-36,4],205],[1.8,-10,38,[0,-36,6],205],[3.4,-16,36,[-4,-24,12],180],[5.3,-12,40,[0,-14,10],170],[7.8,10,42,[0,0,8],160],[9.3,-8,15,[0,-6,32],165],[10.4,-14,15,[0,-6,32],165]])}};
 S.gabarit={duree:9.2,textes:[[.2,2.4,'Appuyez le gabarit sur le bout du billot'],[2.6,5.6,'Un coup de peinture en aérosol'],[5.9,9,'Votre plan de coupe est tracé']],async init(){
   const b=new THREE.Group(),ec=mat('#6b4a30',{roughness:.95});b.add(mesh(new THREE.CylinderGeometry(125,125,700,80).translate(0,352,0),ec));[[236,'#e3c793'],[200,'#d3b27a'],[160,'#e6cc99'],[118,'#d3b27a'],[78,'#e6cc99'],[40,'#d3b27a']].forEach(([d,c],i)=>{const m=mesh(new THREE.CylinderGeometry(d/2,d/2,2,80),mat(c,{roughness:.9}));m.position.y=1-i*.05;m.castShadow=false;b.add(m)});b.position.z=240;sc.add(b);
   for(const y of[150,520])sc.add(mesh(new THREE.BoxGeometry(420,90,116),mat('#c9a777',{roughness:.9}),[0,y,58]));
@@ -69,7 +87,7 @@ S.gabarit={duree:9.2,textes:[[.2,2.4,'Appuyez le gabarit sur le bout du billot']
   vues(t,[[0,-22,10,[10,0,180],690],[2.6,-24,11,[20,0,170],690],[5.6,-18,10,[10,0,175],660],[7.6,-10,5,[0,0,235],430],[9.2,-4,4,[0,0,238],400]])}};
 const s=S[quoi];await s.init();window.DUREE=s.duree;
 const cv=document.getElementById('c');cv.width=W;cv.height=H;const x=cv.getContext('2d');
-window.IMAGE=t=>{s.image(t);r.render(sc,cam);x.drawImage(r.domElement,0,0);
+window.PHOTO=()=>{s.image(9.5,true);s.g.position.set(0,0,1);s.g.rotation.set(0,0,0);r.render(sc,cam);return r.domElement.toDataURL('image/png')};window.IMAGE=t=>{s.image(t);r.render(sc,cam);x.drawImage(r.domElement,0,0);
  for(const[a,b,tx]of s.textes){const o=Math.min(ease((t-a)/.3),1-ease((t-b)/.3));if(o<=0)continue;x.globalAlpha=o;x.font='600 28px Montserrat';const w=x.measureText(tx).width+52;x.fillStyle='rgba(13,17,16,.86)';x.beginPath();x.roundRect((W-w)/2,H-82,w,54,27);x.fill();x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText(tx,W/2,H-54);x.globalAlpha=1}
  return cv.toDataURL('image/jpeg',.93)};window.PRET=true;
 </script>
