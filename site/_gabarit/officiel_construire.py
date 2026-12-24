@@ -98,6 +98,10 @@ def tout(page, ecrire, BASE, WIX, ESSAI, CARTE_CADEAU=True, SYNOPTIQUE=True):
         ecrire(d["chemin"], page(d["titre"], d["description"], d["corps"], d["chemin"], "", image_partage=d["image"], variante="c"))
         chemins_publics.append(d["chemin"])
 
+    # Pages de partage de la boutique (une par article) : noindex, hors sitemap
+    import partage
+    print(partage.pages(ecrire, BASE), "pages de partage")
+
     # Page 404 (GitHub Pages sert /404.html à la racine du site publié)
     corps = (ICI / "pages" / "officiel" / "404.html").read_text(encoding="utf-8")
     ecrire("404.html", page("Page introuvable | Georama", "Cette page n'existe plus.", corps, "404.html", "", variante="c", noindex=True))

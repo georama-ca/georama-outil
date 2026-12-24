@@ -20,6 +20,8 @@ def ajout(seg):
 
 
 def carte(e):
+    # lien_en_attente : les photos montrent encore ce cadre-là. Retirer le champ quand les photos (et le modèle 3D) du nouveau « lien » sont prêtes.
+    if e.get("lien_en_attente"): e = {**e, "lien": e["lien_en_attente"], "perso": None}
     s = e["slug"]; nom = html.escape(e["nom"]); q = e["lien"].split("?", 1)[1]; prod = ""
     # Montagnes de ski : Production dessine les pistes seulement en « entreprise ». Le panier envoie ce lien-là ; « Personnaliser » et la variante du panier restent en plein air (l'outil envoie « entreprise » vers une soumission).
     if e.get("perso"):
