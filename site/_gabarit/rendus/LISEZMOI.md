@@ -51,3 +51,9 @@ Villes : ajouter `--ville` (couleurs de MUR_VILLE_GAMMES ; bâtiments, ponts et 
 georama.ca lit les modèles sur outil.georama.ca (EDITIONS_GLB dans construire.py) : preparer.py ne les copie pas dans le zip de Wix.
 
 22 déc. (v0.86) : **montagnes de ski** (Mont Tremblant, Mont Sainte-Anne, Le Massif, Mont Orford). Production dessine les pistes seulement en `p=entreprise` avec `s` et `d` dans c (vu sur Stoneham, Production 5.46) : leur `lien` dans editions.json est donc en entreprise, recadré sur le domaine skiable ; `perso` donne le profil de « Personnaliser » (plein air, achetable). edition_vers_glb.py connaît les pistes (blanches ; bleu vif en Arctique) et les sentiers.
+
+## 23 déc. 2026 (v0.87) : les 10 villes refaites avec toutes leurs rues (Production 5.57)
+`calculer_editions.py`, puis `studio_local.py` (240 photos ; Vieux-Québec : images 1 et 2 inversées après coup), `?v=9` dans editions.py.
+Modèles « Voir en 3D » refaits : vieux-quebec, levis, chicoutimi, alma, rouyn-noranda (`?v=3` dans pages/boutique.html). Sans Node :
+`python meshopt.py brut.glb sortie.glb` fait la même compression que `gltf-transform meshopt`, dans Chrome sans fenêtre.
+**georama.ca** : les photos sont dans le site Wix ; elles y arrivent seulement à la prochaine reconstruction du site (projet site-wix-headless).
