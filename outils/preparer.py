@@ -84,7 +84,7 @@ def copier_ressources(site: pathlib.Path, corpus: str):
     for d in ("css", "js", "polices", "modeles", "videos"):   # modeles : maquettes 3D (pages par secteur) ; videos : tutoriel du blogue
         if (site / d).exists():
             shutil.copytree(site / d, PUBLIC / d, dirs_exist_ok=True,
-                            ignore=shutil.ignore_patterns("editions") if d == "modeles" else None)   # maquettes 3D des Éditions : lues sur outil.georama.ca
+                            ignore=shutil.ignore_patterns("editions", "accessoires") if d == "modeles" else shutil.ignore_patterns("acc-*") if d == "videos" else None)   # 3D des Éditions, 3D et vidéos des accessoires : lus sur outil.georama.ca
     commun = PUBLIC / "js" / "commun.js"
     js = commun.read_text(encoding="utf-8")
     if r"/\/zone\/|" not in js:
@@ -177,7 +177,7 @@ def main():
     htmls = []
     for rel, f in pages_officielles(site, ecrits):
         html = adapter(f.read_text(encoding="utf-8"), rel)
-        if 'content="noindex' in html and not str(rel).startswith(("lp/", "404", "panier/", "merci/")):
+        if 'content="noindex' in html and not str(rel).startswith(("lp/", "404", "panier/", "merci/", "boutique/")):
             sys.exit(f"{rel} est en noindex : le mode OFFICIEL n'a pas été appliqué")
         dest = CONTENU / rel
         dest.parent.mkdir(parents=True, exist_ok=True)

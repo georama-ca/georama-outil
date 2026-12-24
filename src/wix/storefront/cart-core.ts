@@ -19,7 +19,7 @@ export function formatMoney(money: Raw | null | undefined, currencyCode: string 
   if (value == null || value === "") return "";
   const currency = currencyCode || "USD";
   try {
-    return new Intl.NumberFormat(undefined, { style: "currency", currency }).format(Number(value));
+    return new Intl.NumberFormat("fr-CA", { style: "currency", currency, currencyDisplay: "narrowSymbol", minimumFractionDigits: Number.isInteger(Number(value)) ? 0 : 2 }).format(Number(value)); // Georama : 15 $ ou 212,50 $, jamais CA$15.00
   } catch {
     return `${value} ${currency}`;
   }
