@@ -63,5 +63,5 @@ Modèles « Voir en 3D » refaits : vieux-quebec, levis, chicoutimi, alma, rouyn
 `python meshopt.py brut.glb sortie.glb` fait la même compression que `gltf-transform meshopt`, dans Chrome sans fenêtre.
 **georama.ca** : les photos sont dans le site Wix ; elles y arrivent seulement à la prochaine reconstruction du site (projet site-wix-headless).
 =======
-23 déc. (v0.88) : porte-montages = **un montage (harnais à doré) par paire de fentes**, jamais un seul fil qui passe partout (Anne-Marie). `film.html` refait ; `PHOTO()` dans la page donne aussi `boutique-montages-ligne-640.webp`.
+23 déc. (v0.89) : porte-montages = **un montage (harnais à doré) par paire de fentes**, jamais un seul fil qui passe partout (Anne-Marie). `film.html` refait ; `PHOTO()` dans la page donne aussi `boutique-montages-ligne-640.webp`.
 >>>>>>> Stashed changes
