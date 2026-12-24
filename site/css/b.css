@@ -849,3 +849,19 @@ body:has(.fin-infolettre) .pied-infolettre{display:none}
 .m3d-cadre.plein .maquette3d{width:100%;height:100%;aspect-ratio:auto;border-radius:0}
 .m3d-cadre.plein .m3d-plein{top:calc(12px + env(safe-area-inset-top));right:12px;bottom:auto}
 html.m3d-ouvert{overflow:hidden}
+
+/* v0.87 : « Partager » sur chaque article de la boutique */
+.partage{position:relative;align-self:flex-start;margin-top:2px}
+.partage-b{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 10px 0 0;border:0;background:none;color:var(--doux);font-family:inherit;font-size:14px;font-weight:600;line-height:1;cursor:pointer}
+.partage-b:hover{color:var(--texte);text-decoration:underline;text-underline-offset:3px}
+.partage-m{position:absolute;left:0;bottom:100%;z-index:6;min-width:180px;padding:6px;background:#fff;border:1px solid var(--bordure);border-radius:10px;box-shadow:0 10px 28px rgba(13,17,16,.2)}
+.partage-m[hidden]{display:none}
+.partage-m button,.partage-m a{display:flex;align-items:center;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:6px;background:none;color:var(--texte);font-family:inherit;font-size:15px;font-weight:500;line-height:1.2;text-align:left;text-decoration:none;cursor:pointer}
+.partage-m button:hover,.partage-m a:hover{background:var(--fond)}
+
+/* v0.87 : « Voir en 3D » et « Vidéo » des accessoires, à gauche de la photo ; la loupe reste à droite */
+.gal-actions{position:absolute;left:10px;bottom:10px;display:flex;gap:8px}
+.gal-actions .gal-3d{position:static;min-height:38px;padding:0 13px}
+
+.vid-vue video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.vid-aide{padding:0 12px 14px;min-height:20px}

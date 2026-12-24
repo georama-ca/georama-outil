@@ -81,6 +81,7 @@
  {
   "seg": "sommets",
   "slug": "mont-tremblant", "modele3d": true,
+  "lien_en_attente": "https://www.georama.ca/zone?p=pleinair&lat=46.21&lon=-74.585&l=8&f=rect&r=0&c=rlozts&fm=254x304.8&g=boreal&cd=aucun",
   "nom": "Mont Tremblant",
   "p": "entreprise",
   "lat": 46.2163,
@@ -93,6 +94,7 @@
  {
   "seg": "sommets",
   "slug": "mont-sainte-anne", "modele3d": true,
+  "lien_en_attente": "https://www.georama.ca/zone?p=pleinair&lat=47.08&lon=-70.915&l=8&f=rect&r=0&c=rlozts&fm=254x304.8&g=boreal&cd=aucun",
   "nom": "Mont Sainte-Anne",
   "p": "entreprise",
   "lat": 47.0818,
@@ -105,6 +107,7 @@
  {
   "seg": "sommets",
   "slug": "le-massif", "modele3d": true,
+  "lien_en_attente": "https://www.georama.ca/zone?p=pleinair&lat=47.285&lon=-70.6&l=10&f=rect&r=0&c=rlozts&fm=254x304.8&g=boreal&cd=aucun",
   "nom": "Le Massif de Charlevoix",
   "p": "entreprise",
   "lat": 47.2886,
@@ -117,6 +120,7 @@
  {
   "seg": "sommets",
   "slug": "mont-orford", "modele3d": true,
+  "lien_en_attente": "https://www.georama.ca/zone?p=pleinair&lat=45.312&lon=-72.242&l=8&f=rect&r=0&c=rlozts&fm=254x304.8&g=boreal&cd=aucun",
   "nom": "Mont Orford",
   "p": "entreprise",
   "lat": 45.3138,

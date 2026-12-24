@@ -52,7 +52,11 @@ georama.ca lit les modèles sur outil.georama.ca (EDITIONS_GLB dans construire.p
 
 22 déc. (v0.86) : **montagnes de ski** (Mont Tremblant, Mont Sainte-Anne, Le Massif, Mont Orford). Production dessine les pistes seulement en `p=entreprise` avec `s` et `d` dans c (vu sur Stoneham, Production 5.46) : leur `lien` dans editions.json est donc en entreprise, recadré sur le domaine skiable ; `perso` donne le profil de « Personnaliser » (plein air, achetable). edition_vers_glb.py connaît les pistes (blanches ; bleu vif en Arctique) et les sentiers.
 
-## 23 déc. 2026 (v0.87) : les 10 villes refaites avec toutes leurs rues (Production 5.57)
+23 déc. (v0.87) : **« Partager » sur les 43 articles**. `partage.py` crée les pages `/boutique/<slug>/` (aperçu Facebook et Messenger, puis renvoi vers l'article) ; le lancer directement (`python3 site/_gabarit/partage.py`) refait `img/partage/*.jpg`, à faire quand une photo Boréal change.
+**Montagnes de ski** : champ `lien_en_attente` dans editions.json (4 montagnes) = l'ancien lien reste sur la page tant que les nouvelles photos et le 3D ne sont pas faits. Le retirer quand elles sont prêtes, puis editions.py, partage.py, construire.py.
+**3D et vidéos des accessoires** (`rendus/accessoires/`) : pièces tirées des artefacts 3D d'Anne-Marie, `pieces.py` fait les .glb (p- = vidéo, v- = page, palettes en variantes), `film.html` + `film.py <objet>` filment la démonstration (960 × 720, 24 i/s ; `film.py <objet> ap` = planche d'aperçu). Sorties : `site/modeles/accessoires/<id>.glb` (après gltf-transform meshopt) et `site/videos/acc-<id>.mp4`, lues sur outil.georama.ca, pas dans le zip de Wix. Sur la page : `data-modele`, `data-orbite`, `data-video` de l'article. Hausser `?v=` si un fichier change.
+
+## 23 déc. 2026 (v0.88) : les 10 villes refaites avec toutes leurs rues (Production 5.57)
 `calculer_editions.py`, puis `studio_local.py` (240 photos ; Vieux-Québec : images 1 et 2 inversées après coup), `?v=9` dans editions.py.
 Modèles « Voir en 3D » refaits : vieux-quebec, levis, chicoutimi, alma, rouyn-noranda (`?v=3` dans pages/boutique.html). Sans Node :
 `python meshopt.py brut.glb sortie.glb` fait la même compression que `gltf-transform meshopt`, dans Chrome sans fenêtre.
