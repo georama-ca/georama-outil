@@ -8,10 +8,10 @@ IMG = R.parent / "img" / "editions"
 E = json.loads((R / "editions.json").read_text())
 SEG = [("peche", "Pêche"), ("sommets", "Sommets et plein air"), ("ville", "Villes"), ("foret", "Forêts"), ("chasse", "Chasse : zecs"), ("ski", "Stations de ski"), ("golf", "Golfs"), ("attrait", "Attraits touristiques")]
 ENTREPRISES = {"ski", "golf", "attrait"}
-PAL = [("boreal", "Boréal", ["#009639", "#7F7E83", "#8CC8EC", "#000000"]), ("sapiniere", "Sapinière", ["#034638", "#7F7E83", "#0086D6", "#4F2C1D"]),
+PAL = [("boreal", "Boréal", ["#009639", "#7F7E83", "#0086D6", "#000000"]), ("sapiniere", "Sapinière", ["#034638", "#7F7E83", "#0086D6", "#4F2C1D"]),
        ("arctique", "Arctique", ["#FFFFFF", "#0086D6", "#7F7E83"]), ("terre", "Terre", ["#DBC8B6", "#4F2C1D", "#688197"])]
 PRIX = "275 $"
-V = "?v=9"
+V = "?v=10"
 AJOUTS = {"peche": ("montages", "Porte-montages de pêche (paquet de 3)", 15), "chasse": ("diffuseur", "Diffuseurs d'odeur (paquet de 3)", 15)}
 def ajout(seg):
     """Vente croisée : l'accessoire qui va avec le segment, à cocher ; le support de maquette pour les autres."""

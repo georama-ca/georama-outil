@@ -33,19 +33,19 @@ export const COULEURS = {
   vert: { nom: 'Vert', hex: '#009639' },
   vertpin: { nom: 'Vert pin', hex: '#034638' },
   bleugris: { nom: 'Bleu brumeux', hex: '#688197' },
-  bleu: { nom: 'Bleu vif', hex: '#0086D6' },
-  bleufonce: { nom: 'Bleu marine', hex: '#001489' },
+  bleu: { nom: 'Bleu (Navy Blue)', hex: '#0086D6' },
+  bleufonce: { nom: 'Bleu foncé (Reflex Blue)', hex: '#001489' },
   orange: { nom: 'Orange', hex: '#FF671F' },
   rouge: { nom: 'Rouge', hex: '#D6001C' },
   jaune: { nom: 'Jaune', hex: '#FCE300' },
   noirdoux: { nom: 'Noir doux (ancien)', hex: '#2B2B2B', ancien: true },
   creme: { nom: 'Crème (ancien)', hex: '#F1DFCF', ancien: true },
-  bleupale: { nom: 'Bleu pâle (ancien)', hex: '#8CC8EC', ancien: true },
+  bleupale: { nom: 'Navy Blue (ancien bleu pâle)', hex: '#0086D6', ancien: true },
 };
 export const COULEURS_BASIC = Object.keys(COULEURS).filter(k => !COULEURS[k].ancien);
 // Gammes : socle, terrain, forêt, eau, lot et tracés
 export const GAMMES = {
-  'Boréal': ['noir', 'beige', 'vert', 'bleugris', 'orange'],
+  'Boréal': ['noir', 'beige', 'vert', 'bleu', 'orange'],
   'Sapinière': ['brun', 'beige', 'vertpin', 'bleu', 'orange'],
   'Arctique': ['gris', 'blanc', 'bleu', 'bleufonce'],
   'Terre': ['brun', 'beige', 'bleugris', 'orange'],

@@ -13,7 +13,7 @@ d = json.load(open(src)); W, H, cles = d["W"], d["H"], d["cles"]
 hx = lambda h: tuple(int(h.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4))
 # Couleurs des filaments : V3_PALETTES, COUL_ARBRE et COUL_FEUILLU de l'outil client (mêmes que Production).
 VILLE = "--ville" in sys.argv
-NOIR, GRIS, VERT, PIN, BEIGE, BRUN, BLANC, PALE, BLEU, BRUME, REFLEX = "#000000", "#7F7E83", "#009639", "#034638", "#DBC8B6", "#4F2C1D", "#FFFFFF", "#8CC8EC", "#0086D6", "#688197", "#001489"
+NOIR, GRIS, VERT, PIN, BEIGE, BRUN, BLANC, PALE, BLEU, BRUME, REFLEX = "#000000", "#7F7E83", "#009639", "#034638", "#DBC8B6", "#4F2C1D", "#FFFFFF", "#0086D6", "#0086D6", "#688197", "#001489"
 GAMMES = {"boreal":    dict(socle=VERT, sol=VERT, conifere=PIN, feuillu=VERT, eau=PALE, roc=GRIS, chemins=GRIS, batiments=GRIS, beton=GRIS, parc=VERT),
           "sapiniere": dict(socle=PIN, sol=PIN, conifere=VERT, feuillu=PIN, eau=BLEU, roc=GRIS, chemins=GRIS, batiments=GRIS, beton=GRIS, parc=PIN),
           "arctique":  dict(socle=BLANC, sol=BLANC, conifere=GRIS, feuillu=BLANC, eau=BLEU, roc=GRIS, chemins=REFLEX, batiments=GRIS, beton=GRIS, parc=BLANC),

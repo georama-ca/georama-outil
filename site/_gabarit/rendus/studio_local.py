@@ -1,5 +1,5 @@
 """python studio.py <production> <dossier sortie> <gammes a,b> <slugs…> : photos des Éditions (webp 1200 et 800)."""
-import sys,os,io,json,threading,subprocess,tempfile,shutil,time
+import sys,os,re,io,json,threading,subprocess,tempfile,shutil,time
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from PIL import Image
 PROD,OUT,GAM,slugs=sys.argv[1],sys.argv[2],sys.argv[3].split(','),sys.argv[4:]
@@ -19,7 +19,7 @@ class H(SimpleHTTPRequestHandler):
     def log_message(self,*a): pass
     def do_GET(self):
         p=self.path.strip('/')
-        if p.startswith('src/'): b=open(f'{PROD}/commandes/georama_EDITION-{p[4:]}/apercu3d.json','rb').read(); t='application/json'
+        if p.startswith('src/'): b=re.sub(rb'\[\s*140,\s*200,\s*236\s*\]',b'[0,134,214]',open(f'{PROD}/commandes/georama_EDITION-{p[4:]}/apercu3d.json','rb').read()); t='application/json'   # anciens aperçus : le bleu pâle est devenu le Navy Blue (v5.72)
         elif p=='jobs.json': b=json.dumps(jobs).encode(); t='application/json'
         elif p=='rendu.html': b=open(ICI+'/studio_local.html','rb').read(); t='text/html'
         else: self.send_error(404); return

@@ -68,6 +68,9 @@ Les identifiants ne sont pas des secrets. Aucun mot de passe ne passe par le hub
 
 ## Journal des versions
 
+### v1.32.1 (26 décembre 2026) : Navy Blue au lieu du bleu pâle
+- Le bleu pâle #8CC8EC n'existe pas en PETG Basic : c'est le Navy Blue 30604 (#0086D6). Gamme Boréal : eau en Navy Blue. Noms Bambu ajoutés (Navy Blue, Reflex Blue). Avec Production 5.72 et l'outil 4.53.
+
 ### v1.32.0 et agent 1.19.0 (22 décembre 2026) : soumission acceptée = commande
 - Commandes › Soumissions : liste des soumissions faites dans Georama Production (agent-maison.json › `soumissions`). « Client a accepté » ouvre la commande remplie ; à l'enregistrement, travail `reprise` : Production (5.56) copie le projet sous le numéro de la commande. « Classer » : `reglages.soumissionsClassees`.
 - Commande : `soumission` {dossier, numero, date, total, acompte} et `acompteRecu` (taxes incluses). Solde calculé par `soldeDe` partout (liste, finances, rapport comptable).

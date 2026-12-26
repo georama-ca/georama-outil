@@ -419,7 +419,7 @@ def page_secteur(k):
   document.addEventListener('fullscreenchange',function(){etat(document.fullscreenElement===c)});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&c.classList.contains('plein')&&!document.fullscreenElement)etat(false)})})();
 </script>"""
-    return {"chemin": chemin + "index.html", "titre": d["titre"], "description": d["description"], "corps": corps.replace("{VERSION_MODELE}", "8"), "image": f"img/{d['img']}-1000.webp", "scripts": scripts}
+    return {"chemin": chemin + "index.html", "titre": d["titre"], "description": d["description"], "corps": corps.replace("{VERSION_MODELE}", "9"), "image": f"img/{d['img']}-1000.webp", "scripts": scripts}
 
 
 def menu_secteurs():
