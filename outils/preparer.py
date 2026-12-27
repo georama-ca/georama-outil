@@ -31,6 +31,10 @@ def construire(site_depot: pathlib.Path) -> pathlib.Path:
             sys.exit(f"{script} a échoué :\n{r.stdout[-2000:]}\n{r.stderr[-2000:]}")
         # Seules les pages écrites par CETTE construction comptent (la copie contient aussi les pages de l'adresse d'essai).
         ecrits |= {m.group(1) for m in re.finditer(r"écrit site/(\S+\.html)", r.stdout)}
+    # Version anglaise : aucun texte français ne doit rester dans les pages /en/ (site/_gabarit/anglais.py)
+    manquants = json.loads((tmp / "site" / "_gabarit" / "traduction-en-manquants.json").read_text(encoding="utf-8"))
+    if manquants:
+        sys.exit(f"{len(manquants)} textes sans traduction anglaise (traduction-en-manquants.json), par exemple : {list(manquants)[:3]}")
     return tmp / "site", ecrits
 
 
@@ -46,33 +50,28 @@ def pages_officielles(site: pathlib.Path, ecrits: set):
             continue
         yield rel, f
     yield pathlib.Path("404.html"), site / "404.html"
+    if (site / "en" / "404.html").exists():
+        yield pathlib.Path("en/404.html"), site / "en" / "404.html"
 
 
 def adapter(html: str, rel: pathlib.Path) -> str:
     # Panier : la page panier de Wix n'existe plus en headless ; /panier/ lit le panier Wix et ouvre le paiement Wix.
-    html = html.replace('href="https://www.georama.ca/cart-page"', 'href="/panier/"')
-    if str(rel) == "zone/index.html":
+    anglais = rel.parts[0] == "en"
+    html = html.replace('href="https://www.georama.ca/cart-page"', 'href="/en/cart/"' if anglais else 'href="/panier/"')
+    if str(rel) in ("zone/index.html", "en/create/index.html"):
         # L'outil reste sur outil.georama.ca ; il parle à la page par postMessage.
         html = html.replace("f.src='/index.html'+location.search;", "f.src='" + OUTIL + "/index.html'+location.search;")
         html = html.replace("if(e.origin!==location.origin||", "if(e.origin!=='" + OUTIL + "'||")
         avant = re.search(r"if\(e\.data\.type==='georama-commander'\)\{.*?\n    \}\n", html, re.S)
         if not avant:
-            sys.exit("zone/index.html : bloc georama-commander introuvable")
+            sys.exit(f"{rel} : bloc georama-commander introuvable")
         html = html.replace(avant.group(0),
             "if(e.data.type==='georama-commander'){\n"
             "      try{f.contentWindow.postMessage({type:'georama-commande-recue'},'" + OUTIL + "')}catch(x){}\n"
             "    }\n"
             "    // Relais vers le script Wix du site (panier, compteur Entonnoir) : georama-commander, georama-etape, georama-pret…\n"
             "    if(typeof e.data.type==='string'&&/^georama-[a-z-]+$/.test(e.data.type))window.dispatchEvent(new CustomEvent(e.data.type,{detail:e.data}));\n")
-    if str(rel) == "merci/index.html":
-        # Wix envoie son courriel à l'achat ; la confirmation de Georama part du hub dans les 24 h (Anne-Marie, 19 déc. 2026).
-        for avant, apres in (
-            ("Un courriel de confirmation arrive dans les prochaines minutes (vérifiez les courriels indésirables au besoin).",
-             "Un premier courriel confirme votre paiement dans les prochaines minutes (vérifiez les courriels indésirables au besoin). La confirmation de Georama, avec les détails de votre maquette, suit dans les 24 heures ouvrables."),
-        ):
-            if avant not in html:
-                sys.exit("merci/index.html : texte à remplacer introuvable : " + avant[:50])
-            html = html.replace(avant, apres)
+    # /merci : le texte du courriel de confirmation est maintenant dans le gabarit (georama-outil, pages/officiel/merci.html).
     # L'hébergement Wix retire la barre finale des adresses (301 /prix/ → /prix) : liens internes, formulaires,
     # adresses canoniques et données structurées prennent la même forme, sans quoi chaque clic fait un détour.
     html = re.sub(r'((?:href|action)=")(/[^"?#]*[^"?#/])/(?=["?#])', r"\1\2", html)
@@ -85,11 +84,9 @@ def copier_ressources(site: pathlib.Path, corpus: str):
         if (site / d).exists():
             shutil.copytree(site / d, PUBLIC / d, dirs_exist_ok=True,
                             ignore=shutil.ignore_patterns("editions", "accessoires") if d == "modeles" else shutil.ignore_patterns("acc-*") if d == "videos" else None)   # 3D des Éditions, 3D et vidéos des accessoires : lus sur outil.georama.ca
-    commun = PUBLIC / "js" / "commun.js"
-    js = commun.read_text(encoding="utf-8")
-    if r"/\/zone\/|" not in js:
+    # commun.js reconnaît déjà les liens vers l'outil sans barre finale (/zone?…, /en/create?…) : rien à adapter.
+    if r"(?:zone|en\/create)(\/|\?|#|$)" not in (PUBLIC / "js" / "commun.js").read_text(encoding="utf-8"):
         sys.exit("commun.js : motif des liens vers l'outil introuvable")
-    commun.write_text(js.replace(r"/\/zone\/|", r"/\/zone(\/|\?|#|$)|"), encoding="utf-8")
     for d in ("css", "js"):
         for f in (site / d).glob("*"):
             corpus += f.read_text(encoding="utf-8", errors="ignore")
@@ -133,7 +130,7 @@ def ecrire_routes(pages):
             d.rmdir()
     chemins = []
     for rel, html in pages:
-        if rel == "404.html" or 'content="noindex' in html:
+        if rel in ("404.html", "en/404.html") or 'content="noindex' in html:
             continue
         chemin = rel[: -len("index.html")].strip("/")          # "" (accueil), "prix", "blogue/xyz"
         dest = racine / ((chemin or "index") + ".astro")
@@ -177,7 +174,7 @@ def main():
     htmls = []
     for rel, f in pages_officielles(site, ecrits):
         html = adapter(f.read_text(encoding="utf-8"), rel)
-        if 'content="noindex' in html and not str(rel).startswith(("lp/", "404", "panier/", "merci/", "boutique/")):
+        if 'content="noindex' in html and not str(rel).startswith(("lp/", "404", "panier/", "merci/", "boutique/", "en/lp/", "en/404", "en/cart/", "en/thank-you/", "en/shop/")):
             sys.exit(f"{rel} est en noindex : le mode OFFICIEL n'a pas été appliqué")
         dest = CONTENU / rel
         dest.parent.mkdir(parents=True, exist_ok=True)

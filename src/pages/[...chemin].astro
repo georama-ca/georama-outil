@@ -4,6 +4,8 @@
 // à partir de /_wix/pages.json, qui ne liste que les routes sans paramètre.
 import PageGeorama from "../layouts/PageGeorama.astro";
 import page404 from "../contenu/404.html?raw";
+const pages404 = import.meta.glob("../contenu/en/404.html", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
+const page404en = Object.values(pages404)[0] ?? page404;
 
 export const prerender = false;
 
@@ -14,6 +16,6 @@ const PAGES = new Map(Object.entries(fichiers).map(([chemin, html]) => [chemin.r
 // Ne jamais rediriger ici vers la forme avec barre : boucle de redirections (vu le 18 déc. 2026).
 const demande = (Astro.params.chemin ?? "").replace(/^\/+|\/+$/g, "");
 let html = PAGES.get(demande ? demande + "/" : "");
-if (!html) { html = page404; Astro.response.status = 404; }
+if (!html) { html = demande === "en" || demande.startsWith("en/") ? page404en : page404; Astro.response.status = 404; }
 ---
 <PageGeorama html={html} />

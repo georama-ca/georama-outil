@@ -19,7 +19,7 @@ export function formatMoney(money: Raw | null | undefined, currencyCode: string 
   if (value == null || value === "") return "";
   const currency = currencyCode || "USD";
   try {
-    return new Intl.NumberFormat("fr-CA", { style: "currency", currency, currencyDisplay: "narrowSymbol", minimumFractionDigits: Number.isInteger(Number(value)) ? 0 : 2 }).format(Number(value)); // Georama : 15 $ ou 212,50 $, jamais CA$15.00
+    return new Intl.NumberFormat(typeof document !== "undefined" && document.documentElement.lang.startsWith("en") ? "en-CA" : "fr-CA", { style: "currency", currency, currencyDisplay: "narrowSymbol", minimumFractionDigits: Number.isInteger(Number(value)) ? 0 : 2 }).format(Number(value)); // Georama : 15 $ ou 212,50 $ (anglais : $15, $212.50), jamais CA$15.00
   } catch {
     return `${value} ${currency}`;
   }

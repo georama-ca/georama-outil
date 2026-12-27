@@ -11,6 +11,27 @@ export {};
 // Le SDK de Wix (lourd) n'est chargé qu'au moment d'en avoir besoin (import dynamique).
 
 const CLE_NB = "georama-panier-nb";
+// Version anglaise (/en/…) : mêmes produits et mêmes variantes Wix (en français), textes et adresses en anglais.
+const EN = document.documentElement.lang.startsWith("en");
+const T = (fr: string, en: string) => (EN ? en : fr);
+const URL_PANIER = EN ? "/en/cart" : "/panier";
+const URL_MERCI = EN ? "/en/thank-you" : "/merci";
+// Noms et détails venus de Wix (catalogue en français), affichés en anglais sur /en/cart.
+const WIX_EN: [RegExp, string][] = [
+  [/^Maquette Georama$/, "Georama model"],
+  [/Planche de cribbage/, "Cribbage board"], [/Support de maquette/, "Model stand"],
+  [/Diffuseurs? d'odeur( pour la chasse)?/, "Hunting scent diffusers"], [/Porte-montages( de pêche)?/, "Fishing rig holders"],
+  [/Gabarit de sciage( à billots)?/, "Log sawing template"], [/paquet de (\d)/i, "pack of $1"], [/Ensemble de 5/, "Set of 5"],
+  [/^Format\s*:/, "Format:"], [/^Couleurs?\s*:/, "Colours:"], [/^Cadre\s*:/, "Frame:"], [/^Type de maquette\s*:/, "Type:"],
+  [/^Texture d'arbre\s*:/, "Tree texture:"], [/^Palette( de couleurs)?\s*:/, "Palette:"], [/^Texte de la plaque\s*:/, "Plaque text:"],
+  [/^Diamètre( du billot)?\s*:/, "Log diameter:"], [/^Plan( de coupe)?\s*:/, "Plan:"], [/^Lieu à géolocaliser[^:]*:/, "Your model:"],
+  [/ po\b/g, " in"], [/Sans cadre/, "No frame"], [/Cadre bois pâle/, "Light wood frame"], [/Cadre noir/, "Black frame"], [/Cadre blanc/, "White frame"],
+  [/Avec texture d'arbre/, "With tree texture"], [/Sans texture d'arbre/, "Without tree texture"], [/Une couleur - Essentiel/, "Single colour - Essentiel"],
+  [/Boréal/, "Boreal"], [/Sapinière/, "Fir Forest"], [/Arctique/, "Arctic"], [/^Terre \(/, "Earth ("],
+  [/Terre, érablière et chalet/, "Woodlot, sugar bush and cabin"], [/Territoire de chasse/, "Hunting territory"], [/Pêche et fond de lac/, "Fishing and lake depth"],
+  [/Ville et quartier/, "City and neighbourhood"], [/Sommet et sentier/, "Mountain and trail"],
+];
+const enAnglais = (x: string) => (EN ? WIX_EN.reduce((t, [r, v]) => t.replace(r, v), x) : x);
 const FORMAT_DEFAUT = "10 × 12 po (25 × 30 cm)";
 const TYPES: Record<string, string> = {
   ville: "Ville et quartier",
@@ -92,7 +113,8 @@ function compter(etape: string, extra: { segment?: string; page?: string; zone?:
   } catch { /* le compteur ne bloque jamais la page */ }
 }
 
-const PAGES_VISITE: Record<string, string> = { "/panier/": "cart-page", "/merci/": "thank-you-page", "/carte-cadeau/": "carte-cadeau", "/lp/cadeau/": "carte-cadeau" };
+const PAGES_VISITE: Record<string, string> = { "/panier/": "cart-page", "/merci/": "thank-you-page", "/carte-cadeau/": "carte-cadeau", "/lp/cadeau/": "carte-cadeau",
+  "/en/cart/": "cart-page", "/en/thank-you/": "thank-you-page" };
 // Les adresses du site n'ont pas de barre finale (hébergement Wix) ; CHEMIN la remet pour comparer.
 const CHEMIN = location.pathname.replace(/\/*$/, "/");
 if (PAGES_VISITE[CHEMIN]) compter("visite", { page: PAGES_VISITE[CHEMIN] });
@@ -109,15 +131,15 @@ document.addEventListener("click", (e) => {
 // ---------- compteur de l'icône du panier ----------
 function afficherNombre(n: number) {
   try { localStorage.setItem(CLE_NB, String(n)); } catch { /* stockage indisponible */ }
-  document.querySelectorAll<HTMLAnchorElement>('a[href="/panier"],a[href="/panier/"]').forEach((a) => {
+  document.querySelectorAll<HTMLAnchorElement>('a[href="/panier"],a[href="/panier/"],a[href="/en/cart"],a[href="/en/cart/"],a[href="https://www.georama.ca/en/cart"]').forEach((a) => {
     let b = a.querySelector<HTMLElement>(".compteur-panier");
     if (n > 0) {
       if (!b) { b = document.createElement("span"); b.className = "compteur-panier"; a.appendChild(b); }
       b.textContent = String(n);
-      a.setAttribute("aria-label", `Panier, ${n} article${n > 1 ? "s" : ""}`);
+      a.setAttribute("aria-label", EN ? `Cart, ${n} item${n > 1 ? "s" : ""}` : `Panier, ${n} article${n > 1 ? "s" : ""}`);
     } else if (b) {
       b.remove();
-      a.setAttribute("aria-label", "Panier");
+      a.setAttribute("aria-label", T("Panier", "Cart"));
     }
   });
 }
@@ -151,14 +173,17 @@ function message(html: string) {
 function echec(d: Commande, raison: string) {
   console.error("Commande Georama :", raison, d);
   suivi("commande-echec", { raison: raison.slice(0, 80) });
-  const lien = d.link ? `<p style="overflow-wrap:anywhere;font-size:14px">Votre lien de maquette (déjà copié) :<br><a href="${esc(d.link)}">${esc(d.link)}</a></p>` : "";
-  message(`<p><strong>Le panier n'a pas pu s'ouvrir.</strong></p><p>Réessayez dans un instant, ou écrivez à <a href="mailto:info@georama.ca?subject=Commande%20Georama&body=${encodeURIComponent(d.link || "")}">info@georama.ca</a> avec votre lien : la commande sera prise à la main.</p>${lien}<button class="btn btn-vert" type="button" data-fermer>Fermer</button>`);
+  const lien = d.link ? `<p style="overflow-wrap:anywhere;font-size:14px">${T("Votre lien de maquette (déjà copié) :", "Your model link (already copied):")}<br><a href="${esc(d.link)}">${esc(d.link)}</a></p>` : "";
+  const courriel = `<a href="mailto:info@georama.ca?subject=${T("Commande%20Georama", "Georama%20order")}&body=${encodeURIComponent(d.link || "")}">info@georama.ca</a>`;
+  message(EN
+    ? `<p><strong>The cart couldn't open.</strong></p><p>Try again in a moment, or email ${courriel} with your link: we'll take your order by hand.</p>${lien}<button class="btn btn-vert" type="button" data-fermer>Close</button>`
+    : `<p><strong>Le panier n'a pas pu s'ouvrir.</strong></p><p>Réessayez dans un instant, ou écrivez à ${courriel} avec votre lien : la commande sera prise à la main.</p>${lien}<button class="btn btn-vert" type="button" data-fermer>Fermer</button>`);
 }
 
 let commandeEnCours = false;
 async function commander(d: Commande) {
   if (commandeEnCours) return;
-  if (d.segment === "entreprise") { location.href = "/organisations/#demande"; return; }
+  if (d.segment === "entreprise") { location.href = T("/organisations/#demande", "/en/organizations#demande"); return; }
   const V = (await import("../lib/variantes-maquette.json")).default;
   const type = TYPES[d.segment || ""];
   const couleurs = GAMMES[d.gamme || "boreal"];
@@ -170,7 +195,7 @@ async function commander(d: Commande) {
   if (!variante) { echec(d, `combinaison inconnue : ${d.segment}/${d.gamme}/${d.cadre}`); return; }
   if (!d.link) { echec(d, "lien de maquette absent"); return; }
   commandeEnCours = true;
-  message("<p><strong>Votre maquette s'en va au panier…</strong></p>");
+  message(T("<p><strong>Votre maquette s'en va au panier…</strong></p>", "<p><strong>Your model is on its way to the cart…</strong></p>"));
   try {
     const { addToCart } = await import("../wix/storefront/cart");
     const panier = await addToCart(V.produit, variante, 1, {
@@ -183,7 +208,7 @@ async function commander(d: Commande) {
     suivi("ajout-panier", { segment: d.segment, gamme: d.gamme, cadre: d.cadre, texture: !!d.texture });
     compter("ajout-panier", { segment: d.segment });
     try { (window as any).fbq?.("track", "AddToCart", { content_type: "product", currency: "CAD" }); } catch { /* rien */ }
-    location.href = "/panier";
+    location.href = URL_PANIER;
   } catch (e) {
     commandeEnCours = false;
     echec(d, e instanceof Error ? e.message : String(e));
@@ -237,7 +262,9 @@ async function pagePanier(boite: HTMLElement) {
     afficherNombre(c.itemCount);
     const err = erreur ? `<p class="panier-erreur" role="alert">${esc(erreur)}</p>` : "";
     if (!c.lines.length) {
-      boite.innerHTML = `${err}<p class="panier-vide">Votre panier est vide.</p><p><a class="btn btn-vert" href="/zone">Créer ma maquette</a></p><p><a href="/boutique">Voir la boutique</a></p>`;
+      boite.innerHTML = EN
+        ? `${err}<p class="panier-vide">Your cart is empty.</p><p><a class="btn btn-vert" href="/en/create">Create my model</a></p><p><a href="/en/shop">Visit the shop</a></p>`
+        : `${err}<p class="panier-vide">Votre panier est vide.</p><p><a class="btn btn-vert" href="/zone">Créer ma maquette</a></p><p><a href="/boutique">Voir la boutique</a></p>`;
       return;
     }
     const lignes = c.lines.map((l) => {
@@ -246,28 +273,28 @@ async function pagePanier(boite: HTMLElement) {
       const vignette = vignetteDe(lienMaquette);
       const details = l.descriptionLines.map((x) => {
         const lien = x.match(/https:\/\/\S+/);
-        return `<li>${lien ? esc(x.replace(lien[0], "")) + `<a href="${esc(lien[0])}">voir la maquette</a>` : esc(x)}</li>`;
+        return `<li>${lien ? esc(enAnglais(x.replace(lien[0], ""))) + `<a href="${esc(lien[0])}">${T("voir la maquette", "view the model")}</a>` : esc(enAnglais(x))}</li>`;
       }).join("");
       const opts = Array.from({ length: Math.max(5, l.quantity) }, (_, i) => `<option${i + 1 === l.quantity ? " selected" : ""}>${i + 1}</option>`).join("");
-      const statut = l.status && l.status !== "IN_STOCK" ? `<li><strong>Cet article n'est plus disponible : retirez-le pour payer.</strong></li>` : "";
-      const image = vignette ? `<a class="panier-vignette" href="${esc(lienMaquette!)}" aria-label="Revoir ma maquette"><iframe src="${esc(vignette)}" loading="lazy" tabindex="-1" title="Aperçu de votre maquette" aria-hidden="true"></iframe></a>`
+      const statut = l.status && l.status !== "IN_STOCK" ? `<li><strong>${T("Cet article n'est plus disponible : retirez-le pour payer.", "This item is no longer available: remove it to check out.")}</strong></li>` : "";
+      const image = vignette ? `<a class="panier-vignette" href="${esc(lienMaquette!)}" aria-label="${T("Revoir ma maquette", "View my model again")}"><iframe src="${esc(vignette)}" loading="lazy" tabindex="-1" title="${T("Aperçu de votre maquette", "Preview of your model")}" aria-hidden="true"></iframe></a>`
         : l.imageUrl ? `<span class="panier-vignette panier-photo"><img src="${esc(l.imageUrl)}" alt="" width="300" height="300" loading="lazy"></span>` : "";
       return `<div class="panier-ligne${image ? " avec-vignette" : ""}" data-ligne="${esc(l.lineItemId)}">${image}
-        <span class="panier-nom">${esc(l.productName)}</span><span class="panier-prix">${esc(l.linePrice)}</span>
+        <span class="panier-nom">${esc(enAnglais(l.productName))}</span><span class="panier-prix">${esc(l.linePrice)}</span>
         <ul class="panier-details">${details}${statut}</ul>
-        <div class="panier-actions"><label>Quantité <select data-qte>${opts}</select></label><button type="button" class="panier-retirer" data-retirer>Retirer</button></div>
+        <div class="panier-actions"><label>${T("Quantité", "Quantity")} <select data-qte>${opts}</select></label><button type="button" class="panier-retirer" data-retirer>${T("Retirer", "Remove")}</button></div>
       </div>`;
     }).join("");
     // Georama ne perçoit aucune taxe (pas inscrite) : une ligne de taxes ne s'affiche que si Wix en calcule une un jour.
     const taxes = c.taxes.length ? c.taxes.map((t) => `${esc(t.name)} ${esc(t.amount)}`).join(" · ") + ". " : "";
     // Même règle que dans Wix (Livraison) : incluse avec une maquette ou dès 200 $ d'achat ; sinon 25 $.
-    const avecMaquette = c.lines.some((l) => l.descriptionLines.some((x) => /georama\.ca\/zone/.test(x)));
+    const avecMaquette = c.lines.some((l) => l.descriptionLines.some((x) => /georama\.ca\/(zone|en\/create)/.test(x)));
     const montant = Number((c.subtotal || c.total).replace(/[^\d.,]/g, "").replace(/[.,](?=\d{3})/g, "").replace(",", "."));
-    const livraison = avecMaquette || montant >= 200 ? "Livraison incluse partout au Québec." : "Livraison : 25 $, ajoutée au paiement. Gratuite dès 200 $ d'achat, ou avec une maquette.";
+    const livraison = avecMaquette || montant >= 200 ? T("Livraison incluse partout au Canada.", "Free shipping anywhere in Canada.") : T("Livraison : 25 $, ajoutée au paiement. Gratuite dès 200 $ d'achat, ou avec une maquette.", "Shipping: $25, added at checkout. Free on orders of $200 or more, or with a model.");
     boite.innerHTML = `${err}${lignes}
-      <p class="panier-total"><span>Sous-total</span><span>${esc(c.subtotal || c.total)}</span></p>
+      <p class="panier-total"><span>${T("Sous-total", "Subtotal")}</span><span>${esc(c.subtotal || c.total)}</span></p>
       <p class="panier-taxes">${taxes}${livraison}</p>
-      <button class="btn btn-vert btn-grand" type="button" data-payer>Passer au paiement</button>`;
+      <button class="btn btn-vert btn-grand" type="button" data-payer>${T("Passer au paiement", "Proceed to checkout")}</button>`;
   };
 
   const action = async (f: () => Promise<Awaited<ReturnType<typeof cartMod.fetchCart>>>) => {
@@ -277,7 +304,7 @@ async function pagePanier(boite: HTMLElement) {
     try { afficher(await f()); }
     catch (e) {
       let c; try { c = await cartMod.fetchCart(); } catch { /* rien */ }
-      if (c) afficher(c, "La modification n'a pas fonctionné. Réessayez."); else boite.innerHTML = `<p class="panier-erreur" role="alert">Le panier ne répond pas. Rechargez la page.</p>`;
+      if (c) afficher(c, T("La modification n'a pas fonctionné. Réessayez.", "The change didn't go through. Try again.")); else boite.innerHTML = `<p class="panier-erreur" role="alert">${T("Le panier ne répond pas. Rechargez la page.", "The cart isn't responding. Reload the page.")}</p>`;
       console.error(e);
     } finally { occupe = false; boite.removeAttribute("aria-busy"); }
   };
@@ -295,7 +322,7 @@ async function pagePanier(boite: HTMLElement) {
       if (occupe) return;
       occupe = true;
       const b = t.closest<HTMLButtonElement>("[data-payer]")!;
-      b.disabled = true; b.textContent = "Ouverture du paiement…";
+      b.disabled = true; b.textContent = T("Ouverture du paiement…", "Opening checkout…");
       suivi("paiement-ouvert");
       compter("visite", { page: "checkout" });
       try { (window as any).fbq?.("track", "InitiateCheckout", { currency: "CAD" }); } catch { /* rien */ }
@@ -303,16 +330,16 @@ async function pagePanier(boite: HTMLElement) {
         location.href = await paiement(cartMod);
       } catch (err) {
         occupe = false;
-        b.disabled = false; b.textContent = "Passer au paiement";
+        b.disabled = false; b.textContent = T("Passer au paiement", "Proceed to checkout");
         console.error(err);
         let c; try { c = await cartMod.fetchCart(); } catch { /* rien */ }
-        if (c) afficher(c, "Le paiement n'a pas pu s'ouvrir. Réessayez, ou écrivez à info@georama.ca.");
+        if (c) afficher(c, T("Le paiement n'a pas pu s'ouvrir. Réessayez, ou écrivez à info@georama.ca.", "Checkout couldn't open. Try again, or email info@georama.ca."));
       }
     }
   });
 
   try { afficher(await cartMod.fetchCart()); }
-  catch (e) { console.error(e); boite.innerHTML = `<p class="panier-erreur" role="alert">Le panier ne répond pas. Rechargez la page, ou écrivez à <a href="mailto:info@georama.ca">info@georama.ca</a>.</p>`; }
+  catch (e) { console.error(e); boite.innerHTML = `<p class="panier-erreur" role="alert">${T("Le panier ne répond pas. Rechargez la page, ou écrivez à", "The cart isn't responding. Reload the page, or email")} <a href="mailto:info@georama.ca">info@georama.ca</a>.</p>`; }
 }
 
 // Paiement hébergé par Wix : retour sur /merci/ après l'achat, sur /panier/ si la personne revient en arrière.
@@ -325,7 +352,7 @@ async function paiement(cartMod: typeof import("../wix/storefront/cart")): Promi
   const o = location.origin;
   const s = await wixModule(redirects).createRedirectSession({
     ecomCheckout: { checkoutId: id },
-    callbacks: { postFlowUrl: `${o}/panier`, thankYouPageUrl: `${o}/merci` },
+    callbacks: { postFlowUrl: `${o}${URL_PANIER}`, thankYouPageUrl: `${o}${URL_MERCI}` },
   });
   const url = s?.redirectSession?.fullUrl;
   if (!url) throw new Error("aucune adresse de paiement");
@@ -334,4 +361,4 @@ async function paiement(cartMod: typeof import("../wix/storefront/cart")): Promi
 
 const boite = document.getElementById("panier");
 if (boite) pagePanier(boite);
-if (CHEMIN === "/merci/") afficherNombre(0);
+if (CHEMIN === "/merci/" || CHEMIN === "/en/thank-you/") afficherNombre(0);
