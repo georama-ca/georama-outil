@@ -54,6 +54,11 @@ p{margin:0}
 .droite{display:flex;align-items:center;gap:8px;margin-left:auto}
 .icone{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:6px;color:var(--texte)}
 .icone:hover{background:#E6E7DF}
+/* Bouton de langue FR / EN (v0.93) */
+.langue{display:flex;align-items:center;justify-content:center;min-width:40px;height:44px;padding:0 6px;border-radius:6px;font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--texte);text-decoration:none}
+.langue:hover{background:#E6E7DF}
+@media (max-width:440px){.langue{min-width:30px;padding:0 2px;font-size:12px}.droite{gap:4px}}
+@media (max-width:380px){.droite .langue{display:none}}
 .hamburger{display:none;background:none;border:0;cursor:pointer}
 .cta-court{display:none}
 @media (max-width:1100px){.menu .optionnel{display:none}}
