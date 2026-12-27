@@ -1,6 +1,6 @@
 // Courriels aux clients : modèles, suggestion du bon courriel au bon moment, ouverture dans Outlook.
 import { esc, ouvrirFenetre, fermerFenetre, toast, prenom, dateLongue, aujourdhui, joursEntre, ilYa, argent, ajouterJours } from './ui.js';
-import { reglages, formatTexte, nomSegment, totalHT, taxesDe, journaliser, demandeApprobation, dossierCommande, planifier, plaquesDe, nbPlaques, promesseClient, codeReference, heuresPlaque } from './donnees.js';
+import { reglages, formatTexte, nomSegment, totalHT, taxesDe, journaliser, demandeApprobation, dossierCommande, planifier, plaquesDe, nbPlaques, promesseClient, unMoisApres, codeReference, heuresPlaque } from './donnees.js';
 import { jetonEnvoi, autoriserEnvoi } from './auth.js';
 
 const LIMITE_PJ = 3 * 1024 * 1024; // Graph : envoi simple jusqu'à environ 3 Mo de pièces jointes
@@ -71,7 +71,7 @@ Merci pour votre commande. Votre maquette de {lieu} est bien reçue.
 En bref :
 - Numéro : {numero}
 - Format : {format}, gamme {gamme}
-- Livraison prévue : vers le {date_promise}
+- Livraison prévue : vers le {date_livraison}
 
 Nous vous écrirons dès qu'elle passe en production. Pour toute question, répondez simplement à ce courriel.
 
@@ -97,7 +97,7 @@ La maquette est une représentation artistique faite à partir de données publi
 
 Bonne nouvelle : votre maquette de {lieu} est en cours d'impression à Saint-Félicien. Couche par couche, votre territoire prend du relief.
 
-Livraison toujours prévue vers le {date_promise}.
+Livraison toujours prévue vers le {date_livraison}.
 
 {signature}`,
   },
@@ -202,7 +202,14 @@ export function planConfirmation(m, c) {
   const h = Math.round(heures);
   const n = pl.length || nbPlaques(c);
   const majuscule = t => t.charAt(0).toUpperCase() + t.slice(1);
-  const noelTxt = pr.noel ? (pr.recup ? 'Récupération : ' : 'Livraison : ') + pr.texte
+  // v1.32.2 : expédition et livraison sur deux lignes ; les délais du site sont écrits seulement s'ils s'appliquent
+  const recue = String(c.recue || aujourdhui()).slice(0, 10);
+  const dansProd = pr.envoi === ajouterJours(recue, R.delaiJours) && R.delaiJours % 7 === 0
+    ? ' (environ ' + (R.delaiJours / 7) + ' semaines de production)' : '';
+  const dansLiv = pr.annonce === unMoisApres(recue) ? ' (environ 1 mois après votre commande)' : '';
+  const noelTxt = !pr.noel && !pr.recup
+    ? 'Expédition prévue vers le ' + sansJour(pr.envoi).replace(/ \d{4}$/, '') + dansProd + '\n- ' + majuscule(pr.texte) + dansLiv + (pr.apresNoel ? ' (après Noël)' : '')
+    : pr.noel ? (pr.recup ? 'Récupération : ' : 'Livraison : ') + pr.texte
     : pr.apresNoel ? (pr.recup ? 'Récupération : ' : '') + majuscule(pr.texte) + ' (après Noël)'
       : (pr.recup ? 'Récupération : ' : '') + majuscule(pr.texte);
   return {
@@ -245,6 +252,7 @@ export function remplir(texte, c, ctx) {
     gamme: c.gamme || '',
     segment: nomSegment(c.segment),
     date_promise: c.promise ? dateLongue(c.promise).replace(/^\S+\s/, '') : 'bientôt',
+    date_livraison: /\{date_livraison\}/.test(texte) ? dateLongue(promesseClient(ctx.m, c).annonce).replace(/^\S+\s/, '') : '',
     suivi: c.suivi || '[numéro de suivi]',
     lien_suivi: c.suivi ? 'https://www.canadapost-postescanada.ca/track-reperage/fr#/search?searchFor=' + encodeURIComponent(c.suivi) : '[lien de suivi]',
     lien_zone: c.lien || '',

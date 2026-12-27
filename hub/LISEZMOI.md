@@ -68,6 +68,10 @@ Les identifiants ne sont pas des secrets. Aucun mot de passe ne passe par le hub
 
 ## Journal des versions
 
+### v1.32.2 (27 décembre 2026) : délais annoncés comme sur le site
+- Courriel « Confirmation (site) » : expédition 3 semaines après la commande (réglage « Délai de production »), livraison 1 mois après la commande. Si la file d'impression est plus longue, les dates reculent (fin planifiée + 2 jours de finition, puis transit). Avant : la date venait de la file seulement, trop tôt quand elle est courte. Récupération : prête 3 semaines après la commande.
+- « Commande reçue » et « En production » : `{date_livraison}` (même date) au lieu de la date promise du hub, qui est la date d'expédition. Commandes de Noël : rien ne change.
+
 ### v1.32.1 (26 décembre 2026) : Navy Blue au lieu du bleu pâle
 - Le bleu pâle #8CC8EC n'existe pas en PETG Basic : c'est le Navy Blue 30604 (#0086D6). Gamme Boréal : eau en Navy Blue. Noms Bambu ajoutés (Navy Blue, Reflex Blue). Avec Production 5.72 et l'outil 4.53.
 

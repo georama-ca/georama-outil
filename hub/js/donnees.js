@@ -350,18 +350,25 @@ export function estCommandeNoel(m, c) {
   const lim = String(R.dateLimiteNoel || '');
   return !!lim && recue <= lim && recue.slice(0, 4) === lim.slice(0, 4);
 }
-// Date promise par défaut : délai réglé (21 j), mais jamais après le dernier envoi pour une commande de Noël.
+// Date promise par défaut (expédition) : délai de production réglé (21 j), mais jamais après le dernier envoi pour une commande de Noël.
 export function datePromise(m, recue) {
   const R = reglages(m);
   const d = ajouterJours(recue || aujourdhui(), R.delaiJours);
   return estCommandeNoel(m, { recue: recue || aujourdhui() }) && R.dernierEnvoi && d > R.dernierEnvoi ? R.dernierEnvoi : d;
 }
 export const NOEL_JOUR = d => String(d || '').slice(0, 4) + '-12-24';
+// v1.32.2 (27 déc. 2026, Anne-Marie) : délais annoncés comme sur le site : 3 semaines de production (delaiJours) avant
+// l'expédition, 1 mois après la commande avant la livraison. Un mois de calendrier (31 janv. -> 28 févr.).
+export function unMoisApres(iso) {
+  const d = versDate(iso), f = new Date(d.getFullYear(), d.getMonth() + 2, 0);
+  return isoJour(new Date(d.getFullYear(), d.getMonth() + 1, Math.min(d.getDate(), f.getDate())));
+}
 export const JOURS_FINITION = 2;   // contrôle, photo, emballage après la dernière plaque
 
 /* v1.18.0 : date annoncée au client, calculée à partir de la file (fin planifiée des plaques de la commande).
    - commande de Noël (reçue au plus tard le 1er déc.) : envoi (ou récupération) au plus tard le dernier envoi (18 déc.) ;
-   - après : date honnête (après Noël) = fin planifiée + finition + transit.
+   - après : expédition 3 semaines après la commande et livraison 1 mois après (v1.32.2) ; plus tard si la file est plus longue
+     (fin planifiée + finition, puis transit).
    Garde-fou : bloque l'envoi automatique de la confirmation et crée une carte « à décider ». */
 export function promesseClient(m, c, plan) {
   const R = reglages(m);
@@ -381,6 +388,11 @@ export function promesseClient(m, c, plan) {
   const recup = c.livraison === 'recuperation';
   const noel = estCommandeNoel(m, c);
   const dernier = R.dernierEnvoi || '';
+  const recue = String(c.recue || auj).slice(0, 10);
+  if (!(noel && dernier)) {
+    const auPlusTot = ajouterJours(recue, R.delaiJours);
+    if (envoi < auPlusTot) envoi = auPlusTot;
+  }
   let annonce, texte;
   if (noel && dernier) {
     // Promesse de Noël (décision de la propriétaire) : toujours au plus tard le dernier envoi. Si la file ne le permet
@@ -390,6 +402,7 @@ export function promesseClient(m, c, plan) {
       : 'expédiée au plus tard le ' + jourMois(annonce) + ', vous la recevrez pour Noël';
   } else {
     annonce = recup ? envoi : ajouterJours(envoi, marge);
+    if (!recup && annonce < unMoisApres(recue)) annonce = unMoisApres(recue);
     texte = (recup ? 'prête à récupérer vers le ' : 'livraison prévue vers le ') + jourMois(annonce);
   }
   const noelJour = NOEL_JOUR(c.recue || auj);
