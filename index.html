@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<!-- Outil Georama v4.53 (2026-12-26) -->
+<!-- Outil Georama v4.55 (2026-12-27) -->
+<!-- v4.55 : Territoire de chasse : « Voir en 3D » de retour, avec l’habitat peint sur la maquette et sa légende ; orignal, cache et mirador dessinés dans les pastilles (vides sous Windows 10). -->
 <!-- v4.53 : plans d’eau et rivières Boréal en Navy Blue #0086D6 (PETG Basic 30604), avec Production 5.72 : le bleu pâle n’existe pas en filament (Anne-Marie, 26 déc.). -->
 <!-- v4.45 : apercu=vignette grossit la vue « Au mur » (x1,5) pour que la maquette remplisse l'image du panier. -->
 <!-- v4.44 : apercu=vignette (image de la maquette au mur sans les choix, notes ni légende, pour le panier du site ; aucune étape envoyée au compteur). Le reste est la v4.43. -->
@@ -250,6 +251,10 @@ body.mode-apercu .g-app #zoneCarte{min-height:100vh}
 .g-epingle{position:absolute;transform:translate(-50%,-100%);font-size:13px;line-height:1;padding:3px 4px 4px;border-radius:9px 9px 9px 2px;background:rgba(255,255,255,.92);box-shadow:0 1px 4px rgba(0,0,0,.35);border:1.5px solid #ff6a00;white-space:nowrap}
 #vtScene .g-epingle{font-size:11px;padding:2px 3px 3px}
 #murCarte .g-epingles{z-index:4}
+.g-epingle.dessin svg{display:block;width:13px;height:13px}.g-epingle.dessin-orignal svg{display:block;width:20px;height:15px}
+.g-leg3d{position:absolute;left:10px;bottom:10px;z-index:7;padding:7px 11px;border-radius:8px;background:rgba(17,19,17,.82);color:#f3f3ef;font:500 12.5px/1.55 Montserrat,system-ui,sans-serif;pointer-events:none}
+.g-leg3d b,.g-leg3d span{display:block}.g-leg3d i{display:inline-block;width:12px;height:12px;margin-right:7px;border-radius:2px;border:1px solid rgba(255,255,255,.6);vertical-align:-1px}
+@media (max-width:700px){.g-leg3d{left:6px;bottom:6px;max-width:calc(100% - 12px);font-size:11.5px;padding:3px 8px}.g-leg3d b{display:none}.g-leg3d span{display:inline-block;margin-right:10px}.g-leg3d span:last-child{margin-right:0}}
 #murFiligrane{z-index:4}
 /* ---- Sur la table ---- */
 #vueTable{position:absolute;inset:0;z-index:1200;display:flex;flex-direction:column;background:#efe9df;border-radius:8px;overflow:hidden;box-shadow:0 0 0 1px var(--trait,#d2d7cd)}
@@ -443,7 +448,7 @@ body.mode-vignette .v3-barre,body.mode-vignette #murSrc,body.mode-vignette #murB
 </div>
 <p class="g-rassure" id="gRassure" hidden>Garantie de qualité 30 jours · Chez vous en environ 1 mois · Livraison incluse partout au Québec</p>
 <p class="g-noel" id="gNoel" hidden>Commandée d’ici le 1er décembre : reçue pour Noël</p>
-<p class="g-version">Outil Georama v4.53 · 2026-12-26</p>
+<p class="g-version">Outil Georama v4.55 · 2026-12-27</p>
 </div>
 </aside>
 </div>
@@ -4739,6 +4744,18 @@ V70V9|EauxMortes|Eaux Mortes, Lac des|92|47.5365,-70.8509,47.5407,-70.8342,47.53
     if (p.sym) return { s: p.sym, n: p.nom };
     return { s: t === "o" ? "🫎" : "🐟", n: p.court || p.nom };
   }
+  // v4.55 : orignal, cache et mirador dessinés (Windows 10 n'a pas ces émojis : la pastille restait vide)
+  const DESSINS = {
+    c: '<path d="M2 12 12 3l10 9h-3v9h-5v-6h-4v6H5v-9z"/>',
+    m: '<path d="M6 2h12v8H6zM8 4v3h8V4zM7 10h2l-2 12H5zM15 10h2l2 12h-2zM8 13h8v1.6H8zM7 17h10v1.6H7z" fill-rule="evenodd"/>'
+  };
+  function dessin(t) {
+    try {
+      if (t === "o") return ORIGNAL_SVG("#1d211e");
+      if (DESSINS[t]) return '<svg viewBox="0 0 24 24" width="100%" height="100%" fill="#1d211e">' + DESSINS[t] + "</svg>";
+    } catch (e) {}
+    return "";
+  }
   // projette les sommets des repères (coordonnées du modèle) avec la matrice de la vue
   function projeter(mvp, P) {
     const c = [0, 1, 2, 3].map((i) => mvp[i] * P[0] + mvp[4 + i] * P[1] + mvp[8 + i] * P[2] + mvp[12 + i]);
@@ -4762,7 +4779,8 @@ V70V9|EauxMortes|Eaux Mortes, Lac des|92|47.5365,-70.8509,47.5407,-70.8342,47.53
       if (!q || q[0] < 0 || q[0] > 1 || q[1] < 0 || q[1] > 1) return;
       const s = symbole(e.t), b = document.createElement("span");
       b.className = "g-epingle";
-      b.textContent = s.s;
+      const svg = dessin(e.t);
+      if (svg) { b.innerHTML = svg; b.classList.add(e.t === "o" ? "dessin-orignal" : "dessin"); } else b.textContent = s.s;
       b.title = s.n;
       b.style.left = (q[0] * 100).toFixed(3) + "%";
       b.style.top = (q[1] * 100).toFixed(3) + "%";
@@ -7268,13 +7286,13 @@ window.addEventListener("message", function (e) {
 
   /* ---------- 8. v2.2 : la vue 3D s'ouvre dans la zone d'aperçu (comme la table et le mur),
      avec les mêmes choix que la commande (couleurs, cadre). Mention « aperçu indicatif » sur chaque vue.
-     Chasse : pas de table ni de 3D (l'habitat de l'orignal ne s'y voit pas). ---------- */
+     Chasse : pas de table ; la 3D y est depuis la v4.55 (l'habitat est peint sur la maquette, voir v4.37). ---------- */
   {
     const CADRE_3D = { bois: "#D9BE96", noir: "#2B2B2B", blanc: "#F2F1EC" };
     const cadreChoisi = () => (($("murCadre") || {}).value || "bois");
     const estChasse = () => typeof profilActif !== "undefined" && profilActif === "chasse";
     const estPeche = () => typeof profilActif !== "undefined" && profilActif === "peche";
-    window.georamaSansApercu3D = estChasse;
+    window.georamaSansApercu3D = estChasse;   // sert seulement à la table
     if (typeof V3_PALETTES !== "undefined") Object.keys(V3_PALETTES).forEach((g) => {
       const p = V3_PALETTES[g], orig = p.cadre;
       Object.defineProperty(p, "cadre", { get: () => CADRE_3D[cadreChoisi()] || orig, enumerable: true, configurable: true });
@@ -7295,7 +7313,7 @@ window.addEventListener("message", function (e) {
       ".g-indicatif{position:absolute;left:10px;top:10px;z-index:40;max-width:min(440px,calc(100% - 20px));padding:7px 11px;border-radius:8px;background:rgba(17,19,17,.82);color:#f3f3ef;font:500 12.5px/1.4 Montserrat,system-ui,sans-serif;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.2);text-align:left}" +
       ".g-indicatif b{color:#cfdc9e;font-weight:700}" +
       "body.g-charge-actif .g-indicatif{visibility:hidden}" +
-      "body.g-chasse #ongletTable,body.g-chasse #apercu3d{display:none!important}";
+      "body.g-chasse #ongletTable{display:none!important}";
     document.head.appendChild(st3);
 
     // Vue 3D dans la zone d'aperçu, barre comme la table et le mur
@@ -7343,7 +7361,6 @@ window.addEventListener("message", function (e) {
       if (typeof ouvrir3D === "function") {
         const _o3 = ouvrir3D;
         ouvrir3D = function () {
-          if (estChasse()) { const m = $("ongletMur"); if (m) m.click(); return; }
           try { if (!$("vueMur").hidden) fermerMur(); } catch (e) {}
           try { if (window.georamaTable) window.georamaTable.fermer(); } catch (e) {}
           const r = _o3.apply(this, arguments);
@@ -7402,13 +7419,12 @@ window.addEventListener("message", function (e) {
       };
     }
 
-    // Chasse : table et 3D retirées
+    // Chasse : table retirée (la 3D est revenue à la v4.55)
     const marquerChasse = () => {
       const c = estChasse();
       document.body.classList.toggle("g-chasse", c);
       if (!c) return;
       try { if (window.georamaTable && $("vueTable") && !$("vueTable").hidden) { window.georamaTable.fermer(); const m = $("ongletMur"); if (m) m.click(); } } catch (e) {}
-      try { if (!$("vue3d").hidden) { fermer3D(); const m = $("ongletMur"); if (m) m.click(); } } catch (e) {}
     };
     if (typeof appliquerProfil === "function") { const _ap2 = appliquerProfil; appliquerProfil = function () { const r = _ap2.apply(this, arguments); marquerChasse(); return r; }; }
     marquerChasse();
@@ -9395,6 +9411,23 @@ window.addEventListener("message", function (e) {
     if (typeof avant === "function") return avant.apply(this, arguments);
   };
   ["hab", "era", "vmb", "mh"].forEach((id) => { const c = $(id); if (c) c.addEventListener("change", () => { if (v3.donnees) planifier(); }); });
+
+  // v4.55 : Chasse, légende des zones dans la vue 3D (mêmes couleurs que la maquette)
+  function legende3D() {
+    const v = $("vue3d"), hote = $("v3Scene") || v; if (!v || !hote || v.hidden) return;
+    let b = v.querySelector(".g-leg3d");
+    const z = v3.donnees && v3.donnees.zone, l = [];
+    if (profilActif === "chasse" && z && z.w <= 10 && gamme() !== "unie") {
+      if (voulue("hab")) l.push(["#000000", "Nourriture"], ["#FFFFFF", "Abri"], ["#FF671F", "Transition"]);
+      if (voulue("era")) l.push([ERA_COULEUR, "Érablières"]);
+      if (voulue("mh")) l.push([mhCouleur(gamme()), "Milieux humides"]);
+    }
+    if (!l.length) { if (b) b.remove(); return; }
+    if (!b) { b = document.createElement("div"); b.className = "g-leg3d"; hote.appendChild(b); }
+    const h = (voulue("hab") ? "<b>Habitat de l’orignal</b>" : "") + l.map((e) => '<span><i style="background:' + e[0] + '"></i>' + e[1] + "</span>").join("");
+    if (b.dataset.h !== h) { b.dataset.h = h; b.innerHTML = h; }
+  }
+  setInterval(() => { try { legende3D(); } catch (e) {} }, 700);
 })();
 </script>
 </body>
