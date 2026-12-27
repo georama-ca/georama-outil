@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <!-- Outil Georama v4.54 (2026-12-26) -->
 <!-- v4.54 (essai) : plans d’eau et rivières Boréal en Navy Blue #0086D6 (PETG Basic 30604), avec Production 5.72 : le bleu pâle n’existe pas en filament (Anne-Marie, 26 déc.). -->
+<!-- Ontario (essai, numéro à choisir à la fusion) : couches de l’Ontario dans les mêmes cases (eau, bathymétrie, forêt, chemins, cultures, milieux humides, lots et concessions), 4 cases propres à l’Ontario (cantons, UGF, terres de la Couronne, parcs : codes T, W, C, P), recherche et municipalités de l’Ontario ; rien ne change au Québec. Demande Production avec ontario.py. -->
 <!-- v4.42 (essai) : aperçu 3D d’Entreprise : quartiers habités en beige et sans arbres (bois et parcs gardés), comme Ville ; face des chutes en blanc -->
 <!-- v4.41 (essai) : aperçu 3D d’Entreprise : plus d’arbres dans l’eau (pied des chutes, rivières, lacs), ponts et passerelles plus peints sur le relief (ex. passerelle de la chute Montmorency qui descendait la paroi) -->
 <!-- v4.40 (essai) : Georama Entreprise, maquette découpée selon une MRC, une municipalité ou des lots du cadastre (ex. un club de golf, lien lots=…&dl=1, Production v5.41) (contour, TNO, périmètres d’urbanisation automatiques, relief jusqu’à 50 mm), comme Georama Production v5.36 à v5.40 ; lien mrc=, mun=, tno=, pu= -->
@@ -425,6 +426,12 @@ body.mode-apercu .g-app #zoneCarte{min-height:100vh}
 </div>
 </div>
 <details class="g-plus" id="gPlus"><summary>Plus d’options <span id="gPlusNb"></span></summary><div class="couches" id="gPlusListe"></div></details>
+<div class="couches" id="gOntario" hidden><b>Limites de l’Ontario</b>
+<label class="chk" hidden><input type="checkbox" id="can"> Cantons (nom et contour) <em id="h_can"></em></label>
+<label class="chk" hidden><input type="checkbox" id="ugf"> Unités de gestion de la faune (UGF, « WMU ») <em id="h_ugf"></em></label>
+<label class="chk" hidden><input type="checkbox" id="tc"> Terres de la Couronne <em id="h_tc"></em></label>
+<label class="chk" hidden><input type="checkbox" id="prc"> Parcs provinciaux et réserves <em id="h_prc"></em></label>
+</div>
 <label class="gpx-btn"><input type="file" id="gpxFichier" accept=".gpx,application/gpx+xml" hidden><span id="gpxTexte">⛰ Importer le tracé de votre randonnée ou course (fichier GPX)</span></label>
 <div id="traceInfo" role="status"></div>
 <div id="batInfo" role="status"></div>
@@ -456,7 +463,7 @@ body.mode-apercu .g-app #zoneCarte{min-height:100vh}
 <textarea id="res" readonly aria-label="Lien de visualisation à coller dans le champ Lieu à géolocaliser"></textarea>
 <details class="infos">
 <summary>Sources et avertissement</summary>
-<p class="sources">Sources : © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">contributeurs OpenStreetMap</a> (fond de carte, plan des villes, noms des lacs, descentes et quais ; licence ODbL) · Bâtiments des villes : <a href="https://overturemaps.org/" target="_blank" rel="noopener">Overture Maps Foundation</a> (OpenStreetMap, Microsoft, Google, Esri ; licence ODbL) · Tuiles <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> · Gouvernement du Québec, licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">CC-BY 4.0</a> : relief ombragé, lacs, rivières, ruisseaux et hauteur de canopée issus du LiDAR, carte écoforestière (habitat, érablières, volume de bois) et milieux humides d’intérêt, ministère des Ressources naturelles et des Forêts, via Forêt ouverte ; réseau routier AQréseau+ ; milieux humides potentiels et Géobase des bathymétries de lacs du Québec (fond des lacs), ministère de l’Environnement (MELCCFP) · Milieux humides détaillés : Canards Illimités Canada, via Données Québec (CC-BY 4.0) · Altitudes de l’aperçu 3D et noms officiels : Ressources naturelles Canada, Licence du gouvernement ouvert – Canada ; Terrain Tiles (Mapzen, AWS Open Data) · Recherche d’adresses : Photon (komoot) et Nominatim, données OpenStreetMap · Cadastre : © Gouvernement du Québec, affiché à titre indicatif seulement.</p>
+<p class="sources">Sources : © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">contributeurs OpenStreetMap</a> (fond de carte, plan des villes, noms des lacs, descentes et quais ; licence ODbL) · Bâtiments des villes : <a href="https://overturemaps.org/" target="_blank" rel="noopener">Overture Maps Foundation</a> (OpenStreetMap, Microsoft, Google, Esri ; licence ODbL) · Tuiles <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> · Gouvernement du Québec, licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">CC-BY 4.0</a> : relief ombragé, lacs, rivières, ruisseaux et hauteur de canopée issus du LiDAR, carte écoforestière (habitat, érablières, volume de bois) et milieux humides d’intérêt, ministère des Ressources naturelles et des Forêts, via Forêt ouverte ; réseau routier AQréseau+ ; milieux humides potentiels et Géobase des bathymétries de lacs du Québec (fond des lacs), ministère de l’Environnement (MELCCFP) · Milieux humides détaillés : Canards Illimités Canada, via Données Québec (CC-BY 4.0) · Altitudes de l’aperçu 3D et noms officiels : Ressources naturelles Canada, Licence du gouvernement ouvert – Canada ; Terrain Tiles (Mapzen, AWS Open Data) · Recherche d’adresses : Photon (komoot) et Nominatim, données OpenStreetMap · Cadastre : © Gouvernement du Québec, affiché à titre indicatif seulement · En Ontario : contient de l’information visée par la Licence du gouvernement ouvert – Ontario (Ontario GeoHub : eau, fond des lacs, milieux humides, type de forêt, chemins, sentiers, drainage, lots et concessions, limites) et par la Licence du gouvernement ouvert – Canada (Service canadien des forêts : essence, âge et volume ; Agriculture et Agroalimentaire Canada : cultures ; RNCan : relief). Lots et concessions à titre indicatif seulement.</p>
 <p class="avert"><strong>Avertissement :</strong> la maquette Georama est une représentation artistique de données géographiques réelles. Elle est fournie à titre illustratif seulement et ne peut servir à des fins officielles, légales ou de navigation (arpentage, délimitation de propriété, transaction, chasse ou pêche en territoire réglementé, navigation sur l’eau, etc.). Les profondeurs, l’habitat et les autres couches sont des interprétations simplifiées de données publiques qui peuvent être incomplètes, imprécises ou dépassées. Georama n’est pas affiliée aux organismes cités, qui n’approuvent ni ce site ni ses produits. Pour toute information officielle, consultez les sources gouvernementales ou un arpenteur-géomètre.</p>
 </details>
 </div>
@@ -4221,7 +4228,7 @@ V70V9|EauxMortes|Eaux Mortes, Lac des|92|47.5365,-70.8509,47.5407,-70.8342,47.53
       if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
     }
     const Hs = Math.max(64, Math.round((S * (y1 - y0)) / (x1 - x0)));
-    const url = base + "SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=" + couches + "&STYLES=&FORMAT=image/png&TRANSPARENT=true&CRS=EPSG:3857&BBOX=" +
+    const url = typeof base === "function" ? base([x0, y0, x1, y1], S, Math.min(2048, Hs)) : base + "SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=" + couches + "&STYLES=&FORMAT=image/png&TRANSPARENT=true&CRS=EPSG:3857&BBOX=" +
       [x0, y0, x1, y1].map((v) => v.toFixed(2)).join(",") + "&WIDTH=" + S + "&HEIGHT=" + Math.min(2048, Hs);
     const im = await chargerImage(url);
     if (!im) return null;
@@ -4240,25 +4247,28 @@ V70V9|EauxMortes|Eaux Mortes, Lac des|92|47.5365,-70.8509,47.5407,-70.8342,47.53
   function masqueRoutes(ll, TW, TH) {
     if (!(typeof coucheVue === "function" && coucheVue("routes"))) return Promise.resolve(null);
     if (window.georamaTerritoire && georamaTerritoire.grand()) return Promise.resolve(null);   // v4.40 : territoire, pas de chemins forestiers (Production v5.38)
-    return masqueWMS(ll, TW, TH, COUCHE_ROUTES, 1536);
+    const qc = () => masqueWMS(ll, TW, TH, COUCHE_ROUTES, 1536);
+    return window.georamaOntarioMasque ? georamaOntarioMasque("routes", ll, TW, TH, masqueWMS, qc) : qc();   // Ontario : chemins du ministère
   }
   // v4.10 : mêmes données que Georama Production — lits d'écoulement LiDAR (MRNF), lus par l'adresse
   // /apis/ws/ qui accepte les appels du navigateur. 1 = rivière permanente (bleu foncé), 2 = ruisseau intermittent (bleu pâle).
   const HYDRO_WMS = "https://geoegl.msp.gouv.qc.ca/apis/ws/mffpecofor.fcgi?";
   function masqueRuisseaux(ll, TW, TH) {
     if (!(typeof coucheVue === "function" && coucheVue("rivieres"))) return Promise.resolve(null);
-    const lidar = masqueWMS(ll, TW, TH, "hydrolidar_lits", TW, HYDRO_WMS, (p, o) => {
+    const qc = () => { const lidar = masqueWMS(ll, TW, TH, "hydrolidar_lits", TW, HYDRO_WMS, (p, o) => {
       if (p[o + 3] < 77) return 0;
       const r = p[o] / 255, b = p[o + 2] / 255;
       return r < 0.38 ? 1 : b > 0.55 + 0.4 * r ? 2 : 0;
     }).then((M) => (M ? sansPetits(M, TW, TH, 2, Math.round((6 * TW) / 254)) : null));
     // filet : si le LiDAR ne répond pas, réseau hydrographique GRHQ (moins de ruisseaux)
-    return lidar.catch(() => null).then((M) => M || masqueWMS(ll, TW, TH, "GRHQ_RES_LIN_PERM,GRHQ_RES_LIN_INTER", TW));
+    return lidar.catch(() => null).then((M) => M || masqueWMS(ll, TW, TH, "GRHQ_RES_LIN_PERM,GRHQ_RES_LIN_INTER", TW)); };
+    return window.georamaOntarioMasque ? georamaOntarioMasque("rivieres", ll, TW, TH, masqueWMS, qc) : qc();   // Ontario : réseau hydro provincial
   }
   function masqueLacsLidar(ll, TW, TH) {
     const peche = typeof profilActif !== "undefined" && profilActif === "peche";   // en pêche, les lacs sont toujours là (comme Production)
     if (!peche && !(typeof coucheVue === "function" && coucheVue("lacs"))) return Promise.resolve(null);
-    return masqueWMS(ll, TW, TH, "hydrolidar_surfac", TW, HYDRO_WMS, (p, o) => (p[o + 3] > 30 ? 1 : 0));
+    const qc = () => masqueWMS(ll, TW, TH, "hydrolidar_surfac", TW, HYDRO_WMS, (p, o) => (p[o + 3] > 30 ? 1 : 0));
+    return window.georamaOntarioMasque ? georamaOntarioMasque("lacs", ll, TW, TH, masqueWMS, qc) : qc();
   }
   // Retire les bouts de ruisseau intermittent trop courts (fossés, bruit du LiDAR), comme Georama Production (6 mm)
   function sansPetits(M, W, H, val, minPx) {
@@ -9695,7 +9705,7 @@ window.addEventListener("message", function (e) {
     '<div class="g-terr-titre">Organisation : maquette découpée selon un territoire</div>' +
     '<div class="g-terr-choix" role="radiogroup">' +
     '<button type="button" data-s="rect" class="actif">Rectangle</button>' +
-    '<button type="button" data-s="mrc">MRC</button>' +
+    '<button type="button" data-s="mrc">MRC ou comté</button>' +
     '<button type="button" data-s="mun">Municipalité</button>' +
     '<button type="button" data-s="lots">Lots du cadastre</button></div>' +
     '<div id="gTerrChamp" hidden><input id="gTerrNom" list="gTerrListe" autocomplete="off" placeholder="">' +
@@ -9722,6 +9732,34 @@ window.addEventListener("message", function (e) {
     catch (e) { if (typeof jsonp === "function") return await jsonp(url); throw e; }
   }
   const q = (couche, p) => SDA + "/" + couche + "/query?" + new URLSearchParams(Object.assign({ f: "json" }, p)).toString();
+  // Ontario : municipalités et comtés (Ontario GeoHub), écrits « Nom (Ontario) » ou « Nom (comté) », comme Production (ontario.py)
+  const MUN_ON = "https://ws.lioservices.lrc.gov.on.ca/arcgis2/rest/services/LIO_OPEN_DATA/LIO_Open03/MapServer/14/query?";
+  const titreOn = (s) => (s || "").toLowerCase().replace(/(^|[\s\-/&.(])([a-zà-ÿ])/g, (m, a, b) => a + b.toUpperCase());
+  const comteOn = (s) => titreOn((s || "").toUpperCase().trim().replace(/^(THE )?(REGIONAL MUNICIPALITY|DISTRICT MUNICIPALITY|UNITED COUNTIES|COUNTY|REGION|DISTRICT) OF (THE )?/, ""));
+  const enOn = new Map();                          // nom affiché -> condition de recherche
+  let onPret = null;
+  function nomsOntario() {
+    if (!onPret) onPret = getJson(MUN_ON + new URLSearchParams({ f: "json", where: "1=1", outFields: "MUNICIPAL_NAME_SHORTFORM,UPPER_TIER_MUNICIPALITY", returnGeometry: "false", returnDistinctValues: "true" })).then((d) => {
+      const p = (d.features || []).map((f) => [f.attributes.MUNICIPAL_NAME_SHORTFORM || "", f.attributes.UPPER_TIER_MUNICIPALITY || ""]).filter((x) => x[0]);
+      const n = {}, mun = [], com = []; p.forEach(([m]) => { n[m] = (n[m] || 0) + 1; });
+      p.forEach(([m, c]) => {
+        const nom = titreOn(m) + " (" + (n[m] > 1 && c ? comteOn(c) : "Ontario") + ")";
+        enOn.set("mun|" + nom, "MUNICIPAL_NAME_SHORTFORM = '" + echap(m) + "'" + (n[m] > 1 && c ? " AND UPPER_TIER_MUNICIPALITY = '" + echap(c) + "'" : "")); mun.push(nom);
+        if (c) { const k = comteOn(c) + " (Ontario)"; if (!enOn.has("mrc|" + k)) { enOn.set("mrc|" + k, "UPPER_TIER_MUNICIPALITY = '" + echap(c) + "'"); com.push(k); } }
+      });
+      return { mun, mrc: com };
+    }).catch(() => { onPret = null; return { mun: [], mrc: [] }; });
+    return onPret;
+  }
+  async function contourOntario(where) {
+    const d = await getJson(MUN_ON + new URLSearchParams({ f: "json", where, outFields: "MUNICIPAL_NAME_SHORTFORM,UPPER_TIER_MUNICIPALITY", returnGeometry: "true", outSR: 4326,
+      maxAllowableOffset: T.sorte === "mrc" ? 0.002 : 0.0005, geometryPrecision: 5 })), g = new Map();
+    (d.features || []).filter((f) => f.geometry && f.geometry.rings).forEach((f) => {
+      const nom = titreOn(f.attributes.MUNICIPAL_NAME_SHORTFORM), m = g.get(nom) || { nom, des: "", mrc: comteOn(f.attributes.UPPER_TIER_MUNICIPALITY) || "Ontario", anneaux: [] };
+      f.geometry.rings.forEach((r) => m.anneaux.push(r.map(([x, y]) => [y, x]))); g.set(nom, m);
+    });
+    return [...g.values()];
+  }
   async function chargerNoms() {
     if (T.sorte === "mrc" && !nomsMrc) {
       const d = await getJson(q(1, { where: "1=1", outFields: "MRS_NM_MRC", returnGeometry: "false" }));
@@ -9733,6 +9771,10 @@ window.addEventListener("message", function (e) {
       const n = {}; p.forEach(([m]) => { n[m] = (n[m] || 0) + 1; });
       nomsMun = [...new Set(p.map(([m, r]) => (n[m] > 1 && r ? m + " (" + r + ")" : m)))].sort((a, b) => a.localeCompare(b, "fr"));
     }
+    const sorte = T.sorte, on = (await nomsOntario())[sorte] || [];
+    if (T.sorte !== sorte) return;
+    if (sorte === "mrc" && nomsMrc && !nomsMrc.on) { nomsMrc = nomsMrc.concat(on); nomsMrc.on = on.length > 0; }
+    if (sorte === "mun" && nomsMun && !nomsMun.on) { nomsMun = nomsMun.concat(on); nomsMun.on = on.length > 0; }
     const l = T.sorte === "mrc" ? nomsMrc : nomsMun;
     $id("gTerrListe").innerHTML = (l || []).map((x) => '<option value="' + x.replace(/"/g, "&quot;") + '">').join("");
   }
@@ -9791,11 +9833,18 @@ window.addEventListener("message", function (e) {
   }
   async function chargerContour() {
     if (T.sorte === "lots") return chargerLots();
-    const nom = ($id("gTerrNom").value || "").trim();
+    let nom = ($id("gTerrNom").value || "").trim();
     T.nom = nom;
     if (!nom) { T.munis = null; dessiner(); return; }
     let where;
-    if (T.sorte === "mrc") {
+    if (/\)\s*$/.test(nom)) {                    // « Lake of Bays (Ontario) » : majuscules sans importance
+      await nomsOntario();
+      const k = (T.sorte + "|" + nom).toLowerCase(), v = [...enOn.keys()].find((x) => x.toLowerCase() === k);
+      if (v) T.nom = nom = v.slice(v.indexOf("|") + 1);
+    }
+    const ont = enOn.get(T.sorte + "|" + nom);
+    if (ont) { /* Ontario : lu plus bas */ }
+    else if (T.sorte === "mrc") {
       if (nomsMrc && !nomsMrc.includes(nom)) { info("Choisissez une MRC dans la liste."); return; }
       where = "MUS_NM_MRC = '" + echap(nom) + "'";
     } else {
@@ -9804,9 +9853,9 @@ window.addEventListener("message", function (e) {
     }
     info("Chargement du contour…");
     try {
-      const d = await getJson(q(2, { where, outFields: "MUS_NM_MUN,MUS_CO_DES,MUS_NM_MRC", returnGeometry: "true", outSR: 4326,
+      const d = ont ? {} : await getJson(q(2, { where, outFields: "MUS_NM_MUN,MUS_CO_DES,MUS_NM_MRC", returnGeometry: "true", outSR: 4326,
         maxAllowableOffset: T.sorte === "mrc" ? 0.002 : 0.0005, geometryPrecision: 5 }));
-      const munis = (d.features || []).filter((f) => f.geometry).map((f) => ({
+      const munis = ont ? await contourOntario(ont) : (d.features || []).filter((f) => f.geometry).map((f) => ({
         nom: f.attributes.MUS_NM_MUN, des: f.attributes.MUS_CO_DES, mrc: f.attributes.MUS_NM_MRC,
         anneaux: f.geometry.rings.map((r) => r.map(([x, y]) => [y, x])) }));
       if (!munis.length) { T.munis = null; info("Territoire introuvable : vérifiez l’orthographe."); dessiner(); return; }
@@ -9827,10 +9876,10 @@ window.addEventListener("message", function (e) {
     $id("gTerrTnoL").hidden = T.sorte !== "mrc" || !tno.length;
     const n = T.munis.length;
     info(T.sorte === "mrc"
-      ? "MRC " + (T.munis[0] && T.munis[0].mrc) + " : " + n + " municipalité" + (n > 1 ? "s" : "") +
+      ? (/\(Ontario\)$/.test(T.nom) ? "" : "MRC ") + (T.munis[0] && T.munis[0].mrc) + " : " + n + " municipalité" + (n > 1 ? "s" : "") +
         (tno.length ? (T.tno ? ", TNO compris (" + tno.join(", ") + ")" : ", sans TNO") : "") +
         ". La maquette suit le contour exact, relief jusqu’à 50 mm."
-      : (T.munis[0] ? T.munis[0].nom + " (MRC " + T.munis[0].mrc + ")" : "") + ". La maquette suit le contour exact, relief jusqu’à 50 mm.");
+      : (T.munis[0] ? T.munis[0].nom + (enOn.has("mun|" + T.nom) ? " (" : " (MRC ") + T.munis[0].mrc + ")" : "") + ". La maquette suit le contour exact, relief jusqu’à 50 mm.");
     dessiner();
   }
   function dessiner() {
@@ -9870,7 +9919,7 @@ window.addEventListener("message", function (e) {
     angle = 0;
     try { $id("rot").value = 0; } catch (e) {}
     choisirLargeur(l);
-    setCenter(lat, lon, true, T.sorte === "mrc" ? "MRC " + T.nom : T.nom);
+    setCenter(lat, lon, true, T.sorte === "mrc" && !/\(Ontario\)$/.test(T.nom) ? "MRC " + T.nom : T.nom);
   }
 
   /* ---------- Périmètres d'urbanisation (carte) ---------- */
@@ -10103,6 +10152,380 @@ window.addEventListener("message", function (e) {
     memo = { k: cle, v: f };
     return f;
   };
+})();
+</script>
+<script>
+/* ===== Ontario (essai) : couches offertes de l'autre côté de la frontière =====
+   La province est reconnue toute seule (contour simplifié, 300 m près du Québec). Les couches du Québec restent telles
+   quelles ; dès que la carte ou le cadre touche l'Ontario, les mêmes cases montrent aussi les données ontariennes, et
+   quatre cases propres à l'Ontario apparaissent (cantons, UGF, Couronne, parcs : codes T, W, C, P du lien, Production ontario.py).
+   Sources : Ontario GeoHub (LIO), Service canadien des forêts, Agriculture et Agroalimentaire Canada, RNCan. Usage commercial
+   permis avec mention. Les lots de propriété (Teranet, SAEM) sont payants et non redistribuables : absents, exprès. */
+(function () {
+  "use strict";
+  const $ = (i) => document.getElementById(i);
+  if (typeof map === "undefined" || typeof LAY === "undefined" || typeof appliquerCouches !== "function") return;
+  const CONTOUR = "-74.355,45.214 -74.320,45.189 -74.377,45.154 -74.442,45.130 -74.493,45.067 -74.509,45.078 -74.531,45.063 -74.531,45.052 -74.566,45.041 -74.566,45.047 -74.596,45.042 -74.654,45.019 -74.673,45.001 -74.702,45.003 -74.722,44.998 -74.731,44.990 -74.760,44.995 -74.763,45.006 -74.793,45.004 -74.801,45.015 -74.817,45.012 -74.827,45.016 -74.866,45.000 -74.888,45.000 -74.908,44.984 -74.973,44.983 -74.993,44.978 -75.005,44.958 -75.065,44.930 -75.096,44.927 -75.105,44.920 -75.118,44.921 -75.135,44.915 -75.307,44.837 -75.913,44.368 -76.313,44.199 -76.797,43.631 -78.690,43.631 -79.201,43.450 -79.056,43.255 -79.074,43.078 -78.909,42.934 -78.935,42.828 -80.080,42.394 -81.246,42.208 -82.397,41.677 -82.680,41.677 -83.069,41.864 -83.150,42.041 -83.079,42.309 -82.828,42.373 -82.519,42.614 -82.123,43.591 -82.519,45.339 -83.597,45.821 -83.434,45.998 -83.572,46.106 -83.955,46.057 -84.108,46.241 -84.129,46.531 -84.557,46.461 -84.763,46.634 -84.860,46.889 -88.369,48.306 -89.337,47.974 -89.897,47.988 -90.136,48.112 -90.752,48.091 -90.886,48.246 -91.568,48.044 -92.055,48.359 -92.263,48.355 -92.270,48.248 -92.370,48.220 -92.456,48.414 -92.713,48.463 -92.635,48.543 -92.955,48.632 -93.788,48.516 -93.844,48.630 -94.641,48.741 -94.816,49.321 -95.153,49.384 -95.154,52.842 -93.656,53.738 -91.369,55.345 -88.991,56.847 -87.973,56.462 -87.431,55.999 -85.903,55.655 -85.043,55.274 -82.972,55.224 -82.311,55.054 -82.346,55.159 -82.250,55.106 -82.197,54.810 -82.436,54.253 -82.126,53.812 -82.216,53.588 -82.113,53.268 -82.281,53.117 -82.262,52.945 -81.546,52.443 -81.385,52.116 -80.689,51.846 -80.385,51.339 -79.801,51.157 -79.687,51.280 -79.695,51.289 -79.694,51.292 -79.735,51.371 -79.699,51.361 -79.674,51.344 -79.672,51.352 -79.688,51.377 -79.683,51.390 -79.673,51.395 -79.686,51.397 -79.680,51.402 -79.682,51.404 -79.673,51.400 -79.660,51.405 -79.645,51.399 -79.636,51.405 -79.633,51.414 -79.611,51.416 -79.602,51.432 -79.593,51.431 -79.579,51.440 -79.573,51.458 -79.569,51.459 -79.574,51.466 -79.555,51.458 -79.534,51.457 -79.516,51.460 -79.518,47.583 -79.517,47.557 -79.510,47.543 -79.517,47.533 -79.553,47.512 -79.559,47.481 -79.584,47.452 -79.587,47.437 -79.583,47.420 -79.570,47.397 -79.514,47.344 -79.486,47.305 -79.450,47.276 -79.426,47.250 -79.426,47.242 -79.439,47.217 -79.433,47.182 -79.446,47.124 -79.445,47.112 -79.436,47.087 -79.428,47.076 -79.347,47.007 -79.338,46.990 -79.338,46.971 -79.317,46.935 -79.297,46.919 -79.282,46.899 -79.257,46.883 -79.234,46.860 -79.229,46.846 -79.214,46.833 -79.177,46.828 -79.165,46.820 -79.123,46.746 -79.120,46.733 -79.100,46.711 -79.093,46.688 -79.075,46.677 -79.076,46.669 -79.072,46.665 -79.016,46.632 -79.008,46.604 -78.995,46.593 -78.997,46.571 -78.987,46.545 -78.961,46.521 -78.942,46.510 -78.916,46.481 -78.888,46.459 -78.859,46.443 -78.796,46.419 -78.758,46.393 -78.730,46.385 -78.723,46.370 -78.727,46.344 -78.711,46.325 -78.680,46.318 -78.638,46.321 -78.598,46.319 -78.502,46.294 -78.416,46.295 -78.390,46.292 -78.313,46.253 -78.293,46.258 -78.255,46.276 -78.214,46.270 -78.183,46.276 -78.144,46.276 -78.066,46.247 -78.039,46.242 -77.994,46.249 -77.928,46.225 -77.894,46.221 -77.855,46.209 -77.795,46.197 -77.725,46.192 -77.696,46.183 -77.689,46.184 -77.680,46.198 -77.665,46.195 -77.620,46.174 -77.573,46.162 -77.392,46.070 -77.358,46.058 -77.312,46.027 -77.280,46.016 -77.276,46.008 -77.286,45.981 -77.277,45.949 -77.261,45.934 -77.237,45.922 -77.235,45.913 -77.193,45.866 -77.129,45.843 -77.093,45.838 -77.072,45.831 -77.052,45.810 -77.018,45.807 -76.988,45.787 -76.939,45.788 -76.912,45.805 -76.929,45.848 -76.908,45.847 -76.901,45.851 -76.910,45.863 -76.923,45.871 -76.930,45.888 -76.927,45.894 -76.893,45.899 -76.871,45.892 -76.850,45.895 -76.804,45.877 -76.783,45.874 -76.764,45.850 -76.771,45.833 -76.766,45.808 -76.781,45.784 -76.768,45.756 -76.771,45.749 -76.766,45.747 -76.770,45.741 -76.769,45.734 -76.749,45.724 -76.721,45.719 -76.704,45.722 -76.701,45.714 -76.692,45.710 -76.696,45.702 -76.687,45.688 -76.689,45.681 -76.704,45.676 -76.713,45.663 -76.670,45.625 -76.675,45.585 -76.659,45.560 -76.607,45.532 -76.519,45.517 -76.500,45.518 -76.480,45.505 -76.456,45.501 -76.432,45.492 -76.391,45.467 -76.355,45.457 -76.320,45.457 -76.290,45.466 -76.243,45.469 -76.234,45.507 -76.212,45.516 -76.092,45.517 -76.043,45.496 -75.974,45.476 -75.903,45.407 -75.869,45.384 -75.838,45.374 -75.817,45.372 -75.784,45.385 -75.757,45.412 -75.710,45.423 -75.704,45.427 -75.696,45.449 -75.684,45.459 -75.619,45.471 -75.578,45.474 -75.479,45.513 -75.446,45.521 -75.391,45.524 -75.344,45.537 -75.312,45.548 -75.298,45.560 -75.241,45.586 -75.205,45.587 -75.173,45.577 -75.117,45.578 -75.083,45.590 -75.046,45.592 -75.011,45.600 -74.973,45.620 -74.951,45.640 -74.935,45.645 -74.844,45.638 -74.786,45.639 -74.725,45.628 -74.635,45.638 -74.607,45.621 -74.529,45.592 -74.478,45.595 -74.439,45.575 -74.381,45.565 -74.415,45.460 -74.472,45.303".split(" ").map((p) => p.split(",").map(Number));
+  const LIO = (n) => "https://ws.lioservices.lrc.gov.on.ca/arcgis2/rest/services/LIO_OPEN_DATA/LIO_Open0" + n + "/MapServer";
+  const SOL = "https://ws.geoservices.lrc.gov.on.ca/arcgis5/rest/services/Thematic/Ontario_Land_Cover_Baseline_V1/ImageServer";
+  const CULTURES = "https://agriculture.canada.ca/imagery-images/rest/services/annual_crop_inventory/2025/ImageServer";
+  const NTEMS = "https://opendata.nfis.org/mapserver/cgi-bin/wms_change.cgi";
+  const HRDEM = "https://datacube.services.geo.ca/wrapper/ogc/elevation-hrdem-mosaic?";
+  const OGLO = "Licence du gouvernement ouvert – Ontario", OGLC = "Licence du gouvernement ouvert – Canada";
+  const SRC_LIO = "Ontario GeoHub (" + OGLO + ")", SRC_SCF = "Service canadien des forêts (" + OGLC + ")";
+
+  /* ---------- Où est l'Ontario ---------- */
+  function enOntario(la, lo) {
+    if (la < 41.6 || la > 57 || lo < -95.2 || lo > -74.3) return false;
+    let c = false;
+    for (let i = 0, j = CONTOUR.length - 1; i < CONTOUR.length; j = i++) {
+      const [xa, ya] = CONTOUR[i], [xb, yb] = CONTOUR[j];
+      if ((ya > la) !== (yb > la) && lo < ((xb - xa) * (la - ya)) / (yb - ya) + xa) c = !c;
+    }
+    return c;
+  }
+  // part d'un rectangle en Ontario : 0 = rien, 1 = tout, 0,5 = à cheval
+  function part(s, w, n, e) {
+    if (n < 41.6 || s > 57 || e < -95.2 || w > -74.3) return 0;
+    let k = 0; const N = 8;
+    for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) if (enOntario(s + ((n - s) * i) / N, w + ((e - w) * j) / N)) k++;
+    return k === 0 ? 0 : k === (N + 1) * (N + 1) ? 1 : 0.5;
+  }
+  const memo = { cle: "", v: 0 };
+  function partCadre() {
+    const z = typeof prodZone === "function" ? prodZone() : null;
+    if (!z) return 0;
+    const k = z.bbox.join();
+    if (memo.cle !== k) { memo.cle = k; memo.v = part(z.bbox[1], z.bbox[0], z.bbox[3], z.bbox[2]); }
+    return memo.v;
+  }
+
+  /* ---------- Images des services ---------- */
+  const ligne = (c, w) => ({ type: "esriSLS", style: "esriSLSSolid", color: c, width: w });
+  const plein = (c, style) => ({ type: "esriSFS", style: style || "esriSFSSolid", color: c, outline: { type: "esriSLS", style: "esriSLSNull", color: c, width: 0 } });
+  const vide = (c, w) => ({ type: "esriSFS", style: "esriSFSNull", color: [0, 0, 0, 0], outline: ligne(c, w) });
+  // couche dynamique : [service, couche, condition, symbole, champ du nom (facultatif)]
+  const dyn = (id, ou, symbol, nom) => {
+    const o = { id, source: { type: "mapLayer", mapLayerId: id }, drawingInfo: { renderer: { type: "simple", symbol }, showLabels: !!nom } };
+    if (ou) o.definitionExpression = ou;
+    if (nom) o.drawingInfo.labelingInfo = [{ labelExpression: "[" + nom + "]", labelPlacement: "esriServerPolygonPlacementAlwaysHorizontal", useCodedValues: true, minScale: 0, maxScale: 0,
+      symbol: { type: "esriTS", color: [20, 22, 20, 255], haloSize: 2, haloColor: [255, 255, 255, 255], font: { family: "Arial", size: 10, weight: "bold" } } }];
+    return o;
+  };
+  function urlExport(base, B, sr, W, H, dl) {
+    return base + "/export?" + new URLSearchParams({ bbox: B.join(","), bboxSR: sr, imageSR: sr, size: W + "," + H, format: "png32", transparent: "true", f: "image", dynamicLayers: JSON.stringify(dl) });
+  }
+  function urlClasses(base, B, sr, W, H, table) {
+    return base + "/exportImage?" + new URLSearchParams({ bbox: B.join(","), bboxSR: sr, imageSR: sr, size: W + "," + H, format: "png32", transparent: "true", f: "image",
+      interpolation: "RSP_NearestNeighbor", renderingRule: JSON.stringify({ rasterFunction: "Colormap", rasterFunctionArguments: { Colormap: table } }) });
+  }
+  const rvb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  // chaque couleur va de sa valeur à la suivante ; avant la première et après la dernière : transparent
+  const sld = (couche, regles) => '<StyledLayerDescriptor version="1.0.0" xmlns="http://www.opengis.net/sld"><NamedLayer><Name>' + couche + "</Name><UserStyle><FeatureTypeStyle><Rule><RasterSymbolizer><ColorMap>" +
+    regles.map(([q, c]) => '<ColorMapEntry color="' + c + '" quantity="' + q + '"/>').join("") + "</ColorMap></RasterSymbolizer></Rule></FeatureTypeStyle></UserStyle></NamedLayer></StyledLayerDescriptor>";
+  const urlNtems = (couche, B, W, H, s) => NTEMS + "?" + new URLSearchParams(Object.assign({ SERVICE: "WMS", REQUEST: "GetMap", VERSION: "1.1.1", LAYERS: couche, STYLES: "", FORMAT: "image/png", TRANSPARENT: "true", SRS: "EPSG:3857", BBOX: B.join(","), WIDTH: W, HEIGHT: H }, s ? { SLD_BODY: s } : {}));
+  const DYN = {
+    lacs: () => [1, [dyn(25, "", plein([0, 134, 214, 255]))]],
+    rivieres: () => [1, [dyn(26, "OFFICIAL_NAME_LABEL IS NULL", ligne([124, 192, 234, 255], 1.2)), dyn(26, "OFFICIAL_NAME_LABEL IS NOT NULL", ligne([31, 95, 174, 255], 2))]],
+    routes: () => [9, [dyn(18, "STATUS <> 'Closed'", ligne([110, 110, 110, 255], 1.5))]],
+    sen: () => [4, [dyn(19, "ON_ROAD_FLG <> 'Yes'", ligne([150, 90, 40, 255], 1.5))]],
+    mh: () => [1, [dyn(15, "", plein([140, 90, 50, 255]))]],
+    drain: () => [1, [dyn(11, "", plein([30, 105, 190, 255], "esriSFSBackwardDiagonal"))]],
+    cad: () => [6, [dyn(2, "CLASS_SUBTYPE LIKE 'Lot_ Improved'", vide([0, 0, 0, 255], 1))]],
+    can: () => [6, [dyn(1, "", vide([90, 40, 120, 255], 2.2), "OFFICIAL_NAME")]],
+    ugf: () => [5, [dyn(5, "", vide([200, 70, 20, 255], 2.5), "OFFICIAL_NAME")]],
+    tc: () => [8, [dyn(34, "", vide([30, 110, 60, 255], 2))]],
+    prc: () => [3, [dyn(4, "", vide([20, 120, 90, 255], 2.4), "COMMON_SHORT_NAME"), dyn(2, "", vide([20, 120, 90, 255], 1.6), "COMMON_SHORT_NAME")]],
+  };
+  // cultures : même regroupement que Production (ontario._type_culture)
+  const typeCulture = (v) => v === 122 ? "fourrage" : [120, 121, 130, 131, 148, 149, 191, 192, 193, 194, 197, 198, 199].includes(v) ? "autre" :
+    (v >= 132 && v <= 174) || v === 195 || v === 196 ? "cereale" : v >= 175 && v <= 179 ? "maraicher" : v >= 180 && v <= 190 ? "fruits" : null;
+  const COUL_CULT = { cereale: [222, 186, 82], fourrage: [146, 186, 84], maraicher: [196, 128, 82], fruits: [139, 108, 184], autre: [214, 200, 150] };
+  const tableCultures = (c) => { const t = []; for (let v = 120; v < 200; v++) { const k = typeCulture(v); if (k) t.push([v, ...(c || COUL_CULT[k])]); } return t; };
+  const ESSENCES = "CA_Forest_Tree_Species_2022", AGE = "CA_forest_age_2022", VOLUME = "CA_forest_gross_stem_volume_2015_NN";
+
+  /* ---------- Carte 2D ---------- */
+  const m3857 = (t, c) => {              // emprise d'une tuile en mètres
+    const s = t.getTileSize(), a = c.scaleBy(s), p = L.CRS.EPSG3857;
+    const q = (pt) => p.project(p.pointToLatLng(pt, c.z)), A = q(a), B = q(a.add(s));
+    return [A.x, B.y, B.x, A.y];
+  };
+  const Tuiles = L.TileLayer.extend({ getTileUrl(c) { return this.options.u(m3857(this, c)); } });
+  const tuiles = (u, o) => new Tuiles("", Object.assign({ u, tileSize: 512, minZoom: 11, maxZoom: 20, zIndex: 3, noWrap: true, bounds: [[41.6, -95.2], [57, -74.3]] }, o));
+  const deLIO = (id, o) => tuiles((B) => { const [n, dl] = DYN[id](); return urlExport(LIO(n), B, 3857, 512, 512, dl); }, Object.assign({ attribution: SRC_LIO }, o));
+  const deNTEMS = (couche, s, o) => tuiles((B) => urlNtems(couche, B, 512, 512, typeof s === "function" ? s() : s), Object.assign({ attribution: SRC_SCF, opacity: 0.85, zIndex: 2 }, o));
+  const charge = (u) => new Promise((ok) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = u; });
+  // habitat de l'orignal : feuillus et mélangés de 40 ans et moins (nourriture), résineux de plus de 40 ans (abri)
+  const Habitat = L.GridLayer.extend({ createTile(c, fait) {
+    const cv = document.createElement("canvas"), B = m3857(this, c), W = 512; cv.width = cv.height = W;
+    const croise = (sol, age, regen, coul) => {
+      const k = document.createElement("canvas"); k.width = k.height = W; const h = k.getContext("2d");
+      if (sol && age) { h.drawImage(sol, 0, 0); h.globalCompositeOperation = "destination-in"; h.drawImage(age, 0, 0); }
+      h.globalCompositeOperation = "source-over"; if (regen) h.drawImage(regen, 0, 0);
+      h.globalCompositeOperation = "source-in"; h.fillStyle = coul; h.fillRect(0, 0, W, W); return k;
+    };
+    const t = (l) => charge(urlClasses(SOL, B, 3857, W, W, l.map((v) => [v, 255, 0, 0])));
+    Promise.all([t([22, 23, 32, 33]), t([24, 34]), t([21, 31]), charge(urlNtems(AGE, B, W, W, sld(AGE, [[1, "#FF0000"], [40, "#FF0000"]]))), charge(urlNtems(AGE, B, W, W, sld(AGE, [[41, "#FF0000"], [900, "#FF0000"]])))])
+      .then(([f, r, c2, jeune, mur]) => { const g = cv.getContext("2d"); g.drawImage(croise(f, jeune, r, HAB_COULEURS.nourriture), 0, 0); g.drawImage(croise(c2, mur, null, HAB_COULEURS.abri), 0, 0); fait(null, cv); });
+    return cv;
+  } });
+  const CARTE = {
+    relief: L.tileLayer.wms(HRDEM, { layers: "dtm-hillshade", styles: "", format: "image/png", transparent: true, version: "1.3.0", minZoom: 11, zIndex: 1, noWrap: true, className: "relief-ombre", bounds: [[41.6, -95.2], [57, -74.3]], attribution: "Relief LiDAR RNCan (" + OGLC + ")" }),
+    lacs: deLIO("lacs", { zIndex: 4 }), rivieres: deLIO("rivieres", { minZoom: 12 }), routes: deLIO("routes"), sen: deLIO("sen"), mh: deLIO("mh", { opacity: 0.6, minZoom: 12 }),
+    drain: deLIO("drain"), cad: deLIO("cad", { minZoom: 12, zIndex: 4, opacity: 0.75 }),
+    champs: tuiles((B) => urlClasses(CULTURES, B, 3857, 512, 512, tableCultures()), { opacity: 0.55, zIndex: 2, attribution: "Cultures 2025 : Agriculture et Agroalimentaire Canada (" + OGLC + ")" }),
+    era: deNTEMS(ESSENCES, () => sld(ESSENCES, [[5, ERA_COULEUR], [6, ERA_COULEUR]])),
+    pee: deNTEMS(ESSENCES, "", { opacity: 0.65 }),
+    vmb: deNTEMS(VOLUME, () => { const c = vmbRampe().map((r) => r[1]), p = (i) => c[Math.min(c.length - 1, Math.round((i * (c.length - 1)) / 3))]; return sld(VOLUME, [[1, p(0)], [50, p(1)], [100, p(2)], [150, p(3)], [90000, p(3)]]); }),
+    hab: new Habitat({ tileSize: 512, minZoom: 12, zIndex: 2, opacity: 0.8, noWrap: true, bounds: [[41.6, -95.2], [57, -74.3]], attribution: SRC_LIO + ", " + SRC_SCF }),
+  };
+  /* ---------- Cases propres à l'Ontario ---------- */
+  const PROPRES = { can: "T", ugf: "W", tc: "C", prc: "P" };
+  Object.keys(PROPRES).forEach((e) => {
+    LAY[e] = { minZoom: e === "ugf" || e === "prc" ? 7 : 9, layer: deLIO(e, { minZoom: e === "ugf" || e === "prc" ? 7 : 9, zIndex: 5 }) };
+    COUCHES.push(e); COUCHES_CODE[e] = PROPRES[e];
+    $(e).addEventListener("change", () => { appliquerCouches(); update(false); if (v3.donnees) repeindre(); });
+  });
+  Object.values(PROFILS).forEach((p) => { if (p === PROFILS.ville) p.cacher = (p.cacher || []).concat(Object.keys(PROPRES)); });
+  const visible = (id) => { try { return coucheVue(id); } catch (e) { return false; } };
+  const LIBELLES = {
+    cad: ["Limites de lots (cadastre du Québec)", "Lots et concessions (découpage d’origine des cantons)", "Limites de lots (cadastre au Québec, lots et concessions en Ontario)"],
+    champs: ["Champs agricoles en relief (parcelles déclarées, FADQ)", "Champs agricoles en relief (inventaire des cultures, Canada)", "Champs agricoles en relief"],
+    routes: null,
+  };
+  function etiqueter(p) {
+    const i = p === 0 ? 0 : p === 1 ? 1 : 2;
+    ["cad", "champs"].forEach((id) => {
+      const l = $(id).closest("label"), n = Array.from(l.childNodes).find((x) => x.nodeType === 3 && x.textContent.trim());
+      if (n && n.textContent !== " " + LIBELLES[id][i] + " ") n.textContent = " " + LIBELLES[id][i] + " ";
+    });
+    const cache = PROFILS[profilActif] && PROFILS[profilActif].cacher || [];
+    let change = false;
+    Object.keys(PROPRES).forEach((e) => { const l = $(e).closest("label"), h = p === 0 || cache.includes(e); if (l.hidden !== h) { l.hidden = h; change = true; } });
+    $("gOntario").hidden = p === 0 || Object.keys(PROPRES).every((e) => cache.includes(e));
+    const q = PROFILS[profilActif] && PROFILS[profilActif].recherche;
+    if (q) $("q").placeholder = p === 1 ? "Adresse, ville, lac, canton ou coordonnées GPS (Ontario)" : q;
+    return change;
+  }
+  // ce que la carte montre : couches ontariennes seulement si l'Ontario est à l'écran
+  const DU_QUEBEC = ["relief", "cad", "lacs", "rivieres", "routes", "arb", "hab", "era", "pee", "vmb", "mh", "champs"];
+  let dernier = -1;
+  function majCarte() {
+    const b = map.getBounds(), v = part(b.getSouth(), b.getWest(), b.getNorth(), b.getEast());
+    Object.keys(CARTE).forEach((id) => { const on = v > 0 && $(id).checked && !$(id).closest("label").hidden; if (on !== map.hasLayer(CARTE[id])) on ? map.addLayer(CARTE[id]) : map.removeLayer(CARTE[id]); });
+    // Ontario seulement à l'écran : les couches du Québec y sont vides, inutile de les demander
+    let remis = false;
+    DU_QUEBEC.forEach((id) => { const on = v < 1 && $(id).checked; if (on !== map.hasLayer(LAY[id].layer)) { on ? map.addLayer(LAY[id].layer) : map.removeLayer(LAY[id].layer); remis = true; } });
+    if (remis) try { bathyFiltreCarte(); } catch (e) {}
+    Object.keys(PROPRES).forEach((id) => { if ($(id).closest("label").hidden && map.hasLayer(LAY[id].layer)) map.removeLayer(LAY[id].layer); });
+  }
+  function maj() {
+    const p = partCadre(), change = etiqueter(p);
+    if (p !== dernier) { dernier = p; document.body.classList.toggle("g-ontario", p === 1); if (change) appliquerCouches(); }
+    majCarte();
+    if (p > 0) sonder();
+    return change;
+  }
+  const _ac = appliquerCouches; appliquerCouches = function () { const r = _ac.apply(this, arguments); try { majCarte(); } catch (e) {} return r; };
+  const _up = update; update = function () { const r = _up.apply(this, arguments); try { if (maj()) _up.call(this, false); } catch (e) {} return r; };
+  const _ap = appliquerProfil; appliquerProfil = function () { const r = _ap.apply(this, arguments); try { dernier = -1; maj(); } catch (e) {} return r; };
+  const _mi = majIndices; majIndices = function () {
+    const r = _mi.apply(this, arguments);
+    try { if (partCadre() === 1) ["hab", "era", "vmb"].forEach((e) => { if ($(e).checked && !$("h_" + e).textContent) $("h_" + e).textContent = "(sur la carte et la maquette imprimée ; pas dans l’aperçu 3D)"; }); } catch (e) {}
+    return r;
+  };
+  if ($("murGamme")) $("murGamme").addEventListener("change", () => { try { if (map.hasLayer(CARTE.vmb)) CARTE.vmb.redraw(); } catch (e) {} });
+  map.on("moveend", () => { try { majCarte(); } catch (e) {} });
+
+  /* ---------- Maquette 3D : eau, chemins ---------- */
+  const emprise = (ll) => { let s = 90, w = 180, n = -90, e = -180; for (let k = 0; k < ll.length; k += 2) { const a = ll[k], b = ll[k + 1]; if (a < s) s = a; if (a > n) n = a; if (b < w) w = b; if (b > e) e = b; } return part(s, w, n, e); };
+  const TEST = {
+    lacs: (p, o) => (p[o + 3] > 100 ? 1 : 0), routes: (p, o) => (p[o + 3] > 90 ? 1 : 0),
+    rivieres: (p, o) => (p[o + 3] < 90 ? 0 : p[o] > p[o + 2] ? 1 : 2),
+  };
+  // masque du Québec (q, une fonction) et de l'Ontario, réunis ; aucun appel au Québec si tout est en Ontario
+  window.georamaOntarioMasque = async function (id, ll, TW, TH, masqueWMS, q) {
+    const p = emprise(ll);
+    if (!p) return q();
+    const [n, dl] = id === "rivieres"
+      ? [1, [dyn(26, "OFFICIAL_NAME_LABEL IS NULL", ligne([0, 0, 255, 255], 1.7)), dyn(26, "OFFICIAL_NAME_LABEL IS NOT NULL", ligne([255, 0, 0, 255], 2.4))]] : DYN[id]();
+    const [A, B] = await Promise.all([p === 1 ? null : q().catch(() => null), masqueWMS(ll, TW, TH, "", TW, (b, W, H) => urlExport(LIO(n), b, 3857, W, H, dl), TEST[id]).catch(() => null)]);
+    if (A && B) { for (let i = 0; i < A.length; i++) if (!A[i] && B[i]) A[i] = B[i]; return A; }
+    return A || B;
+  };
+
+  /* ---------- Maquette 3D : arbres, milieux humides, cultures, limites ---------- */
+  const PX = 1400, cache = new Map(), facteursT = window.__georamaTuiles && window.__georamaTuiles.facteurs;
+  const boite = (z) => { const f = facteursT(z.lat0), a = (z.w * 0.82) / f.kLat, b = (z.w * 0.82) / f.kLon; return { s: z.lat0 - a, n: z.lat0 + a, w: z.lon0 - b, e: z.lon0 + b }; };
+  const partZone = (z) => { const B = boite(z); return part(B.s, B.w, B.n, B.e); };
+  const image1 = (u) => new Promise((ok) => { const im = new Image(); im.crossOrigin = "anonymous"; const t = setTimeout(() => ok(null), 25000); im.onload = () => { clearTimeout(t); ok(im); }; im.onerror = () => { clearTimeout(t); ok(null); }; im.src = u; });
+  const image = async (u) => (await image1(u)) || (await new Promise((ok) => setTimeout(ok, 1500)), image1(u));      // un deuxième essai : le service a des ratés
+  const toile = (im) => { const c = document.createElement("canvas"); c.width = c.height = PX; const g = c.getContext("2d", { willReadFrequently: true }); if (im) g.drawImage(im, 0, 0, PX, PX); return [c, g]; };
+  let minuterie = null, jetonPhoto = 0;
+  function repeindre(n) {
+    clearTimeout(minuterie);
+    minuterie = setTimeout(async () => {
+      if (!v3.donnees) { if ((n || 0) < 20) repeindre((n || 0) + 1); return; }      // maquette encore en préparation
+      try { v3Reconstruire(); } catch (e) {}
+      // la photo (mur, table) se prend quand les couleurs sont posées ; les bâtiments du site peuvent repeindre après : on la reprend
+      const T = window.georamaTable, moi = ++jetonPhoto;
+      for (let tour = 0; tour < 6 && moi === jetonPhoto; tour++) {
+        let p; do { p = window.v3TexturePrete; try { await p; } catch (e) {} } while (p !== window.v3TexturePrete);
+        try { if (T && $("vueMur") && !$("vueMur").hidden) await T.mur(); } catch (e) {}
+        try { if (T && $("vueTable") && !$("vueTable").hidden) await T.maj(); } catch (e) {}
+        await new Promise((ok) => setTimeout(ok, 1500));
+        if (p === window.v3TexturePrete) break;
+      }
+    }, n ? 1500 : 400);
+  }
+  function obtenir(d, nom, charger) {
+    const z = d.zone, k = [z.lat0, z.lon0, z.w].map((v) => (+v).toFixed(5)).join("|") + "|" + nom;
+    let e = cache.get(k);
+    if (!e) {
+      e = { v: undefined }; cache.set(k, e);
+      if (cache.size > 24) cache.delete(cache.keys().next().value);
+      const B = boite(z);
+      charger([B.w, B.s, B.e, B.n]).then((im) => { e.v = im ? { c: toile(im)[0], B } : null; }).catch(() => { e.v = null; }).then(() => { if (e.v) repeindre(); });
+    }
+    return e.v || null;
+  }
+  const dansImage = (B, la, lo) => { const x = Math.floor(((lo - B.w) / (B.e - B.w)) * PX), y = Math.floor(((B.n - la) / (B.n - B.s)) * PX); return x >= 0 && y >= 0 && x < PX && y < PX ? y * PX + x : -1; };
+  const _couv = window.georamaCouvert;
+  window.georamaCouvert = function (d) {
+    const z = d && d.zone, p = z && facteursT ? partZone(z) : 0;
+    const q = p === 1 || typeof _couv !== "function" ? null : _couv.apply(this, arguments);
+    if (!p || z.w > 60) return q;
+    const v = obtenir(d, "couvert", (B) => image(urlClasses(SOL, B, 4326, PX, PX, [[23, 255, 0, 0], [33, 255, 0, 0], [22, 0, 255, 0], [32, 0, 255, 0]])));
+    if (!v) return q;
+    if (!v.px) v.px = v.c.getContext("2d").getImageData(0, 0, PX, PX).data;
+    return (la, lo) => { const i = dansImage(v.B, la, lo); const r = i < 0 || v.px[4 * i + 3] < 128 ? 0 : v.px[4 * i] > 127 ? 1 : 2; return r || (q ? q(la, lo) : 0); };
+  };
+  function calques(d) {
+    const z = d.zone, l = [], g = ($("murGamme") || {}).value || "boreal", blanc = g === "unie";
+    if (!z || !facteursT || profilActif === "ville" || !partZone(z)) return l;
+    const lio = (nom, n, dl, o) => { const v = obtenir(d, nom, (B) => image(urlExport(LIO(n), B, 4326, PX, PX, dl))); if (v) l.push(Object.assign({}, v, o)); };
+    if (!blanc && visible("champs") && z.w <= 60) {
+      const c = rvb(georamaProd().champ), v = obtenir(d, "champs" + g, (B) => image(urlClasses(CULTURES, B, 4326, PX, PX, tableCultures(c))));
+      if (v) l.push(Object.assign({}, v, { sillons: true }));
+      if (visible("drain")) lio("drain", 1, DYN.drain()[1]);
+    }
+    if (!blanc && visible("mh")) lio("mh" + g, 1, [dyn(15, "", plein([...rvb(mhCouleur(g)), 255]))]);
+    const mm = (PX / (1.64 * 254)) * 0.75, trait = [255, 255, 255, 255].map((x, i) => (i < 3 && (blanc || g === "arctique") ? 20 : x));
+    if (visible("cad")) lio("cad", 6, [dyn(2, "CLASS_SUBTYPE LIKE 'Lot_ Improved'", vide([20, 22, 20, 255], mm))]);
+    ["tc", "can", "ugf", "prc"].forEach((id) => { if (visible(id)) { const [n, dl] = DYN[id](); lio(id + g, n, dl.map((q) => dyn(q.id, q.definitionExpression, vide(trait, 1.2 * mm)))); } });
+    return l;
+  }
+  const _sp = window.georamaSitePeindre;
+  window.georamaSitePeindre = function (o) {
+    try {
+      const { g, d, t, px, TW, TH } = o;
+      calques(d).forEach(({ c, B, sillons }) => {
+        const k = document.createElement("canvas"); k.width = TW; k.height = TH;
+        const h = k.getContext("2d", { willReadFrequently: true }), a = px(B.n, B.w), b = px(B.n, B.e), e = px(B.s, B.w);
+        h.setTransform((b[0] - a[0]) / PX, (b[1] - a[1]) / PX, (e[0] - a[0]) / PX, (e[1] - a[1]) / PX, a[0], a[1]);
+        h.imageSmoothingEnabled = !sillons; h.drawImage(c, 0, 0); h.setTransform(1, 0, 0, 1, 0, 0);
+        if (sillons) {                                              // sillons aux 1,6 mm, comme la maquette imprimée
+          const s = (1.6 * TW) / 254; h.globalCompositeOperation = "source-atop"; h.strokeStyle = "rgba(60,42,18,.32)"; h.lineWidth = s * 0.3; h.beginPath();
+          for (let x = 0; x < TW; x += s) { h.moveTo(x, 0); h.lineTo(x, TH); } h.stroke();
+        }
+        if (t.eau || t.ruisseaux) { const im = h.getImageData(0, 0, TW, TH); for (let q = 0; q < TW * TH; q++) if ((t.eau && t.eau[q]) || (t.ruisseaux && t.ruisseaux[q])) im.data[4 * q + 3] = 0; h.putImageData(im, 0, 0); }
+        g.drawImage(k, 0, 0);
+      });
+    } catch (e) {}
+    if (typeof _sp === "function") return _sp.apply(this, arguments);
+  };
+
+  /* ---------- Pêche : lacs sondés par le ministère des Richesses naturelles ---------- */
+  const sondes = new Map();
+  let sondeMin = null;
+  async function requete(n, couche, p) {
+    const r = await fetch(LIO(n) + "/" + couche + "/query?" + new URLSearchParams(Object.assign({ f: "json", outSR: 4326, geometryPrecision: 5 }, p)));
+    if (!r.ok) throw 0;
+    const j = await r.json(); if (j.error) throw 0; return j.features || [];
+  }
+  const dedans = (r, x, y) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xa, ya] = r[i], [xb, yb] = r[j]; if ((ya > y) !== (yb > y) && x < ((xb - xa) * (y - ya)) / (yb - ya) + xa) c = !c; } return c; };
+  async function lireSondes(z) {
+    const g = { geometry: z.bbox.map((v) => v.toFixed(5)).join(","), geometryType: "esriGeometryEnvelope", inSR: 4326, spatialRel: "esriSpatialRelIntersects", where: "1=1" };
+    const [lacs, pts, lig] = await Promise.all([
+      requete(1, 25, Object.assign({}, g, { outFields: "OFFICIAL_NAME_LABEL", maxAllowableOffset: 0.0002, orderByFields: "SYSTEM_CALCULATED_AREA DESC", resultRecordCount: 60 })),
+      requete(1, 27, Object.assign({}, g, { outFields: "DEPTH", orderByFields: "DEPTH ASC", resultRecordCount: 2000 })),
+      requete(1, 30, Object.assign({}, g, { outFields: "DEPTH", orderByFields: "DEPTH ASC", resultRecordCount: 400, maxAllowableOffset: 0.0003 })),
+    ]);
+    const P = [];
+    pts.forEach((f) => { if (f.geometry && f.attributes.DEPTH != null) P.push([f.geometry.x, f.geometry.y, Math.abs(f.attributes.DEPTH)]); });
+    lig.forEach((f) => { const l = f.geometry && f.geometry.paths && f.geometry.paths[0]; if (l && f.attributes.DEPTH != null) { const q = l.reduce((a, b) => [a[0] + b[0] / l.length, a[1] + b[1] / l.length], [0, 0]); P.push([q[0], q[1], Math.abs(f.attributes.DEPTH)], [l[0][0], l[0][1], Math.abs(f.attributes.DEPTH)]); } });
+    P.sort((a, b) => b[2] - a[2]);
+    return lacs.map((f, i) => {
+      const r = f.geometry && f.geometry.rings && f.geometry.rings[0]; if (!r) return null;
+      let w = 180, e = -180, s = 90, n = -90; r.forEach(([x, y]) => { w = Math.min(w, x); e = Math.max(e, x); s = Math.min(s, y); n = Math.max(n, y); });
+      const q = P.find(([x, y]) => x >= w && x <= e && y >= s && y <= n && dedans(r, x, y)); if (!q || q[2] < 0.5) return null;
+      return { code: "ON" + Math.round(q[0] * -1e4) + Math.round(q[1] * 1e4), fichier: "", nom: f.attributes.OFFICIAL_NAME_LABEL || "Lac sans nom", f: 20, s, w, n, e, pla: q[1], plo: q[0], fosse: { lat: q[1], lon: q[0], p: Math.round(q[2] * 10) / 10 } };
+    }).filter(Boolean);
+  }
+  function sonder() {
+    if (typeof pecheActif !== "function" || !pecheActif()) return;
+    const z = prodZone(); if (!z || z.w > 60) return;
+    const k = z.bbox.map((v) => v.toFixed(4)).join();
+    if (sondes.has(k)) return;
+    clearTimeout(sondeMin);
+    sondeMin = setTimeout(async () => {
+      sondes.set(k, []); if (sondes.size > 12) sondes.delete(sondes.keys().next().value);
+      let l = []; try { l = await lireSondes(z); } catch (e) { sondes.delete(k); return; }
+      if (!l.length) return;
+      sondes.set(k, l);
+      l.forEach((q) => bathyLacs().code.set(q.code, q));
+      try { pecheMajZone(); afficherAvisEau([]); } catch (e) {}
+      repeindre();
+    }, 700);
+  }
+  const _ls = lacsSondesDansZone; lacsSondesDansZone = function (z) {
+    const r = _ls.apply(this, arguments);
+    if (!z || !z.bbox) return r;
+    const l = sondes.get(z.bbox.map((v) => v.toFixed(4)).join());
+    return l && l.length ? r.concat(l) : r;
+  };
+
+  /* ---------- Recherche : lieux de l'Ontario, après ceux du Québec quand le nom existe des deux côtés ---------- */
+  async function suggOntario(e) {
+    const mots = suggMots(e), geo = (q) => fetch(GEONAMES + "?q=" + encodeURIComponent(q) + "&province=35&num=10").then((r) => r.json()).then((j) => (j.items || []).map((t) => {
+      const [lib, cat] = CONCISE[t.concise && t.concise.code] || ["Lieu", "lieu"];
+      return { nom: t.name, lat: t.latitude, lon: t.longitude, bb: t.bbox || null, lib, cat, ou: (t.location ? t.location + ", " : "") + "Ontario", src: "officiel" };
+    })).catch(() => []);
+    const pho = fetch(PHOTON + "?q=" + encodeURIComponent(e) + "&lang=fr&limit=8&bbox=-95.2,41.6,-74.3,56.9").then((r) => r.json()).then((j) => (j.features || []).filter((f) => f.properties.name && /^Ontario$/i.test(f.properties.state || "")).map((f) => {
+      const r = f.properties, [lib, cat] = OSM_TYPES[r.osm_value] || (r.osm_key === "highway" ? ["Rue", "rue"] : r.osm_key === "place" ? ["Lieu", "ville"] : ["Lieu", "lieu"]), c = r.extent;
+      return { nom: r.name, lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0], bb: c ? [c[0], c[3], c[2], c[1]] : null, lib, cat, ou: [r.city, r.county].filter((u, i, h) => u && h.indexOf(u) === i && u !== r.name).concat("Ontario").join(", "), src: "osm" };
+    })).catch(() => []);
+    const l = (await Promise.all([geo(e), pho])).flat(), vus = new Set(), pr = SUGG_PRIO[profilActif] || SUGG_PRIO.chasse, t = nomCle(e);
+    l.forEach((s) => { s.sim = suggSimilarite(s.nom, mots); });
+    const note = (s) => (1 - s.sim) * 40 + (pr[s.cat] != null ? pr[s.cat] : 3) * 10 - (nomCle(s.nom) === t ? 6 : 0);
+    return l.filter((s) => (s.sim > 0 || !mots.length) && isFinite(s.lat) && enOntario(s.lat, s.lon)).sort((a, b) => note(a) - note(b))
+      .filter((s) => { const k = nomCle(s.nom) + Math.round(s.lat * 5) + "|" + Math.round(s.lon * 5); return !vus.has(k) && vus.add(k); });
+  }
+  const memoS = new Map(), _sg = suggestionsPour;
+  suggestionsPour = async function (e) {
+    const k = profilActif + "|" + sansAccents(e); if (memoS.has(k)) return memoS.get(k);
+    const [q, o] = await Promise.all([_sg.apply(this, arguments), suggOntario(e).catch(() => [])]);
+    const mots = suggMots(e), exact = (s) => suggSimilarite(s.nom, mots) === 1 && !s.corrige, ici = dernier === 1;   // déjà en Ontario : l'Ontario d'abord
+    const Q = q.filter((s) => !enOntario(s.lat, s.lon)), qx = Q.filter(exact), ox = o.filter(exact);
+    const r = !o.length ? q : ici ? o.slice(0, 5).concat(Q).slice(0, 8) : qx.length ? Q.slice(0, 5).concat(o.slice(0, 3)) : ox.length ? ox.slice(0, 5).concat(Q).slice(0, 8) : Q.slice(0, 5).concat(o.slice(0, 3));
+    memoS.set(k, r); return r;
+  };
+
+  /* ---------- Sources ---------- */
+  const _ss = sourcesSupp; sourcesSupp = function () {
+    const p = partCadre(); if (!p) return _ss.apply(this, arguments);
+    return (p === 1 ? "" : _ss.apply(this, arguments)) + " · Ontario : Ontario GeoHub (" + OGLO + "), Service canadien des forêts, Agriculture et Agroalimentaire Canada et RNCan (" + OGLC + ")";
+  };
+  const src = $("murSrc");
+  if (src) new MutationObserver(() => { if (dernier === 1 && /LiDAR MRNF/.test(src.textContent)) src.textContent = src.textContent.replace(/LiDAR MRNF \(CC-BY 4\.0\)/g, "RNCan et Ontario GeoHub"); }).observe(src, { childList: true, characterData: true, subtree: true });
+
+  window.georamaOntario = { part, enOntario, partCadre, dyn, LIO };
+  // lien ouvert avec des cases de l'Ontario (codes T, W, C, P)
+  try {
+    maj();
+    const c = new URLSearchParams(location.search).get("c");
+    if (c && partCadre() > 0) { Object.keys(PROPRES).forEach((e) => { if (!$(e).closest("label").hidden) $(e).checked = c.includes(PROPRES[e]); }); appliquerCouches(); update(false); }
+  } catch (e) {}
 })();
 </script>
 </body>
