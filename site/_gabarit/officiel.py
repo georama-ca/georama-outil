@@ -72,7 +72,7 @@ def bloc_prix(titre="Des prix clairs, livraison incluse"):
     <div class="garanties">
       <div><strong>Aperçu gratuit</strong>Vous voyez votre maquette en 3D avant de payer.</div>
       <div><strong>Garantie de qualité Georama</strong>30 jours après l'envoi : bris ou erreur de notre part, réimpression sans frais.</div>
-      <div><strong>Environ 1 mois</strong>3 semaines de fabrication, 7 jours de livraison.</div>
+      <div><strong>Environ 1 mois</strong>3 semaines de fabrication, 7 à 10 jours de livraison.</div>
       <div><strong>Fabriquée au Québec</strong>Par une entreprise familiale du Lac-Saint-Jean, en PETG robuste.</div>
     </div>
   </div>
@@ -134,7 +134,7 @@ def produit_ld(nom, description, url, img):
                           "shippingDetails": {"@type": "OfferShippingDetails", "shippingRate": {"@type": "MonetaryAmount", "value": "0", "currency": "CAD"},
                                               "shippingDestination": {"@type": "DefinedRegion", "addressCountry": "CA"},
                                               "deliveryTime": {"@type": "ShippingDeliveryTime", "handlingTime": {"@type": "QuantitativeValue", "minValue": 15, "maxValue": 21, "unitCode": "DAY"},
-                                                               "transitTime": {"@type": "QuantitativeValue", "minValue": 3, "maxValue": 7, "unitCode": "DAY"}}},
+                                                               "transitTime": {"@type": "QuantitativeValue", "minValue": 3, "maxValue": 10, "unitCode": "DAY"}}},
                           "hasMerchantReturnPolicy": {"@type": "MerchantReturnPolicy", "applicableCountry": "CA", "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow", "merchantReturnDays": 30}}})
 
 

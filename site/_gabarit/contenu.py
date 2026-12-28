@@ -25,14 +25,14 @@ ACC = {
 ETAPES = [
     ("Cherchez votre lieu", "Numéro de lot, adresse, lac, sommet ou coordonnées GPS. Le cadre se pose tout seul."),
     ("Voyez-la en 3D", "Ajoutez vos éléments, choisissez les couleurs et le cadre, regardez-la au mur ou sur une table. Dans l'outil, dessinez aussi vos propres chemins et posez vos repères."),
-    ("Recevez-la", "Fabriquée au Lac-Saint-Jean, telle que vous l'avez vue, puis livrée en environ 1 mois : 3 semaines de fabrication, 7 jours de livraison."),
+    ("Recevez-la", "Fabriquée au Lac-Saint-Jean, telle que vous l'avez vue, puis livrée en environ 1 mois : 3 semaines de fabrication, 7 à 10 jours de livraison."),
 ]
 
 FAQ_COMMUNE = [
     ("Est-ce que je peux voir ma maquette avant de l'acheter ?",
      "Oui. L'outil 3D est gratuit et sans inscription : vous cherchez votre lieu et vous voyez la maquette en 3D, sur une table et au mur. Elle est fabriquée telle que vous la voyez."),
     ("Combien de temps avant de la recevoir ?",
-     "Environ 1 mois : environ 3 semaines de fabrication, puis environ 7 jours de livraison. La livraison est incluse dans le prix, partout au Canada."),
+     "Environ 1 mois : environ 3 semaines de fabrication, puis environ 7 jours de livraison au Québec (7 à 10 jours ailleurs au Canada). La livraison est incluse dans le prix, partout au Canada."),
     ("Garantie de qualité Georama",
      "30 jours après l'envoi. Un bris ou une erreur de notre côté : la maquette est réimprimée sans frais. Pour toute autre déception, écrivez à info@georama.ca avec une photo : Georama vous propose une solution (ajustement ou nouvelle impression) et, si elle ne vous convient pas, vous rembourse le prix de la maquette."),
     ("D'où viennent les données ?",
