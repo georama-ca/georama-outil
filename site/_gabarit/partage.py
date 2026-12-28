@@ -24,7 +24,7 @@ def articles():
         img = SITE / "img" / "editions" / f'{e["slug"]}-boreal-1-1200.webp'
         if e["seg"] in MASQUES_EDITIONS or not (SITE / "img" / "editions" / f'{e["slug"]}-boreal-1-800.webp').exists():
             continue
-        yield e["slug"], "ed-" + e["slug"], f'{e["nom"]} en relief', "Maquette topographique 3D de 10 × 12 po, en 4 palettes de couleurs. 275 $, livraison incluse au Québec. Fabriquée au Lac-Saint-Jean.", img
+        yield e["slug"], "ed-" + e["slug"], f'{e["nom"]} en relief', "Maquette topographique 3D de 10 × 12 po, en 4 palettes de couleurs. 275 $, livraison incluse au Canada. Fabriquée au Lac-Saint-Jean.", img
 
 
 def pages(ecrire, BASE):

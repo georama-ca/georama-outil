@@ -115,7 +115,7 @@ export default {
               <div class="champ"><label for="r-hpj">Heures d'impression par jour</label><input id="r-hpj" name="heuresParJour" type="number" min="1" max="24" step="1" value="${esc(R.heuresParJour)}"></div>
               <div class="champ"><label for="r-hsem">Heures Georama visées par semaine (chacun)</label><input id="r-hsem" name="heuresSemaine" type="number" min="1" max="80" step="0.5" value="${esc(R.heuresSemaine || 10)}"></div>
               <div class="champ plein"><label class="case"><input type="checkbox" name="chronoAuto"${R.chronoAuto !== false ? ' checked' : ''}> Chrono automatique : démarre dès qu'on se sert du hub, s'arrête après 10 min sans activité</label></div>
-              <div class="champ"><label for="r-delai">Délai promis (jours)</label><input id="r-delai" name="delaiJours" type="number" min="1" max="120" value="${esc(R.delaiJours)}"><span class="aide">3 semaines : 2 de production + 7 jours de livraison.</span></div>
+              <div class="champ"><label for="r-delai">Délai de production (jours)</label><input id="r-delai" name="delaiJours" type="number" min="1" max="120" value="${esc(R.delaiJours)}"><span class="aide">21 jours : 3 semaines de production avant l’expédition. Livraison annoncée : 1 mois après la commande.</span></div>
               <div class="champ plein"><span class="lbl">Imprimantes</span>${imp}</div>
             </div>
           </section>
@@ -141,12 +141,12 @@ export default {
       </form>
       <form data-form="courriels" class="carte">
         <h2>Courriels aux clients</h2>
-        <p class="petit doux" style="margin:0 0 12px">Les modèles proposés dans chaque commande. Variables : {prenom} {client} {numero} {lieu} {format} {gamme} {segment} {date_promise} {suivi} {lien_suivi} {lien_zone} {total} {signature} ; pour la confirmation : {votre_maquette} {entree_production} {duree_impression} {ligne_livraison}.</p>
+        <p class="petit doux" style="margin:0 0 12px">Les modèles proposés dans chaque commande. Variables : {prenom} {client} {numero} {lieu} {format} {gamme} {segment} {date_promise} {date_livraison} {suivi} {lien_suivi} {lien_zone} {total} {signature} ; pour la confirmation : {votre_maquette} {entree_production} {duree_impression} {ligne_livraison}.</p>
         <div class="carte" style="background:var(--fond-2, transparent);margin:0 0 14px;display:flex;flex-direction:column;gap:10px">
           <label class="case"><input type="checkbox" name="envoiConfirmationAuto"${reglages(ctx.m).envoiConfirmationAuto === true ? ' checked' : ''}> <span><strong>Envoyer la confirmation toute seule</strong> (commandes régulières du site, G-…) dès que le PDF client est prêt. Décoché (par défaut depuis le 18 nov.) : la confirmation part seulement après votre validation, avec le bouton de la fiche.</span></label>
           <div class="champs">
             <div class="champ"><label for="conf-compte">Compte qui envoie</label><input id="conf-compte" name="courrielConfirmation" type="email" value="${esc(reglages(ctx.m).courrielConfirmation || 'info@georama.ca')}"><span class="aide">Le courriel part quand le hub est ouvert avec ce compte (n'importe quel appareil).</span></div>
-            <div class="champ"><label for="conf-marge">Jours ajoutés à la date de livraison annoncée</label><input id="conf-marge" name="margeLivraisonJours" type="number" min="0" max="60" value="${esc(reglages(ctx.m).margeLivraisonJours ?? 7)}"><span class="aide">Marge de sécurité dans la confirmation (la date promise du hub ne change pas).</span></div>
+            <div class="champ"><label for="conf-marge">Jours ajoutés à la date de livraison annoncée</label><input id="conf-marge" name="margeLivraisonJours" type="number" min="0" max="60" value="${esc(reglages(ctx.m).margeLivraisonJours ?? 7)}"><span class="aide">Jours entre l’expédition et la livraison. La date annoncée est toujours au moins 1 mois après la commande.</span></div>
             <div class="champ"><label for="conf-depuis">Pour les commandes reçues depuis le</label><input id="conf-depuis" name="confirmationAutoDepuis" type="date" value="${esc(reglages(ctx.m).confirmationAutoDepuis || '2026-11-13')}"></div>
           </div>
           <div class="actions"><button type="button" class="btn-2 btn-long" data-act="autoriser-envoi">Donner l’autorisation d’envoyer (une fois par compte)</button></div>

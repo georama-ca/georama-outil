@@ -10,7 +10,7 @@ import json, pathlib, re, html, os
 
 ICI = pathlib.Path(__file__).resolve().parent
 SITE = ICI.parent
-VERSION = "0.90"
+VERSION = "0.93"
 # OFFICIEL = False : adresse d'essai (outil.georama.ca/site/, noindex, maquettes A, B et C).
 # OFFICIEL = True : le jour de la bascule. La maquette C devient le site (accueil C à la racine), A et B ne sont plus produites,
 # BASE = "/" et les pages sont indexables. Voir site/_gabarit/BASCULE.md.
@@ -405,9 +405,28 @@ def construire():
         ecrire(chemin_sortie(p["chemin"]), page(p["titre"], p["description"], corps, p["chemin"], p.get("body", ""), scripts, variante=p.get("variante", "a"), tete_extra=tete_extra))
     import officiel_construire
     officiel_construire.tout(page, ecrire, BASE, WIX, ESSAI, CARTE_CADEAU, SYNOPTIQUE)
+    # Version anglaise (/en/) tirée des pages françaises, et bouton FR/EN
+    import anglais
+    vus = {}
+    for c, t in PAGES_FR:
+        vus[c] = t  # une page écrite deux fois : la dernière version compte
+    anglais.construire(list(vus.items()), lambda c, t: ecrire(c, t, enregistrer=False), BASE, OFFICIEL)
 
 
-def ecrire(chemin, texte):
+PAGES_FR = []  # pages françaises du site (maquette C) à traduire : (chemin d'écriture, html)
+
+
+def a_traduire(chemin, texte):
+    if not chemin.endswith(".html") or chemin.startswith("en/") or 'http-equiv="refresh"' in texte:
+        return False
+    if OFFICIEL:
+        return True
+    return 'id="btnOrg"' in texte or "entete entete-lp" in texte or (chemin.startswith("boutique/") and chemin.count("/") == 2 and "og:url" in texte)
+
+
+def ecrire(chemin, texte, enregistrer=True):
+    if enregistrer and a_traduire(chemin, texte):
+        PAGES_FR.append((chemin, texte))
     sortie = SITE / chemin
     sortie.parent.mkdir(parents=True, exist_ok=True)
     sortie.write_text(texte, encoding="utf-8")
@@ -449,7 +468,7 @@ def donnees_structurees(p, corps):
         "offers": {"@type": "AggregateOffer", "priceCurrency": "CAD", "lowPrice": "200", "highPrice": "1475", "offerCount": "4",
                    "availability": "https://schema.org/InStock",
                    "shippingDetails": {"@type": "OfferShippingDetails", "shippingRate": {"@type": "MonetaryAmount", "value": "0", "currency": "CAD"},
-                                       "shippingDestination": {"@type": "DefinedRegion", "addressCountry": "CA", "addressRegion": "QC"}}},
+                                       "shippingDestination": {"@type": "DefinedRegion", "addressCountry": "CA"}}},
     }
     if 'id="avis-clients"' in corps:
         import officiel as O

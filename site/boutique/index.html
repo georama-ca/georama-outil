@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Boutique Georama : accessoires imprimés en 3D et Éditions de lieux connus | Georama</title>
-<meta name="description" content="Planche de cribbage, support de maquette, diffuseur d&#x27;odeur, porte-montages et Éditions en relief du Lac-Saint-Jean, du Vieux-Québec, de Trois-Rivières et de Montréal. Fabriqués au Lac-Saint-Jean. Parrainage : 50 $ en boutique.">
+<meta name="description" content="Planche de cribbage, support de maquette, diffuseur d&#x27;odeur, porte-montages et Éditions en relief du Lac-Saint-Jean, du Vieux-Québec, de Trois-Rivières et de Montréal. Fabriqués au Lac-Saint-Jean. Parrainage : 30 $ en boutique ou sur une maquette.">
 <meta name="robots" content="noindex,nofollow">
 <link rel="canonical" href="https://www.georama.ca/boutique/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Georama">
 <meta property="og:url" content="https://www.georama.ca/boutique/">
 <meta property="og:title" content="Boutique Georama : accessoires imprimés en 3D et Éditions de lieux connus | Georama">
-<meta property="og:description" content="Planche de cribbage, support de maquette, diffuseur d&#x27;odeur, porte-montages et Éditions en relief du Lac-Saint-Jean, du Vieux-Québec, de Trois-Rivières et de Montréal. Fabriqués au Lac-Saint-Jean. Parrainage : 50 $ en boutique.">
+<meta property="og:description" content="Planche de cribbage, support de maquette, diffuseur d&#x27;odeur, porte-montages et Éditions en relief du Lac-Saint-Jean, du Vieux-Québec, de Trois-Rivières et de Montréal. Fabriqués au Lac-Saint-Jean. Parrainage : 30 $ en boutique ou sur une maquette.">
 <meta property="og:image" content="https://www.georama.ca/img/heros-1600.webp">
 <meta property="og:locale" content="fr_CA">
 <meta name="twitter:card" content="summary_large_image">
@@ -19,8 +19,8 @@
 <link rel="icon" href="/site/img/symbole-georama.svg" type="image/svg+xml">
 <link rel="preload" href="/site/polices/montserrat-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/site/polices/montserrat-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site/css/b.css?v=0.90">
-<!-- Nouveau site Georama v0.90, construit par site/_gabarit/construire.py : ne pas modifier ce fichier à la main -->
+<link rel="stylesheet" href="/site/css/b.css?v=0.93">
+<!-- Nouveau site Georama v0.93, construit par site/_gabarit/construire.py : ne pas modifier ce fichier à la main -->
 </head>
 <body class="">
 <a class="sauter" href="#contenu">Aller au contenu</a>
@@ -59,8 +59,10 @@
       <li class="seul-menu"><a href="/site/a-propos/">À propos</a></li>
       <li class="seul-menu"><a href="/site/contact/">Nous joindre</a></li>
       <li class="seul-menu"><a href="https://www.georama.ca/cart-page">Panier</a></li>
+    <li class="seul-menu menu-langue"><a href="/site/en/shop/" hreflang="en" lang="en">English</a></li>
     </ul>
     <div class="droite">
+      <a class="langue" href="/site/en/shop/" hreflang="en" lang="en" title="English" data-suivi="langue-en">EN</a>
       <a class="btn btn-vert" href="/site/zone/" data-suivi="entete-cta"><span class="cta-long">Créer ma maquette</span><span class="cta-court">Ma maquette</span><small class="cta-promo" data-promo-debut="2026-12-26T05:00:00Z" data-promo-fin="2027-01-01T05:00:00Z" hidden><b>−75 $</b> Boxing Day<i data-promo-dates> · 26 au 31 déc.</i></small></a>
       <a class="icone icone-panier" href="https://www.georama.ca/cart-page" aria-label="Panier"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.7a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="17.5" cy="20" r="1.3"/></svg></a>
       <button class="icone hamburger" type="button" aria-controls="menu" aria-expanded="false" aria-label="Ouvrir le menu" id="btnMenu"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
@@ -704,7 +706,8 @@ document.querySelectorAll('.galerie').forEach(function(gal){var p=gal.querySelec
     var ens=f.value==='ensemble'; d.disabled=ens; var dia=ens?'10':d.value;
     img.src='/site/img/gabarit/plan-'+dia+'-'+p.value+'.webp'; img.alt='Plan de coupe '+noms[p.value]+' pour un billot de '+dia+' po';
     txt.textContent=ens?'Ensemble de 5 gabarits, de 6 à 10 po, plan '+noms[p.value]+'. 28 $ au lieu de 34 $. Ici : le plan de 10 po.':'Billot de '+dia+' po, plan '+noms[p.value]+'. Le pourcentage indique le bois récupéré.';
-    prix.textContent=ens?'28 $':({6:5,7:6,8:7,9:8,10:8,11:9,12:10})[d.value]+' $';
+    var n=ens?28:({6:5,7:6,8:7,9:8,10:8,11:9,12:10})[d.value];
+    prix.textContent=document.documentElement.lang.indexOf('en')===0?'$'+n:n+'\u00a0$';  // anglais : $8 ; français : 8 $
   }
   [d,p,f].forEach(function(x){x.addEventListener('change',maj)});
 })();
@@ -725,7 +728,7 @@ document.querySelectorAll('.galerie').forEach(function(gal){var p=gal.querySelec
         if(a.dataset.prod)new URLSearchParams(a.dataset.prod).forEach(function(v,k){u.set(k,v)});  /* montagnes de ski : lien « entreprise » pour que Production dessine les pistes */
         window.dispatchEvent(new CustomEvent('georama-commander',{detail:{segment:p,gamme:u.get('g')||'boreal',cadre:u.get('cd')||'aucun',texture:(u.get('c')||'').indexOf('z')>=0&&l<=(p==='peche'?10:5),link:'https://www.georama.ca/zone/?'+u.toString(),edition:c.id,accessoire:(c.querySelector('.ajout-acc input:checked')||{dataset:{}}).dataset.acc||''}}));return}
       var n=document.getElementById('notePanier');n.hidden=false;n.scrollIntoView({behavior:'smooth',block:'center'})});
-    var cb=c.querySelector('.ajout-acc input'),px=c.querySelector('.prix-p');if(cb&&px)cb.addEventListener('change',function(){var t=+px.dataset.base+(cb.checked?+cb.dataset.prix:0);px.textContent=t.toLocaleString('fr-CA')+' $';if(cb.checked&&window.georamaSuivi)georamaSuivi('vente-croisee-coche',{edition:c.id,accessoire:cb.dataset.acc})});});
+    var cb=c.querySelector('.ajout-acc input'),px=c.querySelector('.prix-p');if(cb&&px)cb.addEventListener('change',function(){var t=+px.dataset.base+(cb.checked?+cb.dataset.prix:0);px.textContent=document.documentElement.lang.indexOf('en')===0?'$'+t.toLocaleString('en-CA'):t.toLocaleString('fr-CA')+' $';if(cb.checked&&window.georamaSuivi)georamaSuivi('vente-croisee-coche',{edition:c.id,accessoire:cb.dataset.acc})});});
 })();
 /* Agrandir : clic sur l'image principale d'un objet ou d'une Édition → plein écran, flèches, clic pour zoomer */
 (function(){
@@ -937,7 +940,7 @@ document.querySelectorAll('.galerie').forEach(function(gal){var p=gal.querySelec
   document.addEventListener('keydown',function(ev){if(ev.key==='Escape'){fermer();if(document.activeElement&&e.contains(document.activeElement))document.activeElement.blur();if(e.classList.contains('menu-ouvert'))b.click()}});
 })();
 </script>
-<script src="/site/js/commun.js?v=0.90" defer></script>
-<script src="/site/js/suggestions.js?v=0.90" defer></script>
+<script src="/site/js/commun.js?v=0.93" defer></script>
+<script src="/site/js/suggestions.js?v=0.93" defer></script>
 </body>
 </html>

@@ -32,7 +32,7 @@ FAQ_COMMUNE = [
     ("Est-ce que je peux voir ma maquette avant de l'acheter ?",
      "Oui. L'outil 3D est gratuit et sans inscription : vous cherchez votre lieu et vous voyez la maquette en 3D, sur une table et au mur. Elle est fabriquée telle que vous la voyez."),
     ("Combien de temps avant de la recevoir ?",
-     "Environ 1 mois : environ 3 semaines de fabrication, puis environ 7 jours de livraison. La livraison est incluse dans le prix, partout au Québec."),
+     "Environ 1 mois : environ 3 semaines de fabrication, puis environ 7 jours de livraison. La livraison est incluse dans le prix, partout au Canada."),
     ("Garantie de qualité Georama",
      "30 jours après l'envoi. Un bris ou une erreur de notre côté : la maquette est réimprimée sans frais. Pour toute autre déception, écrivez à info@georama.ca avec une photo : Georama vous propose une solution (ajustement ou nouvelle impression) et, si elle ne vous convient pas, vous rembourse le prix de la maquette."),
     ("D'où viennent les données ?",
@@ -246,7 +246,7 @@ BLOGUE = [
 <h2>Pourquoi une entreprise voudrait la maquette de son site</h2>
 <ul><li><strong>Accueillir.</strong> À la réception ou dans la salle du conseil, la maquette explique le site d'un coup d'œil.</li><li><strong>Former.</strong> Un nouvel employé voit les accès, les bâtiments et les zones d'eau avant d'y mettre les pieds.</li><li><strong>Planifier un chantier.</strong> Tout le monde regarde le même portrait.</li><li><strong>Parler avec la communauté.</strong> Une maquette se comprend sans légende ni jargon.</li><li><strong>Souligner un anniversaire.</strong> Un souvenir qui reste au mur, pas dans un tiroir.</li></ul>
 <h2>Comment Georama la fabrique</h2>
-<p>Le relief vient des données LiDAR publiques. Les bâtiments, les routes, les lignes électriques et les cours d'eau s'ajoutent par couches, chacune dans sa couleur. Pour un grand site, la maquette est assemblée en plusieurs plaques, jusqu'à 24 × 30 po, cadre de bois inclus, ou en taille sur mesure.</p>
+<p>Le relief vient des données LiDAR publiques. Les bâtiments, les routes, les lignes électriques et les cours d'eau s'ajoutent par couches, chacune dans sa couleur. Pour un grand site, la maquette est assemblée en plusieurs plaques, jusqu'à 24 × 30 po, cadre de bois en option, ou en taille sur mesure.</p>
 <p><a href="{BASE}organisations/">Voir les offres pour les organisations →</a></p>
 <p class="note-rendu">Maquette de démonstration réalisée par Georama à partir de données géographiques publiques. Représentation artistique : elle ne remplace pas un plan d'ingénierie.</p>"""},
     {"slug": "maquette-essentiel-a-peindre-soi-meme", "ancien": "pourquoi-acheter-une-maquette-essentiel-et-la-peindre-soi-même", "date": "2026-09-27",
@@ -285,7 +285,7 @@ BLOGUE = [
 <h2>2. Le lieu</h2><p>Numéro de lot, adresse, nom de lac ou coordonnées GPS. Le cadre se place exactement sur le secteur à reproduire.</p>
 <h2>3. Les éléments</h2><p>Lacs, rivières et ruisseaux, chemins, arbres en relief, champs, lignes de lot, repères 3D, tracé GPS. Selon le type : le fond du lac en 3 profondeurs, l'habitat de l'orignal ou les bâtiments en volume.</p>
 <h2>4. Les couleurs, le cadre et la taille</h2><p>Monochrome (Essentiel) ou l'une des gammes Boréal, Sapinière, Terre ou Arctique. Cadre bois pâle, noir ou blanc, ou sans cadre. 10 × 12 po, ou grand format de 20 × 24 ou 24 × 30 po.</p>
-<h2>5. La commande</h2><p>« Commander » place la maquette au panier avec tous vos choix. Ce que vous voyez à l'écran est ce qui est fabriqué. Livraison incluse, partout au Québec.</p>
+<h2>5. La commande</h2><p>« Commander » place la maquette au panier avec tous vos choix. Ce que vous voyez à l'écran est ce qui est fabriqué. Livraison incluse, partout au Canada.</p>
 <p><a href="{BASE}prix/">Comparer les maquettes →</a></p>"""},
     {"slug": "georama-une-nouvelle-facon-de-decouvrir-son-territoire", "ancien": "georama-une-nouvelle-façon-de-découvrir-et-de-comprendre-son-territoire", "date": "2026-06-17",
      "titre": "Georama : une nouvelle façon de découvrir et de comprendre son territoire", "auteur": "Charles Desbiens", "cat": "Récits", "photos": [('salon', 'Une maquette sur une tablette, à la maison.')], "img": "erabliere",
