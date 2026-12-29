@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Visite 3D · Georama</title>
+<meta property="og:title" content="Visite 3D">
+<meta property="og:description" content="Explorez les lacs et les chalets en 3D.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="/hub/icones/icone-192.png">
+<link rel="stylesheet" href="visite.css?v=1.0">
+</head>
+<body>
+<header>
+  <h1 id="titre">Visite 3D</h1>
+  <label class="gens"><span id="t-gens"></span>
+    <select id="gens"></select></label>
+  <div class="saisons" role="group" id="saisons">
+    <button type="button" id="ete" aria-pressed="true"></button><button type="button" id="hiver" aria-pressed="false"></button>
+  </div>
+  <button type="button" class="lien" id="langue" lang="en">English</button>
+</header>
+<p class="essai" id="essai" hidden></p>
+<main>
+  <section class="scene" id="scene">
+    <canvas id="vue" tabindex="0"></canvas>
+    <div class="reperes" id="reperes"></div>
+    <p class="aide" id="aide" hidden></p>
+    <div class="outils" id="outils" hidden>
+      <button type="button" id="visiter" class="fort"></button>
+      <button type="button" id="ensemble"></button>
+      <button type="button" id="dessus"></button>
+      <button type="button" class="rond" id="plus">+</button>
+      <button type="button" class="rond" id="moins">−</button>
+      <button type="button" id="plein" hidden></button>
+    </div>
+    <div class="attente" id="attente" role="status"><p id="message">Chargement…</p><div class="barre" id="barre"><span id="avance"></span></div></div>
+  </section>
+  <aside id="panneau" tabindex="-1" hidden></aside>
+</main>
+<footer><span id="pied"></span> <a href="https://www.georama.ca/" target="_blank" rel="noopener">Georama</a></footer>
+<dialog id="photo"><button type="button" id="ph-fermer" class="rond">×</button><img id="ph-img" alt=""><p id="ph-leg"></p><div class="ph-nav"><button type="button" id="ph-av">‹</button><button type="button" id="ph-ap">›</button></div></dialog>
+<noscript>Activez JavaScript pour voir la visite 3D.</noscript>
+<script>window.Georama3D = {};</script>
+<script src="../vue.js?v=1.1"></script>
+<script src="visite.js?v=1.0"></script>
+</body>
+</html>

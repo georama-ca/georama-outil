@@ -4,7 +4,7 @@
   "use strict";
   const $ = i => document.getElementById(i);
   const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-  const FICHIERS = LOCAL ? "essai/" : "https://raw.githubusercontent.com/georama-ca/georama-outil/maquettes-3d/m/";
+  const FICHIERS = LOCAL ? "/3d/essai/" : "https://raw.githubusercontent.com/georama-ca/georama-outil/maquettes-3d/m/";
   const mobile = matchMedia("(pointer: coarse)").matches;
 
   class Souci extends Error {}
@@ -79,10 +79,11 @@
     TETE + LUM + `in vec3 vP; uniform vec3 uC; out vec4 o;
       void main() { o = vec4(eclairer(normalize(cross(dFdx(vP), dFdy(vP))), uC), 1.0); }`],
     arbre: [TETE + `layout(location=0) in vec4 aF; layout(location=1) in vec3 aP; layout(location=2) in vec2 aT; layout(location=3) in vec4 aC;
-      uniform mat4 uM; uniform vec2 uDemi; uniform float uEa; out vec3 vN; out vec3 vC;
+      uniform mat4 uM; uniform vec2 uDemi; uniform float uEa; uniform float uHiver; out vec3 vN; out vec3 vC;
       void main() { float r = mix(aF.z, aF.w, step(0.5, aC.w)); vec3 b = aP * uEa - vec3(uDemi, 0.0);
         vN = vec3(aF.xy * 0.8, r > 0.0 ? 0.6 : 1.0); vC = aC.rgb;
         float h = floor(float(gl_VertexID) / 6.0), t = aC.w > 0.5 ? h * 0.35 : (h > 1.5 ? 0.75 : h * 0.35); if (h > 2.5) t = 1.0;
+        if (uHiver > 0.5) vC = aC.w > 0.5 ? mix(aC.rgb, vec3(0.93, 0.95, 0.97), h > 1.5 ? 0.75 : 0.12) : vec3(0.60, 0.56, 0.52);
         gl_Position = uM * vec4(b + vec3(aF.xy * r * aT.x * uEa, t * aT.y * uEa), 1.0); }`,
     TETE + LUM + `in vec3 vN; in vec3 vC; out vec4 o; void main() { o = vec4(eclairer(normalize(vN), vC), 1.0); }`]
   };
@@ -111,7 +112,7 @@
     let zm = 0;
     for (let j = 0, k = 0; j < ny; j++) for (let i = 0; i < nx; i++, k++) {
       const zx = (z[k + (i < nx - 1 ? 1 : 0)] - z[k - (i ? 1 : 0)]) / (200 * t.px), zy = (z[k + (j < ny - 1 ? nx : 0)] - z[k - (j ? nx : 0)]) / (200 * t.py);
-      const l = 127 / Math.hypot(zx, zy, 1), p = d.palette[c[k]] || [205, 205, 205];
+      const l = 127 / Math.hypot(zx, zy, 1), p = (this.teintes || d.palette)[c[k]] || [205, 205, 205];
       H[k * 6] = z[k]; if (z[k] > zm) zm = z[k];
       N[k * 12 + 4] = -zx * l; N[k * 12 + 5] = -zy * l; N[k * 12 + 6] = l;
       C[k * 12 + 8] = p[0]; C[k * 12 + 9] = p[1]; C[k * 12 + 10] = p[2];
@@ -209,8 +210,9 @@
     const uO = P.u("uO"), uE = P.u("uE"), uC = P.u("uC");
     gl.uniform3f(uO, 0, 0, 0); gl.uniform3f(uE, 1, 1, 1); gl.uniform3fv(uC, this.mur.c); gl.bindVertexArray(this.mur.va); gl.drawArrays(gl.TRIANGLES, 0, this.mur.n);
     for (const o of this.obj) { gl.uniform3fv(uO, o.o); gl.uniform3fv(uE, o.e); gl.uniform3fv(uC, o.c); gl.bindVertexArray(o.va); gl.drawElements(gl.TRIANGLES, o.n, gl.UNSIGNED_INT, 0); }
-    if (this.arb) { P = this.P.arbre; gl.useProgram(P.p); gl.uniformMatrix4fv(P.u("uM"), false, M); gl.uniform2fv(P.u("uDemi"), this.demi); gl.uniform1f(P.u("uEa"), this.d.ea); gl.bindVertexArray(this.arb.va); gl.drawElementsInstanced(gl.TRIANGLES, this.arb.n, gl.UNSIGNED_SHORT, 0, this.arb.combien); }
+    if (this.arb) { P = this.P.arbre; gl.useProgram(P.p); gl.uniformMatrix4fv(P.u("uM"), false, M); gl.uniform2fv(P.u("uDemi"), this.demi); gl.uniform1f(P.u("uEa"), this.d.ea); gl.uniform1f(P.u("uHiver"), this.hiver ? 1 : 0); gl.bindVertexArray(this.arb.va); gl.drawElementsInstanced(gl.TRIANGLES, this.arb.n, gl.UNSIGNED_SHORT, 0, this.arb.combien); }
     gl.bindVertexArray(null);
+    if (this.apres) this.apres(c);
   };
   Vue.prototype.sol = function (x, y) {
     const t = this.d.terrain, i = Math.round((x + this.demi[0]) / t.px), j = Math.round((y + this.demi[1]) / t.py);
@@ -281,7 +283,7 @@
       deux = null; if (!doigts.size) cv.classList.remove("prise");
       if (tap && e.type === "pointerup" && performance.now() - tap.t < 350) {
         if (dernier && performance.now() - dernier.t < 350 && Math.hypot(tap.p[0] - dernier.p[0], tap.p[1] - dernier.p[1]) < 30) { viser(...tap.p); dernier = null; }
-        else dernier = { p: tap.p, t: performance.now() };
+        else { dernier = { p: tap.p, t: performance.now() }; if (vue.touche) vue.touche(); }
       }
       tap = null;
     };
@@ -305,6 +307,7 @@
     cv.addEventListener("webglcontextlost", e => { e.preventDefault(); arreter("L’affichage 3D s’est arrêté. Rechargez la page pour continuer."); });
     if (LOCAL) window.essai = { vue, voir: v => { c = Object.assign({}, c, v); libre = false; peindre(); }, cam: () => c };
     peindre();
+    return { aller, peindre, cam: () => c, fige: () => { libre = false; } };
   }
 
   async function demarrer() {
@@ -322,6 +325,8 @@
     a.textContent = mobile ? "Un doigt pour tourner, deux doigts pour zoomer et déplacer" : "Glissez pour tourner, molette pour zoomer, clic droit pour déplacer";
     setTimeout(() => a.classList.add("parti"), 9000);
   }
+  // La visite 3D (3d/visite/) se sert du même moteur, avec sa propre page.
+  if (window.Georama3D) { Object.assign(window.Georama3D, { ouvrir, lire, Vue, brancher, arreter, Souci, LOCAL, mobile, FOV }); return; }
   window.addEventListener("hashchange", () => location.reload());
   demarrer().catch(e => { console.error(e); arreter(e instanceof Souci ? e.message : "La maquette n’a pas pu s’ouvrir. Rechargez la page ou écrivez-nous à info@georama.ca."); });
 })();
