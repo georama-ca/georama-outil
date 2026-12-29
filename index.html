@@ -7729,7 +7729,12 @@ window.addEventListener("message", function (e) {
     } };
   }
   // secours : forêts de la carte (tuiles OpenStreetMap), hauteur moyenne de 15 m
+  // hauteurs variées (9 à 18 m) : toutes pareilles, la limite du nombre d'arbres vidait une bande entière au fond de la maquette
+  const hautCarte = (la, lo) => 9 + 9 * Math.abs(Math.sin(Math.round(la * 6e4) * 12.9898 + Math.round(lo * 6e4) * 78.233));
   async function canopeeCarte(z) {
+    // v4.61 : hors Québec, forêt de la couverture du sol du Canada, comme Production (OpenStreetMap est souvent vide)
+    const sol = window.georamaForetSol ? await window.georamaForetSol(z).catch(() => null) : null;
+    if (sol) return { src: "carte", h: (la, lo) => (sol(la, lo) ? hautCarte(la, lo) : 0) };
     const f0 = facteurs(z.lat0), dl = (z.w * 0.8) / f0.kLat, dn = (z.w * 0.8) / f0.kLon;
     const o = await objets([z.lat0 - dl, z.lon0 - dn, z.lat0 + dl, z.lon0 + dn], ["landcover", "park"], 14);
     const polys = [];
@@ -7740,7 +7745,7 @@ window.addEventListener("message", function (e) {
     return { src: "carte", h: (la, lo) => {
       for (let i = 0; i < polys.length; i++) {
         const b = boites[i]; if (la < b[0] || la > b[2] || lo < b[1] || lo > b[3]) continue;
-        const p = polys[i]; if (dedans(p[0], la, lo) && !p.slice(1).some((t) => dedans(t, la, lo))) return 15;
+        const p = polys[i]; if (dedans(p[0], la, lo) && !p.slice(1).some((t) => dedans(t, la, lo))) return hautCarte(la, lo);
       }
       return 0;
     } };
@@ -9939,6 +9944,12 @@ window.addEventListener("message", function (e) {
     return e.v || null;
   }
   const dansImage = (B, la, lo) => { const x = Math.floor(((lo - B.w) / (B.e - B.w)) * PX), y = Math.floor(((B.n - la) / (B.n - B.s)) * PX); return x >= 0 && y >= 0 && x < PX && y < PX ? y * PX + x : -1; };
+  window.georamaForetSol = async (z) => {
+    if (!z || partZone(z) !== 1) return null;
+    const b = boite(z), B = { w: b.w, s: b.s, e: b.e, n: b.n }, im = await image(urlSol([B.w, B.s, B.e, B.n], 4326, PX)); if (!im) return null;
+    const p = trierSol(im, PX, PX, (k) => (k === 1 || k === 2 || k === 5 || k === 6 ? [255, 0, 0] : null)).getContext("2d").getImageData(0, 0, PX, PX).data;
+    return (la, lo) => { const i = dansImage(B, la, lo); return i >= 0 && p[4 * i + 3] > 127; };
+  };
   const _couv = window.georamaCouvert;
   window.georamaCouvert = function (d) {
     const z = d && d.zone, p = z && facteursT ? partZone(z) : 0;
