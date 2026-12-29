@@ -922,7 +922,7 @@ function blocSuivi(ctx, c) {
 const NOMS_TRAVAUX = { apercu: 'Aperçu rapide', '3mf': 'Production du .3mf', pdf: 'PDF client', rendu: 'Rendu 3D', 'suivi-wix': 'Suivi envoyé à Wix', gabarit: 'Gabarit d’expédition', fiche: 'Fiche de réception', lien3d: 'Lien 3D client', reprise: 'Projet de la soumission', facture: 'Facture' };
 // v1.29.0 : gabarit d'expédition (4 coins imprimés qui tiennent la maquette dans sa boîte ; Production 5.03, agent 1.15).
 // Mesures en mm gardées sur la commande (c.gabarit) ; par défaut, celles du dernier gabarit fait (souvent la même boîte).
-const GABARIT_DEFAUT = { boite: [320, 400, 77], objet: [315, 360, 19], rebord: 28 };
+const GABARIT_DEFAUT = { boite: [320, 400, 77], objet: [315, 360, 18], rebord: 30 };
 function gabaritDe(m, c) {
   if (c.gabarit) return c.gabarit;
   const der = m.liste('commandes').filter(x => x.gabarit && x.gabarit.le).sort((x, y) => String(y.gabarit.le).localeCompare(String(x.gabarit.le)))[0];

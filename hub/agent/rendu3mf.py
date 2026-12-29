@@ -320,7 +320,7 @@ def _prisme(poly, z0, z1):
     return v, np.array(t, np.int64)
 
 
-def pieces_cadre(pieces, cle='bois', largeur=30.0, hauteur=20.0, feuillure=5.0, profondeur=5.0, jeu=1.0):
+def pieces_cadre(pieces, cle='bois', largeur=30.0, hauteur=18.0, feuillure=5.0, profondeur=5.0, jeu=1.0):
     """Cadre à onglets autour de la plaque : moulure de `largeur` × `hauteur` mm, feuillure au dos où la base
     se loge (dos de la plaque au ras du dos du cadre), lèvre devant qui recouvre la bande plate."""
     tous = np.vstack([p[0] for p in pieces])

@@ -68,6 +68,10 @@ Les identifiants ne sont pas des secrets. Aucun mot de passe ne passe par le hub
 
 ## Journal des versions
 
+### v1.34.1 (29 décembre 2026), agent 1.21.1 : cadre à ses vraies mesures
+
+- La vue « maquette dans son cadre » a une moulure de 30 mm de face et 18 mm d'épais (20 mm avant). Gabarit d'expédition : mêmes mesures par défaut (rebord 30, épaisseur 18).
+
 ### v1.34.0 (29 décembre 2026) : accessoires de la boutique, une seule fiche par commande
 - Une commande du site avec plusieurs accessoires (gabarits de sciage, cribbage, supports…) = une seule fiche et une seule ligne dans la file.
   Avant : une fiche et une plaque de 48 h par article.

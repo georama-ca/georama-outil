@@ -40,7 +40,7 @@ import urllib.error
 import urllib.request
 from urllib.parse import urlparse, parse_qs
 
-VERSION = '1.21.0'
+VERSION = '1.21.1'
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ICI)
 
@@ -800,7 +800,7 @@ class Agent:
             marge = int(W * 0.07)
             d.text((marge, marge), 'Votre maquette dans son cadre', fill=(29, 36, 32), font=police(int(H * 0.035), True))
             noms = {'bois': 'bois pâle', 'blanc': 'blanc', 'noir': 'noir'}
-            d.text((marge, marge + int(H * 0.05)), 'Simulation 3D · cadre %s, moulure de 30 × 20 mm · %s' % (noms.get(cle, cle), c.get('numero') or ''),
+            d.text((marge, marge + int(H * 0.05)), 'Simulation 3D · cadre %s, moulure de 30 × 18 mm · %s' % (noms.get(cle, cle), c.get('numero') or ''),
                    fill=(90, 96, 92), font=police(int(H * 0.018)))
             img = Image.open(image).convert('RGB')
             haut = marge + int(H * 0.09)
