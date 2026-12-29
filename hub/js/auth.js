@@ -168,7 +168,7 @@ export function jetonCourriel() { return jetonPour(SCOPE_COURRIEL); }
 export const SCOPE_ENVOI = 'Mail.Send';
 export function jetonEnvoi() { return jetonPour(SCOPE_ENVOI); }
 export function autoriserEnvoi() { return seConnecter(false, SCOPE_ENVOI + ' ' + SCOPE_COURRIEL); }
-async function jetonPour(scopeDemande) {
+async function jetonPour(scopeDemande, reprise = false) {
   const jetonMail = jetonsPlus[scopeDemande];
   if (jetonMail && jetonMail.expire > Date.now()) return jetonMail.access_token;
   const j = lireJetons();
@@ -179,6 +179,12 @@ async function jetonPour(scopeDemande) {
   if (!r.ok) {
     const txt = String(d.error_description || d.error || '');
     const consent = /AADSTS65001|consent/i.test(txt);
+    // v1.35.1 : la connexion Microsoft dure 24 h au plus, même si le jeton des fichiers est encore bon. On propose de se reconnecter.
+    if (!consent && (d.error === 'invalid_grant' || r.status === 401)) {
+      const actuel = lireJetons() || {};
+      if (!reprise && actuel.refresh_token && actuel.refresh_token !== j.refresh_token) return jetonPour(scopeDemande, true);   // renouvelé par un autre onglet
+      throw Object.assign(new Error('Ta connexion Microsoft est expirée. Reconnecte-toi.'), { code: 'non_connecte' });
+    }
     throw Object.assign(new Error(consent ? 'Autorisation Microsoft pas encore donnée.' : txt || ('Erreur ' + r.status)), { code: consent ? 'consentement' : (d.error || 'erreur') });
   }
   if (d.refresh_token) ecrireJetons(Object.assign({}, lireJetons() || {}, { refresh_token: d.refresh_token }));

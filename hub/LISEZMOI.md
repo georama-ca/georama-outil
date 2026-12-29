@@ -68,6 +68,11 @@ Les identifiants ne sont pas des secrets. Aucun mot de passe ne passe par le hub
 
 ## Journal des versions
 
+### v1.35.1 (29 décembre 2026) : connexion Microsoft expirée au moment d'envoyer un courriel
+- La connexion dure 24 h. La fenêtre du courriel affiche maintenant « Ta connexion Microsoft est expirée » avec un bouton « Se reconnecter »
+  (avant : message AADSTS700084 en anglais). Le texte modifié est gardé et revient quand le courriel est rouvert.
+- Envois automatiques : une session expirée ne compte plus comme un essai raté.
+
 ### v1.35.0 (29 décembre 2026) : fiche de production, liste des commandes à gauche
 - Les commandes en cours sont dans une liste verticale à gauche, qui reste à l'écran pendant que la fiche défile (avant : cartes à faire défiler de côté).
   Chaque ligne montre le client, le numéro, le lieu, la date (ou les jours de retard), la prochaine étape, l'avancement, et « S'imprime » ou « Se tranche ».

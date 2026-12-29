@@ -370,12 +370,21 @@ export async function envoyerGraph(m, c, { a, objet, corps, pieces = [], jointes
   return pj.length;
 }
 
+// v1.35.1 : texte en cours, gardé dans l'onglet pendant la reconnexion à Microsoft
+const CLE_BROUILLON = 'georama-hub-courriel-brouillon';
+function lireBrouillon(id) {
+  try { const b = JSON.parse(sessionStorage.getItem(CLE_BROUILLON) || 'null'); return b && b.id === id && Date.now() - b.t < 3600000 ? b : null; } catch (e) { return null; }
+}
+function oublierBrouillon() { try { sessionStorage.removeItem(CLE_BROUILLON); } catch (e) { /* stockage refusé */ } }
+
 export function ouvrirCourriel(ctx, idCommande, idModele) {
   const m = ctx.m;
   const c = m.get('commandes', idCommande);
   if (!c) return;
   const liste = modeles(m).filter(x => x.id !== 'facture' || c.facture);
   let choix = idModele || suggestion(c) || (demandeApprobation(c) && c.statut === 'approbation' ? 'approbation' : 'recue');
+  const brouillon = lireBrouillon(c.id);
+  if (brouillon && liste.some(x => x.id === brouillon.choix)) choix = brouillon.choix;
   const envoyes = c.courriels || [];
   const direct = ctx.mode === 'm365';
   let fichiers = ((ctx.etat.fichiers || {})[c.id] || {}).liste || [];
@@ -426,6 +435,18 @@ export function ouvrirCourriel(ctx, idCommande, idModele) {
     // Bouton ajouté après l'ouverture de la fenêtre : on le branche ici (les data-modal-act sont branchés à l'ouverture seulement)
     z.querySelector('#co-autoriser').addEventListener('click', () => autoriserEnvoi());
   };
+  const montrerReconnexion = form => {
+    const z = form.querySelector('#co-envoi-etat');
+    if (!z) return;
+    z.innerHTML = `<div class="bandeau" style="margin-top:12px"><span><strong>Ta connexion Microsoft est expirée.</strong> Elle dure 24 heures. Reconnecte-toi, puis rouvre ce courriel : ton texte sera gardé.</span>
+      <button type="button" class="btn" id="co-reconnecter">Se reconnecter</button></div>`;
+    z.querySelector('#co-reconnecter').addEventListener('click', () => {
+      const v = id => form.querySelector(id).value;
+      try { sessionStorage.setItem(CLE_BROUILLON, JSON.stringify({ id: c.id, choix, a: v('#co-a'), objet: v('#co-objet'), corps: v('#co-corps'), t: Date.now() })); } catch (e) { /* stockage refusé */ }
+      ctx.global.reconnexion();
+    });
+    z.scrollIntoView({ block: 'nearest' });
+  };
   // Envoi direct par Microsoft Graph, avec les pièces jointes cochées
   const envoyer = async (d, form) => {
     const a = (d.a || '').trim();
@@ -436,11 +457,13 @@ export function ouvrirCourriel(ctx, idCommande, idModele) {
       const pieces = joignables().filter((f, i) => d['pj-' + i]).map(f => f.nom);
       const n = await envoyerGraph(m, c, { a, objet: d.objet, corps: d.corps, pieces });
       marquer('envoye');
+      oublierBrouillon();
       fermerFenetre();
       toast('Courriel envoyé à ' + a + (n ? ' avec ' + n + ' pièce' + (n > 1 ? 's' : '') + ' jointe' + (n > 1 ? 's' : '') : '') + '.');
     } catch (e) {
       if (bouton) { bouton.disabled = false; bouton.textContent = 'Envoyer'; }
       if (e.code === 'consentement') { montrerAutorisation(form); toast('Il manque l’autorisation d’envoyer. Bouton dans la fenêtre.', true); }
+      else if (e.code === 'non_connecte') { montrerReconnexion(form); toast('Ta connexion Microsoft est expirée. Bouton « Se reconnecter » dans la fenêtre.', true); }
       else toast(e.message || 'Envoi impossible.', true);
     }
   };
@@ -472,8 +495,13 @@ export function ouvrirCourriel(ctx, idCommande, idModele) {
     });
     const ok = form.querySelector('button[type=submit]');
     if (ok) ok.textContent = direct ? 'Envoyer' : 'Ouvrir dans ma messagerie';
+    if (brouillon && brouillon.choix === choix) {
+      form.querySelector('#co-a').value = brouillon.a;
+      form.querySelector('#co-objet').value = brouillon.objet;
+      form.querySelector('#co-corps').value = brouillon.corps;
+    }
     // Autorisation d'envoi déjà donnée ? Sinon, le bouton pour la donner s'affiche tout de suite.
-    if (direct) jetonEnvoi().catch(e => { if (e.code === 'consentement') montrerAutorisation(form); });
+    if (direct) jetonEnvoi().catch(e => { if (e.code === 'consentement') montrerAutorisation(form); else if (e.code === 'non_connecte') montrerReconnexion(form); });
     // Liste des fichiers de la commande (pour les pièces jointes) si elle n'est pas encore chargée
     if (direct && !fichiers.length && m.a.lister) m.a.lister(dossierCommande(c)).then(l => { if (l.length) { fichiers = l; ctx.etat.fichiers = ctx.etat.fichiers || {}; ctx.etat.fichiers[c.id] = Object.assign({}, ctx.etat.fichiers[c.id] || {}, { liste: l, t: Date.now() }); setTimeout(ouvrir, 0); } }).catch(() => {});
     void dialog;

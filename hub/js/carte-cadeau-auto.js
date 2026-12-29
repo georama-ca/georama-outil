@@ -127,10 +127,10 @@ export async function cartesCadeauxAuto(ctx) {
         ctx.toast('Carte-cadeau en PDF envoyée à ' + actuel.client + ' (' + actuel.numero + ').');
       } catch (e) {
         const msg = e.code === 'consentement' ? 'il manque l’autorisation d’envoyer des courriels : Paramètres › Courriels aux clients › « Donner l’autorisation d’envoyer »' : (e.message || 'envoi impossible');
-        m.modifier('commandes', c.id, { carteCadeauPdf: { erreur: msg, essais: e.code === 'consentement' ? 0 : essais, le: new Date().toISOString() } }, true);
+        m.modifier('commandes', c.id, { carteCadeauPdf: { erreur: msg, essais: e.code === 'consentement' || e.code === 'non_connecte' ? 0 : essais, le: new Date().toISOString() } }, true);
         m.avertir('local');
         try { localStorage.removeItem(VERROU + c.id); } catch (x) { /* rien */ }
-        if (e.code === 'consentement') break;
+        if (e.code === 'consentement' || e.code === 'non_connecte') break;
       }
     }
   } finally { enCours = false; }
