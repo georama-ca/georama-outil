@@ -5415,6 +5415,7 @@ V70V9|EauxMortes|Eaux Mortes, Lac des|92|47.5365,-70.8509,47.5407,-70.8342,47.53
   const CASES = { sb: ["bats", "tanks", "cheminees"], sk: ["pistes", "nordique", "remontees", "pylones"], sg: ["golf"],
     si: ["indus", "carriere", "parking", "sable"], sr: ["rail", "electrique"], sp: ["sport", "parc", "sentiers", "arbres", "camping"] };
   function filtrer(s) {
+    if (s && profilActif === "ville") return Object.assign({}, s, { electrique: [] });   // v4.61 : pas de pylônes en Ville, comme Production
     if (!s || (profilActif !== "entreprise" && profilActif !== "ferme")) return s;
     const r = Object.assign({}, s);
     Object.keys(CASES).forEach((id) => {
@@ -7800,7 +7801,7 @@ window.addEventListener("message", function (e) {
     const segsElec = [];
     try {
       const sd = window.georamaSite && window.georamaSite.donnees(d);
-      const caseSr = $("sr"), voit = !caseSr || caseSr.checked || (profilActif !== "entreprise" && profilActif !== "ferme") || coucheVue("elec");
+      const caseSr = $("sr"), voit = profilActif !== "ville" && (!caseSr || caseSr.checked || (profilActif !== "entreprise" && profilActif !== "ferme") || coucheVue("elec"));
       if (sd && voit) (sd.electrique || []).forEach((l) => {
         for (let k = 0; k + 1 < l.length; k++) {
           const a = versZone(d, l[k][0], l[k][1]), b = versZone(d, l[k + 1][0], l[k + 1][1]);
