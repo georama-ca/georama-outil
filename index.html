@@ -8106,24 +8106,62 @@ window.addEventListener("message", function (e) {
     return [w * 1000 * 0.012, w * 1000 * 0.024];
   };
   // Distance à la rive (m) sur une grille (chanfrein 2 passes, pas dx × dy)
-  function distanceRive(M, W, H, dx, dy) {
-    const D = new Float32Array(W * H), INF = 1e12, dd = Math.max(dx, dy);
-    for (let q = 0; q < W * H; q++) D[q] = M[q] ? INF : 0;
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      const q = y * W + x; if (!D[q]) continue;
-      let v = D[q];
-      if (x > 0) v = Math.min(v, D[q - 1] + dx); else v = Math.min(v, dx);
-      if (y > 0) { v = Math.min(v, D[q - W] + dy); if (x > 0) v = Math.min(v, D[q - W - 1] + dd); if (x < W - 1) v = Math.min(v, D[q - W + 1] + dd); } else v = Math.min(v, dy);
-      D[q] = v;
+  function distanceRive(M, W, H, dx, dy) {              // v4.61 : vraie distance (avant : des carrés autour des îles)
+    const D = new Float32Array(W * H), S = new Int32Array(W * H).fill(-1);
+    for (let q = 0; q < W * H; q++) if (M[q]) D[q] = 1e12; else S[q] = q;
+    const voir = (q, x, y, r) => { const s = S[r]; if (s < 0) return; const sx = s % W, v = Math.hypot((x - sx) * dx, (y - (s - sx) / W) * dy); if (v < D[q]) { D[q] = v; S[q] = s; } };
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) { const q = y * W + x; if (!D[q]) continue; if (x > 0) voir(q, x, y, q - 1); if (y > 0) { voir(q, x, y, q - W); if (x > 0) voir(q, x, y, q - W - 1); if (x < W - 1) voir(q, x, y, q - W + 1); } }
+      for (let x = W - 2; x >= 0; x--) { const q = y * W + x; if (D[q]) voir(q, x, y, q + 1); }
     }
-    for (let y = H - 1; y >= 0; y--) for (let x = W - 1; x >= 0; x--) {
-      const q = y * W + x; if (!D[q]) continue;
-      let v = D[q];
-      if (x < W - 1) v = Math.min(v, D[q + 1] + dx); else v = Math.min(v, dx);
-      if (y < H - 1) { v = Math.min(v, D[q + W] + dy); if (x < W - 1) v = Math.min(v, D[q + W + 1] + dd); if (x > 0) v = Math.min(v, D[q + W - 1] + dd); } else v = Math.min(v, dy);
-      D[q] = v;
+    for (let y = H - 1; y >= 0; y--) {
+      for (let x = W - 1; x >= 0; x--) { const q = y * W + x; if (!D[q]) continue; if (x < W - 1) voir(q, x, y, q + 1); if (y < H - 1) { voir(q, x, y, q + W); if (x < W - 1) voir(q, x, y, q + W + 1); if (x > 0) voir(q, x, y, q + W - 1); } }
+      for (let x = 1; x < W; x++) { const q = y * W + x; if (D[q]) voir(q, x, y, q - 1); }
     }
     return D;
+  }
+  // v4.61 : le bord du cadre n'est pas une rive (il dessinait une piscine rectangulaire) : la vraie rive est cherchée
+  // jusqu'à une zone trois fois plus grande que le cadre, dans les tuiles de la carte, comme le fait Production
+  async function riveLarge(e) {
+    const GT = window.georamaTuiles, F = 3, NX = 240, hw = (F * e.w) / 2, hh = F * demiHauteur(e.w, e.shape), NY = Math.max(8, Math.round((NX * hh) / hw));
+    const { kLat, kLon } = facteurs(e.lat0), a = ((e.deg || 0) * Math.PI) / 180, C = Math.cos(a), S = Math.sin(a), R = Math.hypot(hw, hh);
+    const o = await GT.objets([e.lat0 - R / kLat, e.lon0 - R / kLon, e.lat0 + R / kLat, e.lon0 + R / kLon], ["water"], 13);
+    const cv = document.createElement("canvas"); cv.width = NX; cv.height = NY; const g = cv.getContext("2d", { willReadFrequently: true });
+    (o.water || []).forEach((f) => { if (f.type !== 3 || f.props.class === "swimming_pool") return;
+      GT.polygones(f).forEach((p) => { g.beginPath(); p.forEach((r) => { r.forEach((q, i) => { const X = (q[1] - e.lon0) * kLon, Y = (q[0] - e.lat0) * kLat, x = X * C - Y * S, y = X * S + Y * C, px = ((x + hw) / (2 * hw)) * NX, py = ((y + hh) / (2 * hh)) * NY; i ? g.lineTo(px, py) : g.moveTo(px, py); }); g.closePath(); }); g.fill("evenodd"); }); });
+    const d = g.getImageData(0, 0, NX, NY).data, M = new Uint8Array(NX * NY); for (let q = 0; q < M.length; q++) M[q] = d[4 * q + 3] > 100 ? 1 : 0;
+    const D = distanceRive(M, NX, NY, (2000 * hw) / NX, (2000 * hh) / NY);
+    return (x, y) => {                                  // x, y en km dans le repère du cadre ; distance à la rive en m
+      const fx = Math.max(0, Math.min(NX - 1.001, ((x + hw) / (2 * hw)) * NX - 0.5)), fy = Math.max(0, Math.min(NY - 1.001, ((y + hh) / (2 * hh)) * NY - 0.5)), i = Math.floor(fx), j = Math.floor(fy), u = fx - i, v = fy - j, q = j * NX + i;
+      return (D[q] * (1 - u) + D[q + 1] * u) * (1 - v) + (D[q + NX] * (1 - u) + D[q + NX + 1] * u) * v;
+    };
+  }
+  // couleurs réparties comme dans Production quand la rive est loin : à peu près la moitié du lac peu profonde, un septième en fosse
+  function seuils(D, d) {
+    const r = rayons(); if (!d.riveLarge) return r;
+    const v = [], p = Math.max(1, Math.floor(D.length / 20000)); for (let q = 0; q < D.length; q += p) if (D[q] > 0 && D[q] < 1e11) v.push(D[q]);
+    if (v.length < 20) return r;
+    v.sort((a, b) => a - b); const c = (x) => v[Math.floor(x * (v.length - 1))];
+    const r1 = Math.max(r[0], c(0.48)); return [r1, Math.max(r[1], c(0.86), r1 * 1.05)];
+  }
+  // rive proche (grille fine) ou rive hors du cadre (grille large) : la plus près des deux
+  function avecRiveLarge(D, W, H, d, haut) {
+    const h = d.riveLarge; if (!h) return D;
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+      const q = j * W + i; if (!D[q]) continue;
+      const x = haut ? ((i + 0.5) / W - 0.5) * d.w : (i / (W - 1) - 0.5) * d.w, y = haut ? d.hh * (1 - (2 * (j + 0.5)) / H) : d.hh * ((2 * j) / (H - 1) - 1), v = h(x, y);
+      if (v > 0 && v < D[q]) D[q] = v;
+    }
+    return D;
+  }
+  if (typeof v3Preparer === "function") {
+    const _p13 = v3Preparer;
+    v3Preparer = async function (e) {
+      let l = null; try { if (e && pecheActif()) l = riveLarge(e).catch(() => null); } catch (er) {}
+      const r = await _p13.apply(this, arguments);
+      if (r && l) r.riveLarge = await Promise.race([l, new Promise((ok) => setTimeout(ok, 8000))]);
+      return r;
+    };
   }
   const lisse = (D, W, H) => {          // petit flou 3 × 3 pour adoucir le fond
     const O = new Float32Array(D.length);
@@ -8161,8 +8199,8 @@ window.addEventListener("message", function (e) {
         }
         if (!n) return;
         const mpp = t.mpp || (d.w * 1000) / TW;
-        const D = distanceRive(M, TW, TH, mpp, mpp);
-        const [r1, r2] = rayons();
+        const D = avecRiveLarge(distanceRive(M, TW, TH, mpp, mpp), TW, TH, d, true);
+        const [r1, r2] = seuils(D, d);
         const c = (h) => hexRVB(h).map((v) => v * 255);
         const [cH, cP, cF] = [BATHY_COULEURS.hautFond, BATHY_COULEURS.profond, BATHY_COULEURS.fosse].map(c);
         const im = g.getImageData(0, 0, TW, TH), px = im.data;
@@ -8186,9 +8224,9 @@ window.addEventListener("message", function (e) {
       if (!d.eau || !d.N || !d.M) return;
       const W = d.N + 1, H = d.M + 1;
       const dx = (d.w * 1000) / d.N, dy = (2 * d.hh * 1000) / d.M;
-      let D = distanceRive(d.eau, W, H, dx, dy);
+      let D = avecRiveLarge(distanceRive(d.eau, W, H, dx, dy), W, H, d, false);
       D = lisse(lisse(D, W, H), W, H);
-      const [, r2] = rayons();
+      const [, r2] = seuils(D, d);
       const plein = Math.max(1, r2 * 1.5);                  // distance où le lac atteint sa profondeur maximale
       const pas = Math.min(dx, dy);
       let largeurMm = 254;
@@ -8205,16 +8243,23 @@ window.addEventListener("message", function (e) {
       Z = flou(flou(Z));
       const nbDessus = 6 * d.N * d.M, fondMin = 5 / largeurMm;
       const noeud = new Int32Array(nbDessus).fill(-1);
-      const touche = new Uint8Array(nbDessus / 3);
+      const touche = new Uint8Array(nbDessus / 3), Y0 = new Float32Array(W * H).fill(-1);
       for (let k = 0; k < nbDessus; k++) {
         const x = P[3 * k], z = P[3 * k + 2];
         const gi = Math.round((x + 0.5) * d.N), gj = Math.round(((d.hh - z * d.w) / (2 * d.hh)) * d.M);
         if (gi < 0 || gj < 0 || gi > d.N || gj > d.M) continue;
         const q = gj * W + gi;
-        noeud[k] = q;
+        noeud[k] = q; if (Y0[q] < 0) Y0[q] = P[3 * k + 1];
         if (Z[q] < 1e-5) continue;
         P[3 * k + 1] -= Z[q];
         touche[Math.floor(k / 3)] = 1;
+      }
+      // v4.61 : les côtés de la maquette descendent avec le fond (sinon un mur entoure le lac, comme une baignoire)
+      for (let k = nbDessus; k < P.length / 3; k++) {
+        if (P[3 * k + 1] < 1e-6) continue;
+        const fx = Math.max(0, Math.min(d.N - 1e-4, (P[3 * k] + 0.5) * d.N)), fy = Math.max(0, Math.min(d.M - 1e-4, ((d.hh - P[3 * k + 2] * d.w) / (2 * d.hh)) * d.M)), i = Math.floor(fx), j = Math.floor(fy), q = j * W + i, u = fx - i, v = fy - j;
+        const m = (A) => (A[q] * (1 - u) + A[q + 1] * u) * (1 - v) + (A[q + W] * (1 - u) + A[q + W + 1] * u) * v, z = m(Z);
+        if (z > 1e-5 && Math.abs(P[3 * k + 1] - m(Y0)) < 0.004) P[3 * k + 1] -= z;
       }
       // v4.47 : le fond du lac ne perce plus le dessous de la maquette (tache verte au milieu du lac Saint-Jean) : comme dans
       // Production, tout monte pour garder 5 mm de socle sous le point le plus creux
