@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<!-- Outil Georama v4.61 (2026-12-28) -->
+<!-- Outil Georama v4.63 (2026-12-29) -->
+<!-- v4.63 : petite zone (moins d'environ 890 m) : arbres, chemins et lignes de lot ajustés tout seuls, comme Production 5.89 -->
 <!-- v4.61, Lignes électriques : case « Lignes électriques (pylônes en 3D) » (code E du lien) en Terre (cochée au départ), Chasse, Pêche, Sommet et Ferme ; une ligne en petits bouts garde tous ses pylônes (un seul sortait en Entreprise) ; un pylône tous les 700 m et 3,6 mm au moins entre deux, comme Production -->
 <!-- v4.59, Anglais : avec lang=en dans l’adresse (page /en/create/ du site), l’outil s’affiche en anglais (langue/en.js), s’ouvre sur le Canada et met lang=en dans le lien de la maquette, que Production lit pour la légende. Rien ne change en français. -->
 <!-- v4.59, Ontario : couches de l’Ontario dans les mêmes cases (eau, bathymétrie, forêt, chemins, cultures, milieux humides, lots et concessions), 4 cases propres à l’Ontario (cantons, UGF, terres de la Couronne, parcs : codes T, W, C, P), recherche et municipalités de l’Ontario ; rien ne change au Québec. Demande Production avec ontario.py. -->
@@ -462,7 +463,7 @@ body.mode-vignette .v3-barre,body.mode-vignette #murSrc,body.mode-vignette #murB
 </div>
 <p class="g-rassure" id="gRassure" hidden>Garantie de qualité 30 jours · Chez vous en environ 1 mois · Livraison incluse partout au Canada</p>
 <p class="g-noel" id="gNoel" hidden>Commandée d’ici le 1er décembre : reçue pour Noël</p>
-<p class="g-version">Outil Georama v4.61 · 2026-12-28</p>
+<p class="g-version">Outil Georama v4.63 · 2026-12-29</p>
 </div>
 </aside>
 </div>
@@ -4312,13 +4313,13 @@ V70V9|EauxMortes|Eaux Mortes, Lac des|92|47.5365,-70.8509,47.5407,-70.8342,47.53
     const g = cv.getContext("2d", { willReadFrequently: true });
     g.strokeStyle = "#000"; g.lineCap = g.lineJoin = "round";
     const px = (lat, lon) => { const [x, y] = versZone(d, lat, lon); return [((x + d.w / 2) / d.w) * TW, ((d.hh - y) / (2 * d.hh)) * TH]; };
-    const mm = TW / 254;
+    const mm = TW / 254, PZ = window.georamaPetiteZone(d.w);
     let nb = 0;
     (o.transportation || []).forEach((f) => {
       if (f.type !== 2 || f.props.brunnel === "tunnel") return;
       const cl = f.props.class || "";
       if (!ART.test(cl) && !AUTRES.test(cl)) return;
-      g.lineWidth = Math.max(2, (grande ? 1.2 : ART.test(cl) ? 2 : 1) * mm);
+      g.lineWidth = Math.max(2, (grande ? 1.2 : ART.test(cl) ? PZ.route : PZ.chemin) * mm);
       f.traits.forEach((pts) => {
         if (pts.length < 2) return;
         g.beginPath(); pts.forEach((p, i) => { const [x, y] = px(p[0], p[1]); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); nb++;
@@ -4329,6 +4330,17 @@ V70V9|EauxMortes|Eaux Mortes, Lac des|92|47.5365,-70.8509,47.5407,-70.8342,47.53
     for (let q = 0; q < TW * TH; q++) if (a[4 * q + 3] > 100) M[q] = 1;
     return M;
   }
+  // v4.63 : petite zone (moins d'environ 890 m de large) : arbres plus gros, plus hauts et plus nombreux, chemins, cours d'eau et
+  // lignes de lot plus larges. Mêmes valeurs que Georama Production (config.reglages_petite_zone) : changer les deux ensemble.
+  window.georamaPetiteZone = (w) => {
+    const non = { t: 0, f: 1, nb: 1, taille: 1, haut: 1, chemin: 1, route: 2 };
+    if (typeof profilActif === "undefined" || profilActif === "ville" || profilActif === "entreprise") return non;
+    let k = 1; try { k = (window.georamaFormat && window.georamaFormat().k) || 1; } catch (e) {}
+    const m = w / 0.254 / k, t = Math.max(0, Math.min(1, (3.5 - m) / (3.5 - 1.22)));
+    if (!(t > 0)) return non;
+    const f = Math.min(4, Math.max(1, 2.5 / m)), s = Math.min(1, (f - 1) / (2.5 / 1.22 - 1));
+    return { t, f, nb: 1 + 0.95 * t, taille: 1 + 2.9 * t, haut: 1 + 3.55 * t, chemin: Math.max(f, 1 + 3.1 * s), route: Math.max(2 * f, 2 + 3.8 * s) };
+  };
   // Dilatation rapide (fenêtre carrée de rayon r, en deux passes) : épaissit un masque
   function dilater(M, W, H, r) {
     if (!M || r < 1) return M;
@@ -4407,13 +4419,14 @@ V70V9|EauxMortes|Eaux Mortes, Lac des|92|47.5365,-70.8509,47.5407,-70.8342,47.53
       if (lacsLidar) { eau = eau || new Uint8Array(TW * TH); for (let q = 0; q < TW * TH; q++) if (lacsLidar[q]) eau[q] = 1; }
       // v4.10 : chemins plus larges (environ 1,2 mm sur la maquette) ; rivières permanentes environ 1 mm,
       // ruisseaux intermittents fins (largeur du tracé LiDAR, environ 0,5 mm)
-      let routes = dilater(routesFin, TW, TH, Math.max(1, Math.round(TW / 512)));
+      const PZ = window.georamaPetiteZone(d.w);
+      let routes = dilater(routesFin, TW, TH, Math.max(1, Math.round((PZ.chemin * TW) / 512)));
       if (routesOSM) { routes = routes || new Uint8Array(TW * TH); for (let q = 0; q < TW * TH; q++) if (routesOSM[q]) routes[q] = 1; }
       let ruisseaux = null;
       if (ruisFin) {
         const perm = new Uint8Array(TW * TH);
         for (let q = 0; q < TW * TH; q++) if (ruisFin[q] === 1) perm[q] = 1;
-        const permL = dilater(perm, TW, TH, Math.max(1, Math.round(TW / 1024)));
+        const permL = dilater(perm, TW, TH, Math.max(1, Math.round((PZ.f * TW) / 1024)));
         ruisseaux = new Uint8Array(TW * TH);
         for (let q = 0; q < TW * TH; q++) if (permL[q] || ruisFin[q]) ruisseaux[q] = 1;
       }
@@ -4516,8 +4529,9 @@ V70V9|EauxMortes|Eaux Mortes, Lac des|92|47.5365,-70.8509,47.5407,-70.8342,47.53
       g.fillStyle = "rgba(20,22,20,0.38)"; g.fill("evenodd"); g.restore();
     }
     // Contour du lot
-    lots.forEach((ring) => trait(ring, "rgba(0,0,0,0.35)", 5.5 * k, true));
-    lots.forEach((ring) => trait(ring, pal.ligne, 3.2 * k, true));
+    const fLot = window.georamaPetiteZone(d.w).f;
+    lots.forEach((ring) => trait(ring, "rgba(0,0,0,0.35)", (3.2 * fLot + 2.3) * k, true));
+    lots.forEach((ring) => trait(ring, pal.ligne, 3.2 * fLot * k, true));
     // Tracé GPX et sentiers dessinés
     lignesTrace().forEach((l) => { trait(l, "rgba(255,255,255,0.35)", 5 * k, false); trait(l, "#141614", 3 * k, false); });
     // v4.12 : noms gravés (Ville) peints en dernier, par-dessus les rues
@@ -7849,7 +7863,8 @@ window.addEventListener("message", function (e) {
     // v4.10 : arbres comme Georama Production — une cime détectée dans la canopée LiDAR = un arbre.
     // Cimes = maxima locaux (fenêtre d'environ 1 mm), rayon 0,45 à 0,95 mm selon la hauteur,
     // cimes qui se chevauchent fusionnées (on garde la plus haute), hauteur 0,6 à 2,4 mm.
-    const ESP_MM = 1.0, RMIN = 0.45, RMAX = 0.95, HMIN = 0.6, HMAX = 2.4;
+    const PZ = window.georamaPetiteZone(z.w), ESP_MM = Math.max(0.3, PZ.taille / Math.sqrt(PZ.nb)), RMIN = 0.45 * PZ.taille, RMAX = 0.95 * PZ.taille, HMIN = 0.6 * PZ.haut, HMAX = 2.4 * PZ.haut;
+    const SERRE = Math.max(0.35, (0.85 * (1 + 0.6 * PZ.t ** 3)) / Math.sqrt(PZ.nb));   // v4.63 : petite zone, comme Production (plus d'arbres = plus serrés)
     const cap = TEL() ? 14000 : 35000;
     // v4.10 : pas d'arbres sur les chemins ni dans les ruisseaux (couloir calculé avec la texture)
     let couloirs = null;
@@ -7862,6 +7877,16 @@ window.addEventListener("message", function (e) {
       const c = couloirs, i = Math.floor(((x + c.w / 2) / c.w) * c.TW), j = Math.floor(((c.hh - y) / (2 * c.hh)) * c.TH);
       return i >= 0 && j >= 0 && i < c.TW && j < c.TH && c.M[j * c.TW + i] === 1;
     };
+    // v4.63 : gros arbres : la ligne du lot reste visible (1 mm libre de chaque côté)
+    const segsLot = [], dLot = (0.4 * PZ.f + 1) * kmParMm;
+    if (PZ.t > 0.17) (z.lots || []).forEach((r) => r.forEach((p, i) => {
+      const q = r[(i + 1) % r.length], a = versZone(d, p.lat, p.lng), b = versZone(d, q.lat, q.lng);
+      segsLot.push([a[0], a[1], b[0], b[1]]);
+    }));
+    const surLot = (x, y) => segsLot.some(([ax, ay, bx, by]) => {
+      const vx = bx - ax, vy = by - ay, L2 = vx * vx + vy * vy || 1e-12, t = Math.max(0, Math.min(1, ((x - ax) * vx + (y - ay) * vy) / L2));
+      return Math.hypot(x - ax - vx * t, y - ay - vy * t) < dLot;
+    });
     // v4.12 : pas d'arbres sur les barrages, digues, centrales, ponts, bâtiments et stationnements
     let surOuvrage = null;
     try { surOuvrage = typeof window.georamaOuvrages === "function" ? window.georamaOuvrages(d, versZone) : null; } catch (e) {}
@@ -7895,6 +7920,7 @@ window.addEventListener("message", function (e) {
       const px = gx(i) + (hasard(i, j, 1) - 0.5) * pasK, py = gy(j) + (hasard(i, j, 2) - 0.5) * pasK;
       if (segsElec.length && dansCouloir(px, py)) continue;
       if (couloirs && surCouloir(px, py)) continue;
+      if (PZ.t > 0.17 && surLot(px, py)) continue;
       if (surOuvrage && surOuvrage(px, py)) continue;
       const rmm = (RMIN + (RMAX - RMIN) * Math.max(0, Math.min(1, (h - 3) / 25))) * (0.92 + 0.16 * hasard(i, j, 3));
       cand.push([px, py, h, rmm, i, j]);
@@ -7908,7 +7934,7 @@ window.addEventListener("message", function (e) {
       let libre = true;
       for (let dj = -1; dj <= 1 && libre; dj++) for (let di = -1; di <= 1 && libre; di++) {
         const l = grilleA.get((cj + dj) * gW + ci + di); if (!l) continue;
-        for (const o of l) if (Math.hypot(o[0] - t[0], o[1] - t[1]) < 0.85 * (o[3] + t[3]) * kmParMm) { libre = false; break; }
+        for (const o of l) if (Math.hypot(o[0] - t[0], o[1] - t[1]) < SERRE * (o[3] + t[3]) * kmParMm) { libre = false; break; }
       }
       if (!libre) continue;
       gardes.push(t);
@@ -7923,7 +7949,7 @@ window.addEventListener("message", function (e) {
     const vertF = hexRVB(COUL_FEUILLU[gam] || COUL_FEUILLU.boreal), couvert = vg || typeof window.georamaCouvert !== "function" ? null : window.georamaCouvert(d);
     const zoneArbre = vg || typeof window.georamaZoneArbre !== "function" ? null : window.georamaZoneArbre(d);
     const tri = (a, b, c, nn, col) => { P.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]); N.push(nn[0], nn[1], nn[2], nn[0], nn[1], nn[2], nn[0], nn[1], nn[2]); C.push(col[0], col[1], col[2], col[0], col[1], col[2], col[0], col[1], col[2]); };
-    const n = 6, cs = [], sn = [];
+    const n = PZ.taille > 1.8 ? 12 : 6, cs = [], sn = [];   // gros arbres : plus ronds
     for (let i = 0; i <= n; i++) { cs.push(Math.cos((i / n) * 2 * Math.PI)); sn.push(Math.sin((i / n) * 2 * Math.PI)); }
     let compte = 0;
     for (const [px, py, hc, rmm, i, j] of gardes) {
