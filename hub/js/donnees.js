@@ -458,6 +458,9 @@ export function paiementsWix(m) {
   const s = ((m.externes.statsWix || [])[0]) || null;
   return ((s && s.paiements) || []).filter(p => p.statut === 'APPROVED' && (p.type || 'SALE') === 'SALE' && Number(p.montant) > 0);
 }
+// v1.33.0 : le lien de paiement d'une facture du hub s'appelle « Facture F-2026-001 · Paiement complet »
+const payeFacture = (p, c) => !!(c.facture && c.facture.numero) && String(p.libelle || '').startsWith('Facture ' + c.facture.numero + ' ');
+export function factureWix(m, c) { return paiementsWix(m).filter(p => payeFacture(p, c)); }
 export function jourPaiement(p) { const d = new Date(p.date); return isNaN(d) ? String(p.date || '').slice(0, 10) : isoJour(d); }
 // Ventes = paiements reçus par Wix + commandes du hub qui n'ont pas été payées par Wix (ex. comptant).
 export function ventes(m, periode) {
@@ -465,7 +468,7 @@ export function ventes(m, periode) {
   const wix = paiementsWix(m);
   // Une commande payée par Wix (boutique : wixId ; facture Wix : paiementsWix = ids des paiements) n'est comptée qu'une fois :
   // la partie payée par Wix vient des paiements, seul le reste (ex. virement Interac, comptant) vient de la commande.
-  const recuWix = c => wix.filter(p => (c.wixId && p.commandeWix === c.wixId) || (Array.isArray(c.paiementsWix) && c.paiementsWix.includes(p.id)))
+  const recuWix = c => wix.filter(p => (c.wixId && p.commandeWix === c.wixId) || (Array.isArray(c.paiementsWix) && c.paiementsWix.includes(p.id)) || payeFacture(p, c))
     .reduce((t, p) => t + Math.max(0, Number(p.montant) - (Number(p.rembourse) || 0)), 0);
   // v1.18.0 : une commande Wix à plusieurs articles = plusieurs fiches du hub (une par article). Le paiement Wix
   // couvre toute la commande : il est comparé au total de la commande Wix (livraison comptée une seule fois),

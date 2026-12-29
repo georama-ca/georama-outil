@@ -5,6 +5,7 @@ import {
   prochainNumero, synchroniserPlaques, demandeApprobation, estActive, taxesDe, reglages, plaquesDe, ETAPES, journaliser, icoSegment,
   datePromise, promesseClient, adresseTexte, adresseRemplie, soldeDe, soumissionsProduction, cleSoumission, agent,
 } from '../donnees.js';
+import { ouvrirFacture } from '../facture.js';
 import { ouvrirCourriel, suggestion, nomModele } from '../courriels.js';
 
 // Petite fête quand une maquette part chez son client
@@ -112,7 +113,10 @@ export function ouvrirCommande(ctx, id, prerempli = {}) {
       }
       const sauvee = m.mettre('commandes', fiche, true);
       synchroniserPlaques(m, sauvee);
-      if (!existante && sauvee.soumission) demanderReprise(ctx, sauvee);
+      if (!existante && sauvee.soumission) {
+        demanderReprise(ctx, sauvee);
+        if (!sauvee.payee && (agent(m).capacites || {}).facture) setTimeout(() => ouvrirFacture(ctx, sauvee.id), 300);   // v1.33.0 : la facture suit
+      }
       const lien = '#/production/fiche/' + sauvee.id;
       if (!existante) journaliser(m, 'Nouvelle commande ' + sauvee.numero + ' : ' + sauvee.client + ' (' + nomSegment(sauvee.segment) + ')', lien, 'commande');
       else if (existante.statut !== sauvee.statut) journaliser(m, sauvee.numero + ' passe à « ' + statut(sauvee.statut).nom + ' »', lien, 'commande');

@@ -10,6 +10,7 @@ function pjParDefaut(choix, f, fichiers) {
     const rendu = fichiers.find(x => /rendu/i.test(x.nom) && x.image) || fichiers.find(x => x.image);
     return rendu && rendu.nom === f.nom;
   }
+  if (choix === 'facture') return /^Facture_Georama_.*\.pdf$/i.test(f.nom);
   if (choix === 'recue') return /^(Maquette|Confirmation|Previsualisation)_.*\.pdf$/i.test(f.nom);
   if (choix === 'confirmation') return /^(Maquette|Confirmation)_Georama_[A-Z0-9-]+\.pdf$/i.test(f.nom);
   return false;
@@ -74,6 +75,23 @@ En bref :
 - Livraison prévue : vers le {date_livraison}
 
 Nous vous écrirons dès qu'elle passe en production. Pour toute question, répondez simplement à ce courriel.
+
+{signature}`,
+  },
+  {
+    // v1.33.0 : facture préparée par le hub (lien Wix ou dépôt direct), PDF joint
+    id: 'facture', nom: 'Facture',
+    objet: 'Votre facture Georama {facture} ({lieu})',
+    corps: `Bonjour {prenom},
+
+Merci pour votre confiance. Vous trouverez ci-joint la facture {facture} pour votre maquette ({lieu}), avec nos modalités et conditions.
+
+Montant à payer : {facture_montant}
+{facture_paiement}
+
+L'impression commence une fois le paiement reçu.
+
+Pour toute question, répondez simplement à ce courriel.
 
 {signature}`,
   },
@@ -258,6 +276,12 @@ export function remplir(texte, c, ctx) {
     lien_zone: c.lien || '',
     total: argent(ht + t.tps + t.tvq, 2),
     signature: signature(ctx),
+    facture: (c.facture || {}).numero || '[numéro de facture]',
+    facture_montant: c.facture ? argent(c.facture.montant, 2) : '[montant]',
+    facture_paiement: [['carte', '- Par carte : bouton « Payer en ligne » dans la facture'],
+      ['interac', '- Par virement Interac : à info@georama.ca, avec le numéro ' + ((c.facture || {}).numero || 'de la facture') + ' dans le message'],
+      ['virement', '- Par virement bancaire : spécimen de chèque à la dernière page de la facture'],
+    ].filter(x => ((c.facture || {}).modes || []).includes(x[0])).map(x => x[1]).join('\n'),
     // v1.19.0 : fidélité (avis, sondage, référence)
     lien_avis: R.lienAvis || '',
     lien_sondage: R.lienSondage || '',
@@ -278,6 +302,7 @@ export function remplir(texte, c, ctx) {
 export function suggestion(c) {
   if (!c || !c.courriel || c.statut === 'annulee' || c.carteCadeau === true) return null;
   const envoyes = new Set((c.courriels || []).map(x => x.modele));
+  if (c.facture && !c.payee && !(c.courriels || []).some(x => x.modele === 'facture' && x.le >= (c.facture.le || ''))) return 'facture';
   const s = c.statut;
   if (s === 'approbation') return envoyes.has('approbation') ? null : (envoyes.has('recue') ? 'approbation' : 'recue');
   if (s === 'nouvelle') {
@@ -347,7 +372,7 @@ export function ouvrirCourriel(ctx, idCommande, idModele) {
   const m = ctx.m;
   const c = m.get('commandes', idCommande);
   if (!c) return;
-  const liste = modeles(m);
+  const liste = modeles(m).filter(x => x.id !== 'facture' || c.facture);
   let choix = idModele || suggestion(c) || (demandeApprobation(c) && c.statut === 'approbation' ? 'approbation' : 'recue');
   const envoyes = c.courriels || [];
   const direct = ctx.mode === 'm365';

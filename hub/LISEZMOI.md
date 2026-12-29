@@ -68,6 +68,13 @@ Les identifiants ne sont pas des secrets. Aucun mot de passe ne passe par le hub
 
 ## Journal des versions
 
+### v1.33.0 (28 décembre 2026) : facture après une soumission acceptée
+- « Client a accepté », puis Enregistrer : la fenêtre « Facture » s'ouvre. Paiement complet avant l'impression (pas d'acompte, décision du 28 déc.), par carte (lien Wix), virement Interac à info@georama.ca ou virement bancaire (spécimen de chèque) : les trois peuvent être offerts sur la même facture. Le PDF (Production 5.84) montre les lignes de la soumission et les modalités et conditions.
+- Lien Wix : créé par l'agent 1.20, une seule utilisation, réutilisé si le montant ne change pas, fermé s'il change (`factures/liens-wix.json`). La clé API doit avoir la permission des liens de paiement (Paylinks).
+- Spécimen de chèque : choisi une fois dans la fenêtre, gardé dans OneDrive (`factures/specimen-cheque.*`), ajouté en dernière page. Jamais dans ce dépôt.
+- Fiche de commande : bandeau Facture (voir, envoyer, noter le paiement, facturer un solde s'il en reste un). Un seul numéro F-AAAA-NNN par commande. Nouveau modèle de courriel « Facture », PDF coché d'office.
+- Un paiement par ce lien n'est pas importé comme nouvelle commande et n'est compté qu'une fois dans Finances.
+
 ### v1.32.2 (27 décembre 2026) : délais annoncés comme sur le site
 - Courriel « Confirmation (site) » : expédition 3 semaines après la commande (réglage « Délai de production »), livraison 1 mois après la commande. Si la file d'impression est plus longue, les dates reculent (fin planifiée + 2 jours de finition, puis transit). Avant : la date venait de la file seulement, trop tôt quand elle est courte. Récupération : prête 3 semaines après la commande.
 - « Commande reçue » et « En production » : `{date_livraison}` (même date) au lieu de la date promise du hub, qui est la date d'expédition. Commandes de Noël : rien ne change.

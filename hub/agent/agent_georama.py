@@ -40,7 +40,7 @@ import urllib.error
 import urllib.request
 from urllib.parse import urlparse, parse_qs
 
-VERSION = '1.19.0'
+VERSION = '1.20.0'
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ICI)
 
@@ -425,6 +425,11 @@ def commandes_wix(cfg):
         if o.get('status') in ('INITIALIZED',) or o.get('archived'):
             DIAG_WIX['ecartees'].append('%s : statut %s%s' % (o.get('number'), o.get('status'), ' archivée' if o.get('archived') else ''))
             continue
+        # 1.20 : paiement d'une facture du hub par lien Wix : la commande existe déjà, ce n'est pas une nouvelle vente
+        noms_li = [((li.get('productName') or {}).get('original') or '') for li in o.get('lineItems', [])]
+        if noms_li and all(re.match(r'Facture F-\d', n) for n in noms_li):
+            DIAG_WIX['ecartees'].append('%s : paiement de la %s' % (o.get('number'), noms_li[0][:60]))
+            continue
         contact = (o.get('billingInfo') or {}).get('contactDetails') or {}
         nom = ' '.join(x for x in (contact.get('firstName'), contact.get('lastName')) if x) or (o.get('buyerInfo') or {}).get('email', 'Client Wix')
         livraison = ((o.get('shippingInfo') or {}).get('title') or '').lower()
@@ -580,7 +585,8 @@ class Agent:
         self.menage_conflits()
         pont = bool(self.pont())
         capacites = {'rendu': True, '3mf': pont or bool(self.cfg.get('commande_3mf')), 'apercu': pont, 'pdf': pont,
-                     'gabarit': self.connait_gabarit(), 'fiche': self.connait_fiche(), 'lien3d': self.connait_lien3d(), 'reprise': self.connait_reprise(),
+                     'gabarit': self.connait_gabarit(), 'fiche': self.connait_fiche(), 'lien3d': self.connait_lien3d(), 'reprise': self.connait_reprise(), 'facture': self.connait_facture(),
+                     'specimen': bool(self.specimen()),
                      'imprimantes': bool(self.imprimantes), 'ams': bool(self.imprimantes),
                      'wix': bool(self.cfg.get('wix_cle_api') and self.cfg.get('wix_site_id')),
                      'stats_wix': bool(self.cfg.get('wix_cle_api') and self.cfg.get('wix_site_id')),
@@ -853,6 +859,9 @@ class Agent:
             c = par_id.get(t.get('commande')) or {}
             dossier = self.chemin('commandes', nom_dossier(c.get('numero') or t.get('numero')))
             os.makedirs(dossier, exist_ok=True)
+            if t.get('type') == 'facture':                 # 1.20 : facture au client (Production 5.84)
+                self.facture(t, c, dossier)
+                return
             if t.get('type') == 'rendu':
                 fichiers = sorted(f for f in glob.glob(os.path.join(dossier, '*.3mf')) if not est_gabarit(f))
                 if not fichiers:
@@ -1039,6 +1048,134 @@ class Agent:
             self.resultat(t['id'], statut='erreur', fin=maintenant(), message='Projet non rattaché : %s' % e)
         finally:
             self.travail_en_cours = None
+
+    def connait_facture(self):
+        """1.20 : produire_hub.py de Production sait faire une facture (Production 5.84)."""
+        pt = self.pont()
+        if not pt:
+            return False
+        try:
+            with open(pt[1], encoding='utf-8', errors='replace') as f_:
+                return 'def faire_facture' in f_.read()
+        except OSError:
+            return False
+
+    def specimen(self):
+        """1.20 : spécimen de chèque le plus récent du dossier factures (présence seulement ; le contenu n'est jamais lu ici)."""
+        l = [f for e in ('pdf', 'png', 'jpg', 'jpeg') for f in glob.glob(self.chemin('factures', 'specimen-cheque*.' + e))]
+        return max(l, key=os.path.getmtime) if l else ''
+
+    def facture(self, t, c, dossier):
+        """1.20 : facture PDF. Carte : lien de paiement Wix (une seule utilisation, réutilisé si le montant ne change pas).
+        Virement bancaire : le spécimen de chèque est ajouté à la fin. Rien n'est envoyé au client."""
+        import stats
+        opt = t.get('options') or {}
+        champs = dict(opt.get('champs') or {})
+        num_f = str(champs.get('facture') or '')
+        base = {'type': 'facture', 'commande': t.get('commande'), 'debut': maintenant()}
+        self.travail_en_cours = 'Facture ' + num_f
+        self.resultat(t['id'], statut='en_cours', message='Facture en préparation…', **base)
+        self.signal()
+        try:
+            if not self.connait_facture():
+                raise RuntimeError('il faut Georama Production 5.84 ou plus')
+            champs['numero'] = c.get('numero') or champs.get('numero') or ''     # numéro du hub parfois corrigé (doublon)
+            racine = os.path.join(self.cfg.get('dossier_production') or '', 'commandes')
+            projet = 'georama_' + re.sub(r'[^\w\-]', '_', champs['numero'])
+            if not os.path.exists(os.path.join(racine, projet, 'soumission.json')) and re.fullmatch(r'georama_[\w\-]+', str(opt.get('dossier') or '')):
+                projet = opt['dossier']
+
+            def production(plus):
+                code, res, err = self.appeler_production(['--mode', 'facture', '--dossier', projet, '--sortie', dossier,
+                                                          '--facture-json', json.dumps(dict(champs, **plus))], 180)
+                if code or res.get('statut') != 'fait':
+                    log.error('Facture arrêtée, code %s : %s', code, err[-2000:])
+                    raise RuntimeError(res.get('message') or 'Georama Production s’est arrêté')
+                return res
+            plus, note, specimen = {}, '', None
+            modes = champs.get('modes') or []
+            if 'virement' in modes and not opt.get('specimen'):
+                specimen = self.specimen()
+                if not specimen:
+                    raise RuntimeError('spécimen de chèque manquant')
+            elif 'virement' in modes:
+                rel = str(opt.get('specimen') or '').replace('\\', '/')
+                if not re.fullmatch(r'factures/specimen-cheque[^/\\:]*\.(pdf|jpg|jpeg|png)', rel, re.I):
+                    raise RuntimeError('spécimen de chèque manquant')
+                specimen = self.chemin(*rel.split('/'))
+                if not os.path.exists(specimen):
+                    raise RuntimeError('le spécimen de chèque n’est pas encore arrivé dans OneDrive : réessaie dans une minute')
+            if 'carte' in modes:
+                montant = production({'calcul_seul': True})
+                plus['lien'], note = self.lien_paiement(stats, num_f, montant['montant'], montant['libelle'], str(champs.get('projet') or ''))
+            res = production(plus)
+            if specimen:
+                self.ajouter_specimen(os.path.join(dossier, res['nom']), specimen)
+            self.resultat(t['id'], statut='fait', fin=maintenant(), fichiers=[res['nom']], montant=res['montant'],
+                          message='Facture prête.' + note)
+        except Exception as e:  # noqa: BLE001
+            self.resultat(t['id'], statut='erreur', fin=maintenant(), message='Facture non faite : %s' % e)
+        finally:
+            self.travail_en_cours = None
+
+    def lien_paiement(self, stats, num_f, montant, libelle, projet):
+        """1.20 : (adresse, note). Garde les liens dans factures/liens-wix.json pour ne jamais en créer deux pour le même montant."""
+        if not (self.cfg.get('wix_cle_api') and self.cfg.get('wix_site_id')):
+            raise RuntimeError('Wix n’est pas branché sur l’ordi de la maison')
+        fichier = self.chemin('factures', 'liens-wix.json')
+        liens = {x['id']: x for x in (lire_json(fichier, {'items': []}) or {}).get('items') or [] if x.get('id')}
+        vieux, note = liens.get(num_f), ''
+        try:
+            etat = ''
+            if vieux:
+                etat = (stats.wix(self.cfg, 'GET', '/payment-links/v1/payment-links/' + vieux['lien_id']).get('paymentLink') or {}).get('status') or ''
+                if etat == 'ACTIVE' and vieux.get('montant') == montant and vieux.get('libelle') == libelle:
+                    return vieux['url'], ''
+                if etat == 'PAID' and vieux.get('libelle') == libelle:
+                    raise RuntimeError('ce lien est déjà payé : note le paiement dans la commande avant de refaire la facture')
+                if etat == 'ACTIVE':                       # montant changé : l'ancien lien ne doit plus pouvoir être payé
+                    stats.wix(self.cfg, 'POST', '/payment-links/v1/payment-links/' + vieux['lien_id'] + '/deactivate', {})
+                    note = ' L’ancien lien de paiement est fermé : envoie la nouvelle facture au client.'
+            titre = 'Facture %s · %s' % (num_f, libelle)
+            p = stats.wix(self.cfg, 'POST', '/payment-links/v1/payment-links', {'paymentLink': {
+                'title': titre, 'description': ('Maquette Georama. ' + projet)[:600], 'currency': 'CAD', 'type': 'ECOM', 'paymentsLimit': 1,
+                'ecomPaymentLink': {'lineItems': [{'type': 'CUSTOM', 'customItem': {'name': titre, 'quantity': 1, 'price': '%.2f' % montant}}]}}}).get('paymentLink') or {}
+        except RuntimeError as e:
+            if '403' in str(e):
+                raise RuntimeError('Wix refuse : ajoute la permission « Liens de paiement » (Paylinks) à la clé API du hub, ou décoche « Carte »') from None
+            raise
+        url = ((p.get('links') or {}).get('url') or {}).get('url') or ''
+        if p.get('id'):
+            liens[num_f] = {'id': num_f, 'lien_id': p['id'], 'url': url, 'montant': montant, 'libelle': libelle, 'cree': maintenant()}
+            os.makedirs(os.path.dirname(fichier), exist_ok=True)
+            ecrire_json(fichier, list(liens.values()))
+        if not url.startswith('https://'):
+            raise RuntimeError('Wix n’a pas donné l’adresse du lien de paiement')
+        return url, note
+
+    @staticmethod
+    def ajouter_specimen(pdf, specimen):
+        """1.20 : spécimen de chèque en dernière page. Le contenu n'est ni lu ni noté dans le journal."""
+        from io import BytesIO
+        from pypdf import PdfReader, PdfWriter
+        if specimen.lower().endswith('.pdf'):
+            pages = PdfReader(specimen).pages[:1]
+        else:
+            from PIL import Image, ImageOps
+            im = ImageOps.exif_transpose(Image.open(specimen)).convert('RGB')
+            im.thumbnail((1500, 1900))
+            page = Image.new('RGB', (1700, 2200), (255, 255, 255))      # lettre, 200 ppp
+            page.paste(im, ((1700 - im.width) // 2, 150))
+            tampon = BytesIO()
+            page.save(tampon, 'PDF', resolution=200)
+            tampon.seek(0)
+            pages = PdfReader(tampon).pages
+        w = PdfWriter()
+        for p in list(PdfReader(pdf).pages) + list(pages):
+            w.add_page(p)
+        with open(pdf + '.tmp', 'wb') as f:
+            w.write(f)
+        os.replace(pdf + '.tmp', pdf)
 
     def lien3d(self, t):
         """1.18 : crée, met à jour ou retire le lien 3D d'un projet de Production. Aucun calcul de maquette."""

@@ -11,6 +11,7 @@ import {
 } from '../donnees.js';
 import { ouvrirCommande, badgeStatut, promiseTexte, celebrer, blocAdresse, copierAdresse, blocReprise, refaireReprise } from './commandes.js';
 import { carteCourriels, ouvrirCourriel, lieuPropre } from '../courriels.js';
+import { blocFacture, ouvrirFacture, noterPaiement } from '../facture.js';
 import { vueRegles, chargerRegles } from '../regles-impression.js';
 import { carteEncadrement, cadreDe, calculer as calculerCadre, resumeTexte as resumeCadre, valeurChamp as valeurCadre, optionsCadre } from '../encadrement.js';
 
@@ -312,6 +313,7 @@ function vueFiche(ctx) {
       <div class="principal" style="display:flex;flex-direction:column;gap:16px">
       ${blocPdfClient(ctx, c)}
       ${blocReprise(ctx, c)}
+      ${blocFacture(ctx, c)}
       ${blocFiche(ctx, c, false)}
       ${blocLien3d(ctx, c)}
       ${carteFichiers(ctx, c)}
@@ -862,7 +864,7 @@ function blocSuivi(ctx, c) {
   </div>`;
 }
 
-const NOMS_TRAVAUX = { apercu: 'Aperçu rapide', '3mf': 'Production du .3mf', pdf: 'PDF client', rendu: 'Rendu 3D', 'suivi-wix': 'Suivi envoyé à Wix', gabarit: 'Gabarit d’expédition', fiche: 'Fiche de réception', lien3d: 'Lien 3D client', reprise: 'Projet de la soumission' };
+const NOMS_TRAVAUX = { apercu: 'Aperçu rapide', '3mf': 'Production du .3mf', pdf: 'PDF client', rendu: 'Rendu 3D', 'suivi-wix': 'Suivi envoyé à Wix', gabarit: 'Gabarit d’expédition', fiche: 'Fiche de réception', lien3d: 'Lien 3D client', reprise: 'Projet de la soumission', facture: 'Facture' };
 // v1.29.0 : gabarit d'expédition (4 coins imprimés qui tiennent la maquette dans sa boîte ; Production 5.03, agent 1.15).
 // Mesures en mm gardées sur la commande (c.gabarit) ; par défaut, celles du dernier gabarit fait (souvent la même boîte).
 const GABARIT_DEFAUT = { boite: [320, 400, 77], objet: [315, 360, 19], rebord: 28 };
@@ -1137,6 +1139,8 @@ export default {
       const a = agent(ctx.m);
       toast(a.enLigne ? 'Demande envoyée à l\u2019ordi de la maison.' : 'Demande enregistrée. L\u2019ordi de la maison s\u2019en occupera dès qu\u2019il sera en ligne.', !a.enLigne);
     },
+    facture: (ctx, el) => ouvrirFacture(ctx, el.getAttribute('data-id')),
+    'facture-recu': (ctx, el) => noterPaiement(ctx, el.getAttribute('data-id')),
     'reprise-refaire': (ctx, el) => refaireReprise(ctx, el.getAttribute('data-id')),
     'l3d-faire': (ctx, el) => demanderLien3d(ctx, el.getAttribute('data-dossier'), false),
     'l3d-retirer': (ctx, el) => {

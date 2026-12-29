@@ -29,7 +29,7 @@ function signal(m) {
   ecrire('agent-maison', [{
     id: 'maison', nom: 'Ordi de la maison (démo)', machine: 'PC-GEORAMA', version: '1.0', vu: new Date().toISOString(),
     demarre: new Date(Date.now() - 3 * 86400000).toISOString(),
-    capacites: { rendu: true, '3mf': true, apercu: true, pdf: true, gabarit: true, fiche: true, lien3d: true, reprise: true, imprimantes: true, wix: true },
+    capacites: { rendu: true, '3mf': true, apercu: true, pdf: true, gabarit: true, fiche: true, lien3d: true, reprise: true, facture: true, imprimantes: true, wix: true },
     travail: enCours ? enCours.message : null,
     projets3d: projetsDemo(m),
     soumissions: SOUMISSIONS_DEMO,
@@ -102,6 +102,10 @@ function travailler(m) {
         Object.assign(r, { statut: 'fait', fin: new Date().toISOString(), fichiers: [n], message: 'Fiche de réception prête : ' + n + ' (démo).' });
       } else if (t.type === 'reprise') {
         Object.assign(r, { statut: 'fait', fin: new Date().toISOString(), message: 'Projet rattaché : retouches, couleurs et images reprises. Le .3mf reste à produire. (démo)' });
+      } else if (t.type === 'facture') {
+        const n = 'Facture_Georama_' + t.options.champs.facture + '.pdf';
+        ajouterFichier(dossier, n, false);
+        Object.assign(r, { statut: 'fait', fin: new Date().toISOString(), fichiers: [n], message: 'Facture prête (démo).' });
       } else if (t.type === 'lien3d') {
         Object.assign(r, { statut: 'fait', fin: new Date().toISOString(), message: t.options.retirer ? 'Lien 3D retiré (démo).' : 'Lien 3D prêt (démo).' });
       } else if (t.type === 'pdf') {
