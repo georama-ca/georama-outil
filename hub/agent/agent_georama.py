@@ -40,7 +40,7 @@ import urllib.error
 import urllib.request
 from urllib.parse import urlparse, parse_qs
 
-VERSION = '1.20.0'
+VERSION = '1.21.0'
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ICI)
 
@@ -460,6 +460,11 @@ def commandes_wix(cfg):
                 'livraison': 'recuperation' if recup else 'postes', 'payee': o.get('paymentStatus') == 'PAID',
                 'article': (nom_produit + (' · ' + options.strip() if options.strip() else ''))[:200],
                 'carteCadeau': bool(carte),
+                # 1.21 : accessoires de la boutique : quantité, options séparées, texte personnalisé (support de plaque)
+                'quantite': int(li.get('quantity') or 1), 'nomArticle': nom_produit,
+                'options': [x for x in (((d.get('plainText') or {}).get('original') or (d.get('colorInfo') or {}).get('original') or '').strip()
+                                        for d in li.get('descriptionLines', [])) if x and 'georama.ca/zone' not in x],
+                'texte': ' · '.join(str(x).strip() for x in champs.values() if str(x).strip() and 'georama.ca' not in str(x))[:200],
                 # 1.8 : adresse d'expédition et total réellement payé de TOUTE la commande Wix (répété sur chaque article ;
                 # le hub compte la livraison une seule fois et compare le paiement Wix à ce total).
                 'adresse': adresse, 'articles': n_articles, **totaux,

@@ -68,6 +68,18 @@ Les identifiants ne sont pas des secrets. Aucun mot de passe ne passe par le hub
 
 ## Journal des versions
 
+### v1.34.0 (29 décembre 2026) : accessoires de la boutique, une seule fiche par commande
+- Une commande du site avec plusieurs accessoires (gabarits de sciage, cribbage, supports…) = une seule fiche et une seule ligne dans la file.
+  Avant : une fiche et une plaque de 48 h par article.
+- Maquette et accessoires dans la même commande : les accessoires s'ajoutent à la fiche de la maquette, avec leur ligne dans la file.
+- La fiche a une liste de pièces à cocher (un ensemble de 5 = 5 pièces). La dernière pièce cochée fait passer la commande en finition.
+  Pour les gabarits : numéro du plateau dans le projet Bambu des 28 gabarits (H2C) et temps d'impression réels.
+- Courriels adaptés (liste des articles au lieu de « votre maquette »), 4 étapes au lieu de 9.
+- Les fiches déjà créées une par article sont réunies toutes seules dans la première, si aucun travail n'y est commencé.
+- Agent 1.21.0 : lit la quantité, les options séparées et le texte personnalisé de chaque article. Le hub marche aussi avec l'agent d'avant
+  (« Quantité à venir de Wix »).
+- Code : `js/accessoires.js`.
+
 ### v1.33.0 (28 décembre 2026) : facture après une soumission acceptée
 - « Client a accepté », puis Enregistrer : la fenêtre « Facture » s'ouvre. Paiement complet avant l'impression (pas d'acompte, décision du 28 déc.), par carte (lien Wix), virement Interac à info@georama.ca ou virement bancaire (spécimen de chèque) : les trois peuvent être offerts sur la même facture. Le PDF (Production 5.84) montre les lignes de la soumission et les modalités et conditions.
 - Lien Wix : créé par l'agent 1.20, une seule utilisation, réutilisé si le montant ne change pas, fermé s'il change (`factures/liens-wix.json`). La clé API doit avoir la permission des liens de paiement (Paylinks).

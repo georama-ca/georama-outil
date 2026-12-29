@@ -39,6 +39,7 @@ async function versBase64(blob) {
   return btoa(bin);
 }
 
+import { estAccessoires, listeTexte, modelePour } from './accessoires.js';
 export const MODELES = [
   {
     // v1.14 : commandes régulières du site (G-…), envoyé tout seul depuis info@ avec le PDF client.
@@ -264,7 +265,8 @@ export function remplir(texte, c, ctx) {
     prenom: salutation(c) || 'bonjour',
     client: c.client || '',
     numero: c.numero || '',
-    lieu: lieuPropre(c) || 'votre territoire',
+    lieu: estAccessoires(c) ? 'votre commande' : lieuPropre(c) || 'votre territoire',
+    liste_articles: listeTexte(c),
     votre_maquette: lieuPropre(c) ? 'Votre maquette « ' + lieuPropre(c) + ' »' : 'Votre maquette',
     format: formatTexte(c),
     gamme: c.gamme || '',
@@ -382,7 +384,7 @@ export function ouvrirCourriel(ctx, idCommande, idModele) {
   const sugg = suggestion(c);
 
   const corpsHtml = () => {
-    const mod = liste.find(x => x.id === choix) || liste[0];
+    const mod = modelePour(liste.find(x => x.id === choix) || liste[0], c);   // v1.34.0 : textes des accessoires
     return `
       <div class="filtres" role="group" aria-label="Modèle" style="margin-bottom:14px">
         ${liste.map(x => `<button type="button" class="puce" data-modal-act="modele:${x.id}" aria-pressed="${x.id === choix}">${esc(x.nom)}${x.id === sugg ? ' ·  suggéré' : ''}${envoyes.some(e => e.modele === x.id) ? ' · envoyé' : ''}</button>`).join('')}
@@ -498,7 +500,7 @@ export function carteCourriels(ctx, c) {
   const dejaConf = envoyes.some(e => e.modele === 'confirmation' || e.modele === 'recue');
   const autoTxt = !estCommandeSite(c) || dejaConf ? ''
     : R.envoiConfirmationAuto !== true
-      ? '<div class="bandeau" style="margin:8px 0"><span><strong>Confirmation pas encore envoyée.</strong> Vérifie la maquette et le PDF client, puis envoie « Confirmation (site) » ci-dessous.</span></div>'
+      ? `<div class="bandeau" style="margin:8px 0"><span><strong>Confirmation pas encore envoyée.</strong> ${estAccessoires(c) ? 'Vérifie les articles' : 'Vérifie la maquette et le PDF client'}, puis envoie « Confirmation (site) » ci-dessous.</span></div>`
     : (auto.erreur ? '<div class="bandeau" style="margin:8px 0"><span>Confirmation automatique pas envoyée : ' + esc(auto.erreur) + '</span></div>'
       : (c.recue && c.recue < (R.confirmationAutoDepuis || '2026-11-13') ? ''
         : '<p class="tres-petit doux" style="margin:8px 0 0">La confirmation (avec le PDF) part toute seule depuis ' + esc(R.courrielConfirmation || 'info@georama.ca') + ' dès que le PDF client est prêt, quand le hub est ouvert avec ce compte.</p>'));

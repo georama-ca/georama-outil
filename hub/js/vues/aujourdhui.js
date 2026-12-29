@@ -5,6 +5,7 @@ import {
   reglages, fileImpression, planifier, avancement, heuresRestantes, etatImprimanteDirect, estActive, aDeciderNoel,
   joursAvantNoel, joursAvantDernierEnvoi, adresseRemplie,
 } from '../donnees.js';
+import { bilanAccessoires } from '../accessoires.js';
 import { suggestion, nomModele, ouvrirCourriel, lieuPropre } from '../courriels.js';
 import { ouvrirCommande, blocAdresse, copierAdresse } from './commandes.js';
 import { lancer, terminer } from './production.js';
@@ -70,12 +71,17 @@ function blocImprimante(ctx, qui) {
       else lignes.push(`<div class="ligne"><span class="grow">${nom} imprime ${esc(c.numero)} · plaque ${p.n}/${p.total}<br><span class="tres-petit doux">Reste environ ${heures(live && live.resteMin != null ? live.resteMin / 60 : heuresRestantes(p))}</span></span></div>`);
       return;
     }
-    const prochaine = file.find(x => x.statut === 'prete' && pour(cmds.get(x.commande), qui)) || (qui && qui !== 'tous' ? null : file.find(x => x.statut === 'prete'));
+    const prete = x => x.statut === 'prete' && !x.accessoires;   // v1.34.0 : les accessoires s'impriment pièce par pièce (fiche)
+    const prochaine = file.find(x => prete(x) && pour(cmds.get(x.commande), qui)) || (qui && qui !== 'tous' ? null : file.find(prete));
     if (prochaine) {
       const c = cmds.get(prochaine.commande);
       lignes.push(`<div class="ligne"><span class="grow"><strong>Lancer ${esc(c.numero)}</strong> · plaque ${prochaine.n}/${prochaine.total} sur la ${nom}<br><span class="tres-petit doux">Gamme ${esc(c.gamme || '')} · ${esc(lieuPropre(c) || c.client)}</span></span>
         <button type="button" class="btn" data-act="lancer" data-id="${esc(prochaine.id)}" data-imp="${esc(i.id)}">Lancer</button></div>`);
     } else lignes.push(`<div class="ligne"><span class="grow">${nom} libre : aucune plaque prête.</span></div>`);
+  });
+  file.filter(p => p.accessoires && p.statut !== 'fini' && pour(cmds.get(p.commande), qui)).forEach(p => {
+    const c = cmds.get(p.commande), b = bilanAccessoires(c);
+    lignes.push(`<div class="ligne"><span class="grow"><strong>${esc(c.numero)}</strong> · ${b.total - b.faites} accessoire${b.total - b.faites > 1 ? 's' : ''} à imprimer<br><span class="tres-petit doux">${esc(c.client)}</span></span><a class="btn-2" href="#/production/fiche/${esc(c.id)}">Voir les pièces</a></div>`);
   });
   const a3mf = file.filter(p => p.statut === 'a3mf' && pour(cmds.get(p.commande), qui));
   const nCmd = new Set(a3mf.map(p => p.commande)).size;

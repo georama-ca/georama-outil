@@ -7,12 +7,13 @@ import {
   STATUTS_PLAQUE, ETAPES, noteEtape, GAMMES, COULEURS, NOMS_GAMMES, estActive, ACTIVES, demandeApprobation,
   journaliser, agent, etatImprimanteDirect, travauxDe, dossierCommande, icoSegment,
   COULEURS_BASIC, amsDirect, controleAms, promesseClient,
-  nbPlaques, heuresPlaque,
+  nbPlaques, heuresPlaque, etapesDe, nomPlaque, synchroniserPlaques,
 } from '../donnees.js';
 import { ouvrirCommande, badgeStatut, promiseTexte, celebrer, blocAdresse, copierAdresse, blocReprise, refaireReprise } from './commandes.js';
 import { carteCourriels, ouvrirCourriel, lieuPropre } from '../courriels.js';
 import { blocFacture, ouvrirFacture, noterPaiement } from '../facture.js';
 import { vueRegles, chargerRegles } from '../regles-impression.js';
+import { estAccessoires, accessoiresDe, piecesDe, piecesCommande, bilanAccessoires, avecFaits, DOSSIER_GABARITS, PROJET_GABARITS } from '../accessoires.js';
 import { carteEncadrement, cadreDe, calculer as calculerCadre, resumeTexte as resumeCadre, valeurChamp as valeurCadre, optionsCadre } from '../encadrement.js';
 
 const UNITES = { A: 'AMS 2 Pro · A', B: 'AMS 2 Pro · B', HT: 'AMS HT' };
@@ -61,7 +62,7 @@ function apresChangementPlaques(ctx, idCommande) {
   let c = m.get('commandes', idCommande);
   if (!c) return;
   const pl = plaquesDe(m, c.id);
-  if (pl.length && pl.every(p => p.statut !== 'a3mf') && !(c.etapes || {})['3mf']) {
+  if (pl.some(p => !p.accessoires) && pl.every(p => p.statut !== 'a3mf') && !(c.etapes || {})['3mf']) {
     c = marquerEtape(m, c, '3mf', true, ctx.moi);
     journaliser(m, c.numero + ' : .3mf prêt, les plaques peuvent partir', '#/production/fiche/' + c.id, 'production');
   }
@@ -69,12 +70,58 @@ function apresChangementPlaques(ctx, idCommande) {
   if (toutes && !(c.etapes || {}).impression) {
     c = marquerEtape(m, c, 'impression', true, ctx.moi);
     if (c.statut === 'production' || c.statut === 'nouvelle') c = m.modifier('commandes', c.id, { statut: 'finition' }, true);
-    journaliser(m, c.numero + ' : toutes les plaques sont imprimées', '#/production/fiche/' + c.id, 'production');
-    toast(c.numero + ' : toutes les plaques sont imprimées. Place à la finition.');
+    journaliser(m, c.numero + (estAccessoires(c) ? ' : toutes les pièces sont imprimées' : ' : toutes les plaques sont imprimées'), '#/production/fiche/' + c.id, 'production');
+    toast(c.numero + (estAccessoires(c) ? ' : toutes les pièces sont imprimées' : ' : toutes les plaques sont imprimées') + '. Place à la finition.');
   } else if (!toutes && (c.etapes || {}).impression) {
     c = marquerEtape(m, c, 'impression', false, ctx.moi);
   }
   if (pl.some(p => p.statut === 'imp' || p.statut === 'fini') && c.statut === 'nouvelle') m.modifier('commandes', c.id, { statut: 'production' }, true);
+}
+// v1.34.0 : accessoires. La ligne de la file suit le compte des pièces cochées dans la fiche.
+function majAccessoires(ctx, c, accessoires) {
+  const m = ctx.m;
+  c = m.modifier('commandes', c.id, { accessoires }, true);
+  const b = bilanAccessoires(c), p = plaquesDe(m, c.id).find(x => x.accessoires);
+  if (p) {
+    const fini = b.total > 0 && b.faites >= b.total;
+    if (fini && p.statut !== 'fini') m.modifier('plaques', p.id, { statut: 'fini', finLe: new Date().toISOString() }, true);
+    else if (!fini && p.statut === 'fini') m.modifier('plaques', p.id, { statut: 'prete', finLe: null }, true);
+  }
+  synchroniserPlaques(m, c);
+  if (b.faites && c.statut === 'nouvelle') m.modifier('commandes', c.id, { statut: 'production' }, true);
+  apresChangementPlaques(ctx, c.id);
+  c = m.get('commandes', c.id);
+  if (b.faites < b.total && c.statut === 'finition') m.modifier('commandes', c.id, { statut: 'production' }, true);
+  m.avertir('local');
+  ctx.rendre();
+}
+function carteAccessoires(c) {
+  if (!accessoiresDe(c).length) return estAccessoires(c) ? '<div class="bandeau" style="margin:0"><span>Aucun accessoire dans la liste : écris les pièces à imprimer dans les notes de la commande.</span></div>' : '';
+  const b = bilanAccessoires(c), pct = b.total ? Math.round(b.faites / b.total * 100) : 0;
+  const gab = piecesCommande(c).some(p => p.fichier);
+  const lignes = accessoiresDe(c).map(a => {
+    const q = a.quantite || 1;
+    return `<div class="etape" style="display:block">
+      <strong>${q > 1 ? q + ' × ' : ''}${esc(a.options.join(' · ') || a.nom)}</strong> <span class="petit doux">${esc(a.options.length ? a.nom : '')}${a.texte ? ' · texte : « ' + esc(a.texte) + ' »' : ''}</span>
+      ${a.quantite ? '' : '<span class="etiquette orange">Quantité à venir de Wix</span>'}
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">${piecesDe(a).map(p => {
+        const n = Math.min(q, Number((a.faits || {})[p.cle]) || 0);
+        const d = ` data-article="${esc(a.id)}" data-cle="${esc(p.cle)}"`;
+        return `<span class="etiquette ${n >= q ? 'vert' : 'gris'}" style="display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 10px" title="${esc(p.fichier)}">
+          <span>${esc(p.nom)}${p.plateau ? ' <span class="doux">· plateau ' + p.plateau + '</span>' : ''}</span>
+          ${q === 1 ? `<input type="checkbox" data-chg="piece"${d} aria-label="${esc(p.nom)} imprimée"${n ? ' checked' : ''} style="width:22px;height:22px;margin:0">`
+            : `<button type="button" class="btn-ico" data-act="piece-moins"${d} aria-label="Une de moins"${n ? '' : ' disabled'}>−</button><strong class="num">${n}/${q}</strong><button type="button" class="btn-ico" data-act="piece-plus"${d} aria-label="Une de plus"${n < q ? '' : ' disabled'}>+</button>`}
+        </span>`;
+      }).join('')}</div></div>`;
+  }).join('');
+  return `<section class="carte" id="accessoires">
+    <div class="carte-tete"><h2>Accessoires à imprimer</h2><span class="petit"><strong class="num">${b.faites}/${b.total}</strong> pièces${b.faites < b.total ? ' · reste environ ' + heures(b.heures) : ''}</span></div>
+    <div class="barre" style="margin-bottom:8px"><span style="width:${pct}%"></span></div>
+    ${gab ? `<p class="petit doux" style="margin:0 0 8px">Dans Bambu Studio, ouvre le projet des 28 gabarits (H2C, un par plateau) et imprime les plateaux indiqués.
+      <button type="button" class="btn-lien" data-act="chemin-gabarits">Copier le chemin du projet</button></p>` : ''}
+    ${lignes}
+    ${b.faites < b.total ? '<div class="actions" style="margin-top:10px"><button type="button" class="btn-2" data-act="pieces-toutes">Tout est imprimé</button></div>' : ''}
+  </section>`;
 }
 export function lancer(ctx, idPlaque, idImp) {
   const m = ctx.m;
@@ -100,6 +147,7 @@ export function lancer(ctx, idPlaque, idImp) {
 export function terminer(ctx, idPlaque) {
   const m = ctx.m;
   const p = m.get('plaques', idPlaque);
+  if (p.accessoires) { const c = m.get('commandes', p.commande); majAccessoires(ctx, c, avecFaits(c, null, null, Infinity)); return; }
   const h = p.debut ? Math.max(0.5, (Date.now() - new Date(p.debut).getTime()) / 3600000) : null;
   m.modifier('plaques', p.id, { statut: 'fini', finLe: new Date().toISOString(), heuresReelles: h ? Math.round(h * 10) / 10 : null }, true);
   const c = m.get('commandes', p.commande);
@@ -168,16 +216,18 @@ function vueFile(ctx) {
           <p class="tres-petit doux" style="margin:0">En direct de l'imprimante · reste ${heures((live.resteMin || 0) / 60)}</p>
         </section>`;
       }
-      const prochaine = aFaire.find(x => x.statut === 'prete');
+      const prochaine = aFaire.find(x => x.statut === 'prete' && !x.accessoires);
+      const accessoires = aFaire.find(x => x.accessoires), ac = accessoires && cmds.get(accessoires.commande);
       const pc = prochaine && cmds.get(prochaine.commande);
       const amsL = amsDirect(m, i.id);
       return `<section class="carte" style="flex:1 1 340px">
         <div class="carte-tete"><h2 style="display:flex;align-items:center;gap:10px"><span class="pastille-etat attente"></span>${esc(i.nom)}</h2><span class="etiquette bleu">Libre</span></div>
         <p class="doux petit" style="margin:0 0 12px">Plateau vide.</p>
         ${amsL ? bandeAms(amsL) : ''}
-        ${prochaine ? `<button type="button" class="btn" data-act="lancer" data-id="${esc(prochaine.id)}" data-imp="${esc(i.id)}">Lancer ${esc(pc.numero)} · plaque ${prochaine.n}/${prochaine.total}</button>
+        ${prochaine ? `<button type="button" class="btn" data-act="lancer" data-id="${esc(prochaine.id)}" data-imp="${esc(i.id)}">Lancer ${esc(pc.numero)} · ${nomPlaque(prochaine)}</button>
           ${avisAms(controleAms(m, pc, i.id), pc.numero)}`
           : `<p class="petit doux" style="margin:0">Aucune plaque prête. ${nb3mf ? nb3mf + ' .3mf à produire.' : ''}</p>`}
+        ${ac ? `<p class="petit" style="margin:10px 0 0"><a href="#/production/fiche/${esc(ac.id)}">Accessoires de ${esc(ac.numero)}</a> : ${bilanAccessoires(ac).total - bilanAccessoires(ac).faites} pièces à imprimer</p>` : ''}
       </section>`;
     }
     const c = cmds.get(p.commande);
@@ -216,7 +266,9 @@ function vueFile(ctx) {
     const idx = toutes.indexOf(p);
     const st = STATUTS_PLAQUE[p.statut];
     let bouton = '';
-    if (p.statut === 'a3mf') bouton = `<button type="button" class="btn-2" data-act="statut-plaque" data-statut="prete" data-id="${esc(p.id)}">Le .3mf est fait</button>`;
+    if (p.accessoires && p.statut !== 'fini') bouton = `<a class="btn-2" href="#/production/fiche/${esc(c.id)}">Voir les pièces</a>`;
+    else if (p.accessoires) bouton = '';
+    else if (p.statut === 'a3mf') bouton = `<button type="button" class="btn-2" data-act="statut-plaque" data-statut="prete" data-id="${esc(p.id)}">Le .3mf est fait</button>`;
     else if (p.statut === 'prete') {
       bouton = libres.length ? `<button type="button" class="btn" data-act="lancer" data-id="${esc(p.id)}">Lancer</button>` : '<span class="tres-petit doux">Imprimante occupée</span>';
       const k = controleAms(m, c, (libres[0] || {}).id || 'h2c');
@@ -231,8 +283,8 @@ function vueFile(ctx) {
         <button type="button" class="btn-ico" data-act="monter" data-id="${esc(p.id)}" aria-label="Monter"${idx === 0 ? ' disabled' : ''}>${ico('haut')}</button>
         <button type="button" class="btn-ico" data-act="descendre" data-id="${esc(p.id)}" aria-label="Descendre"${idx === toutes.length - 1 ? ' disabled' : ''}>${ico('bas')}</button>
       </div></td>
-      <td><a href="#/production/fiche/${esc(c.id)}"><strong>${esc(c.numero)}</strong></a> · plaque ${p.n}/${p.total}<br><span class="petit doux">${esc(nomSegment(c.segment))}, ${esc(c.lieu || c.client)}</span></td>
-      <td>${pastilles(c.gamme)}<br><span class="tres-petit doux">${esc(c.gamme)}</span></td>
+      <td><a href="#/production/fiche/${esc(c.id)}"><strong>${esc(c.numero)}</strong></a> · ${nomPlaque(p)}<br><span class="petit doux">${esc(p.accessoires ? c.client + ', ' + bilanAccessoires(c).faites + '/' + bilanAccessoires(c).total + ' pièces imprimées' : nomSegment(c.segment) + ', ' + (c.lieu || c.client))}</span></td>
+      <td>${p.accessoires ? '<span class="tres-petit doux">Boutique</span>' : pastilles(c.gamme) + '<br><span class="tres-petit doux">' + esc(c.gamme) + '</span>'}</td>
       <td class="num">${heures(p.statut === 'fini' ? (p.heuresReelles || p.heures) : heuresRestantes(p))}</td>
       <td class="petit num">${fin ? `<span class="${fin.enRetard ? 'retard' : ''}">${esc(dateCourte(isoJour(fin.finDate)))}</span>` : (p.finLe ? esc(dateCourte(p.finLe.slice(0, 10))) : '')}</td>
       <td><span class="etiquette ${st.classe}">${esc(st.nom)}</span></td>
@@ -273,27 +325,29 @@ function vueFiche(ctx) {
   if (!c) c = enCours[0];
   if (!c) return '<p class="vide">Aucune commande en cours. Les fiches apparaissent ici dès qu’une commande est créée.</p>';
   const cartes = (enCours.includes(c) ? enCours : [c].concat(enCours)).map(x => {
-    const n = ETAPES.filter(s => (x.etapes || {})[s.id]).length;
+    const n = etapesDe(x).filter(s => (x.etapes || {})[s.id]).length;
     return `<a class="cmd-carte" href="#/production/fiche/${esc(x.id)}"${x.id === c.id ? ' aria-current="true"' : ''}>
       <span style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px"><strong style="white-space:nowrap">${esc(x.numero)}</strong>${badgeStatut(x.statut)}</span>
       <span class="petit" style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${esc(x.client || '')}">${esc(x.client || 'Client à préciser')}</span>
       <span class="petit doux" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden" title="${esc(x.lieu || '')}">${esc(lieuPropre(x) || x.lieu || '')}</span>
-      <span class="barre"><span style="width:${Math.round(n / ETAPES.length * 100)}%"></span></span>
-      <span class="tres-petit doux">${n}/${ETAPES.length} étapes · promise ${esc(dateCourte(x.promise))}</span>
+      <span class="barre"><span style="width:${Math.round(n / etapesDe(x).length * 100)}%"></span></span>
+      <span class="tres-petit doux">${n}/${etapesDe(x).length} étapes · promise ${esc(dateCourte(x.promise))}</span>
     </a>`;
   }).join('');
   const pl = plaquesDe(m, c.id);
   const impr = pl.filter(p => p.statut === 'fini').length;
+  const ETAPES = etapesDe(c), seuls = estAccessoires(c);   // v1.34.0
   const nFait = ETAPES.filter(s => (c.etapes || {})[s.id]).length;
   const prochaine = ETAPES.find(s => !(c.etapes || {})[s.id]);
   const etapes = ETAPES.map((s, i) => {
     const f = (c.etapes || {})[s.id];
     const auto = s.id === 'impression';
-    const extra = s.id === 'filament' ? `<div style="margin-top:4px">${pastilles(c.gamme, 18)}</div>`
-      : auto ? `<div class="actions" style="margin-top:6px"><span class="etiquette ${impr === pl.length && pl.length ? 'vert' : ''}">${impr}/${pl.length} plaque${pl.length > 1 ? 's' : ''} imprimée${impr > 1 ? 's' : ''}</span>${pl.filter(p => p.statut !== 'fini').map(p => `<span class="etiquette ${STATUTS_PLAQUE[p.statut].classe}">${p.n} · ${esc(STATUTS_PLAQUE[p.statut].nom)}</span>`).join('')}<a href="#/production" class="btn-lien">File d'impression</a></div>`
+    const extra = auto && seuls ? `<div style="margin-top:4px"><span class="etiquette ${bilanAccessoires(c).faites >= bilanAccessoires(c).total ? 'vert' : ''}">${bilanAccessoires(c).faites}/${bilanAccessoires(c).total} pièces imprimées</span></div>`
+      : s.id === 'filament' ? `<div style="margin-top:4px">${pastilles(c.gamme, 18)}</div>`
+      : auto ? `<div class="actions" style="margin-top:6px"><span class="etiquette ${impr === pl.length && pl.length ? 'vert' : ''}">${impr}/${pl.length} plaque${pl.length > 1 ? 's' : ''} imprimée${impr > 1 ? 's' : ''}</span>${pl.filter(p => p.statut !== 'fini').map(p => `<span class="etiquette ${STATUTS_PLAQUE[p.statut].classe}">${p.accessoires ? 'Accessoires' : p.n} · ${esc(STATUTS_PLAQUE[p.statut].nom)}</span>`).join('')}<a href="#/production" class="btn-lien">File d'impression</a></div>`
         : s.id === '3mf' && c.lien ? `<div style="margin-top:4px"><a href="${esc(c.lien)}" target="_blank" rel="noopener">Ouvrir la zone du client</a></div>${noteCadre3mf(c)}`
           : s.id === 'tranche' ? lienEtapeVerif(c, agent(ctx.m))
-          : s.id === 'envoi' ? blocFiche(ctx, c, true) + blocSuivi(ctx, c) : '';
+          : s.id === 'envoi' ? (seuls ? '' : blocFiche(ctx, c, true)) + blocSuivi(ctx, c) : '';
     const avant = s.id === '3mf' ? etapeCadre(c) : '';
     return `${avant}<div class="etape${f ? ' faite' : ''}">
       <input type="checkbox" id="et-${s.id}" data-chg="etape" data-etape="${s.id}"${f ? ' checked' : ''} style="width:24px;height:24px;margin-top:2px">
@@ -311,15 +365,16 @@ function vueFiche(ctx) {
     <div class="cmd-cartes" aria-label="Commandes en cours">${cartes}</div>
     <div class="cote">
       <div class="principal" style="display:flex;flex-direction:column;gap:16px">
-      ${blocPdfClient(ctx, c)}
+      ${carteAccessoires(c)}
+      ${seuls ? blocFacture(ctx, c) : `${blocPdfClient(ctx, c)}
       ${blocReprise(ctx, c)}
       ${blocFacture(ctx, c)}
       ${blocFiche(ctx, c, false)}
       ${blocLien3d(ctx, c)}
       ${carteFichiers(ctx, c)}
-      ${carteEncadrement(c)}
+      ${carteEncadrement(c)}`}
       <section class="carte">
-        <div class="carte-tete"><h2 style="display:flex;align-items:center;gap:10px">${icoSegment(c.segment, 22)}${esc(c.numero)} · ${esc(c.lieu || c.client)}</h2><span class="petit doux">${esc(formatTexte(c))} · gamme ${esc(c.gamme)}</span></div>
+        <div class="carte-tete"><h2 style="display:flex;align-items:center;gap:10px">${icoSegment(c.segment, 22)}${esc(c.numero)} · ${esc(c.lieu || c.client)}</h2><span class="petit doux">${esc(formatTexte(c))}${seuls ? '' : ' · gamme ' + esc(c.gamme)}</span></div>
         ${demandeApprobation(c) && c.statut === 'approbation' ? '<div class="bandeau" style="margin-bottom:8px"><span>Cette commande attend l’approbation écrite du client (info@georama.ca) avant l’impression.</span></div>' : ''}
         ${etapes}
       </section>
@@ -329,7 +384,7 @@ function vueFiche(ctx) {
           <p class="surtitre">Avancement</p>
           <p class="num" style="margin:6px 0;font-size:28px;font-weight:700">${Math.round(nFait / ETAPES.length * 100)}&nbsp;%</p>
           <div class="barre"><span style="width:${Math.round(nFait / ETAPES.length * 100)}%"></span></div>
-          <p class="petit" style="margin:10px 0 0">${prochaine ? 'Prochaine étape : <strong>' + esc(prochaine.titre) + '</strong>' : '<strong class="vert-t">Maquette livrée. Bravo.</strong>'}</p>
+          <p class="petit" style="margin:10px 0 0">${prochaine ? 'Prochaine étape : <strong>' + esc(prochaine.titre) + '</strong>' : '<strong class="vert-t">' + (seuls ? 'Commande' : 'Maquette') + ' livrée. Bravo.</strong>'}</p>
         </section>
         ${carteCourriels(ctx, c)}
         <section class="carte">
@@ -1093,6 +1148,16 @@ export default {
         toast(min + ' min ajoutées à ' + c.numero + '.');
       } else { ch[c.id] = Date.now(); ecrireChrono(ch); ctx.rendre(); }
     },
+    'piece-plus': (ctx, el) => compterPiece(ctx, el, 1),
+    'piece-moins': (ctx, el) => compterPiece(ctx, el, -1),
+    'pieces-toutes': ctx => {
+      const c = ficheCourante(ctx), b = bilanAccessoires(c);
+      if (confirm('Marquer les ' + (b.total - b.faites) + ' pièces qui restent comme imprimées ?')) majAccessoires(ctx, c, avecFaits(c, null, null, Infinity));
+    },
+    'chemin-gabarits': async () => {
+      try { await navigator.clipboard.writeText('%USERPROFILE%\\OneDrive - Georama\\' + DOSSIER_GABARITS + '\\' + PROJET_GABARITS); toast('Chemin copié. Colle-le dans la barre d’adresse de l’Explorateur Windows.'); }
+      catch (e) { toast('Copie impossible. Dossier : ' + DOSSIER_GABARITS, true); }
+    },
     'ajout-temps': ctx => {
       const c = ficheCourante(ctx);
       ctx.m.mettre('temps', { id: uid('h'), qui: ctx.moi, date: aujourdhui(), minutes: 15, categorie: 'Production', commande: c.id, note: c.numero }, true);
@@ -1230,6 +1295,7 @@ export default {
       const e = etatVue(ctx);
       e.choixProd = Object.assign({}, e.choixProd, { [c.id]: Object.assign({}, (e.choixProd || {})[c.id], { [el.getAttribute('data-cle')]: el.value }) });
     },
+    piece: (ctx, el) => { const c = ficheCourante(ctx); majAccessoires(ctx, c, avecFaits(c, el.getAttribute('data-article'), el.getAttribute('data-cle'), el.checked ? 1 : 0)); },
     etape: (ctx, el) => {
       const c = ficheCourante(ctx);
       const id = el.getAttribute('data-etape');
@@ -1240,7 +1306,8 @@ export default {
         const pl = plaquesDe(ctx.m, c.id);
         if (el.checked) {
           const reste = pl.filter(p => p.statut !== 'fini');
-          if (reste.length && !confirm('Marquer ' + (reste.length > 1 ? 'les ' + reste.length + ' plaques' : 'la plaque') + ' de ' + c.numero + ' comme imprimée' + (reste.length > 1 ? 's' : '') + ' ?')) { el.checked = false; n = marquerEtape(ctx.m, n, 'impression', false, ctx.moi); ctx.rendre(); return; }
+          if (reste.length && !confirm('Marquer ' + (estAccessoires(c) ? 'toutes les pièces' : reste.length > 1 ? 'les ' + reste.length + ' plaques' : 'la plaque') + ' de ' + c.numero + ' comme imprimée' + (reste.length > 1 || estAccessoires(c) ? 's' : '') + ' ?')) { el.checked = false; n = marquerEtape(ctx.m, n, 'impression', false, ctx.moi); ctx.rendre(); return; }
+          if (accessoiresDe(c).length) n = ctx.m.modifier('commandes', c.id, { accessoires: avecFaits(c, null, null, Infinity) }, true);
           reste.forEach(p => ctx.m.modifier('plaques', p.id, { statut: 'fini', finLe: new Date().toISOString(), finManuelle: true, statutAvant: p.statut }, true));
           if (n.statut === 'production' || n.statut === 'nouvelle') n = ctx.m.modifier('commandes', c.id, { statut: 'finition' }, true);
           journaliser(ctx.m, n.numero + ' : plaques marquées imprimées à la main par ' + ctx.moi, '#/production/fiche/' + c.id, 'production');
@@ -1280,6 +1347,11 @@ export default {
   },
 };
 
+function compterPiece(ctx, el, delta) {
+  const c = ficheCourante(ctx), id = el.getAttribute('data-article'), cle = el.getAttribute('data-cle');
+  const p = piecesCommande(c).find(x => x.a.id === id && x.cle === cle);
+  if (p) majAccessoires(ctx, c, avecFaits(c, id, cle, p.fait + delta));
+}
 function chargerCouleur(ctx, couleur) {
   const m = ctx.m;
   if (!couleur) return;

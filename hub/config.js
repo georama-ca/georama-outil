@@ -3,8 +3,8 @@
 // (voir LISEZMOI.md). Ce ne sont pas des secrets : ils peuvent être publics.
 // Tant qu'ils sont vides, le hub fonctionne en mode démo (données dans ce navigateur seulement).
 export const CONFIG = {
-  version: '1.33.0',
-  versionDate: '2026-12-28',
+  version: '1.34.0',
+  versionDate: '2026-12-29',
   // « ID d'application (client) » de l'application « Hub Georama »
   clientId: '0eb2728a-feed-4887-b94e-b001bf64d465',
   // « ID de l'annuaire (locataire) » de Georama

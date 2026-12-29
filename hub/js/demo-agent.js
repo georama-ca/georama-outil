@@ -133,7 +133,15 @@ export function demarrerAgentDemo(m) {
       // agent 1.8 : adresse d'expédition et total réellement payé (promo -25 % : 250 - 62,50 + 25 de livraison)
       adresse: { nom: 'Gabriel Roy', entreprise: '', ligne1: '2450, chemin du Lac-Kénogami', ligne2: 'Chalet 3', ville: 'Saguenay', province: 'QC', codePostal: 'G7H 5B4', pays: 'CA', telephone: '418-555-0101' },
       articles: 1, totalPaye: 212.5, sousTotal: 250, livraisonPayee: 25, rabais: 62.5, taxesPayees: 0,
-    }]);
+    }].concat([   // v1.34.0 : une commande de quatre accessoires = une seule fiche
+      ['Gabarit de sciage à billots', ['12 po', '4 × 4'], 1, 10], ['Gabarit de sciage à billots', ['Ensemble de 5 (6 à 10 po)', '2 × 6'], 2, 56],
+      ['Gabarit de sciage à billots', ['11 po', 'Rendement maximal'], 1, 9], ['Planche de cribbage', ['Boréal'], 1, 60],
+    ].map(([nom, options, quantite, prix], i) => ({
+      id: 'demo-10032-' + (i + 1), wixId: 'demo-10032', wixNumero: '10032', date: new Date().toISOString(), client: 'Rémi Exemple', courriel: 'remi@exemple.ca',
+      lien: '', segment: '', gamme: '', produit: 'signature', prix, livraison: 'postes', payee: true, article: nom + ' · ' + options.join('  '), nomArticle: nom, options, quantite,
+      adresse: { nom: 'Rémi Exemple', entreprise: '', ligne1: '12, rue de l’Exemple', ligne2: '', ville: 'Roberval', province: 'QC', codePostal: 'G8H 1A1', pays: 'CA', telephone: '' },
+      articles: 4, totalPaye: 135, sousTotal: 135, livraisonPayee: 0, rabais: 0, taxesPayees: 0,
+    }))));
     // Paiement Wix correspondant (lu par stats.py sur l'ordi de la maison) : 212,50 $, pas 275 $.
     ecrire('stats-wix', [{ id: 'wix', lu: new Date().toISOString(), paiements: [{ id: 'demo-pay-10031', date: new Date().toISOString(), statut: 'APPROVED', type: 'SALE',
       montant: 212.5, devise: 'CAD', taxes: 0, livraison: 25, rembourse: 0, source: 'boutique', libelle: 'Maquette Georama', client: 'Gabriel Roy',

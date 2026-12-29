@@ -1,6 +1,7 @@
 // Règles d'affaires de Georama : segments, produits, gammes, statuts, étapes, calculs.
 import { aujourdhui, ajouterJours, joursEntre, versDate, isoJour, uid } from './ui.js';
 import { cadreDe } from './encadrement.js';
+import { estAccessoires, accessoiresDe, estAccessoireWix, articleDepuisWix, bilanAccessoires, resumeAccessoires } from './accessoires.js';
 
 export const SEGMENTS = [
   { id: 'terre', nom: 'Terre à bois' },
@@ -10,6 +11,7 @@ export const SEGMENTS = [
   { id: 'ville', nom: 'Ville' },
   { id: 'entreprise', nom: 'Entreprise' },
   { id: 'agricole', nom: 'Agricole' },
+  { id: 'boutique', nom: 'Boutique' },
 ];
 export const nomSegment = id => (SEGMENTS.find(s => s.id === id) || { nom: id || '—' }).nom;
 
@@ -19,6 +21,7 @@ export const PRODUITS = [
   { id: 'gf4', nom: 'Grand format · 20 × 24 po', prix: 995, plaques: 4 },
   { id: 'gf6', nom: 'Grand format · 24 × 30 po', prix: 1450, plaques: 6 },
   { id: 'mesure', nom: 'Sur mesure (soumission)', prix: 0, plaques: 1 },
+  { id: 'accessoires', nom: 'Boutique · Accessoires', prix: 0, plaques: 1 },   // v1.34.0
 ];
 export const produit = id => PRODUITS.find(p => p.id === id) || PRODUITS[0];
 
@@ -112,7 +115,15 @@ export const ETAPES = [
   { id: 'photo', titre: 'Photographier' },
   { id: 'envoi', titre: 'Emballer et expédier' },
 ];
+// v1.34.0 : une commande d'accessoires seulement a 4 étapes (pas de .3mf à produire, ni de mentions, ni de photo)
+export function etapesDe(c) { return estAccessoires(c) ? ETAPES.filter(s => ['commande', 'impression', 'qualite', 'envoi'].includes(s.id)).map(s => s.id === 'impression' ? { id: s.id, titre: 'Imprimer les pièces' } : s) : ETAPES; }
+export const nomPlaque = p => (p.accessoires ? 'accessoires' : 'plaque ' + p.n + '/' + p.total);
 export function noteEtape(id, c) {
+  if (estAccessoires(c)) {
+    if (id === 'commande') return 'Articles, options et quantités.';
+    if (id === 'impression') return 'Coche chaque pièce dans la liste des accessoires, en haut. L’étape se coche toute seule à la dernière.';
+    if (id === 'qualite') return 'Compte des pièces, propreté, aucune pièce fendue.';
+  }
   switch (id) {
     case 'commande': return demandeApprobation(c)
       ? 'Approbation écrite du client reçue à info@georama.ca. Segment, format, couches et repères.'
@@ -195,8 +206,10 @@ export function nbPlaques(c) {
 }
 export function formatTexte(c) {
   const p = produit(c.produit);
-  if (c.produit === 'mesure') return 'Sur mesure · ' + nbPlaques(c) + ' plaque' + (nbPlaques(c) > 1 ? 's' : '');
-  return p.nom.split(' · ')[1] + (p.plaques > 1 ? ' · ' + p.plaques + ' plaques' : '');
+  if (estAccessoires(c)) { const b = bilanAccessoires(c); return b.total + ' pièce' + (b.total > 1 ? 's' : ''); }
+  const plus = accessoiresDe(c).length ? ' + accessoires' : '';
+  if (c.produit === 'mesure') return 'Sur mesure · ' + nbPlaques(c) + ' plaque' + (nbPlaques(c) > 1 ? 's' : '') + plus;
+  return p.nom.split(' · ')[1] + (p.plaques > 1 ? ' · ' + p.plaques + ' plaques' : '') + plus;
 }
 export function totalHT(c) { return (Number(c.prix) || 0) + (c.livraison === 'postes' ? Number(c.fraisLivraison ?? 25) : 0); }
 // v1.32.0 : reste à payer d'une commande, taxes incluses (l'acompte reçu est taxes incluses lui aussi)
@@ -255,15 +268,22 @@ export function synchroniserPlaques(m, c) {
     toutes.filter(p => p.statut === 'a3mf' || p.statut === 'prete').forEach(p => m.supprimer('plaques', p.id));
     return;
   }
-  const n = nbPlaques(c);
+  const n = estAccessoires(c) ? 0 : nbPlaques(c);
   let rangMax = m.liste('plaques').reduce((s, p) => Math.max(s, Number(p.rang) || 0), 0);
   for (let i = 1; i <= n; i++) {
-    if (!toutes.find(p => p.n === i)) {
+    if (!toutes.find(p => p.n === i && !p.accessoires)) {
       rangMax += 1;
       m.mettre('plaques', { id: uid('p'), commande: c.id, n: i, total: n, statut: 'a3mf', rang: rangMax, heures: R.heuresParPlaque }, true);
     }
   }
-  toutes.forEach(p => {
+  // v1.34.0 : une seule ligne « accessoires » dans la file, prête tout de suite (les fichiers existent déjà)
+  const acc = toutes.find(p => p.accessoires), b = bilanAccessoires(c);
+  if (estAccessoires(c) || accessoiresDe(c).length) {
+    const h = Math.max(0.5, b.heures);
+    if (!acc) m.mettre('plaques', { id: uid('p'), commande: c.id, n: n + 1, total: n + 1, accessoires: true, statut: 'prete', rang: rangMax + 1, heures: h }, true);
+    else if (acc.statut !== 'fini' && acc.heures !== h) m.modifier('plaques', acc.id, { heures: h }, true);
+  } else if (acc && acc.statut !== 'fini') m.supprimer('plaques', acc.id);
+  toutes.filter(p => !p.accessoires).forEach(p => {
     if (p.n > n && (p.statut === 'a3mf' || p.statut === 'prete')) m.supprimer('plaques', p.id);
     else if (p.total !== n) m.modifier('plaques', p.id, { total: n }, true);
   });
@@ -724,10 +744,14 @@ export function importerWix(m) {
   const R = reglages(m);
   const ignores = new Set(R.wixIgnores || []);
   const ajoutees = [];
+  const connus = new Set(m.liste('commandes').flatMap(c => accessoiresDe(c).map(a => a.id)));
+  const accessoires = [];                       // v1.34.0 : regroupés par commande Wix après la boucle
   (m.externes.wix || []).forEach(w => {
+    if (connus.has(w.id)) return;
     const id = 'wix-' + w.id;
     if (ignores.has(w.id) || m.donnees.commandes.some(c => c.id === id)) return;
     const recue = String(w.date || '').slice(0, 10) || aujourdhui();
+    if (estAccessoireWix(w)) { accessoires.push(w); return; }
     if (estCarteCadeauWix(w)) {
       const carte = m.mettre('commandes', {
         id, wixId: w.wixId, wixNumero: w.wixNumero, carteCadeau: true, client: w.client || 'Client du site', courriel: w.courriel, telephone: w.telephone,
@@ -765,9 +789,92 @@ export function importerWix(m) {
     journaliser(m, 'Commande du site ' + sauvee.numero + ' ajoutée automatiquement (' + sauvee.client + ')' + (sauvee.lien ? (cadreDe(sauvee) ? ' ; aperçu et PDF lancés, le .3mf attend les mesures du cadre' : ' ; Georama Production lancé (aperçu, .3mf, PDF)') : ''), '#/production/fiche/' + sauvee.id, 'wix');
     ajoutees.push(sauvee);
   });
-  const completees = completerWix(m);
+  [...new Set(accessoires.map(w => w.wixId))].forEach(wixId => {
+    const ws = accessoires.filter(w => w.wixId === wixId);
+    const cible = cibleAccessoires(m, wixId);
+    // commande déjà supprimée à la main dans le hub : ses autres articles ne reviennent pas
+    if (!cible && (m.externes.wix || []).some(w => w.wixId === wixId && m.donnees.commandes.some(c => c.id === 'wix-' + w.id && c.supprime))) return;
+    const c = cible || nouvelleCommandeAccessoires(m, ws[0], R);
+    const sauvee = ajouterAccessoires(m, c, ws.map(articleDepuisWix));
+    journaliser(m, cible ? 'Accessoires du site ajoutés à ' + sauvee.numero + ' (' + sauvee.client + ')' : 'Commande du site ' + sauvee.numero + ' ajoutée automatiquement (' + sauvee.client + ') : ' + resumeAccessoires(sauvee), '#/production/fiche/' + sauvee.id, 'wix');
+    if (!cible) ajoutees.push(sauvee);
+  });
+  const completees = regrouperAccessoires(m) + completerWix(m);
   if (ajoutees.length || completees) m.avertir('local');
   return ajoutees;
+}
+
+/* ---------- v1.34.0 : accessoires de la boutique, une seule fiche par commande du site ---------- */
+// La fiche qui reçoit les accessoires d'une commande Wix : celle de la maquette, sinon la fiche d'accessoires.
+function cibleAccessoires(m, wixId) {
+  const l = m.liste('commandes').filter(c => wixId && c.wixId === wixId && !c.carteCadeau && c.statut !== 'annulee');
+  return l.find(c => c.lien) || l.find(estAccessoires) || null;
+}
+function nouvelleCommandeAccessoires(m, w, R) {
+  const recue = String(w.date || '').slice(0, 10) || aujourdhui();
+  const c = {
+    id: 'wix-' + w.id, wixId: w.wixId, wixNumero: w.wixNumero, client: w.client || 'Client du site', courriel: w.courriel, telephone: w.telephone,
+    lien: '', lieu: '', segment: 'boutique', produit: 'accessoires', gamme: '', prix: 0, accessoires: [], livraison: w.livraison || 'postes',
+    fraisLivraison: (w.livraison || 'postes') !== 'postes' ? 0 : Number(w.livraisonPayee ?? R.livraison) || 0, payee: !!w.payee,
+    recue, promise: datePromise(m, recue), responsable: (R.membres || [])[0] || m.qui, etapes: {}, tempsMin: 0, statut: 'nouvelle',
+    notes: 'Commande du site Wix n° ' + (w.wixNumero || '?'),
+  };
+  Object.assign(c, champsTotalWix(w));
+  const adr = adresseDepuisWix(w.adresse);
+  if (adr) c.adresse = adr;
+  c.numero = prochainNumero(m, c);
+  return m.mettre('commandes', c, true);
+}
+function ajouterAccessoires(m, c, articles) {
+  const deja = new Set(accessoiresDe(c).map(a => a.id));
+  const neufs = articles.filter(a => !deja.has(a.id));
+  const patch = { accessoires: accessoiresDe(c).concat(neufs), prix: Math.round(((Number(c.prix) || 0) + neufs.reduce((s, a) => s + a.prix, 0)) * 100) / 100 };
+  if (estAccessoires(c)) patch.lieu = resumeAccessoires(patch);
+  const s = m.modifier('commandes', c.id, patch, true);
+  synchroniserPlaques(m, s);
+  return s;
+}
+// Réunit les fiches déjà créées une par article (avant la v1.34.0). Seulement si aucun travail n'y est commencé.
+export function regrouperAccessoires(m) {
+  const articles = new Map((m.externes.wix || []).filter(estAccessoireWix).map(w => ['wix-' + w.id, w]));
+  const vieilles = m.liste('commandes').filter(c => articles.has(c.id) && !estAccessoires(c) && !c.lien && c.wixId && c.statut !== 'annulee');
+  let n = 0;
+  [...new Set(vieilles.map(c => c.wixId))].forEach(wixId => {
+    const l = vieilles.filter(c => c.wixId === wixId).sort((a, b) => String(a.numero).localeCompare(String(b.numero), 'fr', { numeric: true }));
+    const plaques = l.flatMap(c => plaquesDe(m, c.id));
+    if (l.some(c => c.statut !== 'nouvelle' || Object.keys(c.etapes || {}).length || Number(c.tempsMin) || c.suivi) || plaques.some(p => p.statut === 'imp' || p.statut === 'fini')) return;
+    let c = cibleAccessoires(m, wixId);
+    const neuve = !c;
+    if (neuve) c = l[0];
+    const rang = Math.min(...plaques.map(p => Number(p.rang) || 9999));
+    const vus = new Set();
+    const courriels = [c].concat(l).flatMap(x => x.courriels || []).filter(e => { const k = e.modele + e.le; return vus.has(k) ? false : vus.add(k); });
+    const frais = l.filter(x => x.id !== c.id).reduce((s, x) => s + (Number(x.fraisLivraison) || 0), 0);
+    const patch = { courriels, fraisLivraison: (Number(c.fraisLivraison) || 0) + frais };
+    if (neuve) Object.assign(patch, { segment: 'boutique', produit: 'accessoires', gamme: '', prix: 0, accessoires: [], notes: 'Commande du site Wix n° ' + (c.wixNumero || '?') });
+    c = m.modifier('commandes', c.id, patch, true);
+    plaques.filter(p => neuve || p.commande !== c.id).forEach(p => m.supprimer('plaques', p.id));
+    l.filter(x => x.id !== c.id).forEach(x => m.supprimer('commandes', x.id));
+    c = ajouterAccessoires(m, c, l.map(x => articleDepuisWix(articles.get(x.id))));
+    const acc = plaquesDe(m, c.id).find(p => p.accessoires);
+    if (acc && rang < 9999) m.modifier('plaques', acc.id, { rang }, true);
+    journaliser(m, l.length + ' fiches de ' + c.client + ' réunies dans ' + c.numero + ' (' + l.map(x => x.numero).join(', ') + ')', '#/production/fiche/' + c.id, 'wix');
+    n += 1;
+  });
+  return n;
+}
+// Quantités et options lues plus tard par l'agent (1.21)
+function completerAccessoires(m) {
+  const w = new Map((m.externes.wix || []).map(x => [x.id, x]));
+  let n = 0;
+  m.liste('commandes').filter(c => accessoiresDe(c).some(a => !a.quantite && w.has(a.id) && Number(w.get(a.id).quantite) > 0)).forEach(c => {
+    const accessoires = accessoiresDe(c).map(a => { const x = !a.quantite && w.get(a.id); return x && Number(x.quantite) > 0 ? Object.assign(articleDepuisWix(x), { faits: a.faits || {} }) : a; });
+    const patch = { accessoires };
+    if (estAccessoires(c)) patch.lieu = resumeAccessoires({ accessoires });
+    synchroniserPlaques(m, m.modifier('commandes', c.id, patch, true));
+    n += 1;
+  });
+  return n;
 }
 
 /* v1.18.0 : total payé de la commande Wix (agent 1.8 : priceSummary) et adresse d'expédition. */
@@ -811,7 +918,7 @@ export function adresseTexte(a) {
 // et total payé de la commande (livraison une seule fois). Renvoie le nombre de fiches changées.
 export function completerWix(m) {
   const R = reglages(m);
-  let n = 0;
+  let n = completerAccessoires(m);
   (m.externes.wix || []).forEach(w => {
     const c = m.get('commandes', 'wix-' + w.id);
     if (!c || c.carteCadeau) return;
@@ -841,6 +948,7 @@ const ICONES_SEG = {
   sommet: '<path d="M3 20 10 8l3 5 2-3 6 10z"/><path d="M8.5 11 10 8l1.5 2.5"/>',
   ville: '<path d="M4 21V9l5-3v15M9 21V4h6v17M15 21v-9h5v9M3 21h18"/>',
   entreprise: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 13h18"/>',
+  boutique: '<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
   agricole: '<path d="M4 21V11l8-6 8 6v10z"/><path d="M9 21v-6h6v6M4 11h16"/>',
 };
 export function icoSegment(id, taille = 18) {
