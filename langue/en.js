@@ -96,6 +96,7 @@ Pistes de ski, remontées et pylônes | Ski runs, lifts and towers
 Terrain de golf (allées, verts, départs, fosses de sable) | Golf course (fairways, greens, tees, bunkers)
 Zones industrielles, carrières et stationnements | Industrial areas, quarries and parking lots
 Voies ferrées et lignes électriques | Railways and power lines
+Lignes électriques (pylônes en 3D) | Power lines (3D towers)
 Parcs, sentiers, arbres et terrains de sport | Parks, trails, trees and sports fields
 Forêt, faune et plans d’eau | Forest, wildlife and water
 (sociétés sylvicoles, coupe forestière, pourvoiries, ZEC, clubs de chasse et pêche) | (forestry companies, outfitters, hunting and fishing clubs)
