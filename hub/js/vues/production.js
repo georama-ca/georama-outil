@@ -1,7 +1,7 @@
 // Module Production : file d'impression, fiche de production, planification, filament.
 import { blocValider, actionsVerif, changerVerif, etatVerif, lienEtapeVerif } from '../verifier.js';
 import { activerAlertes, couperSonnerie, sonnerieActive, notificationsPermises } from '../alertes-tranchage.js';
-import { esc, dateCourte, dateHeure, heures, nombre, aujourdhui, initiales, prenom, toast, ico, versDate, isoJour, ilYa, uid, ouvrirFenetre } from '../ui.js';
+import { esc, dateCourte, dateHeure, heures, nombre, aujourdhui, joursEntre, initiales, prenom, toast, ico, versDate, isoJour, ilYa, uid, ouvrirFenetre } from '../ui.js';
 import {
   reglages, fileImpression, plaquesDe, avancement, heuresRestantes, planifier, nomSegment, formatTexte,
   STATUTS_PLAQUE, ETAPES, noteEtape, GAMMES, COULEURS, NOMS_GAMMES, estActive, ACTIVES, demandeApprobation,
@@ -317,6 +317,106 @@ const CLE_CHRONO = 'georama-hub-chrono';
 function lireChrono() { try { return JSON.parse(localStorage.getItem(CLE_CHRONO) || '{}'); } catch (e) { return {}; } }
 function ecrireChrono(o) { try { localStorage.setItem(CLE_CHRONO, JSON.stringify(o)); } catch (e) { /* rien */ } }
 
+/* v1.35.0 : liste des commandes à gauche (reste à l'écran), groupée par date promise ou par prochaine étape */
+const CLE_TRI = 'georama-hub-fiches-tri';
+function triFiches() { try { return localStorage.getItem(CLE_TRI) === 'etape' ? 'etape' : 'date'; } catch (e) { return 'date'; } }
+const etapesFaites = c => etapesDe(c).filter(s => (c.etapes || {})[s.id]).length;
+const prochaineEtape = c => etapesDe(c).find(s => !(c.etapes || {})[s.id]);
+const sansAccents = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function groupesFiches(toutes) {
+  const g = new Map(), auj = aujourdhui();
+  const mettre = (rang, nom, c, classe = '') => { if (!g.has(nom)) g.set(nom, { rang, nom, classe, l: [] }); g.get(nom).l.push(c); };
+  toutes.forEach(c => {
+    if (!estActive(c)) return mettre(-1, 'Ouverte (terminée)', c);
+    if (c.statut === 'approbation') return mettre(99, 'En attente du client', c);
+    if (triFiches() === 'etape') { const p = prochaineEtape(c); return mettre(p ? ETAPES.findIndex(s => s.id === p.id) : 50, p ? p.titre : 'Toutes les étapes faites', c); }
+    if (!c.promise) return mettre(4, 'Sans date promise', c);
+    const j = joursEntre(auj, c.promise);
+    return j < 0 ? mettre(0, 'En retard', c, 'orange') : j <= 7 ? mettre(1, 'D’ici 7 jours', c) : j <= 21 ? mettre(2, 'D’ici 3 semaines', c) : mettre(3, 'Plus tard', c);
+  });
+  return [...g.values()].sort((a, b) => a.rang - b.rang);
+}
+// Ce que font les machines en ce moment pour cette commande
+function etatMachine(m, a, c) {
+  if (plaquesDe(m, c.id).some(p => p.statut === 'imp')) return '<span class="etiquette vert">S’imprime</span>';
+  const v = etatVerif(a, c);
+  if (v && v.etat === 'en_cours') return '<span class="etiquette bleu">Se tranche</span>';
+  if (v && v.etat === 'erreur') return '<span class="etiquette orange">Tranchage à refaire</span>';
+  return '';
+}
+function listeCommandes(ctx, toutes, c) {
+  const m = ctx.m, a = agent(m), e = etatVue(ctx), q = sansAccents(e.cherche), tri = triFiches();
+  const avant = document.getElementById('fl-defile');      // position lue juste avant de redessiner
+  if (avant) listeY = avant.scrollTop;
+  const ligne = x => {
+    const n = etapesFaites(x), t = etapesDe(x).length, p = prochaineEtape(x), j = x.promise ? joursEntre(aujourdhui(), x.promise) : null;
+    const texte = sansAccents([x.numero, x.client, x.lieu, nomSegment(x.segment)].join(' '));
+    const date = !x.promise ? '' : j < 0 && estActive(x) ? `<span class="retard">${-j} j de retard</span>` : `<span${j <= 3 ? ' class="retard"' : ''}>${esc(dateCourte(x.promise))}</span>`;
+    return `<a class="fl-ligne" href="#/production/fiche/${esc(x.id)}" data-cherche="${esc(texte)}"${x.id === c.id ? ' aria-current="true"' : ''}${q && !texte.includes(q) ? ' hidden' : ''} title="${esc((x.client || '') + (x.lieu ? ' · ' + x.lieu : ''))}">
+      <span class="fl-haut"><strong class="fl-client">${esc(x.client || 'Client à préciser')}</strong>${date}</span>
+      <span class="fl-bas"><span class="fl-num">${esc(x.numero)}</span><span class="fl-lieu">${esc(lieuPropre(x) || x.lieu || '')}</span></span>
+      <span class="fl-bas"><span class="fl-suite">${p ? '→ ' + esc(p.titre) : 'Tout est fait'}</span>${etatMachine(m, a, x)}<span class="num">${n}/${t}</span></span>
+      <span class="barre"><span style="width:${Math.round(n / t * 100)}%"></span></span>
+    </a>`;
+  };
+  const bouton = (id, nom) => `<button type="button" class="puce" data-act="fl-tri" data-tri="${id}" aria-pressed="${tri === id}">${nom}</button>`;
+  return `<nav class="fiche-liste${e.listeOuverte ? ' ouverte' : ''}" aria-label="Commandes en cours">
+    <button type="button" class="btn-2 fl-ouvrir" data-act="fl-ouvrir" aria-expanded="${!!e.listeOuverte}">${e.listeOuverte ? 'Fermer la liste' : 'Changer de commande (' + toutes.length + ')'}</button>
+    <div class="fl-corps">
+      <div class="fl-outils">
+        <input type="search" id="fl-cherche" data-input="fl-cherche" value="${esc(e.cherche || '')}" placeholder="Nom, numéro ou lieu" aria-label="Chercher une commande" autocomplete="off">
+        <div class="fl-tris" role="group" aria-label="Grouper les commandes">${bouton('date', 'Par date')}${bouton('etape', 'Par étape')}</div>
+      </div>
+      <div class="fl-defile" id="fl-defile">
+        ${groupesFiches(toutes).map(g => `<section class="fl-groupe"${q && !g.l.some(x => sansAccents([x.numero, x.client, x.lieu, nomSegment(x.segment)].join(' ')).includes(q)) ? ' hidden' : ''}><h3 class="fl-titre ${g.classe}">${esc(g.nom)} <span>${g.l.length}</span></h3>${g.l.map(ligne).join('')}</section>`).join('')}
+        <p class="petit doux fl-rien" hidden>Aucune commande en cours avec ce texte.</p>
+      </div>
+    </div>
+  </nav>`;
+}
+// La liste garde sa position quand la page se redessine ; en changeant de commande, la fiche repart du haut
+let listeY = 0, ficheVue = null;
+function placerListe(ctx, c) {
+  const b = document.getElementById('fl-defile'), change = ficheVue !== null && ficheVue !== c.id, e = etatVue(ctx);
+  if (!b) return;
+  if (change && e.listeOuverte) { e.listeOuverte = false; ctx.rendre(); return; }     // cellulaire : la liste se referme
+  b.scrollTop = listeY;
+  const act = b.querySelector('[aria-current="true"]');
+  if (act && ficheVue !== c.id) {
+    const r = act.getBoundingClientRect(), R = b.getBoundingClientRect(), z = b.offsetHeight ? R.height / b.offsetHeight : 1;
+    if (r.top < R.top) b.scrollTop -= (R.top - r.top) / z + 40; else if (r.bottom > R.bottom) b.scrollTop += (r.bottom - R.bottom) / z + 12;
+    const t = document.getElementById('fiche-tete');
+    if (change && t && t.getBoundingClientRect().top < 0) t.scrollIntoView({ block: 'start' });
+  }
+  ficheVue = c.id;
+}
+function filtrerListe(ctx) {
+  const q = sansAccents(etatVue(ctx).cherche), boite = document.getElementById('fl-defile');
+  if (!boite) return;
+  let n = 0;
+  boite.querySelectorAll('.fl-groupe').forEach(g => {
+    let k = 0;
+    g.querySelectorAll('.fl-ligne').forEach(l => { l.hidden = !!q && !l.getAttribute('data-cherche').includes(q); if (!l.hidden) k++; });
+    g.hidden = !k; n += k;
+  });
+  boite.querySelector('.fl-rien').hidden = n > 0;
+}
+function enteteFiche(ctx, toutes, c) {
+  const ordre = groupesFiches(toutes).flatMap(g => g.l), i = ordre.findIndex(x => x.id === c.id), av = ordre[i - 1], ap = ordre[i + 1];
+  const n = etapesFaites(c), t = etapesDe(c).length, p = prochaineEtape(c), pct = Math.round(n / t * 100);
+  const aller = (x, nom) => (x ? `<a class="btn-2" href="#/production/fiche/${esc(x.id)}" title="${esc(x.numero + ' · ' + (x.client || ''))}">${nom}</a>` : `<button type="button" class="btn-2" disabled>${nom}</button>`);
+  return `<header class="carte fiche-tete" id="fiche-tete">
+    <div class="ft-haut">
+      <div class="ft-nom"><h2>${icoSegment(c.segment, 24)}<span>${esc(c.client || 'Client à préciser')}</span></h2>
+        <p class="petit doux">${esc([c.numero, lieuPropre(c) || c.lieu, formatTexte(c)].filter(Boolean).join(' · '))}</p></div>
+      <div class="actions ft-aller">${aller(av, 'Précédente')}${aller(ap, 'Suivante')}</div>
+    </div>
+    <div class="ft-bas">${badgeStatut(c.statut)}${etatMachine(ctx.m, agent(ctx.m), c)}<span class="petit">Promise ${promiseTexte(c) || 'sans date'}</span>
+      <span class="petit ft-suite">${p ? 'Prochaine étape : <button type="button" class="btn-lien" data-act="fl-etape" data-etape="' + p.id + '">' + esc(p.titre) + '</button>' : '<strong class="vert-t">Toutes les étapes sont faites. Bravo.</strong>'}</span></div>
+    <div class="ft-barre"><div class="barre"><span style="width:${pct}%"></span></div><span class="petit num">${n}/${t}</span></div>
+  </header>`;
+}
+
 function vueFiche(ctx) {
   const m = ctx.m;
   const enCours = m.liste('commandes').filter(c => ACTIVES.includes(c.statut))
@@ -324,16 +424,7 @@ function vueFiche(ctx) {
   let c = ctx.route.id ? m.get('commandes', ctx.route.id) : null;
   if (!c) c = enCours[0];
   if (!c) return '<p class="vide">Aucune commande en cours. Les fiches apparaissent ici dès qu’une commande est créée.</p>';
-  const cartes = (enCours.includes(c) ? enCours : [c].concat(enCours)).map(x => {
-    const n = etapesDe(x).filter(s => (x.etapes || {})[s.id]).length;
-    return `<a class="cmd-carte" href="#/production/fiche/${esc(x.id)}"${x.id === c.id ? ' aria-current="true"' : ''}>
-      <span style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px"><strong style="white-space:nowrap">${esc(x.numero)}</strong>${badgeStatut(x.statut)}</span>
-      <span class="petit" style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${esc(x.client || '')}">${esc(x.client || 'Client à préciser')}</span>
-      <span class="petit doux" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden" title="${esc(x.lieu || '')}">${esc(lieuPropre(x) || x.lieu || '')}</span>
-      <span class="barre"><span style="width:${Math.round(n / etapesDe(x).length * 100)}%"></span></span>
-      <span class="tres-petit doux">${n}/${etapesDe(x).length} étapes · promise ${esc(dateCourte(x.promise))}</span>
-    </a>`;
-  }).join('');
+  const toutes = enCours.includes(c) ? enCours : [c].concat(enCours);
   const pl = plaquesDe(m, c.id);
   const impr = pl.filter(p => p.statut === 'fini').length;
   const ETAPES = etapesDe(c), seuls = estAccessoires(c);   // v1.34.0
@@ -362,7 +453,10 @@ function vueFiche(ctx) {
   const ch = lireChrono()[c.id];
   const minutes = (Number(c.tempsMin) || 0) + (ch ? Math.floor((Date.now() - ch) / 60000) : 0);
   return `
-    <div class="cmd-cartes" aria-label="Commandes en cours">${cartes}</div>
+    <div class="fiche-vue">
+    ${listeCommandes(ctx, toutes, c)}
+    <div class="fiche-corps">
+    ${enteteFiche(ctx, toutes, c)}
     <div class="cote">
       <div class="principal" style="display:flex;flex-direction:column;gap:16px">
       ${carteAccessoires(c)}
@@ -380,12 +474,6 @@ function vueFiche(ctx) {
       </section>
       </div>
       <aside class="lateral" style="display:flex;flex-direction:column;gap:16px">
-        <section class="carte">
-          <p class="surtitre">Avancement</p>
-          <p class="num" style="margin:6px 0;font-size:28px;font-weight:700">${Math.round(nFait / ETAPES.length * 100)}&nbsp;%</p>
-          <div class="barre"><span style="width:${Math.round(nFait / ETAPES.length * 100)}%"></span></div>
-          <p class="petit" style="margin:10px 0 0">${prochaine ? 'Prochaine étape : <strong>' + esc(prochaine.titre) + '</strong>' : '<strong class="vert-t">' + (seuls ? 'Commande' : 'Maquette') + ' livrée. Bravo.</strong>'}</p>
-        </section>
         ${carteCourriels(ctx, c)}
         <section class="carte">
           <p class="surtitre">Temps de travail</p>
@@ -408,6 +496,8 @@ function vueFiche(ctx) {
           <button type="button" class="btn-2" data-act="modifier" data-id="${esc(c.id)}" style="margin-top:6px">Modifier la commande</button>
         </section>
       </aside>
+    </div>
+    </div>
     </div>`;
 }
 // v1.20.0 : rappel de l'encadrement à l'étape « Produire le .3mf »
@@ -1129,6 +1219,12 @@ export default {
   },
   actions: {
     ...actionsVerif,
+    'fl-tri': (ctx, el) => { try { localStorage.setItem(CLE_TRI, el.getAttribute('data-tri')); } catch (e) { /* rien */ } ctx.rendre(); },
+    'fl-ouvrir': ctx => { const e = etatVue(ctx); e.listeOuverte = !e.listeOuverte; ctx.rendre(); },
+    'fl-etape': (ctx, el) => {
+      const x = document.getElementById('et-' + el.getAttribute('data-etape'));
+      if (x) { x.closest('.etape').scrollIntoView({ block: 'center', behavior: 'smooth' }); x.focus({ preventScroll: true }); }
+    },
     filtre: (ctx, el) => { etatVue(ctx).filtre = el.getAttribute('data-filtre'); ctx.rendre(); },
     lancer: (ctx, el) => lancer(ctx, el.getAttribute('data-id'), el.getAttribute('data-imp')),
     terminer: (ctx, el) => terminer(ctx, el.getAttribute('data-id')),
@@ -1252,6 +1348,7 @@ export default {
     charger: (ctx, el) => chargerCouleur(ctx, el.getAttribute('data-c')),
   },
   changes: {
+    'fl-cherche': (ctx, el) => { etatVue(ctx).cherche = el.value; filtrerListe(ctx); },
     'verif-cocher': (ctx, el) => { const c = ficheCourante(ctx); if (c) changerVerif(ctx, c, agent(ctx.m), el.checked); },
     'gp-commande': (ctx, el) => { location.hash = '#/production/georama' + (el.value ? '/' + el.value : ''); },
     'l3d-titre': (ctx, el) => { const e = etatVue(ctx); e.titres3d = Object.assign({}, e.titres3d, { [el.getAttribute('data-dossier')]: el.value }); },
@@ -1334,7 +1431,7 @@ export default {
   },
   apres(ctx) {
     majBarres();
-    if (ctx.route.sous === 'fiche') { const c = ficheCourante(ctx); if (c) chargerFichiers(ctx, c); }
+    if (ctx.route.sous === 'fiche') { const c = ficheCourante(ctx); if (c) { placerListe(ctx, c); chargerFichiers(ctx, c); } }
     if (ctx.route.sous === 'georama') monterGeorama(ctx);
     if (ctx.route.sous === 'regles') chargerRegles(ctx);
     clearInterval(ctx.etat.minuterieProd);

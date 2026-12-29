@@ -256,10 +256,48 @@ dialog#modal::backdrop { background: rgba(13,17,16,.72); }
 .etape:first-of-type { border-top: 0; }
 .etape.faite .etape-titre { text-decoration: line-through; color: var(--texte-doux); }
 .etape-titre { font-size: 16px; font-weight: 600; cursor: pointer; }
-.cmd-cartes { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 4px; }
-.cmd-carte { flex: 0 0 230px; text-align: left; border-radius: var(--rayon-md); background: var(--surface); border: 2px solid var(--bordure); color: var(--texte); padding: 14px; cursor: pointer; display: flex; flex-direction: column; gap: 6px; text-decoration: none; }
-.cmd-carte[aria-current="true"] { border-color: var(--accent-texte); }
-.cmd-carte:hover { border-color: var(--bordure-controle); color: var(--texte); }
+/* v1.35.0 : fiche de production : liste des commandes à gauche, qui reste à l'écran */
+.contenu:has(.fiche-vue) { max-width: 1760px; }
+.fiche-vue { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 20px; align-items: start; }
+.fiche-corps { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.fiche-liste { position: sticky; top: 16px; border: 1px solid var(--bordure); border-radius: var(--rayon-md); background: var(--surface-2); overflow: hidden; }
+.fl-ouvrir { display: none; }
+.fl-corps { display: flex; flex-direction: column; max-height: calc(var(--vh100) - 32px); }
+.fl-outils { padding: 12px; display: flex; flex-direction: column; gap: 8px; border-bottom: 1px solid var(--bordure); }
+.fl-outils input { width: 100%; }
+.fl-tris { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.fl-defile { overflow-y: auto; padding: 4px 8px 12px; min-height: 0; }
+.fl-titre { display: flex; justify-content: space-between; padding: 12px 6px 6px; font-size: 12px; line-height: 16px; font-weight: 700; color: var(--texte-doux); }
+.fl-titre.orange { color: var(--balise); }
+.fl-ligne { display: flex; flex-direction: column; gap: 3px; padding: 9px 10px 10px; margin-bottom: 4px; border-radius: var(--rayon-sm); border: 1px solid transparent; border-left: 4px solid transparent; background: var(--surface); color: var(--texte); text-decoration: none; font-size: 12px; line-height: 17px; }
+.fl-ligne[hidden], .fl-groupe[hidden] { display: none; }
+.fl-ligne:hover { border-color: var(--bordure-controle); color: var(--texte); }
+.fl-ligne[aria-current="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 20%, var(--surface)); }
+.fl-haut, .fl-bas { display: flex; align-items: center; gap: 8px; min-width: 0; white-space: nowrap; }
+.fl-client { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 14px; line-height: 19px; }
+.fl-num { font-weight: 600; }
+.fl-lieu, .fl-suite { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.fl-lieu { color: var(--texte-doux); }
+.fl-ligne .etiquette { padding: 0 7px; font-size: 11px; line-height: 16px; }
+.fl-ligne .barre { height: 4px; margin-top: 2px; }
+.fiche-tete { display: flex; flex-direction: column; gap: 12px; scroll-margin-top: 16px; }
+.ft-haut { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.ft-nom { flex: 1 1 300px; min-width: 0; }
+.ft-nom h2 { display: flex; align-items: center; gap: 10px; font-size: 24px; line-height: 30px; font-weight: 700; overflow-wrap: anywhere; }
+.ft-nom p { margin: 4px 0 0; }
+.ft-bas { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.ft-barre { display: flex; align-items: center; gap: 12px; }
+.ft-barre .barre { flex: 1 1 auto; }
+@media (max-width: 1200px) and (min-width: 901px) { .fiche-vue { grid-template-columns: 250px minmax(0, 1fr); gap: 16px; } }
+@media (max-width: 900px) {
+  .fiche-vue { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .fiche-liste { position: static; border: 0; background: none; overflow: visible; }
+  .fl-ouvrir { display: flex; width: 100%; justify-content: center; }
+  .fl-corps { display: none; max-height: none; margin-top: 8px; border: 1px solid var(--bordure); border-radius: var(--rayon-md); background: var(--surface-2); }
+  .fiche-liste.ouverte .fl-corps { display: flex; }
+  .ft-aller { flex: 1 1 100%; }
+  .ft-aller > * { flex: 1 1 0; text-align: center; justify-content: center; }
+}
 .gantt-ligne { display: flex; align-items: center; border-top: 1px solid var(--bordure); }
 .gantt-nom { width: 90px; flex-shrink: 0; font-size: 13px; font-weight: 700; }
 .gantt-piste { position: relative; flex-grow: 1; height: 60px; }

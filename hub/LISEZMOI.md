@@ -68,6 +68,13 @@ Les identifiants ne sont pas des secrets. Aucun mot de passe ne passe par le hub
 
 ## Journal des versions
 
+### v1.35.0 (29 décembre 2026) : fiche de production, liste des commandes à gauche
+- Les commandes en cours sont dans une liste verticale à gauche, qui reste à l'écran pendant que la fiche défile (avant : cartes à faire défiler de côté).
+  Chaque ligne montre le client, le numéro, le lieu, la date (ou les jours de retard), la prochaine étape, l'avancement, et « S'imprime » ou « Se tranche ».
+- Groupes « Par date » (en retard, 7 jours, 3 semaines, plus tard) ou « Par étape » ; le choix est gardé sur l'appareil. Recherche par nom, numéro ou lieu.
+- En-tête de fiche : client, numéro, promesse, prochaine étape (un clic y mène), avancement (remplace la carte « Avancement »), Précédente et Suivante.
+- Cellulaire : la liste s'ouvre avec « Changer de commande » et se referme après le choix.
+
 ### v1.34.1 (29 décembre 2026), agent 1.21.1 : cadre à ses vraies mesures
 
 - La vue « maquette dans son cadre » a une moulure de 30 mm de face et 18 mm d'épais (20 mm avant). Gabarit d'expédition : mêmes mesures par défaut (rebord 30, épaisseur 18).
