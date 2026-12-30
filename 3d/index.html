@@ -32,15 +32,20 @@ canvas.prise{cursor:grabbing}
 .outils button{min-width:44px;min-height:44px;padding:0 14px;border:1px solid var(--bordure);border-radius:22px;background:var(--surface);color:var(--texte);font:600 14px/1 Montserrat,"Segoe UI",sans-serif;cursor:pointer}
 .outils button:hover{border-color:var(--texte)}
 .outils .rond{padding:0;font-size:22px}
-.aide{position:absolute;left:50%;top:14px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);margin:0;padding:8px 16px;border-radius:18px;background:rgba(42,47,43,.88);color:#fff;font-size:14px;text-align:center;pointer-events:none;transition:opacity .4s}
+.aide{position:absolute;left:50%;top:62px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);margin:0;padding:8px 16px;border-radius:18px;background:rgba(42,47,43,.88);color:#fff;font-size:14px;text-align:center;pointer-events:none;transition:opacity .4s}
 .aide.parti{opacity:0}
+.filigrane{position:absolute;inset:0;pointer-events:none;background-repeat:repeat}
+.duree{position:absolute;left:12px;top:12px;max-width:calc(100% - 24px);margin:0;padding:8px 16px;border-radius:18px;background:var(--surface);border:1px solid var(--bordure);font-size:14px;line-height:1.35;pointer-events:none}
+.duree b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.duree.bientot b{color:#A3341F}
+@media print{main,footer{display:none!important}}
 .attente{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:var(--fond)}
 .attente p{margin:0;max-width:44ch}
 .barre{width:min(260px,70vw);height:6px;border-radius:3px;background:var(--bordure);overflow:hidden}
 .barre span{display:block;height:100%;width:0;background:var(--vert)}
 [hidden]{display:none!important}
 footer{padding:8px max(16px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));font-size:12px;color:var(--doux);background:var(--surface);border-top:1px solid var(--bordure)}
-@media (max-width:600px){header img{width:120px}.ecrire{min-height:40px;padding:0 14px;font-size:14px;margin-left:auto}.titre{order:3;flex-basis:100%}h1{font-size:16px}}
+@media (max-width:600px){.aide{top:82px}header img{width:120px}.ecrire{min-height:40px;padding:0 14px;font-size:14px;margin-left:auto}.titre{order:3;flex-basis:100%}h1{font-size:16px}}
 @media (max-height:480px){footer{display:none}header{padding-top:4px;padding-bottom:4px}.titre{order:0;flex-basis:120px}}
 @media (prefers-reduced-motion:reduce){.aide{transition:none}}
 </style>
@@ -53,6 +58,8 @@ footer{padding:8px max(16px,env(safe-area-inset-right)) max(8px,env(safe-area-in
 </header>
 <main>
   <canvas id="vue" tabindex="0" aria-label="Maquette en 3D. Flèches pour tourner, plus et moins pour zoomer."></canvas>
+  <div class="filigrane" id="filigrane" aria-hidden="true"></div>
+  <p class="duree" id="duree" hidden>Maquette virtuelle disponible jusqu’au <span id="fin"></span> · <b id="reste" role="timer"></b></p>
   <p class="aide" id="aide" hidden></p>
   <div class="outils" id="outils" hidden>
     <button type="button" id="ensemble">Vue d’ensemble</button>
@@ -63,8 +70,8 @@ footer{padding:8px max(16px,env(safe-area-inset-right)) max(8px,env(safe-area-in
   </div>
   <div class="attente" id="attente" role="status"><p id="message">Chargement de votre maquette…</p><div class="barre" id="barre"><span id="avance"></span></div></div>
 </main>
-<footer>Aperçu numérique allégé. Les couleurs et les petits détails de la maquette imprimée peuvent varier légèrement.</footer>
+<footer>Aperçu numérique allégé. Les couleurs et les petits détails de la maquette imprimée peuvent varier légèrement. © Georama, reproduction interdite.</footer>
 <noscript>Activez JavaScript pour voir la maquette en 3D.</noscript>
-<script src="vue.js?v=1.1"></script>
+<script src="vue.js?v=1.2"></script>
 </body>
 </html>

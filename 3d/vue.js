@@ -310,17 +310,53 @@
     return { aller, peindre, cam: () => c, fige: () => { libre = false; } };
   }
 
+  // ------------------------------------------------------------ durée du lien et filigrane (Production 5.94)
+  const JOURS = 14, FINI = "Cette maquette virtuelle n’est plus disponible : le lien était valide deux semaines. Écrivez-nous à info@georama.ca pour la revoir.";
+  function finDe(infos) {                              // liens d'avant la 5.94 : deux semaines après la date de la maquette
+    if (infos.expire) return infos.expire * 1000;
+    return infos.date ? new Date(infos.date + "T23:59:59").getTime() + JOURS * 864e5 : 0;
+  }
+  function filigrane() {
+    const f = $("filigrane"), pas = mobile ? 210 : 300;
+    const mot = (x, y) => `<g transform="translate(${x} ${y}) rotate(-28)"><text text-anchor="middle">GEORAMA</text><text y="17" text-anchor="middle" font-size="12" letter-spacing="1">georama.ca</text></g>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${pas}" height="${pas * 0.8}" font-family="Montserrat,Segoe UI,Arial,sans-serif" font-weight="700" font-size="${mobile ? 24 : 32}" letter-spacing="5" fill="#fff" fill-opacity=".42" stroke="#10201a" stroke-opacity=".30" stroke-width=".9">${[-1, 0, 1].map(i => [-1, 0, 1].map(k => mot(pas * (0.25 + i), pas * (0.22 + 0.8 * k)) + mot(pas * (0.75 + i), pas * (0.62 + 0.8 * k))).join("")).join("")}</svg>`;
+    f.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+  }
+  function filigraneLa() {
+    const f = $("filigrane"); if (!f) return false;
+    const s = getComputedStyle(f);
+    return s.display !== "none" && s.visibility !== "hidden" && Number(s.opacity) > 0.9 && s.backgroundImage !== "none" && f.offsetWidth > 0;
+  }
+  function minuterie(fin) {
+    const bloc = $("duree"), deux = n => String(n).padStart(2, "0");
+    $("fin").textContent = new Date(fin).toLocaleDateString("fr-CA", { day: "numeric", month: "long", year: "numeric" });
+    const battre = () => {
+      const s = Math.floor((fin - Date.now()) / 1000);
+      if ((fin && s <= 0) || !filigraneLa()) {
+        clearInterval(t); bloc.hidden = true; $("vue").remove();
+        arreter(fin && s <= 0 ? FINI : "L’affichage s’est arrêté. Rechargez la page pour continuer."); return;
+      }
+      if (!fin) return;
+      const j = Math.floor(s / 86400);
+      $("reste").textContent = `${j ? j + " j " : ""}${deux(Math.floor(s / 3600) % 24)} h ${deux(Math.floor(s / 60) % 60)} min ${deux(s % 60)} s`;
+      bloc.classList.toggle("bientot", s < 2 * 86400); bloc.hidden = false;
+    };
+    const t = setInterval(battre, 1000); battre();
+  }
+
   async function demarrer() {
     const m = /^#([0-9a-f]{16})\.([\w-]{43})$/.exec(location.hash);
     if (!m) throw new Souci("Le lien semble incomplet. Copiez-le au complet depuis le courriel, ou écrivez-nous à info@georama.ca.");
     const u8 = await ouvrir(m[1], m[2]);
     $("message").textContent = "Préparation de la 3D…"; await new Promise(r => setTimeout(r, 30));
-    const d = lire(u8), t = d.infos.titre;
+    const d = lire(u8), t = d.infos.titre, fin = finDe(d.infos);
+    if (fin && Date.now() >= fin) throw new Souci(FINI);
+    filigrane();
     if (t) { $("titre").textContent = t; document.title = t + " · Maquette 3D Georama"; }
     if (d.infos.date) $("sous").textContent = "Version du " + new Date(d.infos.date + "T12:00:00").toLocaleDateString("fr-CA", { day: "numeric", month: "long", year: "numeric" });
     const e = $("ecrire"); e.href = "mailto:info@georama.ca?subject=" + encodeURIComponent("Commentaire sur la maquette 3D" + (t ? " : " + t : "")); e.hidden = false;
     brancher(new Vue($("vue"), d), d.infos.sens || 0);
-    $("attente").hidden = true; $("outils").hidden = false;
+    $("attente").hidden = true; $("outils").hidden = false; minuterie(fin);
     const a = $("aide"); a.hidden = false;
     a.textContent = mobile ? "Un doigt pour tourner, deux doigts pour zoomer et déplacer" : "Glissez pour tourner, molette pour zoomer, clic droit pour déplacer";
     setTimeout(() => a.classList.add("parti"), 9000);
