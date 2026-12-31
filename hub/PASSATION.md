@@ -2,6 +2,9 @@
 
 À lire par la session qui reprend le hub (session Georama Production, sur le DESKTOP). La session cloud qui l'a développé du 28 nov. au 3 déc. s'arrête ici.
 
+## Document légal : la référence du projet
+https://claude.ai/artifact/NB8oYQnCX8tnAdLKDKEbtj fait foi pour l'outil client, le site, le hub, la boutique et les pubs (décision d'Anne-Marie, 30 déc. 2026). Le lire avant d'ajouter une couche, une image, une promesse de vente ou de changer un crédit, et le mettre à jour ensuite. Les phrases de crédit de l'outil sont celles des licences : ne pas les traduire ni les raccourcir.
+
 ## État en ligne
 - Hub **1.27.3** (`hub/config.js`), https://outil.georama.ca/hub/
 - Agent **1.13.0** (`hub/agent/agent_georama.py`, `hub/agent/version.json`). Sur le DESKTOP, l'agent était encore en 1.11.x au dernier contrôle : la 1.13 s'installe **une fois à la main** (Paramètres › Télécharger l'agent › `Installer.bat`). Ensuite, il se met à jour tout seul.
