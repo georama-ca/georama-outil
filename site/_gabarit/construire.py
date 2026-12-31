@@ -112,7 +112,7 @@ PIED = """<footer class="pied">
         <li><a href="{WIX}/privacy-policy">Politique de confidentialité</a></li>
       </ul></div>
     </div>
-    <div class="pied-bas"><span>© 2026 Georama</span><span>Relief : données LiDAR publiques du Québec et du Canada. Fonds de carte © OpenStreetMap.</span></div>
+    <div class="pied-bas"><span>© 2026 Georama</span><span>Relief : données LiDAR publiques du Québec et du Canada. Données © contributeurs OpenStreetMap, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">openstreetmap.org/copyright</a>.</span></div>
   </div>
 </footer>"""
 
@@ -166,7 +166,7 @@ PIED_B = """<footer class="pied">
         <li><a href="{WIX}/privacy-policy">Politique de confidentialité</a></li>
       </ul></div>
     </div>
-    <div class="pied-bas"><span>© 2026 Georama</span><span>Relief : données LiDAR publiques du Québec et du Canada. Fonds de carte © OpenStreetMap.</span></div>
+    <div class="pied-bas"><span>© 2026 Georama</span><span>Relief : données LiDAR publiques du Québec et du Canada. Données © contributeurs OpenStreetMap, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">openstreetmap.org/copyright</a>.</span></div>
   </div>
 </footer>"""
 
@@ -250,7 +250,7 @@ PIED_C = """<footer class="pied">
       <label class="pied-infolettre-accord"><input type="checkbox" name="accord" required> Oui, je veux recevoir les nouvelles et les offres de Georama par courriel. Désabonnement en un clic, en tout temps.</label>
       <p class="pied-infolettre-msg" role="status" aria-live="polite"></p>
     </form>
-    <div class="pied-bas"><span class="pied-mere">© 2026 Georama<!--SYN--> · Georama est une société <a href="{BASE}synoptique/">Synoptique Développement</a><!--/SYN--></span><span>Relief : données LiDAR publiques du Québec et du Canada. Fonds de carte © OpenStreetMap.</span></div>
+    <div class="pied-bas"><span class="pied-mere">© 2026 Georama<!--SYN--> · Georama est une société <a href="{BASE}synoptique/">Synoptique Développement</a><!--/SYN--></span><span>Relief : données LiDAR publiques du Québec et du Canada. Données © contributeurs OpenStreetMap, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">openstreetmap.org/copyright</a>.</span></div>
   </div>
 </footer>"""
 

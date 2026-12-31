@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<!-- Outil Georama v4.67 (2026-12-30) -->
+<!-- Outil Georama v4.68 (2026-12-30) -->
+<!-- v4.68 : crédits des cartes complets : OpenMapTiles, phrase exacte de chaque province, avis du Service hydrographique du Canada -->
 <!-- v4.67 : boutons Carte, Sur la table, Au mur et Voir en 3D à droite au-dessus des étapes, carte jusqu’en haut (ordinateur et tablette) -->
 <!-- v4.66 : grosseur des arbres au choix (3 grosseurs) à la place du volume de bois, terrain sans arbres d’une autre couleur, « Plus d’options » plus visible (liens : ar=2|3, sn=1 ; Production 6.01) -->
 <!-- v4.65 : ponts aux cotes de la maquette (ils flottaient sur les petites zones), pas d’arbres dans les lacs, une couleur par culture dans la 3D comme à l’impression -->
@@ -50,7 +51,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>(function(){var c="clair";try{var t=location.search.match(/[?&]theme=(\w+)/);t&&(c=t[1])}catch{}c==="clair"&&document.documentElement.classList.add("theme-clair")})();</script>
-<script>window.LANGUE_EN=/[?&]lang=en(&|$)/.test(location.search);window.georamaT=function(s){return s};(function(){var f=window.fetch;window.fetch=function(u,o){if(typeof u==="string"&&u.indexOf("photon.komoot.io")>0&&!(o&&o.signal)&&window.AbortSignal&&AbortSignal.timeout)o=Object.assign({},o,{signal:AbortSignal.timeout(4000)});return f.call(this,u,o)}})();if(LANGUE_EN)document.write('<script src="langue/en.js?v=10"><\/script>')</script>
+<script>window.LANGUE_EN=/[?&]lang=en(&|$)/.test(location.search);window.georamaT=function(s){return s};(function(){var f=window.fetch;window.fetch=function(u,o){if(typeof u==="string"&&u.indexOf("photon.komoot.io")>0&&!(o&&o.signal)&&window.AbortSignal&&AbortSignal.timeout)o=Object.assign({},o,{signal:AbortSignal.timeout(4000)});return f.call(this,u,o)}})();if(LANGUE_EN)document.write('<script src="langue/en.js?v=11"><\/script>')</script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Georama – Choisir le territoire</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -483,7 +484,7 @@ body.mode-vignette .v3-barre,body.mode-vignette #murSrc,body.mode-vignette #murB
 <textarea id="res" readonly aria-label="Lien de visualisation à coller dans le champ Lieu à géolocaliser"></textarea>
 <details class="infos">
 <summary>Sources et avertissement</summary>
-<p class="sources">Sources : © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">contributeurs OpenStreetMap</a> (fond de carte, plan des villes, noms des lacs, descentes et quais ; licence ODbL) · Bâtiments des villes : <a href="https://overturemaps.org/" target="_blank" rel="noopener">Overture Maps Foundation</a> (OpenStreetMap, Microsoft, Google, Esri ; licence ODbL) · Tuiles <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> · Gouvernement du Québec, licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">CC-BY 4.0</a> : relief ombragé, lacs, rivières, ruisseaux et hauteur de canopée issus du LiDAR, carte écoforestière (habitat, érablières, volume de bois) et milieux humides d’intérêt, ministère des Ressources naturelles et des Forêts, via Forêt ouverte ; réseau routier AQréseau+ ; milieux humides potentiels et Géobase des bathymétries de lacs du Québec (fond des lacs), ministère de l’Environnement (MELCCFP) · Milieux humides détaillés : Canards Illimités Canada, via Données Québec (CC-BY 4.0) · Altitudes de l’aperçu 3D et noms officiels : Ressources naturelles Canada, Licence du gouvernement ouvert – Canada ; Terrain Tiles (Mapzen, AWS Open Data) · Recherche d’adresses : Photon (komoot) et Nominatim, données OpenStreetMap · Cadastre : © Gouvernement du Québec, affiché à titre indicatif seulement · En Ontario : contient de l’information visée par la Licence du gouvernement ouvert – Ontario (Ontario GeoHub : eau, fond des lacs, milieux humides, type de forêt, chemins, sentiers, drainage, lots et concessions, limites) et par la Licence du gouvernement ouvert – Canada (Service canadien des forêts : essence, âge et volume ; Agriculture et Agroalimentaire Canada : cultures ; RNCan : relief). Lots et concessions à titre indicatif seulement.</p>
+<p class="sources">Sources : © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">contributeurs OpenStreetMap</a> (fond de carte, plan des villes, noms des lacs, descentes et quais ; licence ODbL) · Bâtiments des villes : <a href="https://overturemaps.org/" target="_blank" rel="noopener">Overture Maps Foundation</a> (OpenStreetMap, Microsoft, Google, Esri ; licence ODbL) · Tuiles <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> · Gouvernement du Québec, licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">CC-BY 4.0</a> : relief ombragé, lacs, rivières, ruisseaux et hauteur de canopée issus du LiDAR, carte écoforestière (habitat, érablières, volume de bois) et milieux humides d’intérêt, ministère des Ressources naturelles et des Forêts, via Forêt ouverte ; réseau routier AQréseau+ ; milieux humides potentiels et Géobase des bathymétries de lacs du Québec (fond des lacs), ministère de l’Environnement (MELCCFP) · Milieux humides détaillés : Canards Illimités Canada, via Données Québec (CC-BY 4.0) · Altitudes de l’aperçu 3D et noms officiels : Ressources naturelles Canada, Licence du gouvernement ouvert – Canada ; Terrain Tiles (Mapzen, AWS Open Data) · Recherche d’adresses : Photon (komoot) et Nominatim, données OpenStreetMap · Cadastre : © Gouvernement du Québec, affiché à titre indicatif seulement · En Ontario : contient de l’information visée par la Licence du gouvernement ouvert – Ontario (Ontario GeoHub : eau, fond des lacs, milieux humides, type de forêt, chemins, sentiers, drainage, lots et concessions, limites) et par la Licence du gouvernement ouvert – Canada (Service canadien des forêts : essence, âge et volume ; Agriculture et Agroalimentaire Canada : cultures ; RNCan : relief). Lots et concessions à titre indicatif seulement.<br><span>Phrases exigées par les licences :</span> <span>Contient de l’information visée par la Licence du gouvernement ouvert – Canada. Contient de l’information visée par la Licence du gouvernement ouvert – Ontario. Contient de l’information visée par la Licence du gouvernement ouvert – Nouveau-Brunswick.</span> <span lang="en">Contains information licensed under the Open Government Licence – British Columbia. Contains information licensed under the Open Government Licence – Alberta. Contains information licensed under the Government of Saskatchewan Standard Unrestricted Use Data Licence (Version 2.0). Contains information from the Government of Manitoba, licensed under the OpenMB Information and Data Use License (Manitoba.ca/OpenMB). Contains information obtained under license from the Province of Nova Scotia which is provided without warranty or liability for errors or omissions. Contains information licensed under the Open Government Licence – Nova Scotia. Contains information licensed under the Open Government Licence – Newfoundland and Labrador.</span><br><span>Fond du lac Saint-Jean : Ce produit a été conçu par Georama à partir de données dont la propriété intellectuelle appartient au Service hydrographique du Canada (SHC), ministère des Pêches et des Océans. Le présent produit ne satisfait pas aux exigences du Règlement de 2020 sur la sécurité de la navigation, sous la Loi de 2001 sur la marine marchande du Canada. Les cartes marines et publications émises par ou sous l’autorité du SHC doivent être utilisées afin de se conformer aux exigences de cette règlementation. Les droits d’auteur sur les données sont et demeurent la propriété de Sa Majesté le Roi du chef du Canada et ne doivent pas être vendus, concédés sous licence, loués, cédés ou donnés à un tiers. L’incorporation des données du SHC dans ce produit ne constitue aucunement une approbation du produit par le Service hydrographique du Canada, le ministère des Pêches et des Océans ou Sa Majesté le Roi du chef du Canada.</span></p>
 <p class="avert"><strong>Avertissement :</strong> la maquette Georama est une représentation artistique de données géographiques réelles. Elle est fournie à titre illustratif seulement et ne peut servir à des fins officielles, légales ou de navigation (arpentage, délimitation de propriété, transaction, chasse ou pêche en territoire réglementé, navigation sur l’eau, etc.). Les profondeurs, l’habitat et les autres couches sont des interprétations simplifiées de données publiques qui peuvent être incomplètes, imprécises ou dépassées. Georama n’est pas affiliée aux organismes cités, qui n’approuvent ni ce site ni ses produits. Pour toute information officielle, consultez les sources gouvernementales ou un arpenteur-géomètre.</p>
 </details>
 </div>
@@ -497,7 +498,7 @@ body.mode-vignette .v3-barre,body.mode-vignette #murSrc,body.mode-vignette #murB
 </div>
 <p class="g-rassure" id="gRassure" hidden>Garantie de qualité 30 jours · Chez vous en environ 1 mois · Livraison incluse partout au Canada</p>
 <p class="g-noel" id="gNoel" hidden>Commandée d’ici le 1er décembre : reçue pour Noël</p>
-<p class="g-version">Outil Georama v4.67 · 2026-12-30</p>
+<p class="g-version">Outil Georama v4.68 · 2026-12-30</p>
 </div>
 </aside>
 </div>
@@ -7418,7 +7419,7 @@ window.addEventListener("message", function (e) {
       "#vue3d .v3-barre select{border:1px solid #c9cec3;border-radius:8px;background:#fff!important;color:#2A2F2B!important;padding:5px 8px;font:500 13.5px Montserrat,system-ui,sans-serif}" +
       "#vue3d #v3fermer{border:1px solid #d2d7cd!important;background:#fff!important;color:#2A2F2B!important;border-radius:999px;padding:6px 12px;font:600 13px Montserrat,system-ui,sans-serif}" +
       "#vue3d .v3-note{background:#fff;color:#4a524b!important;font-size:12px;padding:6px 12px}" +
-      "@media (max-width:700px){#vue3d .v3-barre strong,#vue3d #v3fermer,#v3src{display:none}#vue3d .v3-barre{padding:6px 8px;gap:6px 10px}" +
+      "@media (max-width:700px){#vue3d .v3-barre strong,#vue3d #v3fermer,#v3src,#v3supp{display:none}#vue3d .v3-barre{padding:6px 8px;gap:6px 10px}" +
       "#vue3d .v3-barre label{font-size:12px;gap:4px}#vue3d .v3-barre select{font-size:12.5px;padding:3px 4px;max-width:120px}#vue3d .v3-note{display:none}" +
       ".g-indicatif{font-size:11.5px;padding:5px 8px;left:6px;top:6px}}" +
       ".g-indicatif{position:absolute;left:10px;top:10px;z-index:40;max-width:min(440px,calc(100% - 20px));padding:7px 11px;border-radius:8px;background:rgba(17,19,17,.82);color:#f3f3ef;font:500 12.5px/1.4 Montserrat,system-ui,sans-serif;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.2);text-align:left}" +
@@ -9894,7 +9895,7 @@ window.georamaCadreMur = function (carte, LP, HP) {
     initialize(id) { this.id = id; this.n = 0; },
     onAdd(m) { this.g = L.layerGroup().addTo(m); m.on("moveend", this.relire, this); this.relire(); },
     onRemove(m) { m.off("moveend", this.relire, this); clearTimeout(this.m); this.n++; this.g.remove(); },
-    getAttribution() { return "Provinces : licences de données ouvertes de chaque gouvernement"; },
+    getAttribution() { return "Provinces : licences de données ouvertes de chaque gouvernement (phrases exactes sous « Sources »)"; },
     relire() { clearTimeout(this.m); this.m = setTimeout(() => this.lire(), 350); },
     async lire() {
       const moi = ++this.n, b = map.getBounds(), id = this.id;
@@ -10334,11 +10335,40 @@ window.georamaCadreMur = function (carte, LP, HP) {
   const _ss = sourcesSupp; sourcesSupp = function () {
     const p = partCadre(); if (!p) return _ss.apply(this, arguments);
     const cc = lieuCadre().codes, au = autres(lieuCadre());
-    if (au.length) return (p === 1 ? "" : _ss.apply(this, arguments)) + (cc.ON ? " · Ontario : Ontario GeoHub (" + OGLO + ")" : "") + " · " + au.map((c) => "Contient de l’information du gouvernement : " + NOM_PROV[c] + (c === "SK" ? " (Standard Unrestricted Use Data Licence 2.0)" : c === "MB" ? " (OpenMB Information and Data Use License)" : c === "PE" ? "" : " (Licence du gouvernement ouvert)")).join(" · ") + " · Canada : RNCan, Statistique Canada, Environnement et Changement climatique Canada, Service canadien des forêts, Agriculture et Agroalimentaire Canada (" + OGLC + ")";
-    return (p === 1 ? "" : _ss.apply(this, arguments)) + " · Ontario : Ontario GeoHub (" + OGLO + "), Service canadien des forêts, Agriculture et Agroalimentaire Canada et RNCan (" + OGLC + ")";
+    // v4.68 : la phrase exacte exigée par chaque licence (texte français officiel : Canada, Ontario et Nouveau-Brunswick seulement)
+    const ogl = (fr, en) => (!LANGUE_EN && fr ? "Contient de l’information visée par la Licence du gouvernement ouvert – " + fr : "Contains information licensed under the Open Government Licence – " + en);
+    const PHRASE = { ON: ogl("Ontario", "Ontario"), NB: ogl("Nouveau-Brunswick", "New Brunswick"), BC: ogl("", "British Columbia"), AB: ogl("", "Alberta"), NL: ogl("", "Newfoundland and Labrador"),
+      SK: "Contains information licensed under the Government of Saskatchewan Standard Unrestricted Use Data Licence (Version 2.0)",
+      MB: "Contains information from the Government of Manitoba, licensed under the OpenMB Information and Data Use License (Manitoba.ca/OpenMB)",
+      NS: "Contains information obtained under license from the Province of Nova Scotia which is provided without warranty or liability for errors or omissions. " + ogl("", "Nova Scotia") };
+    const l = (cc.ON || !au.length ? ["ON"] : []).concat(au).map((c) => PHRASE[c]).filter(Boolean);
+    const federal = (LANGUE_EN ? "NRCan" : "RNCan") + (au.length ? ", Statistique Canada, Environnement et Changement climatique Canada" : "") + (au.includes("SK") ? ", GeoBase" : "") + ", Service canadien des forêts, Agriculture et Agroalimentaire Canada";
+    return (p === 1 ? "" : _ss.apply(this, arguments)) + " · " + (l.length ? l.join(". ") + ". " : "") + federal + (LANGUE_EN ? ": " : " : ") + ogl("Canada", "Canada");
   };
   const src = $("murSrc");
   if (src) new MutationObserver(() => { if (dernier === 1 && /LiDAR MRNF/.test(src.textContent)) src.textContent = src.textContent.replace(/LiDAR MRNF \(CC-BY 4\.0\)/g, autres(lieuCadre()).length ? "RNCan et provinces" : "RNCan et Ontario GeoHub"); }).observe(src, { childList: true, characterData: true, subtree: true });
+
+  // v4.68 : le rendu 3D sert aussi à la vue « Au mur », sans toucher au crédit de départ (« LiDAR MRNF », faux hors Québec).
+  // Le bon crédit est remis à l'ouverture et à chaque nouveau rendu, et la vue 3D reçoit les phrases des licences.
+  const v3s = $("v3src"), vue = $("vueMur"); let mien = "";
+  const crediter = () => {
+    const p = partCadre(), hors = au => (LANGUE_EN ? (au ? "NRCan and provinces" : "NRCan and Ontario GeoHub") : (au ? "RNCan et provinces" : "RNCan et Ontario GeoHub")), au = p ? autres(lieuCadre()).length : 0;
+    const sup = sourcesSupp();
+    if (src) {
+      const nu = src.textContent.replace(/^[!×]/, "");
+      if (nu === mien || /\(CC-BY 4\.0\)\.$/.test(nu)) {
+        mien = (LANGUE_EN ? "Base map: © OpenStreetMap contributors, Overture Maps Foundation · Relief, lakes and rivers: " : "Fond : © contributeurs OpenStreetMap, Overture Maps Foundation · Relief, lacs et rivières : ") + (p === 1 ? hors(au) : "LiDAR MRNF (CC-BY 4.0)" + (p ? ", " + hors(au) : "")) + sup + ".";
+        if (nu !== mien) src.textContent = mien;
+      }
+    }
+    if (v3s && v3s.parentNode) {
+      let x = $("v3supp");
+      if (!x || x.previousSibling !== v3s) { if (x) x.remove(); x = document.createElement("span"); x.id = "v3supp"; v3s.after(x); }
+      if (x.dataset.sup !== sup) { x.dataset.sup = sup; x.textContent = sup ? sup.replace(/^ · /, " ") + "." : ""; }
+    }
+  };
+  if (v3s) new MutationObserver(crediter).observe(v3s, { childList: true, characterData: true, subtree: true });
+  if (vue) new MutationObserver(crediter).observe(vue, { attributes: true, attributeFilter: ["hidden"] });
 
   window.georamaOntario = { part, enOntario, partCadre, dyn, LIO, province, lieu, lieuCadre };
   // lien ouvert avec des cases de l'Ontario (codes T, W, C, P)
