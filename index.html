@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<!-- Outil Georama v4.67 (2026-12-30) -->
+<!-- Outil Georama v4.68 (2026-12-30) -->
+<!-- v4.68 : l’étape Taille, couleurs et cadre s’ouvre sur la vue 3D (avant : la table) ; la 3D ouverte suit la couleur, le cadre et la taille choisis dans le panneau -->
 <!-- v4.67 : boutons Carte, Sur la table, Au mur et Voir en 3D à droite au-dessus des étapes, carte jusqu’en haut (ordinateur et tablette) -->
 <!-- v4.66 : grosseur des arbres au choix (3 grosseurs) à la place du volume de bois, terrain sans arbres d’une autre couleur, « Plus d’options » plus visible (liens : ar=2|3, sn=1 ; Production 6.01) -->
 <!-- v4.65 : ponts aux cotes de la maquette (ils flottaient sur les petites zones), pas d’arbres dans les lacs, une couleur par culture dans la 3D comme à l’impression -->
@@ -467,7 +468,7 @@ body.mode-vignette .v3-barre,body.mode-vignette #murSrc,body.mode-vignette #murB
 <h2 class="g-titre"><button type="button" class="g-entete" aria-expanded="false" aria-controls="gCorps4"><span class="g-no" aria-hidden="true">4</span><span class="g-txt"><span class="g-nom">Taille, couleurs et cadre</span><span class="g-resume"></span></span><span class="g-modif">Modifier</span></button></h2>
 <div class="g-corps" id="gCorps4" hidden>
 <div id="gChoixHote"></div>
-<p class="g-aide">L’aperçu de votre maquette sur la table s’affiche à côté ; l’onglet « Au mur » la montre accrochée. Le cadre, artisanal et fait à la main (bois de 30 mm vu de face, 18 mm d’épais), ajoute 30 $.</p>
+<p class="g-aide">Votre maquette en 3D s’affiche à côté : tournez-la pour tout voir. L’onglet « Au mur » la montre accrochée. Le cadre, artisanal et fait à la main (bois de 30 mm vu de face, 18 mm d’épais), ajoute 30 $.</p>
 </div>
 </section>
 <section class="g-etape" data-etape="5">
@@ -497,7 +498,7 @@ body.mode-vignette .v3-barre,body.mode-vignette #murSrc,body.mode-vignette #murB
 </div>
 <p class="g-rassure" id="gRassure" hidden>Garantie de qualité 30 jours · Chez vous en environ 1 mois · Livraison incluse partout au Canada</p>
 <p class="g-noel" id="gNoel" hidden>Commandée d’ici le 1er décembre : reçue pour Noël</p>
-<p class="g-version">Outil Georama v4.67 · 2026-12-30</p>
+<p class="g-version">Outil Georama v4.68 · 2026-12-30</p>
 </div>
 </aside>
 </div>
@@ -6218,11 +6219,30 @@ V70V9|EauxMortes|Eaux Mortes, Lac des|92|47.5365,-70.8509,47.5407,-70.8342,47.53
     etatOnglets();
   }
   if (el("ongletTable")) el("ongletTable").onclick = () => montrerTable(true);
+  // v4.68 : fenêtre étroite ou haute (téléphone, tablette) : la caméra recule pour montrer la maquette entière
+  function cadrer3D() {
+    try {
+      const c = el("v3canvas"), a = c.clientWidth / Math.max(1, c.clientHeight);
+      if (a > 0) v3.cam.dist = Math.min(5, (el("murCadre").value !== "sans" ? 2.75 : 2.3) * Math.max(1, 1.2 / a));
+    } catch (e) {}
+  }
+  // v4.68 : ouverture automatique à l'étape 4 : pas comptée comme un clic sur « Voir en 3D » dans l'entonnoir
+  function montrer3D() {
+    if (!aMarqueur() || !el("vue3d").hidden) return;
+    const pal = el("v3pal"), g = el("murGamme").value, avant = ouvertureLien;
+    if (pal && pal.querySelector('option[value="' + g + '"]')) pal.value = g;
+    ouvertureLien = true;
+    try { ouvrir3D(); } catch (e) {} finally { ouvertureLien = avant; }
+    cadrer3D();
+    if (typeof v3 !== "undefined" && !v3.gl) { fermer3D(); montrerTable(false); }   // appareil sans 3D : la table, comme avant
+    etatOnglets();
+  }
   el("apercu3d").onclick = () => {
     if (!aMarqueur()) { dire("Choisissez d’abord votre lieu : cherchez-le ou cliquez sur la carte."); return; }
     const pal = el("v3pal"), g = el("murGamme").value;
     if (pal && pal.querySelector('option[value="' + g + '"]')) pal.value = g;
     ouvrir3D();
+    cadrer3D();
     etatOnglets();
   };
   const obs = new MutationObserver(etatOnglets);
@@ -6259,8 +6279,8 @@ V70V9|EauxMortes|Eaux Mortes, Lac des|92|47.5365,-70.8509,47.5407,-70.8342,47.53
     });
     app.classList.toggle("g-grand-apercu", n >= 4);
     if (!opts.init) {
-      // v1.8 : d'abord la maquette sur la table (étape 4), puis au mur (étape 5)
-      if (n === 4 && avant !== 4) montrerTable(false);
+      // v4.68 : d'abord la maquette en 3D (étape 4 ; avant : sur la table), puis au mur (étape 5)
+      if (n === 4 && avant !== 4) montrer3D();
       if (n === 5 && avant !== 5) montrerMur(false);
       if (n < 4 && avant >= 4) montrerCarte();
       const s = sections[n - 1];
@@ -7466,6 +7486,24 @@ window.addEventListener("message", function (e) {
         try { v3Reconstruire(); } catch (e) {}
       };
       if ($("murCadre")) $("murCadre").addEventListener("change", majCadre);
+      // v4.68 : couleur, cadre ou taille choisis dans le panneau pendant que la 3D est ouverte : elle suit tout de suite
+      const etat3D = () => [($("murGamme") || {}).value, cadreChoisi(), window.georamaFormat ? window.georamaFormat().v : ""].join("|");
+      let vu3D = etat3D();
+      if (typeof murChoixConstruire === "function") {
+        const _mcc = murChoixConstruire;
+        murChoixConstruire = function () {
+          const r = _mcc.apply(this, arguments), e = etat3D();
+          if (e !== vu3D) {
+            vu3D = e;
+            if (!v.hidden) {
+              if (pal && pal.querySelector('option[value="' + $("murGamme").value + '"]')) pal.value = $("murGamme").value;
+              sel.value = cadreChoisi(); cb.checked = sel.value !== "sans";
+              try { if (v3.donnees) v3Reconstruire(); } catch (x) {}
+            }
+          }
+          return r;
+        };
+      }
       new MutationObserver(() => { majCadre(); $("zoneCarte").classList.toggle("v3z", !v.hidden); }).observe(v, { attributes: true, attributeFilter: ["hidden"] });
       majCadre();
       // la 3D ferme la table et le mur ; fermer la 3D revient à la carte

@@ -159,7 +159,7 @@ Limites de lots (cadastre au Québec, lots et concessions en Ontario) | Lot line
 (sur la carte et la maquette imprimée ; pas dans l’aperçu 3D) | (on the map and the printed model; not in the 3D preview)
 ⛰ Importer le tracé de votre randonnée ou course (fichier GPX) | ⛰ Import the track of your hike or race (GPX file)
 Taille, couleurs et cadre | Size, colours and frame
-L’aperçu de votre maquette sur la table s’affiche à côté ; l’onglet « Au mur » la montre accrochée. Le cadre, artisanal et fait à la main (bois de 30 mm vu de face, 18 mm d’épais), ajoute 30 $. | The preview of your model on a table appears alongside; the “On the wall” tab shows it hanging. The handcrafted frame (30 mm wide seen from the front, 18 mm thick) adds $30.
+Votre maquette en 3D s’affiche à côté : tournez-la pour tout voir. L’onglet « Au mur » la montre accrochée. Le cadre, artisanal et fait à la main (bois de 30 mm vu de face, 18 mm d’épais), ajoute 30 $. | Your model appears alongside in 3D: turn it to see every side. The “On the wall” tab shows it hanging. The handcrafted frame (30 mm wide seen from the front, 18 mm thick) adds $30.
 Je commande | I order
 Commander | Order
 Partager | Share
