@@ -110,6 +110,15 @@ Mon lot en vedette (extérieur atténué, contour en relief) | Highlight my lot 
 Érablières (peuplements d’érables) | Sugar bushes (maple stands)
 Érablières | Sugar bushes
 Peuplements forestiers (essences) | Forest stands (species)
+Grosseur des arbres | Tree size
+Naturels | Natural
+Gros | Large
+Très gros | Extra large
+Plus les arbres sont gros et serrés, plus la forêt ressort sur la maquette. | The larger and denser the trees, the more the forest stands out on the model.
+Terrain sans arbres d’une autre couleur | Treeless land in another colour
+champs, coupes et clairières en | fields, clear-cuts and clearings in
+beige | beige
+blanc (couleurs Monochrome : tout reste blanc) | white (Monochrome colours: everything stays white)
 Volume de bois (échelle de couleurs) | Timber volume (colour scale)
 Échelle de couleur sur la maquette (légende du volume de bois) | Colour scale on the model (timber volume legend)
 Volume de bois | Timber volume
