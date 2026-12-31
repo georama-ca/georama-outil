@@ -7,6 +7,19 @@
   const LISTE = `
 Georama – Choisir le territoire | Georama – Choose your place
 Type d’aperçu | Preview type
+Me repérer | Use my location
+Recherche de votre position… | Finding your location…
+Vous êtes ici. Glissez le repère orange pour ajuster le cadre au besoin. | You are here. Drag the orange marker to adjust the frame if needed.
+Position approximative. Glissez le repère orange au bon endroit, ou cherchez votre adresse. | Approximate location. Drag the orange marker to the right spot, or search for your address.
+Votre position est hors du Canada. Cherchez une adresse ou cliquez sur la carte. | You appear to be outside Canada. Search for an address or click on the map.
+La localisation est bloquée. Autorisez-la dans votre navigateur, ou cherchez une adresse. | Location access is blocked. Allow it in your browser, or search for an address.
+Votre position n’est pas disponible pour le moment. Cherchez une adresse ou cliquez sur la carte. | Your location isn’t available right now. Search for an address or click on the map.
+Ces coordonnées GPS sont hors du Canada. Vérifiez les deux nombres (ex. 48.859, -66.916). | These GPS coordinates are outside Canada. Check both numbers (e.g. 48.859, -66.916).
+Adresse introuvable. Essayez le nom de la municipalité, votre numéro de lot (7 chiffres, sur votre compte de taxes) ou vos coordonnées GPS. | Address not found. Try the name of the municipality or your GPS coordinates.
+~Voici le secteur du code postal | Here is the area for postal code
+~Adresse exacte non répertoriée : voici | Exact address not listed: here is
+~. Glissez le repère orange jusqu’à votre terrain, ou inscrivez votre numéro de lot (7 chiffres, sur votre compte de taxes). | . Drag the orange marker to your property, or enter your GPS coordinates.
+~. Glissez le repère orange jusqu’à votre terrain. | . Drag the orange marker to your property.
 Carte | Map
 Les étapes de votre maquette | The steps to your model
 Type de maquette | Model type
@@ -159,7 +172,7 @@ Limites de lots (cadastre au Québec, lots et concessions en Ontario) | Lot line
 (sur la carte et la maquette imprimée ; pas dans l’aperçu 3D) | (on the map and the printed model; not in the 3D preview)
 ⛰ Importer le tracé de votre randonnée ou course (fichier GPX) | ⛰ Import the track of your hike or race (GPX file)
 Taille, couleurs et cadre | Size, colours and frame
-L’aperçu de votre maquette sur la table s’affiche à côté ; l’onglet « Au mur » la montre accrochée. Le cadre, artisanal et fait à la main (bois de 30 mm vu de face, 18 mm d’épais), ajoute 30 $. | The preview of your model on a table appears alongside; the “On the wall” tab shows it hanging. The handcrafted frame (30 mm wide seen from the front, 18 mm thick) adds $30.
+Votre maquette en 3D s’affiche à côté : tournez-la pour tout voir. L’onglet « Au mur » la montre accrochée. Le cadre, artisanal et fait à la main (bois de 30 mm vu de face, 18 mm d’épais), ajoute 30 $. | Your model appears alongside in 3D: turn it to see every side. The “On the wall” tab shows it hanging. The handcrafted frame (30 mm wide seen from the front, 18 mm thick) adds $30.
 Je commande | I order
 Commander | Order
 Partager | Share
