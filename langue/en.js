@@ -187,7 +187,7 @@ Commander cette maquette | Order this model
 Sources et avertissement | Sources and disclaimer
 Sources des données et avertissement | Data sources and disclaimer
 contributeurs OpenStreetMap | OpenStreetMap contributors
-(fond de carte, plan des villes, noms des lacs, descentes et quais ; licence ODbL) · Bâtiments des villes : | (base map, city plans, lake names, boat launches and docks; ODbL licence) · City buildings:
+(fond de carte, plan des villes, noms des lacs, descentes et quais ; licence ODbL) · Bâtiments : | (base map, city plans, lake names, boat launches and docks; ODbL licence) · Buildings:
 (OpenStreetMap, Microsoft, Google, Esri ; licence ODbL) · Tuiles | (OpenStreetMap, Microsoft, Google, Esri; ODbL licence) · Tiles
 · Gouvernement du Québec, licence | · Government of Quebec, licence
 Avertissement : | Disclaimer:
@@ -508,6 +508,7 @@ Ce lac n’a pas de relevé officiel du fond : votre maquette aura un fond simul
 Votre maquette finale sera plus précise, avec le relief LiDAR détaillé. | Your final model will be more precise, with detailed LiDAR relief.
 aucune forêt | no forest
 Bâtiments de ferme en 3D (maison, granges, étables, silos) | Farm buildings in 3D (house, barns, stables, silos)
+Bâtiments en 3D (maisons, chalets, granges) | Buildings in 3D (houses, cottages, barns)
 Ma maquette Georama | My Georama model
 ~Voici l'aperçu de ma maquette 3D Georama : | Here’s the preview of my 3D Georama model:
 Cadastre © Gouv. du Québec (indicatif) | Cadastre © Gov. of Quebec (for reference)
