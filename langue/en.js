@@ -345,7 +345,7 @@ Chalet / camp | Cabin / camp
 Puits | Well
 Stationnement | Parking
 ~Adresse, ville, lac ou coordonnées GPS | Address, town, lake or GPS coordinates
-~Cadastre © Gouv. du Québec (indicatif) | Cadastre © Gov. of Quebec (for reference)
+~Cadastre : © Gouvernement du Québec, à titre indicatif | Cadastre: © Government of Quebec, for reference only
 ~Routes AQréseau+ MRNF | AQréseau+ roads MRNF
 ~, Relief LiDAR MRNF | , LiDAR relief MRNF
 Maison | House
@@ -511,7 +511,7 @@ Bâtiments de ferme en 3D (maison, granges, étables, silos) | Farm buildings in
 Bâtiments en 3D (maisons, chalets, granges) | Buildings in 3D (houses, cottages, barns)
 Ma maquette Georama | My Georama model
 ~Voici l'aperçu de ma maquette 3D Georama : | Here’s the preview of my 3D Georama model:
-Cadastre © Gouv. du Québec (indicatif) | Cadastre © Gov. of Quebec (for reference)
+Cadastre : © Gouvernement du Québec, à titre indicatif | Cadastre: © Government of Quebec, for reference only
 ~Chemins et routes (MRNF, AQréseau+) | Roads (MRNF, AQréseau+)
 ~Parcelles agricoles : La Financière agricole du Québec (BDPPAD, CC-BY 4.0) | Farm parcels: La Financière agricole du Québec (BDPPAD, CC-BY 4.0)
 ~Licence du gouvernement ouvert | Open Government Licence
